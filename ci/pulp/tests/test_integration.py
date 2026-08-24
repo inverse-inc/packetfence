@@ -910,10 +910,11 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(arms, [None, None, None, '$CI_PIPELINE_ID'])  # tag, devel, maintenance, feature
         if shutil.which('make'):
             for pipeline in ('', '42'):
-                dry = subprocess.run(['make', '-n', '-C', str(zen), 'zen-deb12', 'PF_MINOR_RELEASE=15.2',
+                dry = subprocess.run(['make', '-n', '-C', str(zen), 'zen-deb13', 'PF_MINOR_RELEASE=15.2',
                                       f'PF_BRANCHES_PIPELINE={pipeline}'], capture_output=True, text=True)
                 self.assertIn(f'PF_BRANCHES_PIPELINE="{pipeline}"', dry.stdout)
                 self.assertIn('../lib/common/deployed-repo.sh --check 15.2', dry.stdout)
+                self.assertIn('DEBIAN_CODENAME="trixie"', dry.stdout)
                 self.assertIn(f'PKR_VAR_pf_branches_pipeline="{pipeline}"', dry.stdout)
 
     def deployed_repo(self, *args, pipeline='', origin='', published=True):
@@ -1219,12 +1220,17 @@ class ConfigurationTest(unittest.TestCase):
         pin = subprocess.run(['sh', str(helper), '--preferences'], env={**env, 'PF_BRANCHES_PIPELINE': '42'},
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(pin, 'Package: packetfence*\nPin: release a=bookworm-gitlab\nPin-Priority: 900\n')
+        pin = subprocess.run(['sh', str(helper), '--preferences'],
+                             env={**env, 'PF_BRANCHES_PIPELINE': '42', 'DEBIAN_CODENAME': 'trixie'},
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(pin, 'Package: packetfence*\nPin: release a=trixie-gitlab\nPin-Priority: 900\n')
         self.assertEqual(subprocess.run(['sh', str(helper), '--preferences'], env=env, capture_output=True,
                                         text=True, check=True).stdout, '')
         for path in ('ci/cd-iso/postinst-debian-installer.sh', 'ci/dvd-usb-iso/postinst-offline.sh',
                      'ci/dvd-usb-iso/create-local-repo.sh', 'ci/zen/packer/provisioners/playbooks/install_pf.yml'):
             self.assertIn('/etc/apt/preferences.d/packetfence.pref', (ROOT/path).read_text(), path)
-        self.assertIn('Pin: release a=bookworm-gitlab', (ROOT/'ci/zen/packer/provisioners/playbooks/install_pf.yml').read_text())
+        self.assertIn('Pin: release a={{ ansible_facts.distribution_release }}-gitlab',
+                      (ROOT/'ci/zen/packer/provisioners/playbooks/install_pf.yml').read_text())
 
     def test_github_dependency_packages_go_to_the_package_origin(self):
         # packetfence-perl and perl-client: no rsync to web.inverse.ca any more, and no secret on a command line.
