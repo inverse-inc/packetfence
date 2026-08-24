@@ -10,7 +10,7 @@
     - name: Prefer the feature branch's packetfence packages
       ansible.builtin.copy:
         dest: /etc/apt/preferences.d/packetfence.pref
-        content: "Package: packetfence*\nPin: release a=bookworm-gitlab\nPin-Priority: 900\n"
+        content: "Package: packetfence*\nPin: release a={{ ansible_facts.distribution_release }}-gitlab\nPin-Priority: 900\n"
         mode: '0644'
       when: pf_branches_pipeline | default('') | length > 0
 
