@@ -2,11 +2,16 @@ package captiveportal::PacketFence::DynamicRouting::Module::RootSSO;
 
 =head1 NAME
 
-DynamicRouting::RootModule
+DynamicRouting::Module::RootSSO
 
 =head1 DESCRIPTION
 
-Root module for Dynamic Routing
+Root module used to authenticate a user for another application (the admin
+interface). Once the chained modules complete, the resulting node info is stored
+under a random token and the browser is redirected to the callback URL with it.
+
+A subclass (see SelfRegSSO) can override where the tokens are stored (cache), the
+configuration section, the callbacks that are accepted and who gets a token.
 
 =cut
 
@@ -33,7 +38,48 @@ use Bytes::Random::Secure;
 use Sys::Hostname ();
 use URI;
 
+=head2 cache
+
+The cache namespace the tokens are stored in, the one read by the application they are for
+
+=cut
+
 sub cache { return pf::CHI->new(namespace => 'portaladmin'); }
+
+=head2 sso_config_section
+
+The pf.conf section with the SSO settings of this root module
+
+=cut
+
+sub sso_config_section { return 'admin_login' }
+
+=head2 sso_name
+
+The name of this SSO in the logs
+
+=cut
+
+sub sso_name { return 'admin SSO' }
+
+=head2 sso_target
+
+What the callback URL has to be, in the logs
+
+=cut
+
+sub sso_target { return 'admin' }
+
+=head2 is_valid_callback_path
+
+Whether the token can be sent to this URI, regardless of its host: an admin URL
+
+=cut
+
+sub is_valid_callback_path {
+    my ($self, $uri) = @_;
+    return ($uri->path // '') =~ m{^/admin(?:/|$)} ? $TRUE : $FALSE;
+}
 
 has '+parent' => (required => 0);
 
@@ -87,7 +133,7 @@ sub release {
     # Start over on the next SSO so the user is authenticated (and the rules evaluated) again
     $self->app->reset_session();
     unless (defined($callback)) {
-        get_logger->error("Admin SSO completed without a valid callback, not sending the token");
+        get_logger->error("SSO completed without a valid callback, not sending the token");
         return $self->redirect_root();
     }
     return $self->app->redirect($callback."?token=".$self->{root_session_token});
@@ -103,11 +149,11 @@ sub execute_child {
     my ($self) = @_;
     my $callback = $self->app->request->param('callback');
     if ($callback) {
-        if (is_valid_callback($callback)) {
+        if ($self->is_valid_callback($callback)) {
             $self->app->session->{callback} = $callback;
         }
         else {
-            get_logger->warn("Ignoring admin SSO callback '$callback': it isn't an HTTPS admin URL of this server. Add its host to admin_login.sso_allowed_callback_hosts if needed.");
+            get_logger->warn("Ignoring " . $self->sso_name . " callback '$callback': it isn't an HTTPS " . $self->sso_target . " URL of this server. Add its host to " . $self->sso_config_section . ".sso_allowed_callback_hosts if needed.");
         }
     }
 
@@ -116,16 +162,18 @@ sub execute_child {
 
 =head2 allowed_callback_hosts
 
-The hosts the admin SSO token can be sent to: the addresses of this server
+The hosts the SSO token can be sent to: the addresses of this server
 (those of pf::config::util::portal_hosts: the fqdn and the IPs, VIPs and IPv6
 addresses of the management and internal interfaces, with those of the cluster
 members), the management
 IPv6 address, the host names, the cluster VIP and members names, the SSO base
-URL host and admin_login.sso_allowed_callback_hosts
+URL host and sso_allowed_callback_hosts (of the configuration section of this module)
 
 =cut
 
 sub allowed_callback_hosts {
+    my ($self) = @_;
+    my $section = $Config{$self->sso_config_section} // {};
     my @hosts = (pf::config::util::portal_hosts(), $fqdn, $Config{general}{hostname}, Sys::Hostname::hostname());
     if ($management_network) {
         push @hosts, $management_network->tag('ipv6_address');
@@ -134,51 +182,63 @@ sub allowed_callback_hosts {
         push @hosts, pf::cluster::management_cluster_ip();
         push @hosts, map { ($_->{host}, $_->{management_ip}) } pf::cluster::config_enabled_servers();
     }
-    if (my $sso_base_url = $Config{admin_login}{sso_base_url}) {
+    if (my $sso_base_url = $section->{sso_base_url}) {
         my $uri = eval { URI->new($sso_base_url) };
         push @hosts, $uri->host if $uri && $uri->can('host');
     }
-    push @hosts, split(/\s*,\s*/, $Config{admin_login}{sso_allowed_callback_hosts} // '');
+    push @hosts, split(/\s*,\s*/, $section->{sso_allowed_callback_hosts} // '');
     return map { lc($_) } grep { defined($_) && $_ ne '' } @hosts;
 }
 
 =head2 is_valid_callback
 
-Whether the callback is an HTTPS admin URL of this server, the token is only sent there
+Whether the callback is an HTTPS URL of this server for this SSO, the token is only sent there
 
 =cut
 
 sub is_valid_callback {
-    my ($callback) = @_;
+    my ($self, $callback) = @_;
     my $uri = eval { URI->new($callback) };
-    # The admin interface is only served over HTTPS
+    # The token is never sent in clear
     return $FALSE unless $uri && $uri->scheme && $uri->scheme eq 'https';
     return $FALSE if defined($uri->userinfo);
-    return $FALSE unless ($uri->path // '') =~ m{^/admin(?:/|$)};
+    return $FALSE unless $self->is_valid_callback_path($uri);
     my $host = lc($uri->host // '');
     return $FALSE if $host eq '';
-    return (grep { $_ eq $host } allowed_callback_hosts()) ? $TRUE : $FALSE;
+    return (grep { $_ eq $host } $self->allowed_callback_hosts()) ? $TRUE : $FALSE;
 }
 
-=head2 execute_actions
+=head2 can_issue_token
 
-Register the device and apply the new node info
+Whether the authenticated user gets a token: only with an admin access level
 
 =cut
 
-sub execute_actions {
+sub can_issue_token {
     my ($self) = @_;
     my $access_level = $self->new_node_info->{access_level};
     if (!defined($access_level) || $access_level eq '' || $access_level eq 'NONE') {
         get_logger->warn("Admin SSO denied for " . ($self->username // 'unknown user') . ": no administration rule matched");
         return $FALSE;
     }
+    return $TRUE;
+}
+
+=head2 execute_actions
+
+Store the new node info under a random token, for the owner of the callback to fetch
+
+=cut
+
+sub execute_actions {
+    my ($self) = @_;
+    return $FALSE unless $self->can_issue_token;
     my $rand = Bytes::Random::Secure->new(
             Bits        => 64,
             NonBlocking => 1,
         );
     my $token = unpack("H*", $rand->bytes(32));
-    cache->set($token, $self->new_node_info);
+    $self->cache->set($token, $self->new_node_info);
     $self->{root_session_token} = $token;
     return $TRUE;
 }
