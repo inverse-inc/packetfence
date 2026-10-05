@@ -177,7 +177,7 @@ fi
 
 # conf/plugins.d stays root's (the descriptors and UI code of the plugin packages)
 find "$PACKETFENCE/" -path "$PACKETFENCE/conf/plugins.d" -prune -o -path "$PACKETFENCE/logs" -prune -o '(' -type d -or -type f ')' -not -name pfcmd -print0 | xargs -0 -r chown pf:pf
-find "$PACKETFENCE/logs/" -mindepth 1 -print0 | xargs -0 -r chown root:pf
+find "$PACKETFENCE/logs/" -print0 | xargs -0 -r chown root:pf
 chown root:root /usr/local/pf/bin/pfcmd
 chmod ug+s /usr/local/pf/bin/pfcmd
 chown root:root /usr/local/pf/bin/pfcrypt
