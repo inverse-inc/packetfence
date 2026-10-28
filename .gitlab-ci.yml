@@ -921,7 +921,7 @@ build_toolchain_images:
     # Their own sources changed (a merge, for example): the later jobs of this pipeline already use the new tools.
     - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE == "push"'
       changes:
-        - containers/pfbuild-bookworm/**/*
+        - containers/pfbuild-trixie/**/*
         - containers/pfbuild-centos-8/**/*
         - containers/signing-packages/**/*
         - containers/publish-ppa/**/*

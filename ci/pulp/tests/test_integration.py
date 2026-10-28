@@ -1102,7 +1102,7 @@ class ConfigurationTest(unittest.TestCase):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         rules = [r for r in config['build_toolchain_images']['rules'] if 'changes' in r]
         self.assertEqual(len(rules), 1)
-        for source in ('containers/publish-ppa/**/*', 'containers/pfbuild-bookworm/**/*', 'containers/pfbuild-centos-8/**/*',
+        for source in ('containers/publish-ppa/**/*', 'containers/pfbuild-trixie/**/*', 'containers/pfbuild-centos-8/**/*',
                        'containers/signing-packages/**/*', 'ci/scripts/generate-pages.sh'):
             self.assertIn(source, rules[0]['changes'])
         self.assertEqual(rules[0]['variables']['IMAGE_TAG'], 'latest')
