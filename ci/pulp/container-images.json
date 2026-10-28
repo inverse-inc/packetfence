@@ -33,7 +33,6 @@
     "pfconfig",
     "pfconfig-material-builder",
     "pfcron",
-    "pfdebian",
     "pfdebian-trixie",
     "pfdhcp",
     "pfldapexplorer",
