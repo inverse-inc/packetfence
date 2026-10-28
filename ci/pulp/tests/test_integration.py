@@ -312,7 +312,7 @@ class ConfigurationTest(unittest.TestCase):
     def test_service_images_are_promoted_whenever_packages_are_published(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         service = config['.build_img_service_rules']['rules']
-        for name in ('pfdebian', 'pfdebian_related', 'radiusd', 'radiusd_related'):
+        for name in ('pfdebian_trixie', 'pfdebian_related', 'radiusd', 'radiusd_related'):
             self.assertIn({'reference': ['.build_img_service_rules', 'rules']}, config[name]['rules'])
         for rule in service:
             if rule['if'] != '$CI_COMMIT_TAG':  # every branch: devel, maintenance/X.Y, feature branches
@@ -353,9 +353,9 @@ class ConfigurationTest(unittest.TestCase):
         self.assertIn('BUILDER_TAG', passed)
         for script in ('containers/systemd-service', 'addons/dev-helpers/build-local-container.sh'):  # local builds
             self.assertIn('--build-arg=BUILDER_TAG=', (ROOT/script).read_text(), script)
-        # pfdebian takes the dependencies from the package origin, not from the old inverse.ca host.
+        # pfdebian-trixie takes the dependencies from the package origin, not from the old inverse.ca host.
         self.assertIn('PF_PACKAGE_ORIGIN', passed)
-        self.assertNotIn('inverse.ca', (ROOT/'containers/pfdebian/Dockerfile').read_text())
+        self.assertNotIn('inverse.ca', (ROOT/'containers/pfdebian-trixie/Dockerfile').read_text())
         # Installers and shipped scripts read the package origin; nothing updates inverse.ca after this change.
         for pattern in ('ci/*installer*/*', 'ci/cd-iso/*', 'ci/dvd-usb-iso/*', 'addons/full-upgrade/*',
                         'addons/monit/monitoring-scripts/setup.sh'):
@@ -1198,7 +1198,7 @@ class ConfigurationTest(unittest.TestCase):
                 return Response(201)
 
         with tempfile.TemporaryDirectory() as folder:
-            for name in ('api-frontend', 'pfcmd', 'pfdebian', 'radiusd', 'zz-last'):
+            for name in ('api-frontend', 'pfcmd', 'pfdebian-trixie', 'radiusd', 'zz-last'):
                 (Path(folder)/name).mkdir()
                 (Path(folder)/name/'Dockerfile').write_text('FROM x')
             env = {'KNK_REGISTRY_URL': 'ghcr.io/inverse-inc/packetfence', 'KNK_REGISTRY_USER': 'u', 'KNK_REGISTRY_PASSWORD': 'p',

@@ -99,7 +99,7 @@ packages and images alike. To install one by hand: `addons/vagrant/extra_vars_br
 
 ## Container images
 
-On every branch, the service images (`pfdebian`, `radiusd` and their
+On every branch, the service images (`pfdebian-trixie`, `radiusd` and their
 `*_related` matrices) are pushed to GHCR only as `<slug>-p<pipeline>`
 (`ci/lib/common/pipeline-image-tag.sh`). The test VMs pull that tag: provisioning writes
 `/etc/packetfence-ci-image-tag` and `manage-images.sh` retags the images locally with the
