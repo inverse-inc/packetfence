@@ -1030,27 +1030,6 @@ build_artifacts_pkg_debian_trixie:
       when: never
     - !reference [.context_rules, rules]
 
-# Third-party Debian packages (addons/third-party/), on demand only: run this
-# manual job with THIRD_PARTY_PKG=<recipe>. Signing follows automatically;
-# publishing the result to Pulp is not wired up yet.
-# Images use the latest tag: branch pipelines don't always build their own.
-build_third_party_pkg:
-  image: ${PFBUILD_DEB_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
-  stage: build_artifacts
-  needs: []
-  script:
-    - addons/third-party/build.sh "${THIRD_PARTY_PKG:-}"
-  artifacts:
-    expire_in: 1 day
-    paths:
-      - result/*
-  tags:
-    - docker
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - when: manual
-      allow_failure: true
 
 # build_artifacts_material (devel/branches/release; no maintenance)
 build_artifacts_material:
@@ -1132,27 +1111,6 @@ sign_packages:
     - if: '$CI_PIPELINE_SOURCE == "schedule"'
       variables:
         IMAGE_TAG: $CI_COMMIT_REF_SLUG
-
-sign_third_party_pkg:
-  image: ghcr.io/inverse-inc/packetfence/signing-packages:${PFBUILD_DEFAULT_DEV_TAG}
-  stage: sign
-  needs:
-    - job: build_third_party_pkg
-  variables:
-    RESULT_DIR: result
-    SIGN_RPM: "no"
-  script:
-    - ci/lib/sign/sign-packages.sh
-  artifacts:
-    expire_in: 1 day
-    paths:
-      - result/*
-  tags:
-    - docker
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: never
-    - when: on_success
 
 ########################################
 # PUBLISH JOBS
