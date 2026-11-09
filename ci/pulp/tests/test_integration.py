@@ -862,36 +862,14 @@ class ConfigurationTest(unittest.TestCase):
             result = subprocess.run(['bash', '-c', script], cwd=work, env=full, capture_output=True, text=True)
             self.assertEqual((result.returncode, calls.read_text()), (0, 'imported\n'), result.stderr)
 
-    def test_only_a_feature_build_ships_the_packetfence_branches_repository(self):
-        # The Makefile names the pipeline only when CI sets it (feature branches, .context_rules), and the spec
-        # writes [packetfence-branches] only then, pointing at that pipeline's folder (extra_vars_branches.yml).
-        makefile = (ROOT/'Makefile').read_text()
-        self.assertIn('$(if $(PF_BRANCHES_PIPELINE),echo "%pf_branches_pipeline $(PF_BRANCHES_PIPELINE)"', makefile)
-        self.assertNotIn('pf_branches_dir', makefile)
-        spec = (ROOT/'rpm/packetfence-release.spec').read_text()
-        stanza = spec[spec.index('%if 0%{?pf_branches_pipeline:1}'):]
-        stanza = stanza[:stanza.index('%endif')]
-        self.assertIn('[packetfence-branches]', stanza)
-        self.assertIn('/branches/%{pf_minor_release}/%{pf_branches_pipeline}/\\$basearch', stanza)
-        # Served by the package origin CI publishes to (Pulp), not inverse.ca (no branches/X.Y/<pipeline>/ there).
-        self.assertIn('baseurl=%{pf_package_origin}/downloads/PacketFence/RHEL', stanza)
-        self.assertIn('%{!?pf_package_origin:%global pf_package_origin https://packages.packetfence.com}', spec)
-        self.assertIn('$(if $(PF_PACKAGE_ORIGIN),echo "%pf_package_origin $(PF_PACKAGE_ORIGIN)"', makefile)
-        self.assertEqual(spec.count('[packetfence-branches]'), 1)
-        # Every repository of packetfence-release on the origin CI publishes to, none on inverse.ca.
-        self.assertEqual(spec.count('baseurl=%{pf_package_origin}/downloads/PacketFence/RHEL'), 3)
-        self.assertNotIn('inverse.ca/downloads', spec)
+    def test_only_a_feature_build_names_its_pipeline(self):
+        # CI names the pipeline only for feature branches (.context_rules): the installers and test VMs then add
+        # that pipeline's branches/X.Y/<pipeline>/ folder (deployed-repo.sh, extra_vars_branches.yml).
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         branches = [r for r in config['.context_rules']['rules'] if r.get('variables', {}).get('CONTEXT') == 'branches']
         self.assertEqual([r['variables']['PF_BRANCHES_PIPELINE'] for r in branches], ['$CI_PIPELINE_ID'])
         self.assertFalse([r for r in config['.context_rules']['rules']
                           if r.get('variables', {}).get('CONTEXT') != 'branches' and 'PF_BRANCHES_PIPELINE' in r.get('variables', {})])
-        if shutil.which('make'):
-            for pipeline, wanted in (('42', '%pf_branches_pipeline 42'), ('', None)):
-                dry = subprocess.run(['make', '-s', '-n', '-C', str(ROOT), 'rpm/.rpmmacros'] +
-                                     ([f'PF_BRANCHES_PIPELINE={pipeline}'] if pipeline else []), capture_output=True, text=True)
-                lines = [l for l in dry.stdout.splitlines() if 'pf_branches' in l]
-                self.assertEqual([wanted in l for l in lines] if wanted else lines, [True] if wanted else [])
 
     def test_zen_is_built_from_the_deployed_repository(self):
         # Zen installs what users install: debian/X.Y, or a feature branch's deployed branches/X.Y/<pipeline>/.
