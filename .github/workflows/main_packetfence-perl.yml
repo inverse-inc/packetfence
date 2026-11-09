@@ -67,9 +67,9 @@ jobs:
               - '.github/workflows/reusable_sign_packages.yml'
               - '.github/workflows/reusable_upload_packages.yml'
               # containers/packetfence-perl/** rather than per-distro entries:
-              # the dirs are debian13/ rhel8/, and the old
-              # 'debian/**' entry matched none of them, so Dockerfile-only
-              # changes never triggered this pipeline.
+              # the dir is debian13/, and the old 'debian/**' entry never
+              # matched it, so Dockerfile-only changes never triggered this
+              # pipeline.
               - 'containers/packetfence-perl/**'
       - run:  | 
           echo ${{ steps.filters.outputs.src }}
