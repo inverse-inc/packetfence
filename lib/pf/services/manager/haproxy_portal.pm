@@ -24,7 +24,6 @@ use pf::cluster;
 use pf::web::client_ip;
 use pf::config qw(
     %Config
-    $OS
     @listen_ints
     @dhcplistener_ints
     $management_network
