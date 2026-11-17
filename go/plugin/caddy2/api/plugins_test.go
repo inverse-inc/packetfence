@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -195,7 +197,12 @@ func TestPluginProxyLookup(t *testing.T) {
 }
 
 func TestSQLDBAccess(t *testing.T) {
-	database := locationlogHandler(t, &locationlogDriver{switchIPs: map[string]string{"00:11:22:33:44:55": "10.1.2.3"}}).sqlDB()
+	saved := sqlDBFromConfig
+	defer func() { sqlDBFromConfig = saved }()
+	sqlDBFromConfig = func(ctx context.Context, _ ...string) (*sql.DB, error) {
+		return nil, errors.New("no database in this test")
+	}
+	database := locationlogHandler(t, &locationlogDriver{switchIPs: map[string]string{"00:11:22:33:44:55": "10.1.2.3"}}).db
 	h := &APIHandler{}
 	var wg sync.WaitGroup
 	for i := 0; i < 20; i++ {
@@ -209,7 +216,7 @@ func TestSQLDBAccess(t *testing.T) {
 			// no MAC: reads the handle, no query (the test driver is not
 			// safe for concurrent queries)
 			h.switchIPsForMacs(context.Background(), nil)
-			h.sqlDB()
+			h.sqlDB(context.Background())
 		}()
 	}
 	wg.Wait()
