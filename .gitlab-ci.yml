@@ -683,7 +683,6 @@ variables:
   - pfsetacls
   - pfsso
   - pfperl-api
-  - pfconnector
   - pfpki
   - pfcron
   - haproxy-portal
@@ -885,7 +884,6 @@ radiusd_related:
           - "radiusd-cli"
           - "radiusd-load-balancer"
           - "radiusd-eduroam"
-          - "pfconnector-remote"
   rules:
     - !reference [.gated_by_build_img_container_unless_tested, rules]
     - !reference [.build_img_service_rules, rules]

@@ -102,7 +102,6 @@ configure_and_check() {
     DOCKERFILE_DIRS=$(find ${SCRIPT_DIR} -type f -name "Dockerfile" \
                            -not -path "*/pfdebian/*" \
                            -not -path "*/radiusd/*" \
-                           -not -path "*/pfconnector-*/*" \
                            -not -path "*/kaniko-build/*" \
                            -not -path "*/packetfence-perl/*" \
                            -not -path "*/git-sync/*" \
@@ -183,7 +182,6 @@ tag_images() {
 #	docker tag ${KNK_REGISTRY_URL}/${img}:${TAG_OR_BRANCH_NAME} ${img}:latest
 # 	docker tag ${KNK_REGISTRY_URL}/${img}:${TAG_OR_BRANCH_NAME} ${LOCAL_REGISTRY}/${img}:latest
     done
-
 
     echo "$(date) - Tag of images finished"
 }
