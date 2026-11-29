@@ -108,12 +108,10 @@ var NamespaceDefinitions = []NamespaceInfos{
 		Path:  new("cloud.conf"),
 		Build: DefaultBuildFromConf,
 	},
-	{
-		Name:         "config::Ssl",
-		Path:         new("ssl.conf"),
-		DepResources: []string{"config::Cloud"}, // TODO: for testing
-		Build:        DefaultBuildFromConf,
-	},
+	/* conf to do (alone, no deps, deps of no one, no external lib or perl code)
+	* Cron, FingerbankDoc, FingerbankSettings, Kafka, Mfa,
+	* PKI_provider, Report, Survey, Syslog
+	 */
 	{
 		Name:         "resource::Test", // TODO: for testing
 		Build:        BuildTest,
