@@ -105,35 +105,42 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 	return m.reloadConfs(ctx, m.nsGraph.GetNodesKeys())
 }
 
-func (m *Manager) reloadConfs(ctx context.Context, namespaces []string) error {
-	for _, key := range namespaces {
-		tmp, _ := m.namespaces[key] // key exists at this point
-		conf, err := loadBaseConf(tmp)
+func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
+	tmp, _ := m.namespaces[namespace] // key exists at this point
+	conf, err := loadBaseConf(tmp)
+	if err != nil {
+		return err
+	}
+	var data any
+	if tmp.Build != nil {
+		bd := ns.BuildData{
+			Data: conf,
+		}
+		if len(tmp.DepResources) > 0 {
+			bd.Deps = make(map[string]any, len(tmp.DepResources))
+			for _, dep := range tmp.DepResources {
+				c, ok := m.cache.Get(dep)
+				if !ok { // topological order ensure we have the dependencies
+					// error here means bad namespace definition or cyclic dep, already check before
+					return fmt.Errorf("no dependency %s in cache", dep)
+				}
+				bd.Deps[dep] = c
+			}
+		}
+		data, err = tmp.Build(&bd)
 		if err != nil {
 			return err
 		}
-		var data any
-		if tmp.Build != nil {
-			bd := ns.BuildData{
-				Data: conf,
-			}
-			if len(tmp.DepResources) > 0 {
-				bd.Deps = make(map[string]any, len(tmp.DepResources))
-				for _, dep := range tmp.DepResources {
-					c, ok := m.cache.Get(dep)
-					if !ok { // topological order ensure we have the dependencies
-						// error here means bad namespace definition or cyclic dep, already check before
-						return fmt.Errorf("no dependency %s in cache", dep)
-					}
-					bd.Deps[dep] = c
-				}
-			}
-			data, err = tmp.Build(&bd)
-			if err != nil {
-				return err
-			}
-		}
-		if err := m.cache.Set(ctx, key, data); err != nil {
+	}
+	if err := m.cache.Set(ctx, namespace, data); err != nil {
+		return err
+	}
+	return nil
+}
+
+func (m *Manager) reloadConfs(ctx context.Context, namespaces []string) error {
+	for _, key := range namespaces {
+		if err := m.loadNamespace(ctx, key); err != nil {
 			return err
 		}
 	}
@@ -173,10 +180,11 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 		}
 		namespace, ok := m.getCache(query.CacheKey)
 		if !ok {
-			// new overlay
+			// new overlay, build it
 			return nil, fmt.Errorf("no %s in cache", query.CacheKey)
 		}
 		// check for validity
+		// conf file or filecontrol
 		data, err = m.dispatchMethod(request, namespace)
 		if err != nil {
 			return nil, err
