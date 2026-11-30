@@ -16,6 +16,7 @@ use pfconfig::cached_scalar;
 use pfconfig::cached_array;
 
 tie our %config, 'pfconfig::cached_hash', "config::FloatingDevices";
+tie our %report, 'pfconfig::cached_hash', "config::Report";
 tie our $test, 'pfconfig::cached_scalar', "resource::Test";
 tie our $fqdn, 'pfconfig::cached_scalar', "resource::fqdn";
 #tie our %profile_filters, 'pfconfig::cached_hash', "resource::aaa";
@@ -26,6 +27,7 @@ tie our $fqdn, 'pfconfig::cached_scalar', "resource::fqdn";
 use Data::Dumper;
 
 #print Dumper(%profile_filters), "\n";
+#print Dumper(%report), "\n";
 #print $test, "\n";
 #print $fqdn, "\n";
 #print tied(%config)->keys, "\n";

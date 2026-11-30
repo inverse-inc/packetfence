@@ -27,6 +27,7 @@ var trueFalseValues = map[string]bool{
 	"":         false,
 }
 
+// IsEnabled retur true if [s] is an "enabled/true" value in PF
 func IsEnabled(s string) bool {
 	if v, ok := trueFalseValues[s]; ok {
 		return v
@@ -34,6 +35,7 @@ func IsEnabled(s string) bool {
 	return false
 }
 
+// StringToBytes is an efficient string to []byte conversion using unsafe underlying pointer
 func StringToBytes(s string) []byte {
 	return unsafe.Slice(unsafe.StringData(s), len(s))
 }
@@ -60,6 +62,7 @@ func LastFileUpdate(path string) (time.Time, error) {
 	return fileInfo.ModTime().UTC(), nil
 }
 
+// RemoveIfExists remove an element of a slice if it exists
 func RemoveIfExists[S ~[]E, E comparable](s S, v E) S {
 	if i := slices.Index(s, v); i != -1 {
 		s = append(s[:i], s[i+1:]...)

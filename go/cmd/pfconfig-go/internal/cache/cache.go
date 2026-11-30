@@ -17,9 +17,9 @@ const (
 	opDelete
 )
 
-type cacheItem[V any] struct {
-	value      V
-	insertedAt int64
+type CacheItem[V any] struct {
+	Value      V
+	InsertedAt int64
 }
 
 type writeRequest[K comparable, V any] struct {
@@ -29,7 +29,7 @@ type writeRequest[K comparable, V any] struct {
 }
 
 type shard[K comparable, V any] struct {
-	items   map[K]cacheItem[V]
+	items   map[K]CacheItem[V]
 	writeCh chan writeRequest[K, V]
 	sync.RWMutex
 }
@@ -87,7 +87,7 @@ func NewShardedCache[K comparable, V any](numShards, bufferSize int, hashFunc Ha
 	cache.wg.Add(numShards)
 	for i := 0; i < numShards; i++ {
 		s := &shard[K, V]{
-			items:   make(map[K]cacheItem[V], 32),
+			items:   make(map[K]CacheItem[V], 32),
 			writeCh: make(chan writeRequest[K, V], bufferSize),
 		}
 		cache.shards[i] = s
@@ -115,7 +115,7 @@ func (c *ShardedCache[K, V]) Set(ctx context.Context, key K, value V) error {
 	s := c.shards[c.getShardIndex(key)]
 	s.Lock()
 	defer s.Unlock()
-	s.items[key] = cacheItem[V]{value: value, insertedAt: time.Now().Unix()}
+	s.items[key] = CacheItem[V]{Value: value, InsertedAt: time.Now().Unix()}
 	return nil
 }
 
@@ -137,18 +137,18 @@ func (c *ShardedCache[K, V]) Delete(ctx context.Context, key K) error {
 	return nil
 }
 
-func (c *ShardedCache[K, V]) Get(key K) (V, bool) {
+func (c *ShardedCache[K, V]) Get(key K) (CacheItem[V], bool) {
 	s := c.shards[c.getShardIndex(key)]
 	s.RLock()
 	defer s.RUnlock()
-	var zero V
+	var zero CacheItem[V]
 	item, exists := s.items[key]
 	if !exists {
 		atomic.AddUint64(&c.Misses, 1)
 		return zero, false
 	}
 	atomic.AddUint64(&c.Hits, 1)
-	return item.value, true
+	return item, true
 }
 
 func (c *ShardedCache[K, V]) worker(s *shard[K, V]) {
@@ -157,7 +157,7 @@ func (c *ShardedCache[K, V]) worker(s *shard[K, V]) {
 		s.Lock()
 		switch req.op {
 		case opSet:
-			s.items[req.key] = cacheItem[V]{value: req.value, insertedAt: time.Now().Unix()}
+			s.items[req.key] = CacheItem[V]{Value: req.value, InsertedAt: time.Now().Unix()}
 		case opDelete:
 			delete(s.items, req.key)
 		}

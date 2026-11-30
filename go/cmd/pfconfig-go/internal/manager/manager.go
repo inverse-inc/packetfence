@@ -10,10 +10,12 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/utils"
 )
 
 type Request struct {
@@ -33,7 +35,7 @@ type Manager struct {
 	namespaces map[string]*ns.NamespaceInfos // read only, done at startup
 	cache      *cache.ShardedCache[string, any]
 	nsGraph    *Graph
-	confFolder string // folder path of pf conf files (usually /usr/local/pf/conf)
+	pfFolder   string // folder path of pf (usually /usr/local/pf/)
 }
 
 type Query struct {
@@ -62,24 +64,53 @@ func ExtractQuery(s string) (Query, error) {
 	}, nil
 }
 
-func NewManager(logger *slog.Logger, confFolder string, cache *cache.ShardedCache[string, any]) *Manager {
+func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[string, any]) *Manager {
 	m := Manager{
-		confFolder: confFolder,
+		pfFolder:   pfFolder,
 		namespaces: make(map[string]*ns.NamespaceInfos, len(ns.NamespaceDefinitions)),
 		cache:      cache,
 		logger:     logger,
 	}
 	for _, ns := range ns.NamespaceDefinitions {
+		// no overlay at this point
 		if ns.Path != nil { // a conf file
-			ns.Path = new(filepath.Clean(filepath.Join(confFolder, *ns.Path)))
+			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, "conf", *ns.Path)))
+		} else { // control file
+			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, "var", "control", ns.Name+"()-control")))
 		}
 		m.namespaces[ns.Name] = &ns
 	}
 	return &m
 }
 
-func (m *Manager) getCache(s string) (any, bool) {
-	return m.cache.Get(s)
+func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
+	nsCache, ok := m.cache.Get(query.CacheKey)
+	if !ok {
+		// new overlay or namespace not yet built
+		return nil, fmt.Errorf("no %s in cache", query.CacheKey)
+	}
+	nsInfos, ok := m.namespaces[query.Namespace]
+	if !ok {
+		return nil, errors.ErrUnsupported
+	}
+	if nsInfos.Path == nil {
+		// it should not happens
+		return nsCache.Value, fmt.Errorf("no file for namespace %s", nsInfos.Name)
+	}
+	lastConfigUpdate, err := utils.LastFileUpdate(*nsInfos.Path)
+	if err != nil {
+		m.logger.ErrorContext(ctx, "cannot get modified time", "file", *nsInfos.Path, "err", err.Error())
+		// treat it as expired
+	}
+	if err != nil || lastConfigUpdate.After(time.Unix(nsCache.InsertedAt, 0)) {
+		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace)
+		nodes := m.nsGraph.GetNodesFrom(query.Namespace)
+		if err = m.reloadConfs(ctx, nodes); err != nil {
+			return nil, err
+		}
+		nsCache, _ = m.cache.Get(query.CacheKey)
+	}
+	return nsCache.Value, nil
 }
 
 func loadBaseConf(nsInfos *ns.NamespaceInfos) (any, error) {
@@ -97,8 +128,7 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	err = graph.TopologicalOrder()
-	if err != nil {
+	if err = graph.TopologicalOrder(); err != nil {
 		return err
 	}
 	m.nsGraph = graph
@@ -106,7 +136,7 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 }
 
 func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
-	tmp, _ := m.namespaces[namespace] // key exists at this point
+	tmp := m.namespaces[namespace] // key exists at this point
 	conf, err := loadBaseConf(tmp)
 	if err != nil {
 		return err
@@ -124,7 +154,7 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 					// error here means bad namespace definition or cyclic dep, already check before
 					return fmt.Errorf("no dependency %s in cache", dep)
 				}
-				bd.Deps[dep] = c
+				bd.Deps[dep] = c.Value
 			}
 		}
 		data, err = tmp.Build(&bd)
@@ -161,34 +191,28 @@ func (m *Manager) expire(ctx context.Context, request Request) (any, error) {
 }
 
 func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
-	var err error
-	var data any
 	// special treatment for expire and pull_expire
-	if request.Method == "expire" {
-		data, err = m.expire(ctx, request)
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		query, err := ExtractQuery(request.Key)
-		if err != nil {
-			return nil, err
-		}
-		if _, supported := m.namespaces[query.Namespace]; !supported {
-			// if namespace not supported, proxy to Perl pfconfig
-			return nil, errors.ErrUnsupported
-		}
-		namespace, ok := m.getCache(query.CacheKey)
-		if !ok {
-			// new overlay, build it
-			return nil, fmt.Errorf("no %s in cache", query.CacheKey)
-		}
-		// check for validity
-		// conf file or filecontrol
-		data, err = m.dispatchMethod(request, namespace)
-		if err != nil {
-			return nil, err
-		}
+	switch request.Method {
+	case "expire":
+		return m.expire(ctx, request)
+	case "pull_expire":
+		return nil, errors.ErrUnsupported
+	}
+	query, err := ExtractQuery(request.Key)
+	if err != nil {
+		return nil, err
+	}
+	if _, supported := m.namespaces[query.Namespace]; !supported {
+		// if namespace not supported, proxy to Perl pfconfig
+		return nil, errors.ErrUnsupported
+	}
+	nsCache, err := m.getCache(ctx, query)
+	if err != nil {
+		return nil, err
+	}
+	data, err := m.dispatchMethod(request, nsCache)
+	if err != nil {
+		return nil, err
 	}
 	return data, nil
 }
