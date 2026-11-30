@@ -22,7 +22,9 @@ BEGIN {
 
 use pf::ConfigStore::Firewall_SSO;
 use pf::ConfigStore::Source;
-use Test::More tests => 7;
+use pf::ConfigStore::Switch;
+use pf::ConfigStore::SwitchGroup;
+use Test::More tests => 93;
 use Test::Mojo;
 use JSON::MaybeXS;
 use Utils;
@@ -30,6 +32,8 @@ use pf::dal::admin_api_audit_log;
 
 my ($fh, $filename) = Utils::tempfileForConfigStore("pf::ConfigStore::Firewall_SSO");
 my ($fh1, $filename1) = Utils::tempfileForConfigStore("pf::ConfigStore::Source");
+my ($fh2, $filename2) = Utils::tempfileForConfigStore("pf::ConfigStore::Switch");
+my ($fh3, $filename3) = Utils::tempfileForConfigStore("pf::ConfigStore::SwitchGroup");
 
 #This test will running last
 use Test::NoWarnings;
@@ -72,17 +76,64 @@ test_password_masked_on_create(
     $password
 );
 
+my @switch_masked_fields = qw(
+    radiusSecret cliPwd cliEnablePwd wsPwd
+    SNMPCommunityRead SNMPCommunityWrite SNMPCommunityTrap
+    SNMPAuthPasswordRead SNMPPrivPasswordRead
+    SNMPAuthPasswordWrite SNMPPrivPasswordWrite
+    SNMPAuthPasswordTrap SNMPPrivPasswordTrap
+);
+
+sub switch_payload {
+    my ($tag) = @_;
+    return { map { $_ => "${_}_${tag}_$$" } @switch_masked_fields };
+}
+
+{
+    my $switch_id = "172.16." . ($$ % 250) . ".1";
+    my $payload = switch_payload('create');
+    test_fields_masked(
+        post_ok => '/api/v1/config/switches',
+        { %$payload, id => $switch_id, type => 'Cisco::Cisco_IOS_15_5', description => 'audit' },
+        "switch_create_$$",
+        $payload,
+    );
+
+    $payload = switch_payload('update');
+    test_fields_masked(
+        patch_ok => "/api/v1/config/switch/$switch_id",
+        $payload,
+        "switch_update_$$",
+        $payload,
+    );
+}
+
+{
+    my $payload = switch_payload('group');
+    test_fields_masked(
+        post_ok => '/api/v1/config/switch_groups',
+        { %$payload, id => "group_$$", type => 'Hostapd_template', description => 'audit' },
+        "switch_group_create_$$",
+        $payload,
+    );
+}
+
 sub test_password_masked_on_create {
     my ($path, $payload, $user, $pass_field, $password) = @_;
-    $t->post_ok(
+    test_fields_masked(post_ok => $path, $payload, $user, { $pass_field => $password });
+}
+
+sub test_fields_masked {
+    my ($method, $path, $payload, $user, $fields) = @_;
+    $t->$method(
         $path => { 'X-PacketFence-Username' => $user } =>
           json =>  $payload
-    )->status_is(201);
+    )->status_is($method eq 'post_ok' ? 201 : 200)->or(sub { diag($t->tx->res->body) });
 
     my ($status, $iter) = pf::dal::admin_api_audit_log->search(
         -where => {
             user_name => $user,
-        }, 
+        },
         -limit => 1,
         order_by => '-created_at',
     );
@@ -93,7 +144,10 @@ sub test_password_masked_on_create {
     }
 
     my $request = decode_json($log->{request});
-    isnt($request->{$pass_field}, $password, "Password not saved");
+    for my $f (sort keys %$fields) {
+        ok(exists $request->{$f}, "$path: $f is in the audit log request");
+        isnt($request->{$f}, $fields->{$f}, "$path: $f is masked");
+    }
 }
 
 
