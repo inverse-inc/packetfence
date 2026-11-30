@@ -121,7 +121,13 @@ fields_to_mask
 
 =cut
 
-sub fields_to_mask { qw(radiusSecret cliPwd wsPwd) }
+sub fields_to_mask { qw(
+    radiusSecret cliPwd cliEnablePwd wsPwd
+    SNMPCommunityRead SNMPCommunityWrite SNMPCommunityTrap
+    SNMPAuthPasswordRead SNMPPrivPasswordRead
+    SNMPAuthPasswordWrite SNMPPrivPasswordWrite
+    SNMPAuthPasswordTrap SNMPPrivPasswordTrap
+) }
 
 =head1 AUTHOR
 
