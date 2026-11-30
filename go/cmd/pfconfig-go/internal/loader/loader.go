@@ -5,7 +5,7 @@ import (
 	"os"
 	"time"
 
-	"gopkg.in/ini.v1"
+	ini "unknwon.dev/ini/v2"
 )
 
 const RootConfDir = "/usr/local/pf/conf"
@@ -23,9 +23,9 @@ func LoadConf(path string) (*Conf, error) {
 	var err error
 	var confFile *ini.File
 	defaultsFilePath := path + ".defaults"
-	ini.DefaultSection = "__DEFAULT__" // some conf have [DEFAULT] sections, so use an other one
+	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
 	if _, err = os.Stat(defaultsFilePath); err == nil {
-		confFile, err = ini.Load(defaultsFilePath, path)
+		confFile, err = ini.LoadSources([]any{defaultsFilePath, path})
 	} else {
 		confFile, err = ini.Load(path)
 	}
@@ -41,7 +41,7 @@ func LoadConf(path string) (*Conf, error) {
 			// TODO: log if default not empty
 			continue // ignore default, should be empty
 		}
-		sections[sectionName] = section.KeysHash()
+		sections[sectionName] = section.KeyValues()
 		sectionsOrdered = append(sectionsOrdered, sectionName)
 	}
 	return &Conf{LastRead: time.Now().UTC(), Sections: sections, SectionsOrdered: sectionsOrdered}, nil
