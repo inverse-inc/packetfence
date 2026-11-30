@@ -19,22 +19,24 @@ use lib qw(/usr/local/pf/lib /usr/local/pf/lib_perl/lib/perl5 /usr/local/pf/html
 use pf::util;
 use pf::error qw(is_error);
 use pf::dal::admin_api_audit_log;
-use pf::UnifiedApi::Controller::Config::Bases;
-use pf::UnifiedApi::Controller::Config::Clouds;
-use pf::UnifiedApi::Controller::Config::ConnectionProfiles;
-use pf::UnifiedApi::Controller::Config::Connectors;
-use pf::UnifiedApi::Controller::Config::Domains;
-use pf::UnifiedApi::Controller::Config::MaintenanceTasks;
-use pf::UnifiedApi::Controller::Config::Mfas;
-use pf::UnifiedApi::Controller::Config::PkiProviders;
-use pf::UnifiedApi::Controller::Config::Provisionings;
-use pf::UnifiedApi::Controller::Config::Radiusd::FastProfiles;
-use pf::UnifiedApi::Controller::Config::SSLCertificates;
-use pf::UnifiedApi::Controller::Config::Sources;
-use pf::UnifiedApi::Controller::Config::Switches;
-use pf::UnifiedApi::Controller::Users;
-use pf::UnifiedApi::Controller::WrixLocations;
 use Mojo::JSON qw(encode_json decode_json);
+
+# Controllers that could not be loaded
+our %LOAD_ERRORS;
+
+# Load the controllers before run_as_pf, without stopping the upgrade if one fails
+BEGIN {
+    for my $name (qw(
+        Config::Bases Config::Clouds Config::ConnectionProfiles Config::Connectors
+        Config::Domains Config::MaintenanceTasks Config::Mfas Config::PkiProviders
+        Config::Provisionings Config::Radiusd::FastProfiles Config::SSLCertificates
+        Config::Sources Config::Switches Users WrixLocations
+    )) {
+        my $controller = "pf::UnifiedApi::Controller::$name";
+        eval "require $controller; 1" or $LOAD_ERRORS{$controller} = $@;
+    }
+}
+
 run_as_pf();
 
 # URL LIKE pattern => controller with the fields_to_mask list for these URLs
@@ -62,6 +64,12 @@ my $updated = 0;
 my $errors = 0;
 while (my ($pattern, $name) = splice(@CONTROLLERS, 0, 2)) {
     my $controller = "pf::UnifiedApi::Controller::$name";
+    if (exists $LOAD_ERRORS{$controller}) {
+        print("Error loading $controller: $LOAD_ERRORS{$controller}\n");
+        $errors++;
+        next;
+    }
+
     my ($status, $iter) = eval {
         pf::dal::admin_api_audit_log->search(
             -columns => [qw(id request)],
@@ -73,7 +81,7 @@ while (my ($pattern, $name) = splice(@CONTROLLERS, 0, 2)) {
     };
 
     if (!defined $status || is_error($status)) {
-        print("Error searching admin_api_audit_log for $pattern\n");
+        print("Error searching admin_api_audit_log for $pattern: " . ($@ || "status $status") . "\n");
         $errors++;
         next;
     }
