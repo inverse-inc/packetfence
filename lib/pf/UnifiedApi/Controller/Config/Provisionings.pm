@@ -68,7 +68,7 @@ fields_to_mask
 
 =cut
 
-sub fields_to_mask { qw(access_token refresh_token password passcode private_key applicationSecret access_token) }
+sub fields_to_mask { qw(access_token refresh_token password passcode private_key applicationSecret api_password api_token tenant_code service_account) }
 
 =head1 AUTHOR
 

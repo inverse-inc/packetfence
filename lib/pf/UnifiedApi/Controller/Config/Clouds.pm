@@ -35,6 +35,14 @@ sub type_lookup {
     return \%TYPES_TO_FORMS;
 }
  
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password client_secret) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>
