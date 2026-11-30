@@ -37,65 +37,93 @@ use pf::UnifiedApi::Controller::WrixLocations;
 use Mojo::JSON qw(encode_json decode_json);
 run_as_pf();
 
-# URL prefix => controller with the fields_to_mask list for these URLs
+# URL LIKE pattern => controller with the fields_to_mask list for these URLs
 my @CONTROLLERS = (
-    '/api/v1/config/base'                 => 'Config::Bases',
-    '/api/v1/config/cloud'                => 'Config::Clouds',
-    '/api/v1/config/connection_profile'   => 'Config::ConnectionProfiles',
-    '/api/v1/config/connector'            => 'Config::Connectors',
-    '/api/v1/config/domain'               => 'Config::Domains',
-    '/api/v1/config/radiusd/fast_profile' => 'Config::Radiusd::FastProfiles',
-    '/api/v1/config/maintenance_task'     => 'Config::MaintenanceTasks',
-    '/api/v1/config/mfa'                  => 'Config::Mfas',
-    '/api/v1/config/pki_provider'         => 'Config::PkiProviders',
-    '/api/v1/config/provisioning'         => 'Config::Provisionings',
-    '/api/v1/config/source'               => 'Config::Sources',
-    '/api/v1/config/ssl_certificate'      => 'Config::SSLCertificates',
-    '/api/v1/config/switch'               => 'Config::Switches',
-    '/api/v1/user'                        => 'Users',
-    '/api/v1/wrix_location'               => 'WrixLocations',
+    '/api/v1/config/base%'                  => 'Config::Bases',
+    '/api/v1/config/cloud%'                 => 'Config::Clouds',
+    '/api/v1/config/connection_profile%'    => 'Config::ConnectionProfiles',
+    '/api/v1/config/connector%'             => 'Config::Connectors',
+    '/api/v1/config/domain/%'               => 'Config::Domains',
+    '/api/v1/config/domains/%'              => 'Config::Domains',
+    '/api/v1/config/domains'                => 'Config::Domains',
+    '/api/v1/config/radiusd/fast_profile%'  => 'Config::Radiusd::FastProfiles',
+    '/api/v1/config/maintenance_task%'      => 'Config::MaintenanceTasks',
+    '/api/v1/config/mfa%'                   => 'Config::Mfas',
+    '/api/v1/config/pki_provider%'          => 'Config::PkiProviders',
+    '/api/v1/config/provisioning%'          => 'Config::Provisionings',
+    '/api/v1/config/source%'                => 'Config::Sources',
+    '/api/v1/config/ssl_certificate%'       => 'Config::SSLCertificates',
+    '/api/v1/config/switch%'                => 'Config::Switches',
+    '/api/v1/user%'                         => 'Users',
+    '/api/v1/wrix_location%'                => 'WrixLocations',
 );
 
 my $updated = 0;
 my $errors = 0;
-while (my ($prefix, $name) = splice(@CONTROLLERS, 0, 2)) {
+while (my ($pattern, $name) = splice(@CONTROLLERS, 0, 2)) {
     my $controller = "pf::UnifiedApi::Controller::$name";
-    my ($status, $iter) = pf::dal::admin_api_audit_log->search(
-        -columns => [qw(id request)],
-        -where   => {
-            url => { -like => "$prefix%" },
-        },
-        -with_class => undef,
-    );
+    my ($status, $iter) = eval {
+        pf::dal::admin_api_audit_log->search(
+            -columns => [qw(id request)],
+            -where   => {
+                url => { -like => $pattern },
+            },
+            -with_class => undef,
+        );
+    };
 
-    if (is_error($status)) {
-        print("Error searching admin_api_audit_log for $prefix\n");
+    if (!defined $status || is_error($status)) {
+        print("Error searching admin_api_audit_log for $pattern\n");
         $errors++;
         next;
     }
 
     while (my $row = $iter->next) {
-        my $request = eval { decode_json($row->{request}) };
-        next unless ref($request) eq 'HASH';
-        my $before = encode_json($request);
-        $controller->cleanup_audit_record_request($request);
-        my $after = encode_json($request);
-        next if $before eq $after;
-        my ($s) = pf::dal::admin_api_audit_log->update_items(
-            -set   => { request => $after },
-            -where => { id => $row->{id} },
-        );
-        if (is_error($s)) {
-            print("Error updating admin_api_audit_log id $row->{id}\n");
+        my $ok = eval {
+            update_row($controller, $row);
+            1;
+        };
+        if (!$ok) {
+            print("Error updating admin_api_audit_log id $row->{id}: $@\n");
             $errors++;
-            next;
         }
-        $updated++;
     }
 }
 
 print("Updated $updated admin_api_audit_log row(s)\n");
-exit($errors ? 1 : 0);
+if ($errors) {
+    print("$errors error(s), the other rows were updated\n");
+}
+
+# Do not stop the upgrade for the audit log
+exit 0;
+
+=head2 update_row
+
+Apply the fields_to_mask list of the controller to the request of the row
+
+=cut
+
+sub update_row {
+    my ($controller, $row) = @_;
+    my $request = eval { decode_json($row->{request}) };
+    return unless ref($request) eq 'HASH';
+    my $before = encode_json($request);
+    if (exists $request->{items} && ref($request->{items}) ne 'ARRAY') {
+        $controller->cleanup_audit_item($request);
+    } else {
+        $controller->cleanup_audit_record_request($request);
+    }
+
+    my $after = encode_json($request);
+    return if $before eq $after;
+    my ($s) = pf::dal::admin_api_audit_log->update_items(
+        -set   => { request => $after },
+        -where => { id => $row->{id} },
+    );
+    die "status $s\n" if is_error($s);
+    $updated++;
+}
 
 =head1 AUTHOR
 
