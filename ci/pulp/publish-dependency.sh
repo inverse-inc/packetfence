@@ -35,6 +35,8 @@ python3 -c 'import requests_toolbelt' 2>/dev/null || { echo 'python3-requests-to
 [[ $kind != rpm ]] || python3 -c 'import rpm' 2>/dev/null || { echo 'python3-rpm is missing from the job image' >&2; exit 1; }
 PULP_USERNAME=$(bash ci/pulp/psono-field.sh "$PSONO_CI_PULP_PACKAGES_ID" username)
 PULP_PASSWORD=$(bash ci/pulp/psono-field.sh "$PSONO_CI_PULP_PACKAGES_ID" password)
+# GitHub masks it in the log from here on (Psono values are not GitHub secrets); GitLab has no such command.
+[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"
 export PULP_URL=$PF_PACKAGE_ORIGIN PULP_USERNAME PULP_PASSWORD
 status=0
 native=$(python3 ci/pulp/native.py "$kind" "$release" "$target") || status=$?
