@@ -222,6 +222,75 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(script.count('python3 ci/pulp/native.py'), 2)
         self.assertEqual(script.count('(( status < 2 )) || exit 1'), 2)
 
+    def test_github_dependency_packages_go_to_the_package_origin(self):
+        # packetfence-perl and perl-client: no rsync to web.inverse.ca any more, and no secret on a command line.
+        workflow = (ROOT/'.github/workflows/reusable_upload_packages.yml').read_text()
+        for gone in ('rsync', 'inverse.ca', 'WEB_INVERSE_IP_ADDRESS', 'ssh-add'):
+            self.assertNotIn(gone, workflow)
+        job = yaml.safe_load(workflow)['jobs']['upload-package']
+        run = job['steps'][-1]
+        self.assertIn('bash ci/pulp/publish-dependency.sh', run['run'])
+        self.assertNotIn('${{', run['run'])
+        self.assertIn('publish-ppa', job['container']['image'])
+        script = ROOT/'ci/pulp/publish-dependency.sh'
+        env = {'PATH': os.environ['PATH'], 'BRANCH_NAME': 'maintenance/1.0'}
+        feature = subprocess.run(['bash', str(script), 'debian12', '/nonexistent.pkg'], env={**env, 'BRANCH_NAME': 'feature/x'},
+                                 capture_output=True, text=True)
+        self.assertEqual(feature.returncode, 0, feature.stderr)
+        self.assertIn('feature/x is not published', feature.stdout)
+        os_list = re.search(r"^OS_SUPPORTED='(.*)'$", (ROOT/'ci/lib/common/functions.sh').read_text(), re.M).group(1).split()
+        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('rhel8', 'RHEL-8')):
+            result = subprocess.run(['bash', str(script), image, '/nonexistent.pkg'], env=env, capture_output=True, text=True)
+            if os_name in os_list:  # supported: needs the Pulp account, refused here before any network access
+                self.assertEqual(result.returncode, 1, image)
+                self.assertIn('PSONO_CI_PULP_PACKAGES_ID is empty', result.stderr)
+            else:  # an OS this release does not serve is skipped, not an error
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('does not support', result.stdout)
+        for args in (['debian12'], ['windows', 'x.msi']):
+            self.assertNotEqual(subprocess.run(['bash', str(script), *args], env=env, capture_output=True).returncode, 0)
+
+    def test_a_released_dependency_version_is_never_replaced(self):
+        spec = importlib.util.spec_from_file_location('published', ROOT/'ci/pulp/published.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        class FakePulp:
+            def __init__(self, count):
+                self.count, self.params = count, None
+            def find(self, kind, name):
+                return {'publication': 'pub'}
+            def request(self, method, href, params=None):
+                if href == 'pub':
+                    return {'repository_version': 'v9'}  # the served version, not the latest
+                self.params = params
+                return {'count': self.count}
+
+        for count, expected in ((1, True), (0, False)):
+            client = FakePulp(count)
+            fields = {'package': 'packetfence-perl', 'version': '1.2.5', 'architecture': 'all'}
+            self.assertEqual(module.published(client, 'deb', 'packetfence-15-0-deb', fields), expected)
+            self.assertEqual(client.params, {**fields, 'repository_version': 'v9', 'limit': 1})
+        unpublished = FakePulp(1)
+        unpublished.find = lambda kind, name: {}  # a distribution that serves nothing yet
+        self.assertFalse(module.published(unpublished, 'deb', 'r', fields))
+        if shutil.which('dpkg-deb'):
+            with tempfile.TemporaryDirectory() as folder:
+                tree = Path(folder)/'pkg'
+                (tree/'DEBIAN').mkdir(parents=True)
+                (tree/'DEBIAN/control').write_text('Package: packetfence-perl\nVersion: 1.2.5\nArchitecture: all\n'
+                                                   'Maintainer: x <x@example.org>\nDescription: x\n')
+                deb = Path(folder)/'p.deb'
+                subprocess.run(['dpkg-deb', '--build', str(tree), str(deb)], check=True, capture_output=True)
+                self.assertEqual(module.identity('deb', deb), fields)
+        # A lookup that cannot be made is an error (2), never "not published" (1).
+        env = {'PATH': os.environ['PATH'], 'PULP_URL': 'http://127.0.0.1:9', 'PULP_USERNAME': 'u', 'PULP_PASSWORD': 'p'}
+        result = subprocess.run([sys.executable, str(ROOT/'ci/pulp/published.py'), 'deb', 'r', '/nonexistent.deb'],
+                                env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
+        self.assertLess(script.index('ci/pulp/published.py'), script.index('pulp_publish.py deb'))
+
     def test_every_service_image_is_in_the_push_list(self):
         # A service image missing from container-images.json would never reach the registry.
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
