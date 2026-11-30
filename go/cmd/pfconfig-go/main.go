@@ -23,11 +23,11 @@ import (
 const (
 	goPfconfigSocketPath   = "/usr/local/pf/var/run/pfconfig-go.sock"
 	perlPfconfigSocketPath = "/usr/local/pf/var/run/pfconfig.sock"
-	confFolder             = "/usr/local/pf/conf"
+	pfFolder               = "/usr/local/pf/"
 )
 
 type CmdArgs struct {
-	Proto string // tcp or udp
+	Proto string // tcp or unix
 	Port  string // for tcp
 }
 
@@ -58,13 +58,14 @@ func main() {
 	}
 	// Manage graceful shutdown
 	stopSig := make(chan os.Signal, 1)
+	stopGoSig := make(chan bool, 1)
 	signal.Notify(stopSig, os.Interrupt,
 		syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT, syscall.SIGINT)
 	{
 		logger.InfoContext(ctx, "Preloading all configuration files...")
 		cache := cache.NewShardedCache[string, any](32, 64, cache.HashString)
 		defer cache.Close()
-		manager := manager.NewManager(logger, confFolder, cache)
+		manager := manager.NewManager(logger, pfFolder, cache)
 		if err = manager.LoadConfigs(ctx); err != nil {
 			logger.ErrorContext(ctx, err.Error())
 			os.Exit(1)
@@ -82,19 +83,25 @@ func main() {
 			logger.ErrorContext(ctx, err.Error())
 			os.Exit(1)
 		}
-		defer l.Close() //nolint:errcheck
 		logger.InfoContext(ctx, "... now listenning on "+l.Addr().Network()+" socket "+l.Addr().String())
 		var wg sync.WaitGroup
 		wg.Go(func() {
-			<-stopSig
-			logger.InfoContext(ctx, "interrupted")
-			l.Close() //nolint:errcheck
+			defer l.Close() //nolint:errcheck
+			for {
+				select {
+				case <-stopSig:
+					logger.InfoContext(ctx, "interrupted")
+					return
+				case <-stopGoSig:
+					return
+				}
+			}
 		})
 		wg.Go(func() {
 			if err := runServer(ctx, logger, l, manager); err != nil {
 				logger.ErrorContext(ctx, "server stopped", "err", err.Error())
 			}
-			// TODO: stopSig goroutine
+			stopGoSig <- true
 		})
 		wg.Wait()
 		logger.InfoContext(ctx, "Server stopped!")
@@ -149,7 +156,6 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 
 func sendResponse(c net.Conn, encoding string, response any) error {
 	if encoding == "json" {
-		// TODO: not used by pf?
 		data, err := json.Marshal(response)
 		if err != nil {
 			return err

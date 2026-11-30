@@ -3,6 +3,8 @@ package loader
 
 import (
 	"os"
+	"regexp"
+	"strings"
 	"time"
 
 	ini "unknwon.dev/ini/v2"
@@ -18,17 +20,46 @@ type (
 	}
 )
 
+var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(.+),\s*(.+)\)\s*%\]`)
+
+func perlExpand(value string) string {
+	data := perlExpandRegex.FindAllStringSubmatch(value, -1)
+	if len(data) == 0 {
+		return value
+	}
+	for _, match := range data {
+		// TODO: improve regex to skip this part?
+		// strip spaces around then quotes ["']
+		envVar := strings.TrimSpace(match[1])
+		defaultVar := strings.TrimSpace(match[2])
+		envVar = envVar[1 : len(envVar)-1]
+		defaultVar = defaultVar[1 : len(defaultVar)-1]
+		newVar, ok := os.LookupEnv(envVar)
+		if !ok {
+			newVar = defaultVar
+		}
+		value = strings.Replace(value, match[0], newVar, 1)
+	}
+	return value
+}
+
 // LoadConf loads a configuration from file and its defaults if applicable.
 func LoadConf(path string) (*Conf, error) {
 	var err error
 	var confFile *ini.File
 	defaultsFilePath := path + ".defaults"
 	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
+	var sources []any
 	if _, err = os.Stat(defaultsFilePath); err == nil {
-		confFile, err = ini.LoadSources([]any{defaultsFilePath, path})
-	} else {
-		confFile, err = ini.Load(path)
+		sources = append(sources, defaultsFilePath)
 	}
+	sources = append(sources, path)
+	confFile, err = ini.LoadSources(
+		sources,
+		ini.ValueMapping(perlExpand), // values
+		ini.NameMapping(perlExpand),  // section names
+		ini.AllowHeredocMultilineValues(true),
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -41,8 +72,13 @@ func LoadConf(path string) (*Conf, error) {
 			// TODO: log if default not empty
 			continue // ignore default, should be empty
 		}
-		sections[sectionName] = section.KeyValues()
+		keys := section.Keys()
+		tmp := make(map[string]string, len(keys))
 		sectionsOrdered = append(sectionsOrdered, sectionName)
+		for _, key := range keys {
+			tmp[key.Name()] = key.MustString("")
+		}
+		sections[sectionName] = tmp
 	}
 	return &Conf{LastRead: time.Now().UTC(), Sections: sections, SectionsOrdered: sectionsOrdered}, nil
 }
