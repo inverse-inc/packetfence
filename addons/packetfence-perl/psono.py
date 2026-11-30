@@ -3,6 +3,7 @@ import json
 import nacl.encoding
 import nacl.secret
 import argparse
+import os
 import sys
 
 SSL_VERIFY = True
@@ -63,8 +64,12 @@ def main():
                         'password_notes: return password_notes(application_password_notes)\n'
                         'username: return username(application_password_username)\n'
                         'title: return title secret\n')
-    parser.add_argument("--api_key_id", required=True,  help="Please enter api_key_id", type=str)
-    parser.add_argument("--api_key_secret_key", required=True,  help="Please enter api_key_secret_key", type=str)
+    # The key may come from the environment instead: a command line is visible to every process of the host.
+    parser.add_argument("--api_key_id", default=os.environ.get("PSONO_API_KEY_ID"),
+                        required=not os.environ.get("PSONO_API_KEY_ID"), help="Please enter api_key_id (or PSONO_API_KEY_ID)", type=str)
+    parser.add_argument("--api_key_secret_key", default=os.environ.get("PSONO_API_KEY_SECRET_KEY"),
+                        required=not os.environ.get("PSONO_API_KEY_SECRET_KEY"),
+                        help="Please enter api_key_secret_key (or PSONO_API_KEY_SECRET_KEY)", type=str)
     parser.add_argument("--secret_id", required=True,  help="Please enter secret_id", type=str)
     parser.add_argument("--server_url", required=False, default='https://psono.inverse.ca/server',  help="Please enter server url, default(https://psono.inverse.ca/server)", type=str)
 
