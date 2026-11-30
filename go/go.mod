@@ -2,6 +2,10 @@ module github.com/inverse-inc/packetfence/go
 
 go 1.26.4
 
+replace unknwon.dev/ini/v2 => ./ini
+
+require unknwon.dev/ini/v2 v2.0.0-beta.7
+
 require (
 	github.com/Azure/azure-sdk-for-go v68.0.0+incompatible // indirect
 	github.com/Azure/go-autorest/autorest v0.11.30 // indirect
