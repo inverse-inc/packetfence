@@ -52,15 +52,11 @@ fetch_git_credentials_from_psono() {
     fi
 
     # Plain assignment, not export VAR=$(...): the latter masks a psono.py failure from set -e.
-    GIT_USER_NAME=$(python3 "${PSONO_SCRIPT}" \
-        --api_key_id="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" \
-        --api_key_secret_key="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" \
+    GIT_USER_NAME=$(PSONO_API_KEY_ID="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" PSONO_API_KEY_SECRET_KEY="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" python3 "${PSONO_SCRIPT}" \
         --secret_id="${PSONO_WEBSITE_PFCOM_TOKEN}" \
         --return_value=username)
 
-    GIT_USER_PASSWORD=$(python3 "${PSONO_SCRIPT}" \
-        --api_key_id="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" \
-        --api_key_secret_key="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" \
+    GIT_USER_PASSWORD=$(PSONO_API_KEY_ID="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" PSONO_API_KEY_SECRET_KEY="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" python3 "${PSONO_SCRIPT}" \
         --secret_id="${PSONO_WEBSITE_PFCOM_TOKEN}" \
         --return_value=password)
 
