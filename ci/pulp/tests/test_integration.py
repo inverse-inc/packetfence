@@ -243,6 +243,40 @@ PSONO_ENV = {'PSONO_CI_API_KEY_ID': 'key', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-s
 
 
 class ConfigurationTest(unittest.TestCase):
+    def test_psono_keys_never_reach_a_command_line(self):
+        # psono-field.sh passes the API key through the environment; psono.py reads it from there.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'ci/pulp').mkdir(parents=True)
+            (root/'addons/packetfence-perl').mkdir(parents=True)
+            shutil.copy(ROOT/'ci/pulp/psono-field.sh', root/'ci/pulp/psono-field.sh')
+            (root/'addons/packetfence-perl/psono.py').write_text(
+                'import json, os, sys\n'
+                'json.dump({"argv": sys.argv[1:], "id": os.environ.get("PSONO_API_KEY_ID"),\n'
+                '           "key": os.environ.get("PSONO_API_KEY_SECRET_KEY")}, open(os.environ["TEST_PSONO"], "w"))\n'
+                'print(\'{"website_password_password": "secret-value"}\')\n')
+            record = root/'psono.json'
+            env = {'PATH': os.environ['PATH'], 'PSONO_CI_API_KEY_ID': 'key-id', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-secret',
+                   'TEST_PSONO': str(record)}
+            result = subprocess.run(['bash', str(root/'ci/pulp/psono-field.sh'), 'entry', 'password'], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual((result.returncode, result.stdout), (0, 'secret-value'), result.stderr)
+            seen = json.loads(record.read_text())
+            self.assertEqual((seen['id'], seen['key']), ('key-id', 'key-secret'))
+            self.assertFalse([a for a in seen['argv'] if 'key-' in a], seen['argv'])
+        spec = importlib.util.spec_from_file_location('psono_under_test', ROOT/'addons/packetfence-perl/psono.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.api_read_secret = lambda data: {'application_password_password': json.loads(data)['api_key_id']}
+        with mock.patch.dict(os.environ, {'PSONO_API_KEY_ID': 'from-env', 'PSONO_API_KEY_SECRET_KEY': 'k'}), \
+                mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', '--return_value=password']), \
+                mock.patch('builtins.print') as printed:
+            module.main()
+        printed.assert_called_once_with('from-env')
+        self.assertEqual(module.api_key_secret_key, 'k')
+        script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
+        self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
+
     def test_container_push_runs_in_deploy_containers_with_the_packages(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         job = config['deploy_containers']
