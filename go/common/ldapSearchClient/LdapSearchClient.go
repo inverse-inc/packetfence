@@ -106,17 +106,23 @@ func (sc LdapSearchClient) connect() (ldapClient.ILdapConnection, error) {
 	tlsEnabled := sc.LdapServer.Encryption == "starttls"
 	var lastErr error
 
+	var baseTLSConfig *tls.Config
+	if sslEnabled || tlsEnabled {
+		var err error
+		// the files are the same for every server, only the name to verify changes
+		baseTLSConfig, err = ldapClient.TLSConfig(sc.LdapServer.AuthenticationSourceLdap, "")
+		if err != nil {
+			log.LogWarn(ctx, "Invalid TLS settings for the LDAP source: "+err.Error())
+			return nil, err
+		}
+	}
+
 	for _, src := range sources {
 		serverSocketAddress := fmt.Sprintf("%s:%s", src, sc.LdapServer.Port)
 		var tlsConfig *tls.Config
-		if sslEnabled || tlsEnabled {
-			var err error
-			tlsConfig, err = ldapClient.TLSConfig(sc.LdapServer.AuthenticationSourceLdap, src)
-			if err != nil {
-				log.LogWarn(ctx, "Invalid TLS settings for the LDAP source: "+err.Error())
-				lastErr = err
-				continue
-			}
+		if baseTLSConfig != nil {
+			tlsConfig = baseTLSConfig.Clone()
+			tlsConfig.ServerName = src
 		}
 		ldapClient := sc.LdapClientFactory.NewLdapClient("tcp", serverSocketAddress, sc.Timeout)
 		conn, err := sc.checkConnection(serverSocketAddress, sslEnabled, ldapClient, tlsConfig)
