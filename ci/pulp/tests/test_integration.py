@@ -276,6 +276,10 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(module.api_key_secret_key, 'k')
         script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
         self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
+        # Nowhere else either: every psono.py call takes the key from its environment.
+        for path in [ROOT/'.gitlab-ci.yml', *ROOT.glob('.github/workflows/*.yml'), *ROOT.glob('ci/lib/**/*.sh'),
+                     *ROOT.glob('containers/**/Dockerfile*')]:
+            self.assertNotIn('--api_key_secret_key', path.read_text(), path)
 
     def test_container_push_runs_in_deploy_containers_with_the_packages(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
