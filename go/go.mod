@@ -2,6 +2,10 @@ module github.com/inverse-inc/packetfence/go
 
 go 1.26.4
 
+replace unknwon.dev/ini/v2 => ./ini
+
+require unknwon.dev/ini/v2 v2.0.0-beta.7
+
 require (
 	github.com/Azure/azure-sdk-for-go v68.0.0+incompatible // indirect
 	github.com/Azure/go-autorest/autorest v0.11.30 // indirect
@@ -254,7 +258,7 @@ require (
 	github.com/Masterminds/goutils v1.1.1 // indirect
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/Masterminds/sprig/v3 v3.3.0 // indirect
-	github.com/Sereal/Sereal/Go/sereal v0.0.0-20261115132720-e76cfd6b83a3 // indirect
+	github.com/Sereal/Sereal/Go/sereal v0.0.0-20261115132720-e76cfd6b83a3
 	github.com/alecthomas/chroma/v2 v2.27.0 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
 	github.com/aryann/difflib v0.0.0-20210328193216-ff5ff6dc229b // indirect
