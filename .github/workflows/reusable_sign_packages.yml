@@ -39,7 +39,10 @@ jobs:
 
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: | 
-          set -e && python3 /root/psono.py --api_key_id=${{ secrets.PSONO_API_KEY_ID }} --api_key_secret_key=${{ secrets.PSONO_API_KEY_SECRET_KEY }} --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 /root/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+        env:
+          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
+          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
 
       - name: Sign the package ${{ inputs._IMAGE_TYPE }}
         run: dpkg-sig -k  B022C48D3D6373D7FC256A8CCB2D3A2AA0030E2C  --sign builder /mnt/${{ inputs._PACKAGE_NAME }}*.deb
@@ -83,7 +86,10 @@ jobs:
 
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: |
-          set -e && python3 /root/psono.py --api_key_id=${{ secrets.PSONO_API_KEY_ID }} --api_key_secret_key=${{ secrets.PSONO_API_KEY_SECRET_KEY }} --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 /root/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+        env:
+          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
+          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
 
       - name: Check if the key was imported ${{ inputs._IMAGE_TYPE }}
         run: |
