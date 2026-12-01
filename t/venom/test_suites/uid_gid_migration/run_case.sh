@@ -91,6 +91,7 @@ case "$command" in
         ;;
     chown)
         [ "$MIGRATION_CASE" != retry_permissions ] || exit 1
+        [ "$1" != -h ] || shift
         owner=$1
         shift
         read -r uid gid group < "$MIGRATION_FIXTURE/pf.ids"
