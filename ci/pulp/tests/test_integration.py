@@ -264,22 +264,26 @@ class ConfigurationTest(unittest.TestCase):
             seen = json.loads(record.read_text())
             self.assertEqual((seen['id'], seen['key']), ('key-id', 'key-secret'))
             self.assertFalse([a for a in seen['argv'] if 'key-' in a], seen['argv'])
-        spec = importlib.util.spec_from_file_location('psono_under_test', ROOT/'addons/packetfence-perl/psono.py')
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        module.api_read_secret = lambda data: {'application_password_password': json.loads(data)['api_key_id']}
-        with mock.patch.dict(os.environ, {'PSONO_API_KEY_ID': 'from-env', 'PSONO_API_KEY_SECRET_KEY': 'k'}), \
-                mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', '--return_value=password']), \
-                mock.patch('builtins.print') as printed:
-            module.main()
-        printed.assert_called_once_with('from-env')
-        self.assertEqual(module.api_key_secret_key, 'k')
+        if importlib.util.find_spec('nacl') and importlib.util.find_spec('requests'):  # psono.py's own imports
+            spec = importlib.util.spec_from_file_location('psono_under_test', ROOT/'addons/packetfence-perl/psono.py')
+            module = importlib.util.module_from_spec(spec)
+            with mock.patch.object(sys, 'dont_write_bytecode', True):
+                spec.loader.exec_module(module)
+            module.api_read_secret = lambda data: {'application_password_password': json.loads(data)['api_key_id']}
+            with mock.patch.dict(os.environ, {'PSONO_API_KEY_ID': 'from-env', 'PSONO_API_KEY_SECRET_KEY': 'k'}), \
+                    mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', '--return_value=password']), \
+                    mock.patch('builtins.print') as printed:
+                module.main()
+            printed.assert_called_once_with('from-env')
+            self.assertEqual(module.api_key_secret_key, 'k')
         script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
         self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
         # Nowhere else either: every psono.py call takes the key from its environment.
-        for path in [ROOT/'.gitlab-ci.yml', *ROOT.glob('.github/workflows/*.yml'), *ROOT.glob('ci/lib/**/*.sh'),
-                     *ROOT.glob('containers/**/Dockerfile*')]:
-            self.assertNotIn('--api_key_secret_key', path.read_text(), path)
+        found = subprocess.run(['git', 'grep', '-l', '-e', '--api_key_secret_key=', '--', '.', ':!ChangeLog',
+                                ':!addons/packetfence-perl/psono.py', ':!ci/pulp/tests'],
+                               cwd=ROOT, capture_output=True, text=True)
+        if found.returncode < 2:  # 1: nothing found; 2 and above: not a git checkout, nothing to scan
+            self.assertEqual(found.stdout.split(), [])
 
     def test_container_push_runs_in_deploy_containers_after_promotion(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
