@@ -360,7 +360,6 @@ sub _fingerbank {
     my %modes = (
         (map { $_ => [$fingerbank::Constant::FILE_PERMISSIONS] } @fingerbank::FilePath::FILES),
         (map { $_ => [$fingerbank::Constant::PATH_PERMISSIONS] } @fingerbank::FilePath::PATHS),
-        $fingerbank::FilePath::INSTALL_PATH . 'db/upgrade.pl' => [0775],
         $fingerbank::FilePath::CONF_FILE => [0660, $fingerbank::Constant::FILE_PERMISSIONS],
     );
     my %required = map { $_ => 1 } @fingerbank::FilePath::PATHS;

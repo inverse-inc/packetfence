@@ -88,7 +88,6 @@ BEGIN {
         for my $path (@fingerbank::FilePath::FILES, @fingerbank::FilePath::PATHS) {
             my $mode = -d $path ? 0775 : 0664;
             $mode = 0660 if $path eq $fingerbank::FilePath::CONF_FILE;
-            $mode = 0775 if $path eq $fingerbank::FilePath::INSTALL_PATH . 'db/upgrade.pl';
             chown($uid, $gid, $path);
             chmod($mode, $path);
         }
