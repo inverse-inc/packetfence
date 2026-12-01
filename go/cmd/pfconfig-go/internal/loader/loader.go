@@ -28,7 +28,7 @@ var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(.+),\s*
 func perlExpand(value string) string {
 	data := perlExpandRegex.FindAllStringSubmatch(value, -1)
 	if len(data) == 0 {
-		return value
+		return strings.TrimSpace(value)
 	}
 	for _, match := range data {
 		// TODO: improve regex to skip this part?
@@ -43,7 +43,7 @@ func perlExpand(value string) string {
 		}
 		value = strings.Replace(value, match[0], newVar, 1)
 	}
-	return value
+	return strings.TrimSpace(value)
 }
 
 // LoadConf loads a configuration from file and its defaults if applicable.

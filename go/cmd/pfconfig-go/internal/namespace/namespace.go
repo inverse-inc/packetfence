@@ -108,9 +108,23 @@ var NamespaceDefinitions = []NamespaceInfos{
 		Path:  new("cloud.conf"),
 		Build: DefaultBuildFromConf,
 	},
+	{
+		Name:  "conf::Mfa",
+		Path:  new("mfa.conf"),
+		Build: DefaultBuildFromConf,
+	},
+	{
+		Name:  "conf::Syslog",
+		Path:  new("syslog.conf"),
+		Build: DefaultBuildFromConf,
+	},
+	{
+		Name:  "conf::PKI_Provider",
+		Path:  new("pki_provider.conf"),
+		Build: DefaultBuildFromConf,
+	},
 	/* conf to do (alone, no deps, deps of no one, no external lib or perl code)
-	* Cron, FingerbankDoc, FingerbankSettings, Kafka, Mfa,
-	* PKI_provider, Report, Survey, Syslog
+	* (FingerbankDoc, FingerbankSettings), Cron, Kafka, Report, Survey
 	 */
 	{
 		Name:         "resource::Test", // TODO: for testing
