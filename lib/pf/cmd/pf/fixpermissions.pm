@@ -90,8 +90,18 @@ sub _apply_strict {
 # Best-effort outside strict mode; strict mode must not report success.
 sub _chmod_failed {
     my ($file) = @_;
-    die "Cannot chmod $file: $!\n" if $STRICT;
+    if ($STRICT) {
+        return if $! == ENOENT; # removed during the walk: nothing to repair
+        die "Cannot chmod $file: $!\n";
+    }
     warn qq(Couldn't change the mode of "$file"\n);
+}
+
+# File::Find warnings fail strict mode, except for a path removed during the walk.
+my $ENOENT_MESSAGE = do { local $! = ENOENT; "$!" };
+sub _strict_find_warning {
+    my ($message) = @_;
+    index($message, $ENOENT_MESSAGE) >= 0 ? warn $message : die $message;
 }
 
 sub _chmod {
@@ -279,8 +289,7 @@ sub _removeOthersPermissions {
     my ($pf_uid, $pf_gid) = ($pf::constants::user::PF_UID, $pf::constants::user::PF_GID);
     return unless defined $pf_uid && defined $pf_gid;
     my $plugins_dir = _canonical_path($ui_plugins_conf_dir);
-    # File::Find only warns on unreadable or vanished entries; strict mode must fail.
-    local $SIG{__WARN__} = sub { die @_ } if $STRICT;
+    local $SIG{__WARN__} = \&_strict_find_warning if $STRICT;
     find({no_chdir => 1, untaint => 1, wanted => sub {
         # $File::Find::name comes from readdir, so it is tainted under -T
         # (pfcmd), and so is everything lstat returns for it: the path is
@@ -336,11 +345,11 @@ sub _changePathToOwnerRecursive {
     if(defined $uid && defined $gid) {
         my ($group, undef, undef, undef)= getgrgid($gid);
         # File::Find warns and skips directories it cannot traverse.
-        local $SIG{__WARN__} = sub { die @_ } if $STRICT;
+        local $SIG{__WARN__} = \&_strict_find_warning if $STRICT;
         finddepth ({no_chdir=>1, untaint=>1, wanted=>sub {
             if( ! -l $File::Find::name) {
               chown ($uid, $gid, untaint_chain($File::Find::name))
-                  or warn qq(Couldn't change ownership of "$File::Find::name\n");
+                  or warn qq(Couldn't change ownership of "$File::Find::name": $!\n);
             }
         }}, @paths);
     }

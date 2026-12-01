@@ -69,3 +69,17 @@ testcases:
     script: 'perl {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_fixpermissions_case.pl legacy'
     assertions:
     - result.code ShouldEqual 0
+
+- name: file_removed_during_recursive_chown_is_not_a_failure
+  steps:
+  - type: exec
+    script: 'perl {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_fixpermissions_case.pl vanished_html'
+    assertions:
+    - result.code ShouldEqual 0
+
+- name: file_removed_during_conf_chmod_is_not_a_failure
+  steps:
+  - type: exec
+    script: 'perl {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_fixpermissions_case.pl vanished_conf'
+    assertions:
+    - result.code ShouldEqual 0
