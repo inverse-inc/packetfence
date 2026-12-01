@@ -85,6 +85,11 @@ class ConfigurationTest(unittest.TestCase):
             self.assertNotIn('leaked-key', str(stopped.exception.code))
         script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
         self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
+        # Signing reads this commit's psono.py, never a file the runner's workspace kept.
+        sign = (ROOT/'.github/workflows/reusable_sign_packages.yml').read_text()
+        self.assertNotIn(':/root', sign)
+        self.assertEqual(sign.count('python3 /tmp/psono.py --secret_id='), 2)
+        self.assertEqual(sign.count('/contents/addons/packetfence-perl/psono.py?ref=%s'), 2)
         # Nowhere else either: every psono.py call takes the key from its environment.
         found = subprocess.run(['git', 'grep', '-l', '-e', '--api_key_', '--', '.', ':!ChangeLog', ':!ci/pulp/tests'],
                                cwd=ROOT, capture_output=True, text=True)
