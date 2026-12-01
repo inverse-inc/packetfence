@@ -203,32 +203,45 @@ func (ne *NetworkEvent) GetDstRole(ctx context.Context, db *sql.DB) (string, str
 }
 
 func (ne *NetworkEvent) getRoleFromInventory(ctx context.Context, db *sql.DB, item *InventoryItem) (string, string) {
-	if item == nil {
+	mac := inventoryMac(item)
+	if mac == "" {
 		return "", ""
 	}
 
-	if len(item.ExternalIDS) == 0 {
-		return "", ""
+	return mac, nodeRole(ctx, db, mac)
+}
+
+// inventoryMac returns the MAC of an inventory item, or "" when the item is
+// missing or carries no usable MAC.
+func inventoryMac(item *InventoryItem) string {
+	if item == nil || len(item.ExternalIDS) == 0 {
+		return ""
 	}
 
 	mac := item.ExternalIDS[0]
 	if mac == "" || mac == "00:00:00:00:00:00" {
-		return "", ""
+		return ""
 	}
 
+	return mac
+}
+
+// nodeRole returns the role name of the node with mac, or "" when the node is
+// unknown, has no role, or the query failed (the error is logged).
+func nodeRole(ctx context.Context, db *sql.DB, mac string) string {
 	query := `SELECT name FROM node_category WHERE category_id IN (SELECT category_id FROM node WHERE mac = ?);`
 	role := ""
 	err := db.QueryRowContext(ctx, query, mac).Scan(&role)
 	if err == sql.ErrNoRows {
-		return mac, ""
+		return ""
 	}
 
 	if err != nil {
 		log.LogError(ctx, err.Error())
-		return mac, ""
+		return ""
 	}
 
-	return mac, role
+	return role
 }
 
 type NetworkTranslationType string

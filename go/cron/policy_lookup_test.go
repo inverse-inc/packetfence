@@ -943,9 +943,9 @@ func TestMacKeyIsCaseInsensitive(t *testing.T) {
 	}
 }
 
-// TestLookupOrder covers the order Lookup checks policies in once the node
-// roles are resolved: implicit first (when the event has a source MAC), then
-// MAC, then role.
+// TestLookupOrder covers the order Lookup checks policies in: implicit first
+// (when the event has a source MAC), then MAC, then role. Node roles are only
+// queried when implicit policies did not match.
 func TestLookupOrder(t *testing.T) {
 	policy := func(ruleID, acl string) Policy {
 		return Policy{
@@ -980,30 +980,40 @@ func TestLookupOrder(t *testing.T) {
 	}
 
 	tests := []struct {
-		name   string
-		srcMac string
-		proto  IpProtocol
-		port   int
-		want   string // RuleID, "" for no enforcement info
+		name        string
+		srcMac      string
+		proto       IpProtocol
+		port        int
+		want        string // RuleID, "" for no enforcement info
+		wantQueries int    // node role queries
 	}{
-		{"implicit beats MAC policies", macSrc, IpProtocolUdp, 53, "implicit"},
-		{"implicit beats role policies", macRole, IpProtocolUdp, 53, "implicit"},
-		{"implicit applies without MAC or role policies", macNone, IpProtocolUdp, 53, "implicit"},
-		{"no implicit without a source MAC", "", IpProtocolUdp, 53, ""},
-		{"MAC policies when implicit does not match", macSrc, IpProtocolTcp, 80, "mac"},
-		{"role policies when implicit does not match", macRole, IpProtocolTcp, 80, "role"},
+		{"implicit beats MAC policies", macSrc, IpProtocolUdp, 53, "implicit", 0},
+		{"implicit beats role policies", macRole, IpProtocolUdp, 53, "implicit", 0},
+		{"implicit applies without MAC or role policies", macNone, IpProtocolUdp, 53, "implicit", 0},
+		{"no implicit without a source MAC", "", IpProtocolUdp, 53, "", 0},
+		{"no implicit for the zero MAC", "00:00:00:00:00:00", IpProtocolUdp, 53, "", 0},
+		{"MAC policies when implicit does not match", macSrc, IpProtocolTcp, 80, "mac", 1},
+		{"role policies when implicit does not match", macRole, IpProtocolTcp, 80, "role", 1},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ne := event(tt.srcMac, tt.proto, tt.port)
-			ei := lookup.lookupResolved(ne, tt.srcMac, roles[tt.srcMac], "", "")
+			queries := 0
+			roleOf := func(mac string) string {
+				queries++
+				return roles[mac]
+			}
+			ei := lookup.lookupResolved(ne, roleOf)
 			got := ""
 			if ei != nil {
 				got = ei.RuleID
 			}
 			if got != tt.want {
 				t.Fatalf("Lookup: got rule %q, want %q", got, tt.want)
+			}
+			if queries != tt.wantQueries {
+				t.Fatalf("Lookup: %d node role queries, want %d", queries, tt.wantQueries)
 			}
 		})
 	}

@@ -285,20 +285,33 @@ type PolicyLookup struct {
 
 // Lookup resolves the enforcement info of an event. Implicit policies are
 // checked first for any event with a source MAC, then the MAC and role
-// policies (see LookupWithRoles).
+// policies (see LookupWithRoles). The node roles are only queried when
+// implicit policies did not match.
 func (l PolicyLookup) Lookup(ctx context.Context, db *sql.DB, ne *NetworkEvent) *EnforcementInfo {
-	srcMac, srcRole := ne.GetSrcRole(ctx, db)
-	dstMac, dstRole := ne.GetDstRole(ctx, db)
-	return l.lookupResolved(ne, srcMac, srcRole, dstMac, dstRole)
+	return l.lookupResolved(ne, func(mac string) string {
+		return nodeRole(ctx, db, mac)
+	})
 }
 
-// lookupResolved is Lookup once the node roles are known: implicit policies
-// first when the event has a source MAC, then LookupWithRoles.
-func (l PolicyLookup) lookupResolved(ne *NetworkEvent, srcMac, srcRole, dstMac, dstRole string) *EnforcementInfo {
+// lookupResolved is Lookup with the node role query passed in as roleOf:
+// implicit policies first when the event has a source MAC, then the node
+// roles are resolved and LookupWithRoles is called.
+func (l PolicyLookup) lookupResolved(ne *NetworkEvent, roleOf func(mac string) string) *EnforcementInfo {
+	srcMac := inventoryMac(ne.SourceInventoryItem)
+	dstMac := inventoryMac(ne.DestInventoryitem)
 	if srcMac != "" {
 		if ei := l.LookupImplict(ne); ei != nil {
 			return ei
 		}
+	}
+
+	var srcRole, dstRole string
+	if srcMac != "" {
+		srcRole = roleOf(srcMac)
+	}
+
+	if dstMac != "" {
+		dstRole = roleOf(dstMac)
 	}
 
 	return l.LookupWithRoles(ne, srcMac, srcRole, dstMac, dstRole)
