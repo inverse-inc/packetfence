@@ -178,7 +178,7 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 	if err != nil {
 		if errors.Is(err, errors.ErrUnsupported) {
 			// Proxy the request to pfconfig Perl
-			logger.InfoContext(ctx, "proxy")
+			logger.InfoContext(ctx, "proxy", "req", request.Key)
 			return proxyRequest(ctx, logger, c, data)
 		}
 		logger.ErrorContext(ctx, "process", "err", err.Error())

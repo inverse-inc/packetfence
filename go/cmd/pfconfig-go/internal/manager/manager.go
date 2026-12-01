@@ -45,7 +45,7 @@ type Query struct {
 	CacheKey  string // Namespace + (Overlay)
 }
 
-var queryRegex = regexp.MustCompile(`(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;([:\w]+))?`)
+var queryRegex = regexp.MustCompile(`(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;(.+))?`)
 
 func ExtractQuery(s string) (Query, error) {
 	data := queryRegex.FindStringSubmatch(s)
