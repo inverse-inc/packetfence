@@ -7,9 +7,10 @@ server_downloadable_acl
 =head1 DESCRIPTION
 
 A downloadable ACL defined by a RADIUS server (Cisco ISE or ACS,
-#ACSACL#-IP-<name>-<version>) goes through the RADIUS filters, which can proxy
-it to that server, and the answer of the server is sent as is. A downloadable
-ACL of PacketFence is still answered by the switch module.
+#ACSACL#-IP-<name>-<version>) goes through the RADIUS filters, which must proxy
+it to a realm with RADIUS servers, and the answer of the server is sent as is
+only when the request was proxied. A downloadable ACL of PacketFence is still
+answered by the switch module.
 
 =cut
 
@@ -23,7 +24,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 17;
+use Test::More tests => 35;
 use pf::radius;
 use pf::radius::constants;
 use pf::config qw(%Config);
@@ -33,7 +34,16 @@ use pf::access_filter::radius;
 use pf::dal::node;
 use Test::NoWarnings;
 
-my (@advanced, @filter_tests, $rule_to_return, $answer_to_return);
+# Realms: one proxied by name, one proxied by regex, LOCAL and one without servers
+untie %pf::config::ConfigRealm;
+%pf::config::ConfigRealm = (
+    'ise.lab'    => { radius_auth => 'ISE' },
+    'ise-regex'  => { radius_auth => 'ISE2', regex => '^ise[0-9]+\.example$' },
+    'LOCAL'      => {},
+    'no-servers' => { radius_acct => 'ACCT' },
+);
+
+my (@advanced, @filter_tests, $rule_to_return, $answer_to_return, $status_to_return);
 {
     no warnings qw(redefine once);
     *pf::SwitchFactory::instantiate = sub {
@@ -49,80 +59,106 @@ my (@advanced, @filter_tests, $rule_to_return, $answer_to_return);
     };
     *pf::access_filter::radius::test = sub {
         my ($self, $scope, $args) = @_;
-        push @filter_tests, $args->{user_name};
+        push @filter_tests, "$scope $args->{user_name}";
         return $rule_to_return;
     };
     *pf::access_filter::radius::handleAnswerInRule = sub {
-        return ({ %$answer_to_return }, $RADIUS::RLM_MODULE_UPDATED);
+        my ($self, $rule) = @_;
+        return defined $rule ? ({ %$answer_to_return }, $status_to_return) : ({}, $RADIUS::RLM_MODULE_OK);
     };
 }
 
-ok(pf::radius::is_server_downloadable_acl('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'), 'IPv4 downloadable ACL of a RADIUS server');
+my $SERVER_ACL = '#ACSACL#-IP-PERMIT_ALL-5f7e1a0b';
+
+ok(pf::radius::is_server_downloadable_acl($SERVER_ACL), 'IPv4 downloadable ACL of a RADIUS server');
 ok(pf::radius::is_server_downloadable_acl('#ACSACL#-IPV6-PERMIT_ALL-5f7e1a0b'), 'IPv6 downloadable ACL of a RADIUS server');
 ok(!pf::radius::is_server_downloadable_acl('#ACSACL#guest-1a2b3c'), 'downloadable ACL of PacketFence (role-session)');
 ok(!pf::radius::is_server_downloadable_acl(undef), 'no User-Name');
 
+ok(pf::radius::is_proxied_realm('ise.lab'), 'a realm with RADIUS servers is proxied');
+ok(pf::radius::is_proxied_realm('ISE.LAB'), 'realm names are not case sensitive');
+ok(pf::radius::is_proxied_realm('ise2.example'), 'a regex realm with RADIUS servers is proxied');
+ok(!pf::radius::is_proxied_realm('LOCAL'), 'LOCAL is not proxied');
+ok(!pf::radius::is_proxied_realm('no-servers'), 'a realm without RADIUS authentication servers is not proxied');
+ok(!pf::radius::is_proxied_realm('ACME'), 'an unknown realm is not proxied');
+ok(!pf::radius::is_proxied_realm(''), 'an empty realm is not proxied');
+ok(!pf::radius::is_proxied_realm(undef), 'no realm is not proxied');
+
+is(pf::radius::proxy_to_realm({ 'config:Proxy-To-Realm' => 'ise.lab' }), 'ise.lab', 'config: is an alias of control:');
+is(pf::radius::proxy_to_realm({ 'control:Proxy-To-Realm' => [ 'ise.lab' ] }), 'ise.lab', 'a list answer');
+is(pf::radius::proxy_to_realm({ 'Reply-Message' => 'x' }), undef, 'no realm in the answer');
+
 sub acl_download {
-    my ($user_name) = @_;
+    my ($user_name, %extra) = @_;
     return {
         'NAS-IP-Address' => '192.0.2.24',
         'User-Name'      => $user_name,
         'Cisco-AVPair'   => [ 'aaa:service=ip_admission', 'aaa:event=acl-download' ],
+        %extra,
     };
 }
 
 my $radius = pf::radius->new;
 
+sub authorize {
+    my ($answer, $status) = @_;
+    $rule_to_return = { _rule => 'ProxyServerDownloadableACL' };
+    $answer_to_return = $answer;
+    $status_to_return = $status // $RADIUS::RLM_MODULE_UPDATED;
+    @advanced = (); @filter_tests = ();
+    return $radius->radius_filter('packetfence.authorize', acl_download($SERVER_ACL));
+}
+
 # authorize: matching rule → proxy to realm
-$rule_to_return = { _rule => 'proxy_dacl' };
-$answer_to_return = { 'control:Proxy-To-Realm' => 'ise.lab' };
-@advanced = (); @filter_tests = ();
-my $reply = $radius->radius_filter('packetfence.authorize', acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-is_deeply(\@filter_tests, ['#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'], 'authorize: the filters are tested for a downloadable ACL of a RADIUS server');
+my $reply = authorize({ 'control:Proxy-To-Realm' => 'ise.lab' });
+is_deeply(\@filter_tests, ["packetfence.authorize $SERVER_ACL"], 'authorize: the filters are tested for a downloadable ACL of a RADIUS server');
+is($reply->[0], $RADIUS::RLM_MODULE_UPDATED, 'authorize: the status of the matching filter is used');
 is({ @{$reply}[1 .. $#$reply] }->{'control:Proxy-To-Realm'}, 'ise.lab', 'authorize: the answer of the matching filter is used');
 is(scalar @advanced, 0, 'authorize: the switch module does not answer it');
 
+$reply = authorize({ 'config:Proxy-To-Realm' => 'ise.lab' });
+is($reply->[0], $RADIUS::RLM_MODULE_UPDATED, 'authorize: config:Proxy-To-Realm proxies too');
+
+# authorize: a realm that is not proxied → reject (post-auth would send an empty Accept)
+is(authorize({ 'control:Proxy-To-Realm' => 'LOCAL' })->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: Proxy-To-Realm = LOCAL is rejected');
+is(authorize({ 'control:Proxy-To-Realm' => 'ACME' })->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: Proxy-To-Realm = an unknown realm is rejected');
+is(authorize({ 'Reply-Message' => 'Request processed by PacketFence' })->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: a matching rule that does not proxy is rejected');
+is(authorize({}, $RADIUS::RLM_MODULE_REJECT)->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: a matching rule that rejects rejects');
+
 # authorize: no matching rule → reject (don't fall through to advancedAccess / crash)
 $rule_to_return = undef;
-@advanced = (); @filter_tests = ();
-$reply = $radius->radius_filter('packetfence.authorize', acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-is($reply->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: no matching rule rejects instead of crashing in advancedAccess');
-
-# authorize: a matching rule that doesn't proxy → reject (post-auth would send an empty Accept)
-$rule_to_return = { _rule => 'broad_rule' };
-$answer_to_return = { 'Reply-Message' => 'Request processed by PacketFence' };
-@advanced = (); @filter_tests = ();
-$reply = $radius->radius_filter('packetfence.authorize', acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-is($reply->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: a matching rule that does not set control:Proxy-To-Realm is rejected');
-$answer_to_return = { 'control:Proxy-To-Realm' => 'ise.lab' };
+@advanced = ();
+$reply = $radius->radius_filter('packetfence.authorize', acl_download($SERVER_ACL));
+is($reply->[0], $RADIUS::RLM_MODULE_REJECT, 'authorize: no matching rule rejects');
+is(scalar @advanced, 0, 'authorize: no matching rule does not use the switch module');
 
 # authorize: PF-named ACL goes to the switch module, filters not tested
-$rule_to_return = { _rule => 'proxy_dacl' };
+$rule_to_return = { _rule => 'ProxyServerDownloadableACL' };
 @advanced = (); @filter_tests = ();
-$reply = $radius->radius_filter('packetfence.authorize', acl_download('guest-1a2b3c'));
+$radius->radius_filter('packetfence.authorize', acl_download('guest-1a2b3c'));
 is(scalar @filter_tests, 0, 'authorize: the filters are not tested for a downloadable ACL of PacketFence');
 is_deeply(\@advanced, ['guest-1a2b3c'], 'authorize: the switch module answers it');
 
-# pre-proxy scope: server ACL returns NOOP without crashing in advancedAccess
+# pre-proxy: the filters are evaluated as for any request
+$rule_to_return = { _rule => 'pre_proxy_rule' };
+$answer_to_return = { 'Tmp-String-0' => 'x' };
+$status_to_return = $RADIUS::RLM_MODULE_UPDATED;
 @advanced = (); @filter_tests = ();
-$reply = $radius->radius_filter('packetfence.pre-proxy', acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-is($reply->[0], $RADIUS::RLM_MODULE_NOOP, 'pre-proxy: server ACL download returns NOOP');
+$reply = $radius->radius_filter('packetfence.pre-proxy', acl_download($SERVER_ACL));
+is_deeply(\@filter_tests, ["packetfence.pre-proxy $SERVER_ACL"], 'pre-proxy: the filters are tested');
+is($reply->[0], $RADIUS::RLM_MODULE_UPDATED, 'pre-proxy: the answer of the matching filter is used');
 is(scalar @advanced, 0, 'pre-proxy: the switch module is not called');
 
-# post-auth: filter_in_packetfence_authorize enabled → server answer sent as is
-{
-    local $Config{radius_configuration}{filter_in_packetfence_authorize} = 'enabled';
-    @advanced = ();
-    $reply = $radius->switch_access(acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-    is_deeply($reply, [ $RADIUS::RLM_MODULE_OK ], 'post-auth: the answer of the RADIUS server is sent as is');
-}
-
-# post-auth: filter_in_packetfence_authorize disabled → reject (not an empty Accept)
+# post-auth: the answer of the server is only sent when the request was proxied, whatever pf.conf says
 {
     local $Config{radius_configuration}{filter_in_packetfence_authorize} = 'disabled';
-    @advanced = ();
-    $reply = $radius->switch_access(acl_download('#ACSACL#-IP-PERMIT_ALL-5f7e1a0b'));
-    is($reply->[0], $RADIUS::RLM_MODULE_REJECT, 'post-auth: server ACL rejected when filter_in_packetfence_authorize is disabled');
+    $reply = $radius->switch_access(acl_download($SERVER_ACL, 'PacketFence-Proxied-To' => '192.0.2.4'));
+    is_deeply($reply, [ $RADIUS::RLM_MODULE_OK ], 'post-auth: the answer of the RADIUS server it was proxied to is sent as is');
+}
+{
+    local $Config{radius_configuration}{filter_in_packetfence_authorize} = 'enabled';
+    $reply = $radius->switch_access(acl_download($SERVER_ACL));
+    is($reply->[0], $RADIUS::RLM_MODULE_REJECT, 'post-auth: a request answered locally is rejected, not an empty Accept');
 }
 
 # post-auth: PF-named ACL still goes to the switch module
