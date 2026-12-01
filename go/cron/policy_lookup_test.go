@@ -596,6 +596,32 @@ func TestMatchNetworkEvent(t *testing.T) {
 			false,
 		},
 		{
+			"#permit udp any host aa:bb:cc:dd:ee:ff eq 19",
+			NetworkEvent{
+				DestPort:   19,
+				SourceIp:   netip.AddrFrom4([4]byte{10, 0, 0, 1}),
+				DestIp:     netip.AddrFrom4([4]byte{10, 0, 0, 3}),
+				IpProtocol: IpProtocolUdp,
+				DestInventoryitem: &InventoryItem{
+					ExternalIDS: []string{"AA:BB:CC:DD:EE:FF"},
+				},
+			},
+			true,
+		},
+		{
+			"#permit udp any host AA:BB:CC:DD:EE:FF eq 19",
+			NetworkEvent{
+				DestPort:   19,
+				SourceIp:   netip.AddrFrom4([4]byte{10, 0, 0, 1}),
+				DestIp:     netip.AddrFrom4([4]byte{10, 0, 0, 3}),
+				IpProtocol: IpProtocolUdp,
+				DestInventoryitem: &InventoryItem{
+					ExternalIDS: []string{"aa:bb:cc:dd:ee:ff"},
+				},
+			},
+			true,
+		},
+		{
 			"permit tcp any any eq 0",
 			NetworkEvent{
 				DestPort:   22,
@@ -1141,6 +1167,39 @@ func TestLookupByMacIgnoresCase(t *testing.T) {
 		}
 		if ei := lookup.LookupWithRoles(ne, tt.mac, "IoT", "", ""); ei == nil || ei.RuleID != tt.want {
 			t.Fatalf("LookupWithRoles(%q): got %+v, want MAC rule %q over the role policy", tt.mac, ei, tt.want)
+		}
+	}
+}
+
+// TestLookupDestMacIgnoresCase checks that a "#permit ... host <mac>" line of
+// a node's MAC policy matches whatever the case of the destination MAC in the
+// inventory: MAC policies are authoritative, so a miss here also skips the
+// node's role policies.
+func TestLookupDestMacIgnoresCase(t *testing.T) {
+	lookup := &PolicyLookup{
+		ByRoles: map[string][]Policy{"IoT": {{
+			EnforcementInfo: []EnforcementInfo{{RuleID: "role", Verdict: "block"}},
+			Acls:            []string{"permit udp any any eq 19"},
+		}}},
+		NodesPolicies: map[string][]Policy{
+			"aa:bb:cc:dd:ee:01": {{
+				EnforcementInfo: []EnforcementInfo{{RuleID: "bypass", Verdict: "allow"}},
+				Acls:            []string{"#permit udp any host aa:bb:cc:dd:ee:02 eq 19"},
+			}},
+		},
+	}
+	lookup.UpdateMatchers()
+
+	for _, dstMac := range []string{"aa:bb:cc:dd:ee:02", "AA:BB:CC:DD:EE:02"} {
+		ne := &NetworkEvent{
+			DestPort:          19,
+			SourceIp:          netip.AddrFrom4([4]byte{10, 0, 0, 1}),
+			DestIp:            netip.AddrFrom4([4]byte{10, 0, 0, 2}),
+			IpProtocol:        IpProtocolUdp,
+			DestInventoryitem: &InventoryItem{ExternalIDS: []string{dstMac}},
+		}
+		if ei := lookup.LookupWithRoles(ne, "aa:bb:cc:dd:ee:01", "IoT", dstMac, ""); ei == nil || ei.RuleID != "bypass" {
+			t.Fatalf("LookupWithRoles(dst %q): got %+v, want the bypass rule", dstMac, ei)
 		}
 	}
 }
