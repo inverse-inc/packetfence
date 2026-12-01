@@ -5,6 +5,7 @@ set -Eeuo pipefail
 trap 'status=$?; echo "ERROR: UID/GID migration failed at line $LINENO (exit $status). Correct the error and rerun this script; services may remain stopped." >&2; exit "$status"' ERR
 
 PACKETFENCE=/usr/local/pf
+FINGERBANK=/usr/local/fingerbank
 MIGRATION_PENDING="$PACKETFENCE/var/uid-gid-migration.pending"
 USE_F_MODE=false
 PF_ID=2025
@@ -186,6 +187,9 @@ fi
 # -h: logs/ is group-writable by pf, a symlink there must not re-own its target
 find "$PACKETFENCE/" -path "$PACKETFENCE/conf/plugins.d" -prune -o -path "$PACKETFENCE/logs" -prune -o '(' -type d -or -type f ')' -not -name pfcmd -print0 | xargs -0 -r chown -h pf:pf
 find "$PACKETFENCE/logs/" -print0 | xargs -0 -r chown -h root:pf
+# groupmod leaves files on the old GID, and fixpermissions only covers Fingerbank's known paths.
+find "$FINGERBANK/" -nouser -print0 | xargs -0 -r chown -h fingerbank
+find "$FINGERBANK/" -nogroup -print0 | xargs -0 -r chown -h :fingerbank
 chown root:root /usr/local/pf/bin/pfcmd
 chmod ug+s /usr/local/pf/bin/pfcmd
 chown root:root /usr/local/pf/bin/pfcrypt
