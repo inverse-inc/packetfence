@@ -64,20 +64,20 @@ def main():
                         'password_notes: return password_notes(application_password_notes)\n'
                         'username: return username(application_password_username)\n'
                         'title: return title secret\n')
-    # The key may come from the environment instead: a command line is visible to every process of the host.
-    parser.add_argument("--api_key_id", default=os.environ.get("PSONO_API_KEY_ID"),
-                        required=not os.environ.get("PSONO_API_KEY_ID"), help="Please enter api_key_id (or PSONO_API_KEY_ID)", type=str)
-    parser.add_argument("--api_key_secret_key", default=os.environ.get("PSONO_API_KEY_SECRET_KEY"),
-                        required=not os.environ.get("PSONO_API_KEY_SECRET_KEY"),
-                        help="Please enter api_key_secret_key (or PSONO_API_KEY_SECRET_KEY)", type=str)
     parser.add_argument("--secret_id", required=True,  help="Please enter secret_id", type=str)
     parser.add_argument("--server_url", required=False, default='https://psono.inverse.ca/server',  help="Please enter server url, default(https://psono.inverse.ca/server)", type=str)
 
-    args = parser.parse_args()
+    # Unknown arguments are refused without being echoed: an old caller would pass the key there.
+    args, unknown = parser.parse_known_args()
+    if unknown:
+        sys.exit('psono.py: unexpected arguments; the API key comes from PSONO_API_KEY_ID and PSONO_API_KEY_SECRET_KEY')
     return_value = args.return_value
-    api_key_id = args.api_key_id
+    # The API key only from the environment: a command line is visible to every process of the host.
+    api_key_id = os.environ.get('PSONO_API_KEY_ID')
     global api_key_secret_key
-    api_key_secret_key = args.api_key_secret_key
+    api_key_secret_key = os.environ.get('PSONO_API_KEY_SECRET_KEY')
+    if not api_key_id or not api_key_secret_key:
+        sys.exit('psono.py: set PSONO_API_KEY_ID and PSONO_API_KEY_SECRET_KEY')
     secret_id = args.secret_id
     global server_url
     server_url = args.server_url
