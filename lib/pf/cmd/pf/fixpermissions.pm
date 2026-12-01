@@ -279,12 +279,17 @@ sub _removeOthersPermissions {
     my ($pf_uid, $pf_gid) = ($pf::constants::user::PF_UID, $pf::constants::user::PF_GID);
     return unless defined $pf_uid && defined $pf_gid;
     my $plugins_dir = _canonical_path($ui_plugins_conf_dir);
+    # File::Find only warns on unreadable or vanished entries; strict mode must fail.
+    local $SIG{__WARN__} = sub { die @_ } if $STRICT;
     find({no_chdir => 1, untaint => 1, wanted => sub {
         # $File::Find::name comes from readdir, so it is tainted under -T
         # (pfcmd), and so is everything lstat returns for it: the path is
         # untainted before the lstat, or chmod dies on the tainted mode.
         my $file = untaint_chain($File::Find::name);
-        return unless defined $file;
+        unless (defined $file) {
+            die "Cannot untaint $File::Find::name\n" if $STRICT;
+            return;
+        }
         if (-d $file && _canonical_path($file) eq $plugins_dir) {
             $File::Find::prune = 1;
             return;

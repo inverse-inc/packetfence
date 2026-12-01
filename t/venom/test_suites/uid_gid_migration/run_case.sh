@@ -128,7 +128,7 @@ ln -s "$fixture/bin/mock" "$fixture/pf/bin/pfcmd"
 
 # Only the installation path changes; the migration's control flow is unmodified.
 sed "s|/usr/local/pf|$fixture/pf|g" "$migration" > "$fixture/migration.sh"
-export PATH="$fixture/bin:$PATH" UPGRADE_CLUSTER_SECONDARY=yes
+export PATH="$fixture/bin:$PATH"
 unset PACKETFENCE
 
 run_migration() {
