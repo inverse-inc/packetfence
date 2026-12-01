@@ -37,9 +37,17 @@ jobs:
         env:
           ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
 
+      # This commit's psono.py: /root is the runner's workspace, left by whichever job ran there last.
+      - name: psono.py of this commit
+        uses: actions/checkout@v4
+        with:
+          path: .psono
+          sparse-checkout: addons/packetfence-perl/psono.py
+          sparse-checkout-cone-mode: false
+
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: | 
-          set -e && python3 /root/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 "$GITHUB_WORKSPACE/.psono/addons/packetfence-perl/psono.py" --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
         env:
           PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
           PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
@@ -84,9 +92,17 @@ jobs:
         env:
           ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
 
+      # This commit's psono.py: /root is the runner's workspace, left by whichever job ran there last.
+      - name: psono.py of this commit
+        uses: actions/checkout@v4
+        with:
+          path: .psono
+          sparse-checkout: addons/packetfence-perl/psono.py
+          sparse-checkout-cone-mode: false
+
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: |
-          set -e && python3 /root/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 "$GITHUB_WORKSPACE/.psono/addons/packetfence-perl/psono.py" --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
         env:
           PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
           PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
