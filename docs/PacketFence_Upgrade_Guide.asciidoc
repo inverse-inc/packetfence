@@ -941,6 +941,20 @@ Internet Explorer 11 on Windows 7 when an RSA certificate is in use.
 
 == Upgrading from a version prior to X.Y.Z
 
+=== Failed UID/GID migration
+
+The upgrade runs [filename]`/usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh`
+under errexit: when it cannot finish (a process of the `pf` or `fingerbank` user still
+runs, a `chown` or `chmod` fails), it prints the error, exits non-zero and stops the
+upgrade, and services may remain stopped. The pending marker
+`/usr/local/pf/var/uid-gid-migration.pending` is kept. To continue, correct the reported
+error, rerun the script by hand, then run the upgrade again:
+
+[source,bash]
+----
+/usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh
+----
+
 === PKI API admin roles and certificate download
 
 The PKI API (`/api/v1/pki/...`: certificate authorities, templates,
