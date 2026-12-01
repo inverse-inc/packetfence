@@ -5,8 +5,7 @@ the `unit_tests_deb12` and `unit_tests_el8` CI jobs.
 
 The migration cases execute a temporary copy of `to-15.0-fix-uid-gid-pf-fingerbank.sh`, changing
 only its installation path. Account, process, permission and service commands
-are mocked; the test VM's accounts and services are not modified. Every case
-sets `UPGRADE_CLUSTER_SECONDARY=yes`.
+are mocked; the test VM's accounts and services are not modified.
 
 Coverage includes successful migration, failed account commands, verification
 of the resulting IDs, processes remaining under real or effective UIDs, a
