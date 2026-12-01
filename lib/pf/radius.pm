@@ -42,6 +42,8 @@ use pf::config qw(
     $WIRED_MAC_AUTH
     $WIRED_802_1X
     %ConfigFloatingDevices
+    %ConfigRealm
+    @ConfigOrderedRealm
     $WIRELESS_MAC_AUTH
     $WIRELESS_802_1X
     $VIRTUAL_VPN
@@ -927,6 +929,17 @@ sub switch_access {
         $return = $self->vpn($args, $options, \@sources, \$extra, \$otp, \$password);
         return $return if (ref($return) eq 'ARRAY');
     } elsif ($connection->isServiceTemplate || $connection->isACLDownload) {
+        if ($connection->isACLDownload && is_server_downloadable_acl($user_name)) {
+            # Only the RADIUS server that defined the ACL can answer it: send its answer as is
+            if (my $home_server = proxied_to($radius_request)) {
+                $logger->info("Downloadable ACL $user_name defined by a RADIUS server, the answer of $home_server is sent as is");
+                return [ $RADIUS::RLM_MODULE_OK ];
+            }
+            $logger->warn("Downloadable ACL $user_name defined by a RADIUS server was not proxied to that server: rejected. "
+                . "Enable ProxyServerDownloadableACL in radius_filters.conf with the realm of that server "
+                . "(requires filter_in_packetfence_authorize=enabled in pf.conf and a radiusd restart)");
+            return [ $RADIUS::RLM_MODULE_REJECT ];
+        }
         return  $self->advancedAccess($args, $options);
     } else {
         $return = $self->cli($args, $options, \@sources, \$extra, \$otp, \$password);
@@ -1436,13 +1449,140 @@ sub radius_filter {
 
     # Exception for cisco DACL
     if ($connection->isServiceTemplate || $connection->isACLDownload) {
-        return  $self->advancedAccess($args, $options);
+        # A downloadable ACL defined by the RADIUS server of a proxied realm
+        # (Cisco ISE and ACS name it #ACSACL#-IP-<name>-<version>, a name
+        # PacketFence never gives to a role) can't be answered here: in authorize
+        # a filter sends it to that server, the other scopes use the filters as usual
+        if (!($connection->isACLDownload && is_server_downloadable_acl($user_name))) {
+            return $self->advancedAccess($args, $options);
+        }
+        return $self->server_downloadable_acl_filter($scope, $args) if $scope eq 'packetfence.authorize';
     }
 
     my $filter = pf::access_filter::radius->new;
     my $rule = $filter->test($scope, $args);
     my ($reply, $status) = $filter->handleAnswerInRule($rule,$args,\%RAD_REPLY_REF);
     return [$status, %$reply];
+}
+
+=head2 server_downloadable_acl_filter
+
+Authorize filter of a downloadable ACL defined by a RADIUS server: the matching
+rule must send it to a realm proxied to RADIUS servers (control:Proxy-To-Realm)
+or reject it. Anything else is rejected, the request would otherwise be
+answered locally with an empty Access-Accept.
+
+=cut
+
+sub server_downloadable_acl_filter {
+    my ($self, $scope, $args) = @_;
+    my $logger = $self->logger;
+    my $user_name = $args->{user_name};
+    my $filter = pf::access_filter::radius->new;
+    my $rule = $filter->test($scope, $args);
+    if (!defined $rule) {
+        $logger->warn("No $scope rule matched downloadable ACL $user_name defined by a RADIUS server: rejected. "
+            . "Enable ProxyServerDownloadableACL in radius_filters.conf with the realm of that server");
+        return [ $RADIUS::RLM_MODULE_REJECT ];
+    }
+
+    my %RAD_REPLY_REF;
+    my ($reply, $status) = $filter->handleAnswerInRule($rule, $args, \%RAD_REPLY_REF);
+    return [$status, %$reply] if $status == $RADIUS::RLM_MODULE_REJECT;
+    my $realm = proxy_to_realm($reply);
+    if (!is_proxied_realm($realm)) {
+        $logger->warn("$scope rule $rule->{_rule} matched downloadable ACL $user_name defined by a RADIUS server "
+            . (defined $realm ? "with Proxy-To-Realm = $realm, which is not a realm with RADIUS authentication servers" : "without setting control:Proxy-To-Realm")
+            . ": rejected");
+        return [ $RADIUS::RLM_MODULE_REJECT ];
+    }
+    return [$status, %$reply];
+}
+
+=head2 proxy_to_realm
+
+The realm a filter answer proxies the request to (control:Proxy-To-Realm, or
+its config: alias), undef if none
+
+=cut
+
+sub proxy_to_realm {
+    my ($reply) = @_;
+    my ($key) = sort grep { /^(?:control|config):Proxy-To-Realm$/ } keys %$reply;
+    return undef unless defined $key;
+    my $realm = $reply->{$key};
+    $realm = $realm->[-1] if ref($realm) eq 'ARRAY';
+    return $realm;
+}
+
+=head2 is_proxied_realm
+
+Whether FreeRADIUS proxies a request sent to this realm: the realm FreeRADIUS
+selects for it (see freeradius_realm) has RADIUS authentication servers.
+LOCAL, NULL, an unknown realm and a realm without servers answer locally.
+
+=cut
+
+sub is_proxied_realm {
+    my ($realm) = @_;
+    my $name = freeradius_realm($realm);
+    return defined($name) && $ConfigRealm{$name}{radius_auth} ? $TRUE : $FALSE;
+}
+
+=head2 freeradius_realm
+
+The PacketFence realm FreeRADIUS selects for a Proxy-To-Realm value, as its
+realm_find does: the realm with that name (not case sensitive), else the first
+regex realm that matches it (not case sensitive either), in the configured
+order. undef when none: FreeRADIUS would then use the DEFAULT realm, which
+isn't followed here, the value must name the realm.
+
+=cut
+
+sub freeradius_realm {
+    my ($realm) = @_;
+    return undef if !defined($realm) || $realm eq '';
+    my @regex_realms;
+    foreach my $name (@ConfigOrderedRealm) {
+        my $regex = $ConfigRealm{$name}{regex};
+        if (defined($regex) && $regex ne '') {
+            push @regex_realms, [ $name, $regex ];
+        } elsif (lc($name) eq lc($realm)) {
+            return $name;
+        }
+    }
+    foreach my $regex_realm (@regex_realms) {
+        my ($name, $regex) = @$regex_realm;
+        return $name if eval { $realm =~ /$regex/i };
+    }
+    return undef;
+}
+
+=head2 proxied_to
+
+The home server a request was proxied to (PacketFence-Proxied-To, set in the
+request by the post-proxy section of the packetfence virtual server), undef if
+it was not proxied
+
+=cut
+
+sub proxied_to {
+    my ($radius_request) = @_;
+    my $home_server = $radius_request->{'PacketFence-Proxied-To'};
+    $home_server = $home_server->[0] if ref($home_server) eq 'ARRAY';
+    return defined($home_server) && $home_server ne '' ? $home_server : undef;
+}
+
+=head2 is_server_downloadable_acl
+
+Whether the downloadable ACL requested by a Cisco device is one defined by a
+RADIUS server (Cisco ISE or ACS) rather than by PacketFence
+
+=cut
+
+sub is_server_downloadable_acl {
+    my ($user_name) = @_;
+    return defined($user_name) && $user_name =~ /^#ACSACL#-IP(?:V6)?-/ ? $TRUE : $FALSE;
 }
 
 =head2 check_lost_stolen
