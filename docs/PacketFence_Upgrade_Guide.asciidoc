@@ -957,9 +957,44 @@ error and rerun the script by hand:
 
 Do not rerun the whole upgrade: it would take the already installed version as the
 previous one and skip the remaining configuration upgrade scripts. Once the script
-succeeds, run by hand, in version order, the `to-*` scripts of
-[filename]`/usr/local/pf/addons/upgrade/` newer than the version in
-[filename]`/usr/local/pf/conf/pf-release.preupgrade`, then restart the services.
+succeeds, finish the upgrade by hand. First run the configuration upgrade scripts that
+come after it, in the order of the upgrade, and the step that ends the configuration
+upgrade. The scripts that ran before it must not be run again:
+
+[source,bash]
+----
+source /usr/local/pf/addons/full-upgrade/helpers.functions
+source /usr/local/pf/addons/full-upgrade/configuration.functions
+previous=$(egrep -o '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release.preupgrade)
+(
+  set -e
+  for script in $(get_configuration_upgrade_scripts $previous | tr ' ' '\n' | sed '0,/to-15.0-fix-uid-gid-pf-fingerbank.sh/d'); do
+    echo "Running $script"
+    $script
+  done
+  perl /usr/local/pf/addons/upgrade/add-default-params-to-auth.pl
+)
+----
+
+If one of them fails, correct the error and resume from that script, not before it.
+
+Then merge the package configuration files the upgrade left: for each
+[filename]`*.dpkg-dist` (Debian) or [filename]`*.rpmnew` (RHEL) file under
+[filename]`/usr/local/pf/`, report your changes into the new file, or the new
+defaults into yours, and remove it. Finally, run the end of the upgrade:
+
+[source,bash]
+----
+/usr/local/pf/bin/pfcmd fixpermissions
+systemctl restart packetfence-redis-cache
+systemctl restart packetfence-config
+/usr/local/pf/bin/pfcmd configreload hard
+/usr/local/pf/bin/pfcmd service pf updatesystemd
+----
+
+If you use upgrade hooks in [filename]`/usr/local/pf/addons/full-upgrade/hooks/`, run
+`hook-do-upgrade-post-config-upgrade.sh`, `hook-do-upgrade-post-pkgnew-handling.sh`
+and `hook-do-upgrade-upgrade-finalized.sh` at the matching steps. Then restart PacketFence.
 
 === PKI API admin roles and certificate download
 
