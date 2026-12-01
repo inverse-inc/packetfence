@@ -16,6 +16,16 @@ testcases:
     - result.systemout ShouldContainSubstring CALL systemctl start packetfence-config
     - result.systemout ShouldContainSubstring PENDING=no
 
+- name: failed_pfcmd_stop_falls_back_to_systemctl
+  steps:
+  - type: exec
+    script: 'bash {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_case.sh pfcmd_stop_failure'
+    assertions:
+    - result.code ShouldEqual 0
+    - result.systemout ShouldContainSubstring MIGRATION_EXIT=0
+    - result.systemout ShouldContainSubstring CALL systemctl stop packetfence-*.service
+    - result.systemout ShouldContainSubstring PENDING=no
+
 - name: usermod_failure_stops_migration
   steps:
   - type: exec
