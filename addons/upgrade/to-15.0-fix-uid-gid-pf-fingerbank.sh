@@ -96,23 +96,25 @@ check_uid_gid() {
     local user_uid user_gid group_entry group_name group_password group_gid group_members
     user_uid=$(id -u "$username") || fail "Could not look up UID for $username."
     user_gid=$(id -g "$username") || fail "Could not look up primary GID for $username."
-    group_entry=$(getent group "$username") || fail "Could not look up group $username."
+    group_entry=$(getent group "$username") ||
+        fail "Group $username does not exist: create it with 'groupadd $username' and rerun this script."
     IFS=: read -r group_name group_password group_gid group_members <<< "$group_entry"
 
     if [ "$user_uid" -eq "$pgid" ] && [ "$user_gid" -eq "$pgid" ] && [ "$group_gid" -eq "$pgid" ]; then
         echo "User '$username' has both UID and GID equal to $pgid"
         return 1
     else
-        echo "User '$username' does not have the good uid/gid, it will be modified."
         return 0
     fi
 }
 
 if check_uid_gid "pf" $PF_ID; then
+    echo "User 'pf' does not have the good uid/gid, it will be modified."
     PF_NEEDED=true
 fi
 
 if check_uid_gid "fingerbank" $FB_ID; then
+    echo "User 'fingerbank' does not have the good uid/gid, it will be modified."
     FB_NEEDED=true
 fi
 
@@ -120,7 +122,8 @@ if [ "$PF_NEEDED" = true ] || [ "$FB_NEEDED" = true ]; then
     if [[ " $* " == *" -w "* ]]; then
         echo "The -w argument requests confirmation before changing UID/GID."
         echo -e "Script steps will be:\n\t1) stopping services\n\t2) apply new uid and gid\n\t3) restart services."
-        read -p "Do you want to continue the script? (yes/no):" user_response
+        # No answer (stdin closed or not a terminal) cancels.
+        read -r -p "Do you want to continue the script? (yes/no):" user_response || user_response=
 
         case $(echo "$user_response" | tr '[:upper:]' '[:lower:]') in
             yes|y)

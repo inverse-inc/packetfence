@@ -24,7 +24,7 @@ case "$scenario" in
     lingering_real_uid|lingering_effective_uid|process_exit_race)
         touch "$fixture/process"
         ;;
-    success|pfcmd_stop_failure|usermod_failure|groupmod_failure|verification_failure|retry_permissions|service_failure|fixpermissions_failure|retry_fixpermissions) ;;
+    success|pfcmd_stop_failure|missing_group|confirm_without_terminal|usermod_failure|groupmod_failure|verification_failure|retry_permissions|service_failure|fixpermissions_failure|retry_fixpermissions) ;;
     *) echo "Unknown test case: $scenario" >&2; exit 2 ;;
 esac
 
@@ -43,6 +43,7 @@ case "$command" in
         user=${!#}
         read -r uid gid group < "$MIGRATION_FIXTURE/$user.ids"
         if [ "$command" = getent ]; then
+            [ "$MIGRATION_CASE:$user" != missing_group:pf ] || exit 2
             printf '%s:x:%s:\n' "$user" "$group"
         elif [ "$1" = -u ]; then
             echo "$uid"
@@ -136,7 +137,9 @@ export PATH="$fixture/bin:$PATH"
 unset PACKETFENCE
 
 run_migration() {
-    if bash "$fixture/migration.sh" > "$fixture/output" 2>&1; then
+    local args=()
+    [ "$MIGRATION_CASE" != confirm_without_terminal ] || args=(-w)
+    if bash "$fixture/migration.sh" "${args[@]}" < /dev/null > "$fixture/output" 2>&1; then
         migration_status=0
     else
         migration_status=$?
