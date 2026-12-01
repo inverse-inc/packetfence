@@ -24,7 +24,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 35;
+use Test::More tests => 39;
 use pf::radius;
 use pf::radius::constants;
 use pf::config qw(%Config);
@@ -34,14 +34,19 @@ use pf::access_filter::radius;
 use pf::dal::node;
 use Test::NoWarnings;
 
-# Realms: one proxied by name, one proxied by regex, LOCAL and one without servers
+# Realms in the configured order: one proxied by name, a regex realm without
+# servers before an overlapping one with servers, LOCAL and one without servers
 untie %pf::config::ConfigRealm;
+untie @pf::config::ConfigOrderedRealm;
 %pf::config::ConfigRealm = (
-    'ise.lab'    => { radius_auth => 'ISE' },
-    'ise-regex'  => { radius_auth => 'ISE2', regex => '^ise[0-9]+\.example$' },
-    'LOCAL'      => {},
-    'no-servers' => { radius_acct => 'ACCT' },
+    'ise.lab'     => { radius_auth => 'ISE' },
+    'ise1-local'  => { regex => '^ise1\.example$' },
+    'ise-regex'   => { radius_auth => 'ISE2', regex => '^ise[0-9]+\.example$' },
+    'LOCAL'       => {},
+    'no-servers'  => { radius_acct => 'ACCT' },
+    'ise3.example' => {},
 );
+@pf::config::ConfigOrderedRealm = ('ise.lab', 'ise1-local', 'ise-regex', 'LOCAL', 'no-servers', 'ise3.example');
 
 my (@advanced, @filter_tests, $rule_to_return, $answer_to_return, $status_to_return);
 {
@@ -78,6 +83,10 @@ ok(!pf::radius::is_server_downloadable_acl(undef), 'no User-Name');
 ok(pf::radius::is_proxied_realm('ise.lab'), 'a realm with RADIUS servers is proxied');
 ok(pf::radius::is_proxied_realm('ISE.LAB'), 'realm names are not case sensitive');
 ok(pf::radius::is_proxied_realm('ise2.example'), 'a regex realm with RADIUS servers is proxied');
+ok(pf::radius::is_proxied_realm('ISE2.EXAMPLE'), 'regex realms are not case sensitive, as in FreeRADIUS');
+ok(!pf::radius::is_proxied_realm('ise1.example'), 'the first matching regex realm decides: an earlier one without servers answers locally');
+ok(!pf::radius::is_proxied_realm('ise3.example'), 'a realm with that name wins over a regex realm with servers');
+is(pf::radius::freeradius_realm('ise4.example'), 'ise-regex', 'the realm FreeRADIUS selects by regex');
 ok(!pf::radius::is_proxied_realm('LOCAL'), 'LOCAL is not proxied');
 ok(!pf::radius::is_proxied_realm('no-servers'), 'a realm without RADIUS authentication servers is not proxied');
 ok(!pf::radius::is_proxied_realm('ACME'), 'an unknown realm is not proxied');

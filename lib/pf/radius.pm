@@ -43,6 +43,7 @@ use pf::config qw(
     $WIRED_802_1X
     %ConfigFloatingDevices
     %ConfigRealm
+    @ConfigOrderedRealm
     $WIRELESS_MAC_AUTH
     $WIRELESS_802_1X
     $VIRTUAL_VPN
@@ -1634,26 +1635,45 @@ sub proxy_to_realm {
 
 =head2 is_proxied_realm
 
-Whether FreeRADIUS proxies a request sent to this realm: a PacketFence realm,
-by name or by regex as FreeRADIUS finds it, with RADIUS authentication servers.
-LOCAL, NULL and a realm without servers answer locally.
+Whether FreeRADIUS proxies a request sent to this realm: the realm FreeRADIUS
+selects for it (see freeradius_realm) has RADIUS authentication servers.
+LOCAL, NULL, an unknown realm and a realm without servers answer locally.
 
 =cut
 
 sub is_proxied_realm {
     my ($realm) = @_;
-    return $FALSE if !defined($realm) || $realm eq '';
-    foreach my $name (keys %ConfigRealm) {
-        my $config = $ConfigRealm{$name};
-        next if !$config->{radius_auth};
-        my $regex = $config->{regex};
+    my $name = freeradius_realm($realm);
+    return defined($name) && $ConfigRealm{$name}{radius_auth} ? $TRUE : $FALSE;
+}
+
+=head2 freeradius_realm
+
+The PacketFence realm FreeRADIUS selects for a Proxy-To-Realm value, as its
+realm_find does: the realm with that name (not case sensitive), else the first
+regex realm that matches it (not case sensitive either), in the configured
+order. undef when none: FreeRADIUS would then use the DEFAULT realm, which
+isn't followed here, the value must name the realm.
+
+=cut
+
+sub freeradius_realm {
+    my ($realm) = @_;
+    return undef if !defined($realm) || $realm eq '';
+    my @regex_realms;
+    foreach my $name (@ConfigOrderedRealm) {
+        my $regex = $ConfigRealm{$name}{regex};
         if (defined($regex) && $regex ne '') {
-            return $TRUE if eval { $realm =~ /$regex/i };
+            push @regex_realms, [ $name, $regex ];
         } elsif (lc($name) eq lc($realm)) {
-            return $TRUE;
+            return $name;
         }
     }
-    return $FALSE;
+    foreach my $regex_realm (@regex_realms) {
+        my ($name, $regex) = @$regex_realm;
+        return $name if eval { $realm =~ /$regex/i };
+    }
+    return undef;
 }
 
 =head2 proxied_to
