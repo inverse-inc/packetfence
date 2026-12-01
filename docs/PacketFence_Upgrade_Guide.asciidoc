@@ -986,55 +986,70 @@ starts populating `node_meta` from the next RADIUS audit flush.
 The upgrade runs [filename]`/usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh`
 under errexit: when it cannot finish (a process of the `pf` or `fingerbank` user still
 runs, a `chown` or `chmod` fails), it prints the error, exits non-zero and stops the
-upgrade, and services may remain stopped. The pending marker
-`/usr/local/pf/var/uid-gid-migration.pending` is kept. To continue, correct the reported
-error and rerun the script by hand:
+upgrade, and services may remain stopped. Once account changes begin, the script keeps
+`/var/lib/packetfence-uid-gid-migration.pending` until permission repairs succeed and
+`packetfence-config` is active. Correct the reported error and rerun the script as root:
 
 [source,bash]
 ----
 /usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh
 ----
 
-Do not rerun the whole upgrade: it would take the already installed version as the
-previous one and skip the remaining configuration upgrade scripts. Once the script
-succeeds, finish the upgrade by hand. First run the configuration upgrade scripts that
-come after it, in the order of the upgrade, and the step that ends the configuration
-upgrade. The scripts that ran before it must not be run again:
+Once the migration succeeds, finish the upgrade from `/usr/local/pf`. Rerunning the
+full upgrade would use the already installed version as the previous version and skip
+the remaining configuration scripts. Use the saved release to list the scripts that
+follow the migration in upgrade order:
 
 [source,bash]
 ----
-source /usr/local/pf/addons/full-upgrade/helpers.functions
-source /usr/local/pf/addons/full-upgrade/configuration.functions
-previous=$(egrep -o '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release.preupgrade)
 (
-  set -e
-  for script in $(get_configuration_upgrade_scripts $previous | tr ' ' '\n' | sed '0,/to-15.0-fix-uid-gid-pf-fingerbank.sh/d'); do
-    echo "Running $script"
-    $script
-  done
-  perl /usr/local/pf/addons/upgrade/add-default-params-to-auth.pl
+  set -eo pipefail
+  cd /usr/local/pf
+  source addons/full-upgrade/helpers.functions
+  source addons/full-upgrade/configuration.functions
+  previous=$(grep -Eo '[0-9]+\.[0-9]+\.[0-9]+$' conf/pf-release.preupgrade)
+  scripts=$(get_configuration_upgrade_scripts "$previous")
+  printf '%s\n' "$scripts" | tr ' ' '\n' | awk '
+    found && NF { print }
+    $0 == "/usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh" { found = 1 }
+    END { if (!found) { print "UID/GID migration missing from upgrade list" > "/dev/stderr"; exit 1 } }
+  '
 )
 ----
 
-If one of them fails, correct the error and resume from that script, not before it.
+From `/usr/local/pf`, run each listed script in order. If a script fails, correct the
+error and continue from that script. After the list is complete, run
+`perl addons/upgrade/add-default-params-to-auth.pl`, followed by the
+`addons/full-upgrade/hooks/hook-do-upgrade-post-config-upgrade.sh` hook if present.
 
 Then merge the package configuration files the upgrade left: for each
 [filename]`*.dpkg-dist` (Debian) or [filename]`*.rpmnew` (RHEL) file under
 [filename]`/usr/local/pf/`, report your changes into the new file, or the new
-defaults into yours, and remove it. Finally, run the end of the upgrade:
+defaults into yours. Keep a backup of the active file before merging and retain any
+unmerged updates under the `.upgrade-new` suffix for manual review. Then run the
+`addons/full-upgrade/hooks/hook-do-upgrade-post-pkgnew-handling.sh` hook if present.
+
+From `/usr/local/pf`, run the finalization steps in order. Correct any error before
+continuing to the next step.
 
 [source,bash]
 ----
-/usr/local/pf/bin/pfcmd fixpermissions
-systemctl restart packetfence-redis-cache
-systemctl restart packetfence-config
-/usr/local/pf/bin/pfcmd configreload hard
-/usr/local/pf/bin/pfcmd service pf updatesystemd
+(
+  set -e
+  cd /usr/local/pf
+  source addons/full-upgrade/helpers.functions
+  bin/pfcmd fixpermissions
+  systemctl restart packetfence-redis-cache
+  systemctl restart packetfence-config
+  configreload
+  bin/pfcmd service pf updatesystemd
+  hook=addons/full-upgrade/hooks/hook-do-upgrade-upgrade-finalized.sh
+  if [ -f "$hook" ]; then "$hook"; fi
+)
 ----
 
-If you use upgrade hooks in [filename]`/usr/local/pf/addons/full-upgrade/hooks/`, run
-`hook-do-upgrade-post-config-upgrade.sh`, `hook-do-upgrade-post-pkgnew-handling.sh`
-and `hook-do-upgrade-upgrade-finalized.sh` at the matching steps. Then restart PacketFence.
+Restart PacketFence after completing finalization and any necessary adjustments. Reboot
+the server if the upgrade installed a new kernel.
 
 === PKI API admin roles and certificate download
 

@@ -1,15 +1,14 @@
 # UID/GID migration
 
-This suite runs automatically in the existing `unit_tests` scenario, used by
-the `unit_tests_deb12` and `unit_tests_el8` CI jobs.
+The existing opt-in `unit_tests` CI scenario includes this suite.
 
 The migration cases execute a temporary copy of `to-15.0-fix-uid-gid-pf-fingerbank.sh`, changing
-only its installation path. Account, process, permission and service commands
-are mocked; the test VM's accounts and services are not modified.
+only its installation and state paths. The fixtures mock account, process and
+service commands. Ownership changes apply to temporary files.
 
 Coverage includes successful migration, failed account commands, verification
 of the resulting IDs, processes remaining under real or effective UIDs, a
-process exiting before it can be signalled, `pfcmd service pf stop` failing,
+process exiting before it can be signalled, systemd isolation failing,
 a missing account group, `-w` without a terminal, retrying after permission
 repairs fail, service readiness failure, and accounts already migrated.
 

@@ -29,7 +29,7 @@ testcases:
     script: 'perl {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_fixpermissions_case.pl html_chown'
     assertions:
     - result.code ShouldEqual 1
-    - result.systemerr ShouldContainSubstring Couldn't change ownership
+    - result.systemerr ShouldContainSubstring Cannot chown
 
 - name: silently_failed_fingerbank_chown_is_detected
   steps:
