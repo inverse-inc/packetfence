@@ -114,7 +114,7 @@ $pf::file_paths::ui_plugins_conf_dir = "$root/pf/conf/plugins.d";
 $fingerbank::FilePath::INSTALL_PATH = "$root/fingerbank/";
 $fingerbank::FilePath::CONF_FILE = "$root/fingerbank/conf/fingerbank.conf";
 @fingerbank::FilePath::PATHS = ("$root/fingerbank/", map { "$root/fingerbank/$_" } qw(conf db logs));
-@fingerbank::FilePath::FILES = ("$root/fingerbank/conf/fingerbank.conf", "$root/fingerbank/db/upgrade.pl",
+@fingerbank::FilePath::FILES = ("$root/fingerbank/conf/fingerbank.conf", "$root/fingerbank/db/fingerbank_Upstream.db",
     "$root/fingerbank/logs/optional.log");
 make_path(map { "$root/pf/$_" } qw(bin lib html logs conf var/conf var/redis_cache var/redis_queue));
 make_path(@fingerbank::FilePath::PATHS);
