@@ -24,7 +24,7 @@ use pf::ConfigStore::Firewall_SSO;
 use pf::ConfigStore::Source;
 use pf::ConfigStore::Switch;
 use pf::ConfigStore::SwitchGroup;
-use Test::More tests => 93;
+use Test::More tests => 99;
 use Test::Mojo;
 use JSON::MaybeXS;
 use Utils;
@@ -114,6 +114,16 @@ sub switch_payload {
         post_ok => '/api/v1/config/switch_groups',
         { %$payload, id => "group_$$", type => 'Hostapd_template', description => 'audit' },
         "switch_group_create_$$",
+        $payload,
+    );
+}
+
+{
+    my $payload = { psk => "psk_$$", password => "password_$$" };
+    test_fields_masked(
+        post_ok => '/api/v1/users',
+        { %$payload, pid => "audit_user_$$" },
+        "user_create_$$",
         $payload,
     );
 }

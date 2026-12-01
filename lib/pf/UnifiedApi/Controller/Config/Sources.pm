@@ -275,7 +275,7 @@ fields_to_mask
 
 =cut
 
-sub fields_to_mask { qw(password radius_secret client_secret api_key shared_secret_direct shared_secret secret) }
+sub fields_to_mask { qw(password radius_secret client_secret api_key shared_secret_direct shared_secret secret identity_token secret_key auth_token) }
 
 =head1 AUTHOR
 

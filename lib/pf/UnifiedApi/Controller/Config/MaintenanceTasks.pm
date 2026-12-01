@@ -142,6 +142,14 @@ sub run {
     )
 }
 
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password kakfa_pass) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>
