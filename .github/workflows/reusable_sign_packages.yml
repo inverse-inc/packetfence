@@ -26,8 +26,6 @@ jobs:
       credentials:
         username: ${{ vars.USER_GITHUB }}
         password: ${{ secrets.TOKEN_GITHUB }}
-      volumes:
-        - ${{ github.workspace }}/addons/packetfence-perl/:/root
     steps:
       - name: Download artifactory ${{ inputs._IMAGE_TYPE }}
         uses: actions/download-artifact@v4.1.7
@@ -37,17 +35,21 @@ jobs:
         env:
           ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
 
-      # This commit's psono.py: /root is the runner's workspace, left by whichever job ran there last.
+      # This commit's psono.py alone, from GitHub's API: the job image has no git (a checkout would download the whole
+      # repository), and the runner's workspace holds whatever an earlier job left there.
       - name: psono.py of this commit
-        uses: actions/checkout@v4
-        with:
-          path: .psono
-          sparse-checkout: addons/packetfence-perl/psono.py
-          sparse-checkout-cone-mode: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -c 'import os, urllib.request as u;
+          r = u.Request("https://api.github.com/repos/%s/contents/addons/packetfence-perl/psono.py?ref=%s"
+          % (os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]),
+          headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github.raw"});
+          open("/tmp/psono.py", "wb").write(u.urlopen(r, timeout=60).read())'
 
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: | 
-          set -e && python3 "$GITHUB_WORKSPACE/.psono/addons/packetfence-perl/psono.py" --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 /tmp/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
         env:
           PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
           PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
@@ -81,8 +83,6 @@ jobs:
       credentials:
         username: ${{ vars.USER_GITHUB }}
         password: ${{ secrets.TOKEN_GITHUB }}
-      volumes:
-        - ${{ github.workspace }}/addons/packetfence-perl/:/root
     steps:
       - name: Download artifactory ${{ inputs._IMAGE_TYPE }}
         uses: actions/download-artifact@v4.1.7
@@ -92,17 +92,21 @@ jobs:
         env:
           ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
 
-      # This commit's psono.py: /root is the runner's workspace, left by whichever job ran there last.
+      # This commit's psono.py alone, from GitHub's API: the job image has no git (a checkout would download the whole
+      # repository), and the runner's workspace holds whatever an earlier job left there.
       - name: psono.py of this commit
-        uses: actions/checkout@v4
-        with:
-          path: .psono
-          sparse-checkout: addons/packetfence-perl/psono.py
-          sparse-checkout-cone-mode: false
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          python3 -c 'import os, urllib.request as u;
+          r = u.Request("https://api.github.com/repos/%s/contents/addons/packetfence-perl/psono.py?ref=%s"
+          % (os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]),
+          headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github.raw"});
+          open("/tmp/psono.py", "wb").write(u.urlopen(r, timeout=60).read())'
 
       - name: Import private key ${{ inputs._IMAGE_TYPE }}
         run: |
-          set -e && python3 "$GITHUB_WORKSPACE/.psono/addons/packetfence-perl/psono.py" --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
+          set -e && python3 /tmp/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
         env:
           PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
           PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
