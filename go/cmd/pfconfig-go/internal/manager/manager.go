@@ -74,7 +74,7 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 	for _, ns := range ns.NamespaceDefinitions {
 		// no overlay at this point
 		if ns.Path != nil { // a conf file
-			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, "conf", *ns.Path)))
+			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, loader.RootConfDir, *ns.Path)))
 		} else { // control file
 			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, "var", "control", ns.Name+"()-control")))
 		}

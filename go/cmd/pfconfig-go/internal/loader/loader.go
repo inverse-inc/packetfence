@@ -10,7 +10,10 @@ import (
 	ini "unknwon.dev/ini/v2"
 )
 
-const RootConfDir = "/usr/local/pf/conf"
+const (
+	RootConfDir      = "conf"
+	PfconfigFilePath = "pfconfig.conf"
+)
 
 type (
 	Conf struct {
