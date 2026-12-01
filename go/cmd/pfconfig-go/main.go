@@ -12,39 +12,65 @@ import (
 	"net"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"sync"
 	"syscall"
 
 	"github.com/Sereal/Sereal/Go/sereal"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/manager"
 )
 
 const (
-	goPfconfigSocketPath   = "/usr/local/pf/var/run/pfconfig-go.sock"
-	perlPfconfigSocketPath = "/usr/local/pf/var/run/pfconfig.sock"
 	pfFolder               = "/usr/local/pf/"
+	goPfconfigSocketPath   = "var/run/pfconfig-go.sock"
+	perlPfconfigSocketPath = "var/run/pfconfig.sock"
 )
 
 type CmdArgs struct {
 	Proto string // tcp or unix
 	Port  string // for tcp
+	Host  string // for tcp
 }
 
 func processArgs() (*CmdArgs, error) {
 	proto := flag.String("proto", "unix", "Protocol for the socket")
-	port := flag.String("port", "44444", "Port for TCP socket")
+	port := flag.String("port", "44444", "Port for TCP server")
+	host := flag.String("host", "containers-gateway.internal", "Host for TCP server")
 	flag.Parse()
 	if *proto != "unix" && *proto != "tcp" {
 		return nil, fmt.Errorf("invalid proto %s", *proto)
 	}
-	return &CmdArgs{Proto: *proto, Port: *port}, nil
+	return &CmdArgs{Proto: *proto, Port: *port, Host: *host}, nil
 }
 
 func usageAndExit(err error) {
 	fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
 	flag.Usage()
 	os.Exit(1)
+}
+
+func processPfconfigConf(args *CmdArgs) error {
+	pfconfigFilePath := filepath.Clean(filepath.Join(pfFolder, loader.RootConfDir, loader.PfconfigFilePath))
+	pfconfig, err := loader.LoadConf(pfconfigFilePath)
+	if err != nil {
+		return err
+	}
+	pfconfigValues, ok := pfconfig.GetSection("general")
+	if !ok {
+		return errors.New("pfconfig.conf has not [general] section")
+	}
+	if v, ok := pfconfigValues["tcp_port"]; ok {
+		args.Port = v
+	}
+	if v, ok := pfconfigValues["tcp_host"]; ok {
+		args.Host = v
+	}
+	if v, ok := pfconfigValues["proto"]; ok {
+		args.Proto = v
+	}
+	return nil
 }
 
 func main() {
@@ -62,6 +88,12 @@ func main() {
 	signal.Notify(stopSig, os.Interrupt,
 		syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT, syscall.SIGINT)
 	{
+		logger.InfoContext(ctx, "Loading pfconfig.conf...")
+		if err = processPfconfigConf(cmdArgs); err != nil {
+			logger.ErrorContext(ctx, err.Error())
+			os.Exit(1)
+		}
+		logger.InfoContext(ctx, "... done!")
 		logger.InfoContext(ctx, "Preloading all configuration files...")
 		cache := cache.NewShardedCache[string, any](32, 64, cache.HashString)
 		defer cache.Close()
@@ -74,10 +106,11 @@ func main() {
 		logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", cmdArgs.Proto))
 		var l net.Listener
 		if cmdArgs.Proto == "tcp" {
-			l, err = net.Listen("tcp", "0.0.0.0:"+cmdArgs.Port)
+			l, err = net.Listen("tcp", cmdArgs.Host+":"+cmdArgs.Port)
 		} else {
-			_ = os.Remove(goPfconfigSocketPath)
-			l, err = net.Listen("unix", goPfconfigSocketPath)
+			socketPath := filepath.Clean(filepath.Join(pfFolder, goPfconfigSocketPath))
+			_ = os.Remove(socketPath)
+			l, err = net.Listen("unix", socketPath)
 		}
 		if err != nil {
 			logger.ErrorContext(ctx, err.Error())
@@ -209,7 +242,8 @@ func readRequest(c net.Conn) ([]byte, error) {
 }
 
 func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, data []byte) error {
-	c, err := net.Dial("unix", perlPfconfigSocketPath)
+	socketPath := filepath.Clean(filepath.Join(pfFolder, perlPfconfigSocketPath))
+	c, err := net.Dial("unix", socketPath)
 	if err != nil {
 		logger.InfoContext(ctx, "dial", "err", err.Error())
 		return err
