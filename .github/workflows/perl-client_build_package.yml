@@ -20,7 +20,7 @@ jobs:
     runs-on: package-build
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
   build_package:
     runs-on: package-build
@@ -53,28 +53,40 @@ jobs:
           git config --global --add safe.directory '*'
           cd -
 
+      # The Psono key stays in this step; the Fingerbank key, masked, goes on to the build.
+      - name: Fingerbank API key from Psono
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(python3 "${EXECUTION_DIRECTORY}"/addons/packetfence-perl/psono.py --secret_id="$PSONO_SECRET_ID" --return_value=password)
+          echo "::add-mask::$key"
+          echo "FINGERBANK_API_KEY=$key" >> "$GITHUB_ENV"
+        env:
+          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
+          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
+          PSONO_SECRET_ID: ${{ vars.PSONO_BUILDS_KEY_FINGERBANK }}
+
       - name: Build package ${{inputs._IMAGE_TYPE}}
         shell: bash
         run: |
           ls -la ${EXECUTION_DIRECTORY}
-          env
           echo "${EXECUTION_DIRECTORY}"
           ls -la  "${EXECUTION_DIRECTORY}"
           echo "${EXECUTION_DIRECTORY}/addons"
           ls -la "${EXECUTION_DIRECTORY}/addons"
           cd "${EXECUTION_DIRECTORY}"/addons/perl-client/
-          set -e && export FINGERBANK_API_KEY=$(set -e && python3  "${EXECUTION_DIRECTORY}"/addons/packetfence-perl/psono.py --api_key_id=${{ secrets.PSONO_API_KEY_ID }} --api_key_secret_key=${{ secrets.PSONO_API_KEY_SECRET_KEY }} --secret_id=${{ vars.PSONO_BUILDS_KEY_FINGERBANK }} --return_value=password)
           set -e &&  make SHELL='sh' -e ${{ inputs._IMAGE_TYPE == 'rhel8' && 'build_rpm' || 'build_deb'}}
           ls -la "${EXECUTION_DIRECTORY}"/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bullseye' || inputs._IMAGE_TYPE == 'debian12' && 'debian/bookworm'}}
         env:
           CI_COMMIT_REF_NAME: ${{ inputs._BRANCH_NAME }}
     
       - name: Upload the package to artifactory ${{inputs._IMAGE_TYPE}}
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4.4.3
         with:
           name: ${{ env.ARTIFACTORY_NAME }}
 #          path:  /__w/packetfence/packetfence/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bookworm'}}/${{ env.PACKAGE_NAME }}
           path:  /mnt/packetfence/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bullseye' || inputs._IMAGE_TYPE == 'debian12' && 'debian/bookworm'}}/${{ env.PACKAGE_NAME }}
+          overwrite: true
         env:
           PACKAGE_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'fingerbank-*.noarch.rpm' || inputs._IMAGE_TYPE == 'debian11' && 'fingerbank*.deb' || inputs._IMAGE_TYPE == 'debian12' && 'fingerbank*.deb' }}
           ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
