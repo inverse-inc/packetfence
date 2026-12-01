@@ -15,6 +15,10 @@ printf '997 998 998\n' > "$fixture/fingerbank.ids"
 printf '0:995\n' > "$fixture/logs.owner"
 printf '0:995\n' > "$fixture/logfile.owner"
 touch "$fixture/pf/conf/pf.conf" "$fixture/pf/logs/packetfence.log" "$fixture/calls"
+# A Fingerbank file outside the known paths, left on the old (now unmapped) IDs.
+mkdir -p "$fixture/fingerbank/db"
+touch "$fixture/fingerbank/db/collector.db"
+chown 64998:64999 "$fixture/fingerbank/db/collector.db"
 
 case "$scenario" in
     already_migrated)
@@ -131,8 +135,8 @@ for command in id getent usermod groupmod pgrep pkill systemctl chown chmod slee
 done
 ln -s "$fixture/bin/mock" "$fixture/pf/bin/pfcmd"
 
-# Only the installation path changes; the migration's control flow is unmodified.
-sed "s|/usr/local/pf|$fixture/pf|g" "$migration" > "$fixture/migration.sh"
+# Only the installation paths change; the migration's control flow is unmodified.
+sed -e "s|/usr/local/pf|$fixture/pf|g" -e "s|/usr/local/fingerbank|$fixture/fingerbank|g" "$migration" > "$fixture/migration.sh"
 export PATH="$fixture/bin:$PATH"
 unset PACKETFENCE
 

@@ -12,6 +12,8 @@ testcases:
     - result.systemout ShouldContainSubstring LOGS_OWNER=0:2025
     - result.systemout ShouldContainSubstring LOGFILE_OWNER=0:2025
     - result.systemout ShouldContainSubstring CALL chown -h root:pf
+    - result.systemout ShouldContainSubstring CALL chown -h fingerbank
+    - result.systemout ShouldContainSubstring CALL chown -h :fingerbank
     - result.systemout ShouldContainSubstring CALL pfcmd fixpermissions strict
     - result.systemout ShouldContainSubstring CALL systemctl start packetfence-config
     - result.systemout ShouldContainSubstring PENDING=no
