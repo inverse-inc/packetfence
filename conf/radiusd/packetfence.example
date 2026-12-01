@@ -25,6 +25,8 @@ server packetfence {
 			&control:PacketFence-RPC-Proto = ${rpc_proto}
 			&control:Tmp-Integer-0 := "%l"
 			&control:PacketFence-Request-Time := 0
+			# Only set by post-proxy: tells PacketFence the request was proxied
+			&request:PacketFence-Proxied-To !* ANY
 		}
 		packetfence-set-realm-if-machine
 		packetfence-balanced-key-policy
@@ -520,6 +522,11 @@ server packetfence {
 		#	}
 		update control {
 			PacketFence-Proxied-From := "True"
+		}
+		# PacketFence only gets the request list in post-auth: a downloadable
+		# ACL of the RADIUS server is only accepted when proxied to it
+		update request {
+			&PacketFence-Proxied-To := "%{home_server:ipaddr}"
 		}
 
 		[% post_proxy_filter %]
