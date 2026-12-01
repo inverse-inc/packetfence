@@ -12,6 +12,8 @@ our ($failure_operation, $failure_path);
 BEGIN {
     # Fault injection applies to the real permission helpers as they compile.
     *CORE::GLOBAL::chown = sub {
+        # 'vanish': another process removes the path just before the call.
+        unlink $failure_path if ($failure_operation // '') eq 'vanish' && grep { $_ eq $failure_path } @_[2..$#_];
         if (($failure_operation // '') eq 'chown' && grep { $_ eq $failure_path } @_[2..$#_]) {
             $! = EACCES;
             return 0;
@@ -19,6 +21,7 @@ BEGIN {
         return CORE::chown(@_);
     };
     *CORE::GLOBAL::chmod = sub {
+        unlink $failure_path if ($failure_operation // '') eq 'vanish' && grep { $_ eq $failure_path } @_[1..$#_];
         if (($failure_operation // '') eq 'chmod' && grep { $_ eq $failure_path } @_[1..$#_]) {
             $! = EACCES;
             return 0;
@@ -132,11 +135,18 @@ my %failures = (
     fingerbank_chown => ['chown', "$root/fingerbank/conf/fingerbank.conf"],
     fingerbank_chmod => ['chmod', "$root/fingerbank/conf/fingerbank.conf"],
     legacy => ['chmod', "$root/pf/conf/pf.conf"],
+    vanished_html => ['vanish', "$root/pf/html/index.html"],
+    vanished_conf => ['vanish', "$root/pf/conf/extra.conf"],
 );
 if (exists $failures{$case}) {
     ($failure_operation, $failure_path) = @{$failures{$case}};
     if ($case eq 'fingerbank_chown') {
         CORE::chown(65534, 65534, $failure_path) == 1 or die "$failure_path: $!";
+    } elsif ($case eq 'vanished_conf') {
+        # Readable by others, so _removeOthersPermissions chmods it.
+        open(my $fh, '>', $failure_path) or die "$failure_path: $!";
+        close($fh);
+        CORE::chmod(0644, $failure_path) == 1 or die "$failure_path: $!";
     }
 } elsif ($case eq 'missing_fingerbank_dir') {
     rmdir "$root/fingerbank/logs" or die $!;
