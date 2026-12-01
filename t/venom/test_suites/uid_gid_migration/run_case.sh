@@ -15,10 +15,14 @@ printf '997 998 998\n' > "$fixture/fingerbank.ids"
 printf '0:995\n' > "$fixture/logs.owner"
 printf '0:995\n' > "$fixture/logfile.owner"
 touch "$fixture/pf/conf/pf.conf" "$fixture/pf/logs/packetfence.log" "$fixture/calls"
-# A Fingerbank file outside the known paths, left on the old (now unmapped) IDs.
+ln -s "$fixture/pf/conf/pf.conf" "$fixture/pf/logs/config-link"
+# A Fingerbank file left on the old IDs and a file with unrelated ownership.
 mkdir -p "$fixture/fingerbank/db"
-touch "$fixture/fingerbank/db/collector.db"
-chown 64998:64999 "$fixture/fingerbank/db/collector.db"
+touch "$fixture/fingerbank/db/collector.db" "$fixture/fingerbank/db/unrelated.db"
+chown 997:998 "$fixture/fingerbank/db/collector.db"
+chown 64998:64999 "$fixture/fingerbank/db/unrelated.db"
+export MIGRATION_REAL_CHOWN
+MIGRATION_REAL_CHOWN=$(command -v chown)
 
 case "$scenario" in
     already_migrated)
@@ -28,7 +32,7 @@ case "$scenario" in
     lingering_real_uid|lingering_effective_uid|process_exit_race)
         touch "$fixture/process"
         ;;
-    success|pfcmd_stop_failure|missing_group|confirm_without_terminal|usermod_failure|groupmod_failure|verification_failure|retry_permissions|service_failure|fixpermissions_failure|retry_fixpermissions) ;;
+    success|isolate_failure|missing_group|confirm_without_terminal|usermod_failure|groupmod_failure|verification_failure|retry_permissions|service_failure|fixpermissions_failure|retry_fixpermissions) ;;
     *) echo "Unknown test case: $scenario" >&2; exit 2 ;;
 esac
 
@@ -89,6 +93,9 @@ case "$command" in
         ;;
     systemctl)
         case "$1" in
+            isolate)
+                [ "$MIGRATION_CASE" != isolate_failure ] || exit 5
+                ;;
             is-active)
                 [ "${!#}" = packetfence-config ] && [ "$MIGRATION_CASE" != service_failure ] || exit 3
                 ;;
@@ -96,13 +103,16 @@ case "$command" in
         ;;
     chown)
         [ "$MIGRATION_CASE" != retry_permissions ] || exit 1
-        [ "$1" != -h ] || shift
+        flags=()
+        if [ "$1" = -h ]; then flags=(-h); shift; fi
         owner=$1
         shift
         read -r uid gid group < "$MIGRATION_FIXTURE/pf.ids"
         case "$owner" in
             root:pf) owner="0:$group" ;;
             pf:pf) owner="$uid:$group" ;;
+            fingerbank) owner=2026 ;;
+            :fingerbank) owner=:2026 ;;
         esac
         for path in "$@"; do
             case "$path" in
@@ -112,13 +122,13 @@ case "$command" in
                 "$MIGRATION_FIXTURE/pf/logs/packetfence.log")
                     echo "$owner" > "$MIGRATION_FIXTURE/logfile.owner"
                     ;;
+                "$MIGRATION_FIXTURE/pf/logs/config-link"|"$MIGRATION_FIXTURE/pf/conf/pf.conf"|"$MIGRATION_FIXTURE/fingerbank/"*)
+                    "$MIGRATION_REAL_CHOWN" "${flags[@]}" "$owner" "$path"
+                    ;;
             esac
         done
         ;;
     pfcmd)
-        if [ "$*" = 'service pf stop' ] && [ "$MIGRATION_CASE" = pfcmd_stop_failure ]; then
-            exit 1
-        fi
         if [ "$*" = 'fixpermissions strict' ]; then
             case "$MIGRATION_CASE" in
                 fixpermissions_failure|retry_fixpermissions) exit 1 ;;
@@ -136,7 +146,8 @@ done
 ln -s "$fixture/bin/mock" "$fixture/pf/bin/pfcmd"
 
 # Only the installation paths change; the migration's control flow is unmodified.
-sed -e "s|/usr/local/pf|$fixture/pf|g" -e "s|/usr/local/fingerbank|$fixture/fingerbank|g" "$migration" > "$fixture/migration.sh"
+sed -e "s|/usr/local/pf|$fixture/pf|g" -e "s|/usr/local/fingerbank|$fixture/fingerbank|g" \
+    -e "s|/var/lib/packetfence-uid-gid-migration.pending|$fixture/migration.pending|g" "$migration" > "$fixture/migration.sh"
 export PATH="$fixture/bin:$PATH"
 unset PACKETFENCE
 
@@ -152,7 +163,7 @@ run_migration() {
 }
 
 pending() {
-    if [ -f "$fixture/pf/var/uid-gid-migration.pending" ]; then echo yes; else echo no; fi
+    if [ -f "$fixture/migration.pending" ]; then echo yes; else echo no; fi
 }
 
 run_migration
@@ -169,5 +180,8 @@ echo "PF_IDS=$(cat "$fixture/pf.ids")"
 echo "FINGERBANK_IDS=$(cat "$fixture/fingerbank.ids")"
 echo "LOGS_OWNER=$(cat "$fixture/logs.owner")"
 echo "LOGFILE_OWNER=$(cat "$fixture/logfile.owner")"
+echo "LINK_TARGET_OWNER=$(stat -Lc %u:%g "$fixture/pf/logs/config-link")"
+echo "COLLECTOR_OWNER=$(stat -c %u:%g "$fixture/fingerbank/db/collector.db")"
+echo "UNRELATED_OWNER=$(stat -c %u:%g "$fixture/fingerbank/db/unrelated.db")"
 echo "PENDING=$(pending)"
 cat "$fixture/calls"

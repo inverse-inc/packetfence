@@ -11,21 +11,23 @@ testcases:
     - result.systemout ShouldContainSubstring FINGERBANK_IDS=2026 2026 2026
     - result.systemout ShouldContainSubstring LOGS_OWNER=0:2025
     - result.systemout ShouldContainSubstring LOGFILE_OWNER=0:2025
-    - result.systemout ShouldContainSubstring CALL chown -h root:pf
-    - result.systemout ShouldContainSubstring CALL chown -h fingerbank
-    - result.systemout ShouldContainSubstring CALL chown -h :fingerbank
+    - result.systemout ShouldContainSubstring LINK_TARGET_OWNER=2025:2025
+    - result.systemout ShouldContainSubstring COLLECTOR_OWNER=2026:2026
+    - result.systemout ShouldContainSubstring UNRELATED_OWNER=64998:64999
+    - result.systemout ShouldContainSubstring CALL systemctl isolate packetfence-base.target
+    - result.systemout ShouldNotContainSubstring CALL pfcmd service pf stop
     - result.systemout ShouldContainSubstring CALL pfcmd fixpermissions strict
     - result.systemout ShouldContainSubstring CALL systemctl start packetfence-config
     - result.systemout ShouldContainSubstring PENDING=no
 
-- name: failed_pfcmd_stop_falls_back_to_systemctl
+- name: failed_systemctl_isolation_stops_migration
   steps:
   - type: exec
-    script: 'bash {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_case.sh pfcmd_stop_failure'
+    script: 'bash {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_case.sh isolate_failure'
     assertions:
     - result.code ShouldEqual 0
-    - result.systemout ShouldContainSubstring MIGRATION_EXIT=0
-    - result.systemout ShouldContainSubstring CALL systemctl stop packetfence-*.service
+    - result.systemout ShouldContainSubstring MIGRATION_EXIT=5
+    - result.systemout ShouldNotContainSubstring CALL usermod
     - result.systemout ShouldContainSubstring PENDING=no
 
 - name: missing_group_is_reported_before_any_change
@@ -126,6 +128,8 @@ testcases:
     - result.systemout ShouldContainSubstring Resuming permission repairs
     - result.systemout ShouldContainSubstring LOGS_OWNER=0:2025
     - result.systemout ShouldContainSubstring LOGFILE_OWNER=0:2025
+    - result.systemout ShouldContainSubstring COLLECTOR_OWNER=2026:2026
+    - result.systemout ShouldContainSubstring UNRELATED_OWNER=64998:64999
     - result.systemout ShouldContainSubstring MIGRATION_EXIT=0
     - result.systemout ShouldContainSubstring CALL pfcmd fixpermissions strict
     - result.systemout ShouldContainSubstring PENDING=no

@@ -101,7 +101,9 @@ sub _chmod_failed {
 my $ENOENT_MESSAGE = do { local $! = ENOENT; "$!" };
 sub _strict_find_warning {
     my ($message) = @_;
-    index($message, $ENOENT_MESSAGE) >= 0 ? warn $message : die $message;
+    # warnings::warnif can clear errno before invoking this handler.
+    return if $message =~ /: \Q$ENOENT_MESSAGE\E\n(?: at [^\n]*\n)?\z/;
+    die $message;
 }
 
 sub _chmod {
@@ -305,7 +307,11 @@ sub _removeOthersPermissions {
         }
         return if -l $file;
         my ($mode, $uid, $gid) = (lstat($file))[2, 4, 5];
-        return unless defined $mode && -f _;
+        unless (defined $mode) {
+            die "Cannot inspect $file: $!\n" if $STRICT && $! != ENOENT;
+            return;
+        }
+        return unless -f _;
         return unless $mode & 07;
         return unless $uid == $pf_uid || $gid == $pf_gid;
         chmod($mode & 07770, $file)
@@ -348,8 +354,14 @@ sub _changePathToOwnerRecursive {
         local $SIG{__WARN__} = \&_strict_find_warning if $STRICT;
         finddepth ({no_chdir=>1, untaint=>1, wanted=>sub {
             if( ! -l $File::Find::name) {
-              chown ($uid, $gid, untaint_chain($File::Find::name))
-                  or warn qq(Couldn't change ownership of "$File::Find::name": $!\n);
+                my $file = untaint_chain($File::Find::name);
+                die "Cannot untaint $File::Find::name\n" if $STRICT && !defined $file;
+                unless (chown($uid, $gid, $file)) {
+                    return if $STRICT && $! == ENOENT;
+                    my $message = "Cannot chown $File::Find::name: $!\n";
+                    die $message if $STRICT;
+                    warn $message;
+                }
             }
         }}, @paths);
     }

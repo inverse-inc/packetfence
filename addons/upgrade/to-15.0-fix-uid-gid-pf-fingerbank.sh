@@ -6,7 +6,7 @@ trap 'status=$?; echo "ERROR: UID/GID migration failed at line $LINENO (exit $st
 
 PACKETFENCE=/usr/local/pf
 FINGERBANK=/usr/local/fingerbank
-MIGRATION_PENDING="$PACKETFENCE/var/uid-gid-migration.pending"
+MIGRATION_PENDING=/var/lib/packetfence-uid-gid-migration.pending
 USE_F_MODE=false
 PF_ID=2025
 FB_ID=2026
@@ -20,8 +20,8 @@ fail() {
 
 wait_for_service() {
     local service=$1
-    local max_attempts=10
-    for i in $(seq 1 $max_attempts); do
+    local attempt
+    for ((attempt = 0; attempt < 10; attempt++)); do
         if systemctl is-active --quiet "$service"; then
             return 0
         fi
@@ -94,12 +94,12 @@ set_uid_gid() {
 check_uid_gid() {
     local username="$1"
     local pgid="$2"
-    local user_uid user_gid group_entry group_name group_password group_gid group_members
+    local user_uid user_gid group_entry group_gid
     user_uid=$(id -u "$username") || fail "Could not look up UID for $username."
     user_gid=$(id -g "$username") || fail "Could not look up primary GID for $username."
     group_entry=$(getent group "$username") ||
-        fail "Group $username does not exist: create it with 'groupadd $username' and rerun this script."
-    IFS=: read -r group_name group_password group_gid group_members <<< "$group_entry"
+        fail "Group $username does not exist. Restore the account's dedicated group if it was renamed, or create it with 'groupadd $username', then rerun this script."
+    IFS=: read -r _ _ group_gid _ <<< "$group_entry"
 
     if [ "$user_uid" -eq "$pgid" ] && [ "$user_gid" -eq "$pgid" ] && [ "$group_gid" -eq "$pgid" ]; then
         echo "User '$username' has both UID and GID equal to $pgid"
@@ -110,12 +110,10 @@ check_uid_gid() {
 }
 
 if check_uid_gid "pf" $PF_ID; then
-    echo "User 'pf' does not have the good uid/gid, it will be modified."
     PF_NEEDED=true
 fi
 
 if check_uid_gid "fingerbank" $FB_ID; then
-    echo "User 'fingerbank' does not have the good uid/gid, it will be modified."
     FB_NEEDED=true
 fi
 
@@ -123,7 +121,7 @@ if [ "$PF_NEEDED" = true ] || [ "$FB_NEEDED" = true ]; then
     if [[ " $* " == *" -w "* ]]; then
         echo "The -w argument requests confirmation before changing UID/GID."
         echo -e "Script steps will be:\n\t1) stopping services\n\t2) apply new uid and gid\n\t3) restart services."
-        # No answer (stdin closed or not a terminal) cancels.
+        # Cancel cleanly if input ends before an answer is read.
         read -r -p "Do you want to continue the script? (yes/no):" user_response || user_response=
 
         case $(echo "$user_response" | tr '[:upper:]' '[:lower:]') in
@@ -161,24 +159,40 @@ if [ "$MONIT_RUNNING" = true ]; then
     echo "Monit is stopped and disabled."
 fi
 
-# On a rerun packetfence-config may be down and pfcmd fails: stop the units directly.
-if ! /usr/local/pf/bin/pfcmd service pf stop; then
-    echo "WARNING: pfcmd service pf stop failed, stopping the packetfence-* units with systemctl."
-    systemctl stop 'packetfence-*.service'
-fi
+# Match pfcmd's service stop without depending on packetfence-config or masking
+# a systemctl failure. The base target keeps services such as MariaDB running.
+systemctl isolate packetfence-base.target
 systemctl stop packetfence-config
 systemctl stop packetfence-redis_queue.service
 echo "PacketFence's Services are stopped."
 
-# Keep a marker until ownership repairs and service startup succeed. A retry
-# must repair permissions even if the account IDs were already changed.
-touch "$MIGRATION_PENDING"
+# Save the original Fingerbank IDs before changing either account. On retry,
+# those numeric IDs still identify files that need repair, even if reassigned.
+if [ ! -f "$MIGRATION_PENDING" ]; then
+    old_fb_uid=0
+    old_fb_gid=0
+    if [ "$FB_NEEDED" = true ]; then
+        old_fb_uid=$(id -u fingerbank)
+        group_entry=$(getent group fingerbank)
+        IFS=: read -r _ _ old_fb_gid _ <<< "$group_entry"
+    fi
+    (
+        state_file=$(mktemp "$MIGRATION_PENDING.XXXXXX")
+        trap 'rm -f "$state_file"' EXIT
+        printf '%s %s\n' "$old_fb_uid" "$old_fb_gid" > "$state_file"
+        ln -T "$state_file" "$MIGRATION_PENDING"
+    )
+fi
+read -r old_fb_uid old_fb_gid < "$MIGRATION_PENDING"
+[[ "$old_fb_uid" =~ ^[0-9]+$ && "$old_fb_gid" =~ ^[0-9]+$ ]] || fail "Invalid migration state in $MIGRATION_PENDING."
 
 if [ "$PF_NEEDED" = true ]; then
+    echo "Migrating pf to UID/GID $PF_ID:$PF_ID."
     set_uid_gid "pf" $PF_ID
     echo "uid and gid for pf have been applied."
 fi
 if [ "$FB_NEEDED" = true ]; then
+    echo "Migrating fingerbank to UID/GID $FB_ID:$FB_ID."
     set_uid_gid "fingerbank" $FB_ID
     echo "uid and gid for fingerbank have been applied."
 fi
@@ -186,10 +200,14 @@ fi
 # conf/plugins.d stays root's (the descriptors and UI code of the plugin packages)
 # -h: logs/ is group-writable by pf, a symlink there must not re-own its target
 find "$PACKETFENCE/" -path "$PACKETFENCE/conf/plugins.d" -prune -o -path "$PACKETFENCE/logs" -prune -o '(' -type d -or -type f ')' -not -name pfcmd -print0 | xargs -0 -r chown -h pf:pf
-find "$PACKETFENCE/logs/" -print0 | xargs -0 -r chown -h root:pf
+find "$PACKETFENCE/logs" -print0 | xargs -0 -r chown -h root:pf
 # groupmod leaves files on the old GID, and fixpermissions only covers Fingerbank's known paths.
-find "$FINGERBANK/" -nouser -print0 | xargs -0 -r chown -h fingerbank
-find "$FINGERBANK/" -nogroup -print0 | xargs -0 -r chown -h :fingerbank
+if [ "$old_fb_uid" -ne 0 ] && [ "$old_fb_uid" -ne "$FB_ID" ]; then
+    find "$FINGERBANK" -uid "$old_fb_uid" -print0 | xargs -0 -r chown -h fingerbank
+fi
+if [ "$old_fb_gid" -ne 0 ] && [ "$old_fb_gid" -ne "$FB_ID" ]; then
+    find "$FINGERBANK" -gid "$old_fb_gid" -print0 | xargs -0 -r chown -h :fingerbank
+fi
 chown root:root /usr/local/pf/bin/pfcmd
 chmod ug+s /usr/local/pf/bin/pfcmd
 chown root:root /usr/local/pf/bin/pfcrypt
