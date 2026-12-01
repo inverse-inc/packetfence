@@ -53,22 +53,31 @@ jobs:
           git config --global --add safe.directory '*'
           cd -
 
+      # The Psono key stays in this step; the Fingerbank key, masked, goes on to the build.
+      - name: Fingerbank API key from Psono
+        shell: bash
+        run: |
+          set -euo pipefail
+          key=$(python3 "${EXECUTION_DIRECTORY}"/addons/packetfence-perl/psono.py --secret_id="$PSONO_SECRET_ID" --return_value=password)
+          echo "::add-mask::$key"
+          echo "FINGERBANK_API_KEY=$key" >> "$GITHUB_ENV"
+        env:
+          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
+          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
+          PSONO_SECRET_ID: ${{ vars.PSONO_BUILDS_KEY_FINGERBANK }}
+
       - name: Build package ${{inputs._IMAGE_TYPE}}
         shell: bash
         run: |
           ls -la ${EXECUTION_DIRECTORY}
-          env
           echo "${EXECUTION_DIRECTORY}"
           ls -la  "${EXECUTION_DIRECTORY}"
           echo "${EXECUTION_DIRECTORY}/addons"
           ls -la "${EXECUTION_DIRECTORY}/addons"
           cd "${EXECUTION_DIRECTORY}"/addons/perl-client/
-          set -e && export FINGERBANK_API_KEY=$(set -e && python3  "${EXECUTION_DIRECTORY}"/addons/packetfence-perl/psono.py --secret_id=${{ vars.PSONO_BUILDS_KEY_FINGERBANK }} --return_value=password)
           set -e &&  make SHELL='sh' -e ${{ inputs._IMAGE_TYPE == 'rhel8' && 'build_rpm' || 'build_deb'}}
           ls -la "${EXECUTION_DIRECTORY}"/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bullseye' || inputs._IMAGE_TYPE == 'debian12' && 'debian/bookworm'}}
         env:
-          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
-          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
           CI_COMMIT_REF_NAME: ${{ inputs._BRANCH_NAME }}
     
       - name: Upload the package to artifactory ${{inputs._IMAGE_TYPE}}
