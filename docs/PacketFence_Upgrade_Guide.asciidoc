@@ -988,12 +988,18 @@ under errexit: when it cannot finish (a process of the `pf` or `fingerbank` user
 runs, a `chown` or `chmod` fails), it prints the error, exits non-zero and stops the
 upgrade, and services may remain stopped. The pending marker
 `/usr/local/pf/var/uid-gid-migration.pending` is kept. To continue, correct the reported
-error, rerun the script by hand, then run the upgrade again:
+error and rerun the script by hand:
 
 [source,bash]
 ----
 /usr/local/pf/addons/upgrade/to-15.0-fix-uid-gid-pf-fingerbank.sh
 ----
+
+Do not rerun the whole upgrade: it would take the already installed version as the
+previous one and skip the remaining configuration upgrade scripts. Once the script
+succeeds, run by hand, in version order, the `to-*` scripts of
+[filename]`/usr/local/pf/addons/upgrade/` newer than the version in
+[filename]`/usr/local/pf/conf/pf-release.preupgrade`, then restart the services.
 
 === PKI API admin roles and certificate download
 

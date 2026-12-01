@@ -157,7 +157,8 @@ if [ "$MONIT_RUNNING" = true ]; then
     echo "Monit is stopped and disabled."
 fi
 
-/usr/local/pf/bin/pfcmd service pf stop
+# On a rerun packetfence-config may be down and pfcmd fails; stop_user_processes re-checks.
+/usr/local/pf/bin/pfcmd service pf stop || echo "WARNING: pfcmd service pf stop failed, continuing."
 systemctl stop packetfence-config
 systemctl stop packetfence-redis_queue.service
 echo "PacketFence's Services are stopped."
