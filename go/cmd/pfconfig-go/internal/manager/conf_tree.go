@@ -21,7 +21,7 @@ type (
 	}
 )
 
-// GetNodes return the list of nodes key in topological order
+// GetNodesKeys return the list of nodes key in topological order
 // item 0 must be built before item 1, etc
 // TODO: no alloc?
 func (g *Graph) GetNodesKeys() []string {

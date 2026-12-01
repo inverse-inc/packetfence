@@ -3,6 +3,7 @@ package manager
 import (
 	"errors"
 	"fmt"
+	"slices"
 
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
@@ -66,20 +67,14 @@ func nextKey(request Request, data any) (any, error) {
 		return nil, errors.New("expected HashData")
 	}
 	var nextKey any
-	i := 0
 	if len(request.LastKey) == 0 {
 		nextKey = conf.SectionsOrdered[0]
 	} else {
-		for _, k := range conf.SectionsOrdered {
-			i += 1
-			if k == request.Key {
-				break
-			}
-		}
-		if i >= len(conf.SectionsOrdered) {
+		i := slices.Index(conf.SectionsOrdered, request.LastKey)
+		if i == -1 || i == len(conf.SectionsOrdered)-1 {
 			nextKey = nil
 		} else {
-			nextKey = conf.SectionsOrdered[i]
+			nextKey = conf.SectionsOrdered[i+1]
 		}
 	}
 	return map[string]any{"next_key": nextKey}, nil
