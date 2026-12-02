@@ -321,6 +321,23 @@ receiver's ports with the exporter's address; pfflow_receiver accepts this
 only from the cluster members and the virtual IPs, and counts such datagrams
 from other addresses as errors. The collector's ports are forwarded unchanged.
 
+===== Pointing the exporters
+
+* Standalone: the address of the server. Cluster: the management virtual IP
+  only, never a member's address as well: each receiver hands what it gets to
+  pfflow, so a switch sending to the virtual IP and to a member (or to two
+  members) has every flow counted twice.
+* Sample on the access ports, where the endpoints are, not on the uplinks: the
+  samples of the same communication from several switches add up in the same
+  entry (count, packets and bytes), so traffic sampled on an access switch and
+  again on a distribution switch is counted twice. The switch shown with an
+  entry is the last one that reported it.
+* Several switches can export at the same time: each is an exporter of its own
+  (_Status -> Flow Exporters_), sFlow by the agent address of its datagrams,
+  NetFlow and IPFIX by their source address.
+* Independent PacketFence servers (for example production and test) can each
+  receive a copy: each stores its own.
+
 ==== Network communications and flow exporters
 
 With `store_events` (enabled by default), pfflow stores what it sees in the
