@@ -121,6 +121,14 @@ sub cleanupItemForUpdate {
     return;
 }
 
+sub cleanupItemForBulkUpdate {
+    my ($self, $old_item, $new_data, $item) = @_;
+    # $item is the stored role merged with the request, so a parent_id= from
+    # roles.conf.defaults (built-in roles) is kept even when the request
+    # doesn't carry it; otherwise every request would remove it
+    return $self->cleanupItemForUpdate($old_item, $new_data, $item);
+}
+
 sub cleanupItemForReplace {
     my ($self, $item) = @_;
     # PUT replaces the role with exactly this payload. Apply the same
