@@ -28,15 +28,15 @@ tie our $fqdn, 'pfconfig::cached_scalar', "resource::fqdn";
 use Data::Dumper;
 
 #print Dumper(%profile_filters), "\n";
-print Dumper(%stats), "\n";
+#print Dumper(%stats), "\n";
 #print $test, "\n";
 #print $fqdn, "\n";
-#print tied(%config)->keys, "\n";
-#print Dumper($config{"11:22:33:44:55:66"}), "\n";
-#print $config{"11:22:33:44:55:66"}{"ip"}, "\n";
-#print Dumper(tied(%config)->search("ip", "0.6.67.23")), "\n";
-#print Dumper(tied(%config)->values), "\n";
-#print tied(%config)->keys, "\n";
+print tied(%config)->keys, "\n";
+print Dumper($config{"11:22:33:44:55:66"}), "\n";
+print $config{"11:22:33:44:55:66"}{"ip"}, "\n";
+print Dumper(tied(%config)->search("ip", "0.6.67.23")), "\n";
+print Dumper(tied(%config)->values), "\n";
+print tied(%config)->keys, "\n";
 #{
 #    local $, = "\n";
 #    print keys %config;
