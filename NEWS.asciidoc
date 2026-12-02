@@ -192,6 +192,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - `pf_decrypt_with_key` returns a NUL-terminated copy (#9263)
   - `fixpermissions` restricts fingerbank.conf to 0660 (#9421)
   - EL8: the unused slapd shipped with openldap-ltb is disabled (#9412)
+  - Search API: the sort value is validated as a whole and the `ORDER BY` column is built from the validated field only; a value that ended with a valid `<table>.<column>` was inserted in the query (SQL injection by an API user allowed to search). Sorting on a `<table>.<column>` field now works, other values are refused (422) (#9783)
   - Dependencies: bump axios from 1.7.8 to 1.20.0 (#9376)
   - Dependencies: bump uuid from 8.3.2 to 14.0.0 (#9019)
   - Dependencies: bump lodash and lodash-es from 4.17.21 to 4.18.1 (#8987, #8985)
