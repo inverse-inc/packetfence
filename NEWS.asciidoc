@@ -163,6 +163,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Portal: URI filter changes apply without a restart, an invalid one is refused on save (#9467)
   - Portal: a user returning from OAuth/SAML without completing it sees the method page (#9452)
   - Portal: a security event template customized in the profile wins over shipped translations (#9447)
+  - Portal: authentication modules only save the person fields they ask for, and `psk`, `potd`, `otp` and `sponsored_date` are no longer custom field choices of the portal modules — see the Upgrade Guide (#9788)
   - Portal registration — email activation links ignore HEAD requests, access is re-evaluated after email guest activation, no pre-registration loop when no local account is created, Facebook accounts without an email allowed, and the sponsor activation email falls back to the guest's email (#9345, #9532, #9446, #9449, #9414)
   - Portal status page — time balance shown with units, the user's PSK shown without a DPSK provisioner, and the device profile kept for its login (#9420, #9488, #9476)
   - Portal UI — browser language order kept, submit enabled on paste, "---Choose a Provider---" translatable, the SMS PIN page titled "Enter the PIN sent to your phone", mobileconfig payload UUIDs generated per download, and no crash from a missing logger import (#9509, #9487, #9456, #9457, #9463, #9528)
