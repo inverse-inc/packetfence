@@ -151,6 +151,8 @@ KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXT
 KAFKA_LISTENERS=PF://0.0.0.0:9095,INTERNAL://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093,EXTERNAL://0.0.0.0:9092
 KAFKA_LOG_DIRS=/usr/local/pf/var/kafka
 KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=2
+# Replicate the topics on the members (pfflows_events): with 1, a topic is lost with its member
+KAFKA_DEFAULT_REPLICATION_FACTOR=3
 KAFKA_OPTS=-Djava.security.auth.login.config=/usr/local/pf/conf/kafka/kafka_server_jaas.conf
 KAFKA_PROCESS_ROLES=broker,controller
 KAFKA_SASL_ENABLED_MECHANISMS=PLAIN
@@ -160,19 +162,21 @@ KAFKA_SASL_ENABLED_MECHANISMS=PLAIN
 ##List each cluster member using the following format
 #[<hostname>]
 #KAFKA_NODE_ID=<id>
-#KAFKA_ADVERTISED_LISTENERS=INTERNAL://<ip>:29092,EXTERNAL://<ip>:9092
+#KAFKA_ADVERTISED_LISTENERS=INTERNAL://<ip>:29092,EXTERNAL://<ip>:9092,PF://<ip>:9095
+# The PF listener must advertise the member's own address: with 100.64.0.1 on every member, the
+# clients reach their local broker for every broker (consumer groups fail: "Not Coordinator For Group")
 #
 [hostname1]
 KAFKA_NODE_ID=1
-KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.1:29092,EXTERNAL://172.16.3.1:9092,PF://100.64.0.1:9095
+KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.1:29092,EXTERNAL://172.16.3.1:9092,PF://172.16.3.1:9095
 
 [hostname2]
 KAFKA_NODE_ID=2
-KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.2:29092,EXTERNAL://172.16.3.2:9092,PF://100.64.0.1:9095
+KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.2:29092,EXTERNAL://172.16.3.2:9092,PF://172.16.3.2:9095
 
 [hostname3]
 KAFKA_NODE_ID=3
-KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.3:29092,EXTERNAL://172.16.3.3:9092,PF://100.64.0.1:9095
+KAFKA_ADVERTISED_LISTENERS=INTERNAL://172.16.3.3:29092,EXTERNAL://172.16.3.3:9092,PF://172.16.3.3:9095
 
 ----
 
@@ -190,11 +194,18 @@ additional_env=<<EOT
 COLLECTOR_DISABLE_KAFKA=false
 COLLECTOR_KAFKA_HOSTS=100.64.0.1:9095
 COLLECTOR_DISABLE_IPFIX_SERVICE=false
+COLLECTOR_DISABLE_SFLOW_SERVICE=false
 COLLECTOR_DISABLE_SFLOW_KAFKA=false
 COLLECTOR_KAFKA_USER=
 COLLECTOR_KAFKA_PASS=
 EOT
 ----
+
+The sFlow and IPFIX receivers of the collector are disabled by default
+(`COLLECTOR_DISABLE_SFLOW_SERVICE`, `COLLECTOR_DISABLE_IPFIX_SERVICE`). The
+collector connects to Kafka with TLS by default: set `COLLECTOR_KAFKA_TLS=false`
+for a plain-text listener such as the `PF` listener (port 9095) of the
+configuration above. The collector only runs with a Fingerbank API key.
 
 ==== pfflow configuration
 
@@ -235,6 +246,120 @@ kafka_pass=
 #
 #filter_events=1
 ----
+
+==== PacketFence's flow receiver (without the Fingerbank collector)
+
+PacketFence can receive the flows itself, without the Fingerbank collector or a
+Fingerbank API key: enable the pfflow_receiver maintenance task
+(_Configuration -> System Configuration -> Maintenance -> pfflow_receiver_) and
+set the addresses to listen on:
+
+* `sflow_listen`: sFlow v5
+* `netflow_listen`: NetFlow v5, NetFlow v9 and IPFIX
+
+Both are comma-separated lists of `ip:port` (for example `0.0.0.0:6344`). They
+can use the standard ports (6343, 2055, 4739) only when the Fingerbank collector
+doesn't run on the server (disabled, or no Fingerbank API key) and not in a
+cluster, where pfudpproxy forwards these ports to the collector; the form
+refuses them otherwise. pfcron opens the ports on the management and RADIUS
+interfaces. The
+sFlow samples keep the MAC addresses of the sampled frames, so the endpoints are
+found without an IP address history (ip4log); for NetFlow and IPFIX, which carry
+no MAC address, PacketFence has to know the IP addresses of the endpoints (DHCP).
+
+The flows are processed by the pfflow task, which must be enabled as well.
+`output` tells how they get there:
+
+* `direct`: to the pfflow task of the same server. With `read_kafka` disabled,
+  and `write_kafka` when no other system consumes the `network_events` topic,
+  no Kafka is needed. The flows that arrive while pfcron restarts are lost (UDP
+  is not buffered).
+* `kafka`: to the read topic of the pfflow task (`pfflows_events`), with its
+  Kafka settings, as the Fingerbank collector does. The flows received while
+  Kafka can't be reached are dropped (logged as `flows dropped`); the next ones
+  go through once it is back.
+* `auto` (default): `kafka` in a cluster, `direct` otherwise.
+
+----
+[pfflow]
+status=enabled
+read_kafka=disabled
+write_kafka=disabled
+
+[pfflow_receiver]
+status=enabled
+sflow_listen=0.0.0.0:6344
+----
+
+===== Cluster
+
+The receiver fits the cluster like the Fingerbank collector:
+
+----
+exporter -> virtual IP (pfudpproxy) -> pfflow_receiver of a member -> Kafka -> pfflow (one member) -> database
+----
+
+* pfflow_receiver runs on every member (`local=1`) and writes the flows to
+  Kafka (`output` `auto` or `kafka`); the pfflow task, which runs on the member
+  holding the management virtual IP, aggregates them in one place, and Kafka
+  keeps them while it moves to another member.
+* pfudpproxy also listens on the receiver's ports on the management virtual IP
+  and forwards them to the first member where the receiver runs. It checks the
+  receiver with a TCP connection to its `health_port` (4724 by default, opened
+  on the management interface), apart from the collector's health check.
+  Restart pfudpproxy after changing the listen addresses.
+* On a member, `0.0.0.0` (or `::`) stands for each address of the member except
+  the virtual IPs, where pfudpproxy listens.
+
+Point the exporters at the management virtual IP. Kafka must be configured for
+the cluster (see above).
+
+pfudpproxy forwards the datagrams from its own address. So that the members
+still know the exporter (NetFlow and IPFIX carry no exporter address, and their
+templates are kept per exporter), pfudpproxy prefixes the datagrams of the
+receiver's ports with the exporter's address; pfflow_receiver accepts this
+only from the cluster members and the virtual IPs, and counts such datagrams
+from other addresses as errors. The collector's ports are forwarded unchanged.
+
+==== Network communications and flow exporters
+
+With `store_events` (enabled by default), pfflow stores what it sees in the
+database, whatever the source of the flows:
+
+* the network communications of the endpoints (table `network_communication`),
+  shown by _Status -> Network Communication_ together with what the Fingerbank
+  collector reports, or alone when there is no collector. The
+  `network_communication_cleanup` maintenance task removes the communications
+  not seen for a week (`window`).
++
+Each flow is stored once, from the client to the service it uses: a TCP SYN or
+an ICMP echo request comes from the client, otherwise the lower port is the
+service, so the replies of a server don't show up as connections to ephemeral
+ports. `count` is the number of flow records (sFlow samples), `packets` and
+`bytes` estimate the traffic (samples multiplied by the sampling rate).
+`store_events_scope` limits what is stored: `known` (default: a side is a node
+of PacketFence), `registered` or `all`; no new communication is stored while the
+table holds more than `store_events_max_rows` rows (1000000 by default).
+* the switches it gets flows from (table `flow_exporter`, per flow type and
+  source), shown by _Status -> Flow Exporters_, which also shows when
+  PacketFence last saw the switch at all (flows, RADIUS accounting, CoA). The
+  `flow_exporter_cleanup` maintenance task removes the exporters not seen for a
+  week.
+
+==== Expected communications (Fingerbank profiles)
+
+_Status -> Network Communication_ shows, for each communication, where it comes
+from (the Fingerbank collector, flows through the collector, PacketFence's own
+receiver), the other side when it is a node (device type and class) and whether
+the Fingerbank profile of the device type expects it. The
+`fingerbank_device_profiles` maintenance task fetches, every 6 hours, the
+expected outbound communications ("host:port") of the device types of the
+stored communications, from the Fingerbank cloud, into
+`device_communication_profile`. The Fingerbank account must be allowed to read
+these profiles: otherwise the answer of the cloud (for example `error 403:
+Insufficient permissions to access this API resource`) is shown instead of the
+verdict. Only the profile of the device type is sent to PacketFence, no traffic
+data is sent to Fingerbank.
 
 ==== Restarting Services
 

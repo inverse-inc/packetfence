@@ -219,9 +219,41 @@
     tags:
       - Nodes
 
+/api/v1/nodes/network_communications:
+  post:
+    summary: Get network communication of bulk nodes.
+    description: What the Fingerbank collector saw of the nodes, and the communications stored by pfflow (store_events), with their details.
+    requestBody:
+      $ref: "#/components/requestBodies/NodesNetworkCommunications"
+    responses:
+      '200':
+        $ref: "#/components/responses/NodesNetworkCommunications"
+      '400':
+        $ref: "#/components/responses/BadRequest"
+      '401':
+        $ref: "#/components/responses/Unauthorized"
+      '422':
+        $ref: "#/components/responses/UnprocessableEntity"
+    tags:
+      - Nodes
+
+/api/v1/flow_exporters:
+  get:
+    summary: Get the flow exporters.
+    description: The exporters (switches) pfflow received flows from (store_events).
+    responses:
+      '200':
+        $ref: "#/components/responses/FlowExporters"
+      '401':
+        $ref: "#/components/responses/Unauthorized"
+    tags:
+      - Nodes
+
 /api/v1/nodes/fingerbank_communications:
   post:
     summary: Get network communication of bulk nodes.
+    description: Deprecated name of /api/v1/nodes/network_communications.
+    deprecated: true
     requestBody:
       $ref: "#/components/requestBodies/NodesNetworkCommunications"
     responses:
