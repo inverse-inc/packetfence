@@ -74,15 +74,17 @@ sub http_url {
 
 =head2 url_host
 
-The host name or IP address if it is one, else ''
+The host of a URL if the value is a host name or an IP address, else ''. An
+IPv6 address is returned in brackets, as a URL needs it.
 
 =cut
 
 sub url_host {
     my ($host) = @_;
     return '' if !defined($host);
-    return $host if _is_host($host);
     return $host if $host =~ /\A\[(.+)\]\z/ && _is_ipv6($1);
+    return "[$host]" if _is_ipv6($host);
+    return $host if _is_host($host);
     get_logger->warn("Ignoring the host '$host' of the web release form");
     return '';
 }

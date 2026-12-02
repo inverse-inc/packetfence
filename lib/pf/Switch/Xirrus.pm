@@ -423,12 +423,14 @@ sub getAcceptForm {
     $mac =~ s/:/-/g;
 
     my $success_url = js_string(http_url($destination_url));
-    my $logon_url = js_string(http_url(
-        "http://" . url_host($uamip) . ":" . url_port($uamport) . "/logon"
+    # no logon URL when uamip isn't a host (url_host logs it)
+    my $host = url_host($uamip);
+    my $logon_url = js_string(length($host) ? http_url(
+        "http://$host:" . url_port($uamport) . "/logon"
         . "?username=" . url_param($mac)
         . "&password=" . url_param($passvar)
         . "&userurl=" . url_param($destination_url)
-    ));
+    ) : '');
 
     my $html_form = qq[
         <script>
