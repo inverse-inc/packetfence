@@ -1401,6 +1401,15 @@ server certificate itself pasted among its intermediates. Remove those
 certificates from the intermediates (_Configuration -> System Configuration ->
 SSL Certificates_).
 
+=== Private key of the certificates API
+
+`GET /api/v1/config/certificate/{id}` (`http`, `radius`) no longer returns the
+private key of the certificate: it returns `has_private_key` instead. API
+clients that read `private_key` from it must call
+`GET /api/v1/config/certificate/{id}/private_key`, which requires the
+CONFIGURATION_MAIN_UPDATE admin role. A `PUT` on the certificate without
+`private_key`, or with an empty one, keeps the installed private key.
+
 === EAP-MSCHAPv2 VPN authentication against Active Directory
 
 EAP-MSCHAPv2 outside of a PEAP or TTLS tunnel, as used by IKEv2 VPNs (for

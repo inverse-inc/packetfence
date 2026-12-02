@@ -68,6 +68,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - pfdhcp runs as a container (host network) on standalone servers and clusters, and the same image can run in Kubernetes (#9590)
   - External portal URLs of Cisco IOS 15.5, ArubaOS-Switch 16.x and Dell N1500 are accepted (#9472)
   - API: the Go services answer unknown paths with a JSON 404 and unsupported methods with a JSON 405 (#9501)
+  - API: the certificates API no longer returns the private key with the certificate (`has_private_key` instead), a `PUT` without `private_key` keeps the installed key, and the key has its own endpoint, `GET /api/v1/config/certificate/{id}/private_key`, which requires the CONFIGURATION_MAIN_UPDATE admin role — see the Upgrade Guide (#9790)
   - ProxySQL query rules are only reloaded when their state changes (#9443)
   - Firefox's captive portal detection URL added to the defaults (#9292)
   - Certificates: a full chain can be pasted in the certificate field (#9497)
