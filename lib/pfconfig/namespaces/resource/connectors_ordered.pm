@@ -19,16 +19,13 @@ use pfconfig::namespaces::config::Connector;
 
 use base 'pfconfig::namespaces::resource';
 
-sub init {
-    my ($self) = @_;
-    $self->{config_connector} = pfconfig::namespaces::config::Connector->new($self->{cache});
-    $self->{config_connector}->build();
-}
-
+# Built in build, not init: pfconfig::manager creates the namespace on every
+# expire only to read its child resources
 sub build {
     my ($self) = @_;
-
-    return $self->{config_connector}->{ordered_sections};
+    my $config_connector = pfconfig::namespaces::config::Connector->new($self->{cache});
+    $config_connector->build();
+    return $config_connector->{ordered_sections};
 }
 
 =head1 AUTHOR

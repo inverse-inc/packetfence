@@ -55,6 +55,12 @@ sub build {
     my $json = encode_json( \%tmp_cfg );
     my $cfg  = decode_json($json);
 
+    # Break the Config::IniFiles section cache cycle so the object is freed
+    # on the next build, see pfconfig::namespaces::config::build
+    if (my $ini = tied(%tmp_cfg)) {
+        delete $ini->{_section_cache};
+    }
+
     $self->unarray_parameters($cfg);
 
     $self->{cfg} = $cfg;

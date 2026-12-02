@@ -18,16 +18,13 @@ use pfconfig::namespaces::FilterEngine::SecurityEvent;
 
 use base 'pfconfig::namespaces::resource';
 
-sub init {
-    my ($self) = @_;
-    $self->{_engine} = pfconfig::namespaces::FilterEngine::SecurityEvent->new;
-    $self->{_engine}->build();
-}
-
+# Built in build, not init: pfconfig::manager creates the namespace on every
+# expire only to read its child resources
 sub build {
     my ($self) = @_;
-
-    return $self->{_engine}->{bandwidth_expired_security_events};
+    my $engine = pfconfig::namespaces::FilterEngine::SecurityEvent->new;
+    $engine->build();
+    return $engine->{bandwidth_expired_security_events};
 }
 
 

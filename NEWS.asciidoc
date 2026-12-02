@@ -40,6 +40,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Connection profiles can disable the self-service status page and device registration (#9428)
   - Saved searches in every admin sidebar section, collapsible (#9570, #9571)
   - New pfcron task `pki_revoked_certs_cleanup` (disabled by default) purges expired revoked PKI certificates (#9436)
+  - New pfcron task `node_meta_billing_retention` prunes `node_meta` rows carrying the monthly MARD + guest-device billing aggregates that `pf-reporting-api` reads. PacketFence co-writes one row per (metric-month, MAC) to `node_meta` at RADIUS audit flush and guest-completion ingest (names `mard-YYYYMM` / `guest-YYYYMM`), making the monthly counts O(distinct devices per month) instead of a full scan of the raw audit tables. Default retention is 60 days (current + prior billable month); SaaS deployments refuse a shorter window
   - The pfacct netflow processor can be disabled (#9418)
   - Support for NEC QX-S series switches (Comware 7): MAC authentication, 802.1X (including EAP-TLS), dynamic VLAN assignment, dynamic ACL assignment through Filter-Id (numbered ACL), PushACLs (the ACL of a role is pushed as the advanced ACL, 3000 to 3999, the role is mapped to), VoIP (device-traffic-class=voice, tagged voice VLAN), RADIUS disconnect and CLI login. The switch permits the traffic an authorization ACL does not match, so every pushed ACL ends with `rule deny ip`, and each ACL is built under a staging name and copied in so connected endpoints keep their rules while it is pushed. Validated on a QX-S4148GT-4G-PW running Comware 7.2.8 (#9343)
   - Meraki switches (`Meraki::MS`, `Meraki::MS_v15`, including a Catalyst 9300 managed from the Meraki dashboard) support PushACLs: the ACLs of a role are pushed through the Dashboard API as the Layer 3 firewall rules of a group policy named after the role, created or updated in the network of the switch, and `Filter-Id` returns the name of the role. Only the traffic the client sends is filtered (destination, protocol and port). No `Filter-Id` is returned for a role without ACLs, as the switch drops the traffic of a client whose `Filter-Id` matches no group policy
@@ -48,6 +49,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Juniper EX switches running Junos 18.x or later (`Juniper::Junos_v18_x`) can now enforce role ACLs. PacketFence translates the ACLs of the role into `Juniper-Switching-Filter` attributes and sends them inline in the Access-Accept, so no filter has to be pre-provisioned on the switch. Set `AccessListMap` to `Y` on the switch to enable it (#9297)
   - Huawei CloudEngine S5735 (YunShan/V600) dynamic ACLs — the new `Huawei::S5735` switch type pushes the access list of a role inline in the Access-Accept with the `HW-Data-Filter` RADIUS attribute, so no ACL has to be pre-configured on the switch. Access re-evaluation disconnects the endpoint by MAC address (`Calling-Station-Id`) only: the switch silently ignored the Disconnect-Request PacketFence sent for Huawei switches, which carried no `Calling-Station-Id` and an `Acct-Session-Id` that is empty or stale (#9342)
   - Email authentication sources have a new `Wait for activation` option (`wait_for_activation`). When enabled, the device is not granted temporary network access after registering: it stays on the captive portal and is registered automatically once the activation link is clicked, typically from another device such as a phone. The email activation timeout then only bounds the validity of the link (#9346)
+  - Downloadable ACLs from a proxied RADIUS server — when a realm is proxied to Cisco ISE or ACS, `acl-download` requests (`Cisco-AVPair ACS:CiscoSecure-Defined-ACL=#ACSACL#-IP-...`) from the switch are forwarded to that server through the RADIUS authorize filter (`ProxyServerDownloadableACL` in `conf/radius_filters.conf.defaults`, disabled by default). Requires `filter_in_packetfence_authorize=enabled` in pf.conf and a radiusd restart; see the Upgrade Guide (#9700)
 
 === Enhancements
 
@@ -91,14 +93,17 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
 
 === Bug Fixes
 
+  - Wired single-host ports no longer accumulate open locationlog entries: an endpoint authenticating over RADIUS (802.1X or MAB) closes the entries of the other endpoints of the port, and the authorization path reads only the newest entry of the port through a new index, so RADIUS authorizations don't slow down as entries pile up (#9606)
   - Email authentication sources now check that their rules can register the device before sending the activation email. A source without a matching role and access duration used to grant temporary access and then fail when the link was clicked (#9346)
   - Authentication rule conditions on switch, switch group, MAC and computer name now apply to 802.1X and MAB — review these rules before upgrading (#9363)
   - RADIUS: a failed post-auth call to httpd.aaa leaves MAB/PAP requests unanswered instead of rejecting them, and authorize answers 503 instead of 401 when the request can't be evaluated (#9288)
   - CoA and Disconnect use the switch's `coaPort` and `disconnectPort` on every switch module (#9378)
   - Dell N1500 and Cisco ASA now send role ACLs in the Access-Accept (#9347)
+  - Users API — an admin role with allowed access levels can only change the password of, update, delete, reset the password of or import over users whose access levels are within them (#9784)
   - PacketFence PKI — revoking a certificate deregisters the devices that last used it, OCSP answers "unknown" instead of 500 for an unknown serial, the most recent certificate is returned by CN, and the Renewal Email switch of PKI templates works (#9367, #9436, #9520, #9536)
   - PacketFence PKI — the OCSP responder answers GET requests, with the request base64 and URL-encoded in the path (RFC 6960 appendix A.1) as the OS and browser validators send them, and adds the RFC 5019 cache headers to the answer; they were refused with a 404
   - PacketFence PKI — the OCSP responder answers a request it can't answer (malformed, for a CA it doesn't hold, CA key unavailable) with an OCSP error status (RFC 6960 section 2.3) instead of an HTTP 400 (#9765)
+  - Device registration — the page stops when the user isn't logged in, and the role of the device is one of the device registration roles of the self-service policy (the first one when none is chosen) (#9785)
   - RADIUS: a per-profile certificate no longer overwrites the default RADIUS certificate — see the Upgrade Guide (#9450)
   - Cluster: an interface not defined for a server in cluster.conf is ignored on that server (#9506)
   - pfconfig — restarts even when a client grabbed its port (now reserved), the git pull child no longer restarts packetfence-config, and log signal handlers survive (#9510, #9335, #9340)
@@ -172,8 +177,11 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - pfflow never joins its consumer group before the Kafka topic exists, and a reader left with no partition is recreated, so flows are consumed after a restart without restarting pfcron (#9638)
   - Azure AD / Entra ID source: users with more than 100 group memberships match their group rules (Graph pagination) (#9601)
   - pfcron: role ACLs with a `range` port operator are no longer skipped (#9595)
+  - pfcron: exits with an error when it cannot read its tasks from pfconfig, instead of staying up without running any task
   - HTTP authentication source — basic-auth credentials saved from the admin UI, objects no longer sent as `HASH(0x...)`, and an invalid authorization reply or an unknown MFA no longer crashes it (#9661)
   - Connectors: saving an existing DNS server with a pfconnector port no longer fails with "Port should be unique" (#9584)
+  - pfconfig: the JSON replies to the Go services are encoded as UTF-8. A configuration value with a character above U+00FF (an em dash, a curly quote) made the whole namespace unreadable for them, and an accented character arrived corrupted
+  - Admin API audit log: the `cliEnablePwd`, `SNMPCommunityRead`, `SNMPCommunityWrite`, `SNMPCommunityTrap`, `SNMPAuthPasswordRead`, `SNMPAuthPasswordWrite`, `SNMPAuthPasswordTrap`, `SNMPPrivPasswordRead`, `SNMPPrivPasswordWrite` and `SNMPPrivPasswordTrap` fields of switches and switch groups are masked, also in the existing entries
 
 === Security Fixes
 
@@ -187,6 +195,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - `pf_decrypt_with_key` returns a NUL-terminated copy (#9263)
   - `fixpermissions` restricts fingerbank.conf to 0660 (#9421)
   - EL8: the unused slapd shipped with openldap-ltb is disabled (#9412)
+  - Search API: the sort value is validated as a whole and the `ORDER BY` column is built from the validated field only; a value that ended with a valid `<table>.<column>` was inserted in the query (SQL injection by an API user allowed to search). Sorting on a `<table>.<column>` field now works, other values are refused (422) (#9783)
   - Dependencies: bump axios from 1.7.8 to 1.20.0 (#9376)
   - Dependencies: bump uuid from 8.3.2 to 14.0.0 (#9019)
   - Dependencies: bump lodash and lodash-es from 4.17.21 to 4.18.1 (#8987, #8985)
