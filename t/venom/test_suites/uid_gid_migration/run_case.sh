@@ -12,9 +12,8 @@ export MIGRATION_FIXTURE="$fixture" MIGRATION_CASE="$scenario"
 mkdir -p "$fixture/bin" "$fixture/pf/bin" "$fixture/pf/var" "$fixture/pf/conf" "$fixture/pf/logs"
 printf '996 995 995\n' > "$fixture/pf.ids"
 printf '997 998 998\n' > "$fixture/fingerbank.ids"
-printf '0:995\n' > "$fixture/logs.owner"
-printf '0:995\n' > "$fixture/logfile.owner"
 touch "$fixture/pf/conf/pf.conf" "$fixture/pf/logs/packetfence.log" "$fixture/calls"
+chown 0:995 "$fixture/pf/logs" "$fixture/pf/logs/packetfence.log"
 ln -s "$fixture/pf/conf/pf.conf" "$fixture/pf/logs/config-link"
 # A Fingerbank file left on the old IDs and a file with unrelated ownership.
 mkdir -p "$fixture/fingerbank/db"
@@ -31,6 +30,10 @@ case "$scenario" in
         ;;
     lingering_real_uid|lingering_effective_uid|process_exit_race)
         touch "$fixture/process"
+        ;;
+    symlinked_logs)
+        mv "$fixture/pf/logs" "$fixture/log-volume"
+        ln -s "$fixture/log-volume" "$fixture/pf/logs"
         ;;
     success|isolate_failure|missing_group|confirm_without_terminal|usermod_failure|groupmod_failure|verification_failure|retry_permissions|service_failure|fixpermissions_failure|retry_fixpermissions) ;;
     *) echo "Unknown test case: $scenario" >&2; exit 2 ;;
@@ -116,13 +119,7 @@ case "$command" in
         esac
         for path in "$@"; do
             case "$path" in
-                "$MIGRATION_FIXTURE/pf/logs"|"$MIGRATION_FIXTURE/pf/logs/")
-                    echo "$owner" > "$MIGRATION_FIXTURE/logs.owner"
-                    ;;
-                "$MIGRATION_FIXTURE/pf/logs/packetfence.log")
-                    echo "$owner" > "$MIGRATION_FIXTURE/logfile.owner"
-                    ;;
-                "$MIGRATION_FIXTURE/pf/logs/config-link"|"$MIGRATION_FIXTURE/pf/conf/pf.conf"|"$MIGRATION_FIXTURE/fingerbank/"*)
+                "$MIGRATION_FIXTURE/pf/logs"|"$MIGRATION_FIXTURE/pf/logs/"*|"$MIGRATION_FIXTURE/pf/conf/pf.conf"|"$MIGRATION_FIXTURE/fingerbank/"*)
                     "$MIGRATION_REAL_CHOWN" "${flags[@]}" "$owner" "$path"
                     ;;
             esac
@@ -178,8 +175,8 @@ fi
 echo "MIGRATION_EXIT=$migration_status"
 echo "PF_IDS=$(cat "$fixture/pf.ids")"
 echo "FINGERBANK_IDS=$(cat "$fixture/fingerbank.ids")"
-echo "LOGS_OWNER=$(cat "$fixture/logs.owner")"
-echo "LOGFILE_OWNER=$(cat "$fixture/logfile.owner")"
+echo "LOGS_OWNER=$(stat -Lc %u:%g "$fixture/pf/logs")"
+echo "LOGFILE_OWNER=$(stat -c %u:%g "$fixture/pf/logs/packetfence.log")"
 echo "LINK_TARGET_OWNER=$(stat -Lc %u:%g "$fixture/pf/logs/config-link")"
 echo "COLLECTOR_OWNER=$(stat -c %u:%g "$fixture/fingerbank/db/collector.db")"
 echo "UNRELATED_OWNER=$(stat -c %u:%g "$fixture/fingerbank/db/unrelated.db")"

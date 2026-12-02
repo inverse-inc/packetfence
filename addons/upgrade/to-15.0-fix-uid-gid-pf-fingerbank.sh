@@ -200,7 +200,8 @@ fi
 # conf/plugins.d stays root's (the descriptors and UI code of the plugin packages)
 # -h: logs/ is group-writable by pf, a symlink there must not re-own its target
 find "$PACKETFENCE/" -path "$PACKETFENCE/conf/plugins.d" -prune -o -path "$PACKETFENCE/logs" -prune -o '(' -type d -or -type f ')' -not -name pfcmd -print0 | xargs -0 -r chown -h pf:pf
-find "$PACKETFENCE/logs" -print0 | xargs -0 -r chown -h root:pf
+# The trailing slash also allows logs itself to point to a separate volume.
+find "$PACKETFENCE/logs/" -print0 | xargs -0 -r chown -h root:pf
 # groupmod leaves files on the old GID, and fixpermissions only covers Fingerbank's known paths.
 if [ "$old_fb_uid" -ne 0 ] && [ "$old_fb_uid" -ne "$FB_ID" ]; then
     find "$FINGERBANK" -uid "$old_fb_uid" -print0 | xargs -0 -r chown -h fingerbank
