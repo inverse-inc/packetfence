@@ -46,7 +46,8 @@ has 'root_module_id' => (is => 'rw');
 
 has 'sub_root_module_id' => (is => 'rw');
 
-has 'request' => (is => 'ro', required => 1);
+# Weak: the request environment holds the stash, which holds the application
+has 'request' => (is => 'ro', required => 1, weak_ref => 1);
 
 has 'hashed_params' => (is => 'rw');
 
