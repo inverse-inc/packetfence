@@ -1637,7 +1637,7 @@ sub proxy_to_realm {
 
 Whether FreeRADIUS proxies a request sent to this realm: the realm FreeRADIUS
 selects for it (see freeradius_realm) has RADIUS authentication servers.
-LOCAL, NULL, an unknown realm and a realm without servers answer locally.
+LOCAL, NULL and a realm without servers answer locally.
 
 =cut
 
@@ -1650,30 +1650,35 @@ sub is_proxied_realm {
 =head2 freeradius_realm
 
 The PacketFence realm FreeRADIUS selects for a Proxy-To-Realm value, as its
-realm_find does: the realm with that name (not case sensitive), else the first
-regex realm that matches it (not case sensitive either), in the configured
-order. undef when none: FreeRADIUS would then use the DEFAULT realm, which
-isn't followed here, the value must name the realm.
+realm_find2 does (src/main/realms.c): the realm with that name (not case
+sensitive), else the regex realm whose name in proxy.conf, "~" followed by its
+regex, is the value (case sensitive), else DEFAULT. The value is never matched
+against a regex. undef when no Proxy-To-Realm is set or no realm is found.
 
 =cut
 
 sub freeradius_realm {
     my ($realm) = @_;
     return undef if !defined($realm) || $realm eq '';
-    my @regex_realms;
+    my $name = _freeradius_realm_by_name($realm);
+    return $name if defined $name;
     foreach my $name (@ConfigOrderedRealm) {
         my $regex = $ConfigRealm{$name}{regex};
-        if (defined($regex) && $regex ne '') {
-            push @regex_realms, [ $name, $regex ];
-        } elsif (lc($name) eq lc($realm)) {
-            return $name;
-        }
+        return $name if _is_regex_realm($name) && "~$regex" eq $realm;
     }
-    foreach my $regex_realm (@regex_realms) {
-        my ($name, $regex) = @$regex_realm;
-        return $name if eval { $realm =~ /$regex/i };
-    }
-    return undef;
+    return _freeradius_realm_by_name($pf::constants::realm::DEFAULT);
+}
+
+sub _freeradius_realm_by_name {
+    my ($realm) = @_;
+    my $name = lc($realm);
+    return exists($ConfigRealm{$name}) && !_is_regex_realm($name) ? $name : undef;
+}
+
+sub _is_regex_realm {
+    my ($name) = @_;
+    my $regex = $ConfigRealm{$name}{regex};
+    return defined($regex) && $regex ne '';
 }
 
 =head2 proxied_to
