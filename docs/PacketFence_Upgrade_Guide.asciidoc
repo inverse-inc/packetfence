@@ -1591,6 +1591,15 @@ has local IDs, a security event whose triggers all use a local entry, or a
 `device_is_not` trigger on a local entry, which matches every device. Replace or
 remove them.
 
+=== Akamai MFA callback URL of the captive portal
+
+The captive portal only restores the browser session from the `RelayState`
+parameter on its SSO callbacks, [filename]`/saml/assertion` and
+[filename]`/mfa`. The callback URL of an Akamai MFA (_Configuration ->
+Integration -> Multi-Factor Authentication_) must end in [filename]`/mfa`,
+which is its default value. If you changed it to another path, set it back to
+`https://<portal host name>/mfa`, here and in the Akamai MFA application.
+
 == Troubleshooting Upgrades
 
 include::troubleshooting/service_failures.asciidoc[]
