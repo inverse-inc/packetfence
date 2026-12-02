@@ -372,16 +372,17 @@ sub _LDAPArgs {
 =head2 _connectorTLSArgs
 
 The TLS session goes to the connector's local endpoint, whose name is not
-the one in the server's certificate: with "SSL Verify Mode" Optional or
-Required, verify the certificate against the configured server instead.
-Optional is verified too: Net::LDAP maps it to SSL_verify_mode 1, for which
-IO::Socket::SSL checks the name on a client just as it does for Required
+the one in the server's certificate: pass the configured server as the
+certificate name (sslserver), which pf::LDAP also sends as SNI.
+Net::LDAP verifies against it for "SSL Verify Mode" Optional and Required
+(Optional maps to SSL_verify_mode 1, for which IO::Socket::SSL checks the
+name on a client just as it does for Required) and ignores it for none, where
+it still gives the right SNI to SNI-routing load balancers
 
 =cut
 
 sub _connectorTLSArgs {
     my ($self, $server, %args) = @_;
-    return %args if ($self->{'verify'} // 'none') eq 'none';
     my $encryption = $self->{'encryption'} // '';
     if ($encryption eq SSL) {
         $args{sslserver} = $server;
