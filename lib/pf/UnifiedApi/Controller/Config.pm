@@ -669,6 +669,18 @@ sub cleanupItemForUpdate {
     return;
 }
 
+=head2 cleanupItemForBulkUpdate
+
+cleanupItemForBulkUpdate: cleanup of one validated bulk_update item, $item is
+the stored item merged with the request
+
+=cut
+
+sub cleanupItemForBulkUpdate {
+    my ($self, $old_item, $new_data, $item) = @_;
+    return;
+}
+
 =head2 cleanupItemForReplace
 
 Hook to normalize the raw PUT payload before validation. Default is a
@@ -1335,6 +1347,7 @@ sub bulk_update_callback {
         return $status;
     }
 
+    $self->cleanupItemForBulkUpdate($old_item, $new_data, $new_item);
     delete $new_data->{id};
     my $before = $self->raw_item_signature($cs, $id);
     if ($cs->update($id, $new_data)) {
