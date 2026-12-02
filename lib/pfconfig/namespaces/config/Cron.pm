@@ -85,7 +85,7 @@ sub build_child {
             get_logger->warn("$task_id: window raised to the SaaS minimum of $SAAS_BILLING_MIN_WINDOW");
             $task_data->{window} = $saas_billing_min_window;
         }
-        for my $f (qw(fingerprint_networks kafka_brokers)) {
+        for my $f (qw(fingerprint_networks kafka_brokers sflow_listen netflow_listen)) {
             if (exists $task_data->{$f}) {
                 $task_data->{$f} = [split(/\s*,\s*/, $task_data->{$f})];
             }

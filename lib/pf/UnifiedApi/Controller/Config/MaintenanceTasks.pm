@@ -60,6 +60,10 @@ use pfappserver::Form::Config::Pfcron::flush_radius_audit_log;
 use pfappserver::Form::Config::Pfcron::flush_dns_audit_log;
 use pfappserver::Form::Config::Pfcron::pfflow;
 use pfappserver::Form::Config::Pfcron::switch_observability_acls_cleanup;
+use pfappserver::Form::Config::Pfcron::network_communication_cleanup;
+use pfappserver::Form::Config::Pfcron::flow_exporter_cleanup;
+use pfappserver::Form::Config::Pfcron::fingerbank_device_profiles;
+use pfappserver::Form::Config::Pfcron::pfflow_receiver;
 
 our %TYPES_TO_FORMS = (
     map { $_ => "pfappserver::Form::Config::Pfcron::$_" } qw(
@@ -99,6 +103,10 @@ our %TYPES_TO_FORMS = (
       flush_dns_audit_log
       pfflow
       switch_observability_acls_cleanup
+      network_communication_cleanup
+      flow_exporter_cleanup
+      fingerbank_device_profiles
+      pfflow_receiver
     )
 );
 

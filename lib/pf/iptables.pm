@@ -64,6 +64,7 @@ BEGIN {
     iptables_mysql_prob_rules
     iptables_netdata_rules
     iptables_pfacct_rules
+    iptables_pfcron_rules
     iptables_pfconnector_server_rules
     iptables_pfdhcp_rules
     iptables_pfdns_rules
@@ -110,6 +111,7 @@ use pf::config qw(
 use pf::log;
 use pf::constants;
 use pf::config::cluster;
+use pf::config::pfcron qw(%ConfigCron);
 use pf::file_paths qw(
     $generated_conf_dir
     $conf_dir
@@ -367,6 +369,7 @@ sub iptables_services_rules {
       packetfence-mysql-probe.service
       packetfence-netdata.service
       packetfence-pfacct.service
+      packetfence-pfcron.service
       packetfence-pfconnector-server.service
       packetfence-pfdhcp.service
       packetfence-pfdns.service
@@ -401,6 +404,7 @@ sub iptables_services_rules {
         case "packetfence-mysql-probe.service"           { iptables_mysql_prob_rules($action); }
         case "packetfence-netdata.service"               { iptables_netdata_rules($action); }
         case "packetfence-pfacct.service"                { iptables_pfacct_rules($action); }
+        case "packetfence-pfcron.service"                { iptables_pfcron_rules($action); }
         case "packetfence-pfconnector-server.service"    { iptables_pfconnector_server_rules($action); }
         case "packetfence-pfdhcp.service"                { iptables_pfdhcp_rules($action); }
         case "packetfence-pfdns.service"                 { iptables_pfdns_rules($action); }
@@ -877,6 +881,66 @@ sub iptables_pfacct_rules {
         util_create_service_rules($chains);
     } else {
         $logger->warn("Service $service_name: Radius Ints are not set.");
+    }
+}
+
+=item pfflow_listen_ports
+
+The UDP ports of PacketFence's own flow receiver (sflow_listen, netflow_listen
+of the pfflow_receiver maintenance task), when the task is enabled
+
+=cut
+
+sub pfflow_listen_ports {
+    my ($task) = @_;
+    return () unless ref($task) eq 'HASH' && isenabled($task->{status});
+    my %ports;
+    for my $setting (qw(sflow_listen netflow_listen)) {
+        my $addrs = $task->{$setting} // [];
+        $addrs = [split(/\s*,\s*/, $addrs)] unless ref($addrs) eq 'ARRAY';
+        for my $addr (@$addrs) {
+            next unless defined $addr && $addr =~ /:(\d+)\s*$/;
+            $ports{$1} = 1 if $1 > 0 && $1 < 65536;
+        }
+    }
+    return sort { $a <=> $b } keys %ports;
+}
+
+=item iptables_pfcron_rules
+
+Iptable rules for pfcron: the ports of PacketFence's flow receiver
+(pfflow_receiver), on the management interface and the RADIUS interfaces
+(where the switches are), and in a cluster its health port (TCP), checked by
+pfudpproxy from the members, on the management interface
+
+=cut
+
+sub iptables_pfcron_rules {
+    my $service_name = "pfcron_rules";
+    my $action = shift;
+    if ( $action eq "REMOVE" ) {
+       return util_remove_service_rules($service_name);
+    }
+    my $logger = get_logger();
+    my $receiver = $ConfigCron{pfflow_receiver};
+    my @ports = pfflow_listen_ports($receiver);
+    return unless @ports;
+    if ( util_management_network_is_set($service_name) ){
+        my $chains = util_create_chains();
+        $chains->{name} = $service_name;
+        foreach my $tint ( $management_network->{Tint}, map { $_->{Tint} } @radius_ints ) {
+            next unless defined $tint;
+            foreach my $port (@ports) {
+                util_safe_push( "-i $tint -p udp -m udp --dport $port -j ACCEPT", $chains->{'filter'}{'INPUT'} );
+            }
+        }
+        my $health_port = $receiver->{health_port};
+        if ($cluster_enabled && defined($health_port) && $health_port =~ /^\d+$/) {
+            util_safe_push( "-i $management_network->{Tint} -p tcp -m tcp --dport $health_port -j ACCEPT", $chains->{'filter'}{'INPUT'} );
+        }
+        util_create_service_rules($chains);
+    } else {
+        $logger->warn("Service $service_name: Management Interface is not set.");
     }
 }
 
@@ -1540,6 +1604,10 @@ sub iptables_pfudpproxy_rules {
         util_safe_push( "-i $tint -p udp -m udp --dport 6343 --jump ACCEPT", $chains->{'filter'}{'INPUT'} );
         # Port 4739 - IPFIX (UDP)
         util_safe_push( "-i $tint -p udp -m udp --dport 4739 --jump ACCEPT", $chains->{'filter'}{'INPUT'} );
+        # The ports of PacketFence's flow receiver (pfflow_receiver)
+        foreach my $port (pfflow_listen_ports($ConfigCron{pfflow_receiver})) {
+            util_safe_push( "-i $tint -p udp -m udp --dport $port --jump ACCEPT", $chains->{'filter'}{'INPUT'} );
+        }
         # Convert to JSON and save to file
         util_create_service_rules($chains);
     } else {

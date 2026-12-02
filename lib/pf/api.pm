@@ -1247,6 +1247,24 @@ sub fingerbank_process_retry : Public :Queue {
     pf::fingerbank::process($mac, undef, $overrides, retry => 1);
 }
 
+=head2 fingerbank_device_profiles
+
+Fetch the expected communications of the device types seen by pfflow
+(pf::fingerbank::update_device_communication_profiles), called by the
+fingerbank_device_profiles maintenance task
+
+=cut
+
+sub fingerbank_device_profiles : Public :Queue {
+    my ($class, %args) = @_;
+    if ($args{fork_to_queue}) {
+        # the cloud requests are done by pfqueue, not by the API worker that got the call
+        pf::api::queue->new->notify('fingerbank_device_profiles');
+        return (200, "Sent to local queue");
+    }
+    return pf::fingerbank::update_device_communication_profiles();
+}
+
 =head2 fingerbank_update_component
 
 =cut
