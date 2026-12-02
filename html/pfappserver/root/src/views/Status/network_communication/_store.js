@@ -5,7 +5,7 @@ import { createDebouncer } from 'promised-debounce'
 import usePreference from '@/composables/usePreference'
 import api from '@/views/Nodes/_api'
 import i18n from '@/utils/locale'
-import { decorateDevice, decorateProtocol, splitHost, splitProtocol } from './_composables/useCommunication'
+import { decorateDevice, decorateProtocol, serviceName, splitHost, splitProtocol } from './_composables/useCommunication'
 
 const sourceLabels = {
   collector: () => i18n.t('Fingerbank collector'),
@@ -75,7 +75,7 @@ const getters = {
               return selected.toLowerCase() === protocol.toLowerCase() || RegExp(`^${selected}:`, 'i').test(protocol)
             }) > -1)
           ) {
-            tabular.push({ mac, device, host, protocol, count, ...details, ...splitHost(host), ...splitProtocol(protocol) })
+            tabular.push({ mac, device, host, protocol, service: serviceName(protocol), count, ...details, ...splitHost(host), ...splitProtocol(protocol) })
           }
         }
       }

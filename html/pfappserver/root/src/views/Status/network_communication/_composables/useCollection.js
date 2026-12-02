@@ -52,6 +52,13 @@ export const useSearch = makeSearch('networkCommunication', {
       visible: true
     },
     {
+      key: 'service',
+      label: i18n.t('Service'),
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
       key: 'count',
       label: i18n.t('Count'),
       searchable: true,
