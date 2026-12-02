@@ -48,7 +48,15 @@ sub init {
     my %cfg;
     tie %cfg, 'pf::IniFiles', ( -file => $file, -import => pf::IniFiles->new( -file => $defaults, -envsubst => 1), -envsubst => 1 );
 
-    $self->{cfg} = \%cfg;
+    # Keep a plain copy: Config::IniFiles caches every section it hands out
+    # and each cached section points back to the object, so the object is
+    # never freed. The copy is done, drop the cache to break the cycle.
+    my %sections = map { $_ => { %{ $cfg{$_} } } } keys %cfg;
+    if (my $ini = tied(%cfg)) {
+        delete $ini->{_section_cache};
+    }
+
+    $self->{cfg} = \%sections;
 }
 
 =head2 section
