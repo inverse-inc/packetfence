@@ -27,7 +27,14 @@ use pfconfig::namespaces::config::Cluster;
 
 sub init {
     my ($self, $host_id) = @_;
-    $host_id //= "";
+    $self->{host_id} = $host_id // "";
+}
+
+# Everything is read in build: pfconfig::manager creates the namespace on every
+# expire, light ones included, only to read its child resources
+sub build {
+    my ($self) = @_;
+    my $host_id = $self->{host_id};
 
     $self->{cluster_name} = ($host_id ? $self->{cache}->get_cache("resource::clusters_hostname_map")->{$host_id} : undef) // "DEFAULT";
 
@@ -35,11 +42,6 @@ sub init {
     $self->{networks} = $self->{cache}->get_cache("config::Network($host_id)");
     $self->{interfaces} = $self->{cache}->get_cache("interfaces($host_id)");
     $self->{cluster_resource} = pfconfig::namespaces::config::Cluster->new($self->{cache}, $self->{cluster_name});
-
-}
-
-sub build {
-    my ($self) = @_;
 
     $self->{cluster_resource}->build();
 

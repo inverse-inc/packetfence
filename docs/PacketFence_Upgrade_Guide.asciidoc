@@ -815,7 +815,7 @@ Install the upgrade package before running automated upgrade:
 
 [source,bash]
 ----
-yum localinstall https://www.packetfence.org/downloads/PacketFence/RHEL8/packetfence-upgrade-14.1.el8.noarch.rpm
+yum localinstall https://packages.packetfence.com/downloads/PacketFence/RHEL8/packetfence-upgrade-14.1.el8.noarch.rpm
 ----
 
 **Standard Upgrade Process:**
@@ -940,6 +940,46 @@ Internet Explorer 11 on Windows 7 when an RSA certificate is in use.
 ====
 
 == Upgrading from a version prior to X.Y.Z
+
+=== Person fields of the captive portal modules
+
+The `psk`, `potd`, `otp` and `sponsored_date` person fields can no longer be
+asked on the captive portal: they are no longer in the choices of the custom
+fields of the portal modules. A portal module that has one of them in its
+custom fields ignores it. Remove it from the custom fields of the module
+(*Configuration -> Advanced Access Configuration -> Portal Modules*) to save
+the module again from the admin interface.
+
+=== New `node_meta_billing_retention` pfcron task
+
+PacketFence now co-writes a `node_meta` row at every RADIUS audit flush and
+guest-completion ingest so `pf-reporting-api` can serve monthly MARD and
+guest counts from a tiny index-covered table instead of scanning the raw
+`radius_audit_log` and `auth_log` tables. Row conventions:
+
+- `name = 'mard-YYYYMM'`, `mac = <actual MAC>`, `value = <collapsed MARD identity>`
+- `name = 'guest-YYYYMM'`, `mac = <actual MAC>`, `value = NULL`
+
+The primary key `(name, mac)` makes repeated authentications of the same
+device in the same month a cheap PK collision + refresh (ODKU `value =
+VALUES(value)`), so the stored set is naturally distinct-per-device per
+month — a device seen 30 times in a month lands as one row.
+
+A new maintenance task `node_meta_billing_retention` prunes these rows
+past the configured window (default 60 days, keeps the current month
+plus the most recent completed month). SaaS deployments refuse a window
+shorter than 60 days — pruning below the live billing cycle would
+destroy the current cycle's record.
+
+Raw `radius_audit_log_cleanup` and `auth_log_cleanup` retention is
+unchanged — those tables are now forensic-only surfaces (incident
+investigation via the RADIUS logs admin UI). Operators are free to tune
+them to whatever window makes sense for their own forensic needs; the
+billing record is preserved independently in `node_meta`.
+
+Nothing to run manually on upgrade: the new task ships enabled and
+starts populating `node_meta` from the next RADIUS audit flush.
+`pf-reporting-api` ≥ 1.0.32 is the consumer side of this change.
 
 === PKI API admin roles and certificate download
 
@@ -1265,6 +1305,16 @@ If the SSO login of the admin interface is enabled
 
 See the <<PacketFence_Installation_Guide.asciidoc#_advanced_access_control_for_admin_login,Advanced Access Control For Admin Login>> section.
 
+=== SMS PIN retry limit of the connection profiles
+
+The default *SMS Pin Retry Limit* (`sms_pin_retry_limit`) of the connection
+profiles is now 5 instead of 0 (unlimited). Whether a deployment gets it
+depends on the `[default]` profile of [filename]`/usr/local/pf/conf/profiles.conf`:
+saving the default connection profile from the admin interface writes all its
+values there, including `sms_pin_retry_limit=0`, and the other profiles inherit
+it. Such a deployment keeps unlimited retries on every profile until
+`sms_pin_retry_limit` is changed or removed from `[default]`; the others get 5.
+
 === Date conditions in filters and connection profiles
 
 The `date_is_before`, `date_is_after`, `not_date_is_before` and
@@ -1313,6 +1363,17 @@ rules yourself. When it is enabled again, the `packetfence-iptables` and
 `packetfence-ip6tables` services apply the rules within about 30 seconds,
 without a restart.
 
+=== Passthroughs of pfdns are host names
+
+pfdns matched the passthroughs (`fencing.passthroughs`,
+`fencing.isolation_passthroughs` and the domains of the OAuth, billing and
+provisioning sources) as regular expressions, without anchoring the end of the
+name. They are now host names: an entry matches that name only, and an entry
+`*.example.com` matches `example.com` and its subdomains. Replace the entries
+written as regular expressions with host names or `*.domain` entries. The
+Active Directory domains allowed on the registration network match the names
+under `_msdcs.<domain>` and `_sites.<domain>` only.
+
 === Customized OAuth and SAML landing templates
 
 Wrap the AUP part of a customized [filename]`oauth2/landing.html` or
@@ -1339,6 +1400,15 @@ certificates isn't part of the certificate's signing chain, including the
 server certificate itself pasted among its intermediates. Remove those
 certificates from the intermediates (_Configuration -> System Configuration ->
 SSL Certificates_).
+
+=== Private key of the certificates API
+
+`GET /api/v1/config/certificate/{id}` (`http`, `radius`) no longer returns the
+private key of the certificate: it returns `has_private_key` instead. API
+clients that read `private_key` from it must call
+`GET /api/v1/config/certificate/{id}/private_key`, which requires the
+CONFIGURATION_MAIN_UPDATE admin role. A `PUT` on the certificate without
+`private_key`, or with an empty one, keeps the installed private key.
 
 === EAP-MSCHAPv2 VPN authentication against Active Directory
 
@@ -1590,6 +1660,31 @@ It reports the IDs it had to keep, with the reason: a list of devices that only
 has local IDs, a security event whose triggers all use a local entry, or a
 `device_is_not` trigger on a local entry, which matches every device. Replace or
 remove them.
+
+=== Downloadable ACLs from a proxied RADIUS server
+
+The `ProxyServerDownloadableACL` filter in
+[filename]`conf/radius_filters.conf.defaults` (disabled by default) forwards
+`acl-download` requests from Cisco switches to the proxied RADIUS server (e.g.
+Cisco ISE or ACS) that assigned the downloadable ACL. Enabling it requires
+`filter_in_packetfence_authorize=enabled` in [filename]`pf.conf` (Configuration
+> RADIUS > General). Restart all RADIUS instances after enabling it:
+
+[source,bash]
+----
+/usr/local/pf/bin/pfcmd service radiusd restart
+----
+
+Once `filter_in_packetfence_authorize` is enabled, all existing
+`packetfence.authorize` rules also evaluate against `acl-download` requests
+(User-Name `#ACSACL#-IP-<name>-<version>`). An existing broad rule (catch-all,
+connection-type, switch-based) will now match these requests. Before enabling
+the filter, review your `packetfence.authorize` rules in
+[filename]`conf/radius_filters.conf` and add `user_name !~ "^#ACSACL#-IP"` as a
+condition where needed: a rule that matches one of these requests without
+setting `control:Proxy-To-Realm` to the realm of the server that assigned the
+ACL rejects the request.
+
 
 == Troubleshooting Upgrades
 

@@ -2,6 +2,7 @@ package maint
 
 import (
 	"context"
+	"errors"
 	"reflect"
 
 	"github.com/inverse-inc/go-utils/sharedutils"
@@ -60,7 +61,16 @@ var builders = map[string]func(map[string]interface{}) JobSetupConfig{
 		`DELETE FROM pki_acme_orders WHERE expires_at < DATE_SUB(?, INTERVAL ? SECOND) AND NOT EXISTS (SELECT 1 FROM pki_acme_authzs a WHERE a.order_id = pki_acme_orders.id) LIMIT ?`,
 		`DELETE FROM pki_acme_nonces WHERE expires_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`,
 	),
-	"auth_log_cleanup":             MakeWindowSqlJobSetupConfig(`DELETE FROM auth_log WHERE attempted_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
+	"auth_log_cleanup": MakeWindowSqlJobSetupConfig(`DELETE FROM auth_log WHERE attempted_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
+	// node_meta carries monthly billing aggregates with names of the form
+	// 'mard-YYYYMM' and 'guest-YYYYMM'. SUBSTRING_INDEX(name, '-', -1) peels
+	// the trailing YYYYMM; lexical comparison against DATE_FORMAT(cutoff,
+	// '%Y%m') is correct because YYYYMM strings sort chronologically. The
+	// prefix LIKE filter leaves every other node_meta row (notably the
+	// existing 'gc_agent' marker) untouched.
+	"node_meta_billing_retention": MakeWindowSqlJobSetupConfig(
+		`DELETE FROM node_meta WHERE (name LIKE 'mard-%' OR name LIKE 'guest-%') AND SUBSTRING_INDEX(name, '-', -1) < DATE_FORMAT(DATE_SUB(?, INTERVAL ? SECOND), '%Y%m') LIMIT ?`,
+	),
 	"dns_audit_log_cleanup":        MakeWindowSqlJobSetupConfig(`DELETE FROM dns_audit_log WHERE created_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
 	"radius_audit_log_cleanup":     MakeWindowSqlJobSetupConfig(`DELETE FROM radius_audit_log WHERE created_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
 	"node_current_session_cleanup": MakeWindowSqlJobSetupConfig(`DELETE FROM node_current_session WHERE updated < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
@@ -81,14 +91,40 @@ var builders = map[string]func(map[string]interface{}) JobSetupConfig{
 	),
 }
 
-func GetMaintenanceConfig(ctx context.Context) map[string]interface{} {
-	o, _ := CachedCronConfig.Value(ctx)
-	if o != nil {
-		tasks := o.(*pfconfigdriver.Cron)
-		return tasks.Element
+// ErrNoMaintenanceTasks is returned when pfconfig answers config::Cron without
+// any task.
+var ErrNoMaintenanceTasks = errors.New("pfconfig returned no task for config::Cron")
+
+// LoadMaintenanceConfig returns the tasks of config::Cron, or an error when
+// they cannot be read.
+//
+// pfconfig always has the tasks of pfcron.conf.defaults, so an answer without
+// any task is a failed fetch and not a configuration without tasks. When
+// pfconfig cannot serve a namespace it closes the connection without a reply,
+// and an empty reply decodes to an empty Cron without an error.
+func LoadMaintenanceConfig(ctx context.Context) (map[string]interface{}, error) {
+	o, err := CachedCronConfig.Value(ctx)
+	if o == nil && err != nil {
+		return nil, err
 	}
 
-	return nil
+	return maintenanceTasks(o)
+}
+
+func maintenanceTasks(o pfconfigdriver.PfconfigObject) (map[string]interface{}, error) {
+	tasks, ok := o.(*pfconfigdriver.Cron)
+	if !ok || tasks == nil || len(tasks.Element) == 0 {
+		return nil, ErrNoMaintenanceTasks
+	}
+
+	return tasks.Element, nil
+}
+
+// GetMaintenanceConfig returns the tasks of config::Cron, nil when they cannot
+// be read. Use LoadMaintenanceConfig to know why.
+func GetMaintenanceConfig(ctx context.Context) map[string]interface{} {
+	tasks, _ := LoadMaintenanceConfig(ctx)
+	return tasks
 }
 
 func MergeArgs(a, b map[string]interface{}) map[string]interface{} {
