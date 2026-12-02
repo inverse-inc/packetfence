@@ -20,6 +20,17 @@ testcases:
     - result.systemout ShouldContainSubstring CALL systemctl start packetfence-config
     - result.systemout ShouldContainSubstring PENDING=no
 
+- name: logs_directory_can_point_to_a_separate_volume
+  steps:
+  - type: exec
+    script: 'bash {{.pfserver_test_dir}}/venom/test_suites/uid_gid_migration/run_case.sh symlinked_logs'
+    assertions:
+    - result.code ShouldEqual 0
+    - result.systemout ShouldContainSubstring MIGRATION_EXIT=0
+    - result.systemout ShouldContainSubstring LOGS_OWNER=0:2025
+    - result.systemout ShouldContainSubstring LOGFILE_OWNER=0:2025
+    - result.systemout ShouldContainSubstring LINK_TARGET_OWNER=2025:2025
+
 - name: failed_systemctl_isolation_stops_migration
   steps:
   - type: exec

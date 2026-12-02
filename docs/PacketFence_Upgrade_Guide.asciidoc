@@ -1005,8 +1005,8 @@ follow the migration in upgrade order:
 (
   set -eo pipefail
   cd /usr/local/pf
-  source addons/full-upgrade/helpers.functions
-  source addons/full-upgrade/configuration.functions
+  source addons/functions/helpers.functions
+  source addons/functions/configuration.functions
   previous=$(grep -Eo '[0-9]+\.[0-9]+\.[0-9]+$' conf/pf-release.preupgrade)
   scripts=$(get_configuration_upgrade_scripts "$previous")
   printf '%s\n' "$scripts" | tr ' ' '\n' | awk '
@@ -1022,12 +1022,11 @@ error and continue from that script. After the list is complete, run
 `perl addons/upgrade/add-default-params-to-auth.pl`, followed by the
 `addons/full-upgrade/hooks/hook-do-upgrade-post-config-upgrade.sh` hook if present.
 
-Then merge the package configuration files the upgrade left: for each
-[filename]`*.dpkg-dist` (Debian) or [filename]`*.rpmnew` (RHEL) file under
-[filename]`/usr/local/pf/`, report your changes into the new file, or the new
-defaults into yours. Keep a backup of the active file before merging and retain any
-unmerged updates under the `.upgrade-new` suffix for manual review. Then run the
-`addons/full-upgrade/hooks/hook-do-upgrade-post-pkgnew-handling.sh` hook if present.
+For each [filename]`*.dpkg-dist` file under [filename]`/usr/local/pf/`, merge the
+package defaults with your local changes. Keep a backup of the active file before
+merging and retain any unmerged updates under the `.upgrade-new` suffix for manual
+review. Then run `addons/full-upgrade/hooks/hook-do-upgrade-post-pkgnew-handling.sh`
+if present.
 
 From `/usr/local/pf`, run the finalization steps in order. Correct any error before
 continuing to the next step.
@@ -1037,7 +1036,7 @@ continuing to the next step.
 (
   set -e
   cd /usr/local/pf
-  source addons/full-upgrade/helpers.functions
+  source addons/functions/helpers.functions
   bin/pfcmd fixpermissions
   systemctl restart packetfence-redis-cache
   systemctl restart packetfence-config
