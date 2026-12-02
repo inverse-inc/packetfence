@@ -66,6 +66,13 @@ sub build {
     my $json = encode_json( \%tmp_cfg );
     my $cfg  = decode_json($json);
 
+    # Config::IniFiles caches every section it hands out and each cached
+    # section points back to the object, so the object is never freed.
+    # The plain copy is done, drop the cache to break the cycle.
+    if (my $ini = tied(%tmp_cfg)) {
+        delete $ini->{_section_cache};
+    }
+
     $self->unarray_parameters($cfg);
 
     $self->{cfg} = $cfg;
