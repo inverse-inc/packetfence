@@ -5,8 +5,6 @@ package namespace
 import (
 	"errors"
 	"strings"
-
-	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
 )
 
 type (
@@ -67,33 +65,38 @@ func (n *NamespaceInfos) Type() NamespaceType {
 	}
 }
 
-func NewHashData(data *BuildData) (*HashData, error) {
-	var err error
+func NewEmptyHashData() *HashData {
 	var outData HashData
-	if data.Data != nil {
-		switch tmp := data.Data.(type) {
-		case *loader.Conf:
-			outData.SectionsOrdered = tmp.SectionsOrdered
-			outData.Sections = tmp.Sections
-		default:
-			err = errors.New("bad data type from BuidData")
-		}
-	} else {
-		outData.Sections = make(map[string]map[string]string, 0)
-	}
-	return &outData, err
+	outData.Sections = make(map[string]map[string]string, 0)
+	outData.SectionsOrdered = make([]string, 0)
+	return &outData
 }
 
-func NewArrayData(data *BuildData) (*ArrayData, error) {
-	return &ArrayData{Values: make([]string, 0)}, nil
+func NewHashData(sections map[string]map[string]string, sectionsOrdered []string) *HashData {
+	var outData HashData
+	outData.Sections = sections
+	outData.SectionsOrdered = sectionsOrdered
+	return &outData
 }
 
-func NewScalarData(data *BuildData) (*ScalarData, error) {
-	return &ScalarData{}, nil
+func NewArrayData(value []string) *ArrayData {
+	return &ArrayData{Values: value}
+}
+
+func NewScalarData(value string) *ScalarData {
+	return &ScalarData{Value: value}
 }
 
 func DefaultBuildFromConf(data *BuildData) (any, error) {
-	return NewHashData(data)
+	var outData HashData
+	switch tmp := data.Data.(type) {
+	case *HashData:
+		outData.SectionsOrdered = tmp.SectionsOrdered
+		outData.Sections = tmp.Sections
+	default:
+		return nil, errors.New("expected *HashData type in DefaultBuildFromConf")
+	}
+	return &outData, nil
 }
 
 // NamespaceDefinitions contains definitions of all managed namespaces

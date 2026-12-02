@@ -86,24 +86,17 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	nsCache, ok := m.cache.Get(query.CacheKey)
 	if !ok {
-		// new overlay or namespace not yet built
+		// TODO: new overlay or namespace not yet built
 		return nil, fmt.Errorf("no %s in cache", query.CacheKey)
 	}
-	nsInfos, ok := m.namespaces[query.Namespace]
-	if !ok {
-		return nil, errors.ErrUnsupported
-	}
-	if nsInfos.Path == nil {
-		// it should not happens
-		return nsCache.Value, fmt.Errorf("no file for namespace %s", nsInfos.Name)
-	}
-	lastConfigUpdate, err := utils.LastFileUpdate(*nsInfos.Path)
+	nsInfos := m.namespaces[query.Namespace]                     // already checked
+	lastConfigUpdate, err := utils.LastFileUpdate(*nsInfos.Path) // Path alreadu checked
 	if err != nil {
 		m.logger.ErrorContext(ctx, "cannot get modified time", "file", *nsInfos.Path, "err", err.Error())
 		// treat it as expired
 	}
 	if err != nil || lastConfigUpdate.After(time.Unix(nsCache.InsertedAt, 0)) {
-		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace)
+		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace) // TODO:remove it
 		nodes := m.nsGraph.GetNodesFrom(query.Namespace)
 		if err = m.reloadConfs(ctx, nodes); err != nil {
 			return nil, err
@@ -117,7 +110,12 @@ func loadBaseConf(nsInfos *ns.NamespaceInfos) (any, error) {
 	switch nsInfos.Type() {
 	case ns.NamespaceConfig:
 		// .Path pointer has been checked already
-		return loader.LoadConf(*nsInfos.Path)
+		conf, err := loader.LoadConf(*nsInfos.Path)
+		if err != nil {
+			return nil, err
+		} else {
+			return ns.NewHashData(conf.Sections, conf.SectionsOrdered), nil
+		}
 	default:
 		return nil, nil
 	}
