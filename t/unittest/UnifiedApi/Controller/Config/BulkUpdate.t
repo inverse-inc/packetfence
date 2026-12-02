@@ -22,7 +22,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 32;
+use Test::More tests => 45;
 use Test::Mojo;
 use Utils;
 use pf::ConfigStore::Roles;
@@ -71,6 +71,17 @@ delete $r3->{not_deletable};
 bulk_update([{ %$r3 }], 'role sent back as read');
 bulk_update([{ %$r3 }], 'role sent back as read again');
 is($commits, 0, 'a role sent back as read again is not committed');
+
+# A built-in role gets parent_id= from roles.conf.defaults
+$t->get_ok('/api/v1/config/role/guest')
+  ->status_is(200);
+my $guest = $t->tx->res->json->{item};
+delete $guest->{not_deletable};
+bulk_update([{ %$guest }], 'built-in role sent back as read');
+bulk_update([{ %$guest }], 'built-in role sent back as read again');
+is($commits, 0, 'a built-in role sent back as read again is not committed');
+bulk_update([{ id => 'guest', notes => $guest->{notes} }], 'built-in role without parent_id');
+is($commits, 0, 'a built-in role with the same notes is not committed');
 
 # Numbers in the request are stored as strings in the file
 bulk_update([{ id => 'r3', max_nodes_per_pid => 0 }], 'number');
