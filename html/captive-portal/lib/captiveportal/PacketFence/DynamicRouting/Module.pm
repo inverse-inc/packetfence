@@ -34,13 +34,16 @@ has session => (is => 'rw', builder => '_build_session');
 
 has new_node_info => (is => 'rw', builder => '_build_new_node_info', lazy => 1);
 
-has app => (is => 'ro', required => 1, isa => 'captiveportal::DynamicRouting::Application');
+# app, parent and renderer point back up the tree: weak, or the application and
+# its modules are never freed. The stash keeps the application for the request,
+# the application its root module and each module its children.
+has app => (is => 'ro', required => 1, isa => 'captiveportal::DynamicRouting::Application', weak_ref => 1);
 
-has parent => (is => 'ro', required => 1, isa => 'captiveportal::DynamicRouting::Module');
+has parent => (is => 'ro', required => 1, isa => 'captiveportal::DynamicRouting::Module', weak_ref => 1);
 
 has username => (is => 'rw', builder => '_build_username', lazy => 1, trigger => \&_username_set);
 
-has renderer => (is => 'rw');
+has renderer => (is => 'rw', weak_ref => 1);
 
 has uuid => (is => 'rw');
 
