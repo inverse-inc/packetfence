@@ -212,6 +212,7 @@ require (
 	github.com/godbus/dbus/v5 v5.2.2
 	github.com/gosnmp/gosnmp v1.43.1
 	github.com/huandu/go-clone/generic v1.6.0
+	github.com/netsampler/goflow2/v2 v2.2.7
 	github.com/onsi/ginkgo/v2 v2.27.2
 	github.com/onsi/gomega v1.38.2
 	github.com/redis/go-redis/v9 v9.3.0

@@ -1376,6 +1376,189 @@ fingerprint_cache_expiration=24h
 # fingerprint networks
 fingerprint_networks=
 #
+# read_kafka
+#
+# Read the flows of the read topic (written by the Fingerbank collector, or by pfflow_receiver in a cluster)
+read_kafka=enabled
+#
+# write_kafka
+#
+# Write the network events to the write topic
+write_kafka=enabled
+#
+# store_events
+#
+# Store the network communications (Status > Network Communication) and the flow exporters (Status > Flow Exporters) in the database
+store_events=enabled
+#
+# store_events_scope
+#
+# Which communications are stored: all (every flow with a MAC address), known (a side is a node of PacketFence) or registered (a side is a registered node)
+store_events_scope=known
+#
+# store_events_max_rows
+#
+# No new communication is stored while network_communication holds more rows (0: no limit)
+store_events_max_rows=1000000
+#
+# local
+#
+# Local task
+local=0
+
+[pfflow_receiver]
+#
+# type
+#
+# Task type
+type=pfflow_receiver
+#
+# status
+#
+# If the task is enabled
+status=disabled
+#
+# description
+#
+# The description of task
+description=PacketFence's own flow receiver (sFlow, NetFlow v5/v9, IPFIX), without the Fingerbank collector. Hands the flows to the pfflow task, directly or through Kafka in a cluster.
+#
+# schedule
+#
+# The schedule of task
+schedule=@every 1m
+#
+# sflow_listen
+#
+# Receive sFlow on these ip:port addresses (comma-separated). In a cluster, 0.0.0.0 stands for the addresses of the member (not the virtual IPs). Must not be a port of the Fingerbank collector (6343) when the collector runs on this server, or in a cluster.
+sflow_listen=
+#
+# netflow_listen
+#
+# Receive NetFlow v5, v9 and IPFIX on these ip:port addresses (comma-separated). Must not be a port of the Fingerbank collector (2055, 4739) when the collector runs on this server, or in a cluster.
+netflow_listen=
+#
+# output
+#
+# Where the flows go: direct (to the pfflow task of this server), kafka (to the read topic of the pfflow task) or auto (kafka in a cluster, direct otherwise)
+output=auto
+#
+# health_port
+#
+# TCP port pfudpproxy checks, in a cluster, to know the receiver runs on a member
+health_port=4724
+#
+# local
+#
+# Local task
+local=1
+
+[network_communication_cleanup]
+#
+# type
+#
+# Task type
+type=network_communication_cleanup
+#
+# status
+#
+# If the task is enabled
+status=enabled
+#
+# description
+#
+# The description of task
+description=Controls the cleanup of the network_communication table (pfflow). Entries not seen during the window will be removed from the table.
+#
+# schedule
+#
+# The schedule of task
+schedule=@every 10m
+#
+# batch
+#
+# How many network_communication entries to clean up in one run
+batch=1000
+#
+# timeout
+#
+# How long a network_communication_cleanup job can run
+timeout=10s
+#
+# window
+#
+# How long to keep a network_communication entry not seen any more before deleting it
+window=1W
+#
+# local
+#
+# Local task
+local=0
+
+[fingerbank_device_profiles]
+#
+# type
+#
+# Task type
+type=fingerbank_device_profiles
+#
+# status
+#
+# If the task is enabled
+status=enabled
+#
+# description
+#
+# The description of task
+description=Fetches from the Fingerbank cloud the expected communications of the device types seen by pfflow, to mark the unexpected ones in Status > Network Communication. Needs a Fingerbank account allowed to read the device communication profiles.
+#
+# schedule
+#
+# The schedule of task
+schedule=@every 6h
+#
+# local
+#
+# Local task
+local=0
+
+[flow_exporter_cleanup]
+#
+# type
+#
+# Task type
+type=flow_exporter_cleanup
+#
+# status
+#
+# If the task is enabled
+status=enabled
+#
+# description
+#
+# The description of task
+description=Controls the cleanup of the flow_exporter table (pfflow). Exporters not seen during the window will be removed from the table.
+#
+# schedule
+#
+# The schedule of task
+schedule=@every 1h
+#
+# batch
+#
+# How many flow_exporter entries to clean up in one run
+batch=100
+#
+# timeout
+#
+# How long a flow_exporter_cleanup job can run
+timeout=10s
+#
+# window
+#
+# How long to keep a flow_exporter entry not seen any more before deleting it
+window=1W
+#
 # local
 #
 # Local task

@@ -21,6 +21,28 @@ type PfFlowHeader struct {
 type PfFlows struct {
 	Header PfFlowHeader `json:"header"`
 	Flows  *[]PfFlow    `json:"flows"`
+	// Source is where the flows come from: FlowSourceKafka (the Fingerbank
+	// collector, through the read topic) or FlowSourceListener (PacketFence's
+	// receiver, pfflow_listener.go, directly or through the read topic). The
+	// collector's messages don't have it.
+	Source string `json:"source,omitempty"`
+	// Errors counts the datagrams of the exporter the receiver couldn't
+	// decode (then Flows is empty), stored in flow_exporter
+	Errors int `json:"errors,omitempty"`
+}
+
+const (
+	FlowSourceKafka    = "kafka"
+	FlowSourceListener = "listener"
+)
+
+// flowSource returns the source of the flows, FlowSourceKafka when unset.
+func (p *PfFlows) flowSource() string {
+	if p.Source == "" {
+		return FlowSourceKafka
+	}
+
+	return p.Source
 }
 
 type PfFlow struct {
@@ -51,6 +73,15 @@ type PfFlow struct {
 	SrcMask         uint8      `json:"src_mask,omitempty"`
 	DstMask         uint8      `json:"dst_mask,omitempty"`
 	ToS             uint8      `json:"tos,omitempty"`
+	// Set by pfflow's own receiver (not by the Fingerbank collector): the
+	// sampling rate (1 in N packets) and the ICMP type, used by the storage of
+	// the communications (network_communication_store.go). In the Kafka
+	// messages of the receiver (pfflow_receiver output kafka).
+	SamplingRate uint32 `json:"sampling_rate,omitempty"`
+	IcmpType     uint8  `json:"icmp_type,omitempty"`
+	HasIcmpType  bool   `json:"has_icmp_type,omitempty"`
+	// Source of the flow (FlowSourceKafka / FlowSourceListener), set by the aggregator
+	Source string `json:"-"`
 }
 
 func (f *PfFlow) Key(h *PfFlowHeader) EventKey {

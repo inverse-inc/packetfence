@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/inverse-inc/go-utils/log"
+	"github.com/inverse-inc/go-utils/sharedutils"
 	"github.com/robfig/cron/v3"
 	"github.com/segmentio/kafka-go"
 	"github.com/segmentio/kafka-go/sasl/plain"
@@ -35,6 +36,25 @@ type PfFlowJob struct {
 	// flow pipeline, see DrainFlowPipeline) before closing its reader on
 	// shutdown. Only Run sets it: the pipeline cannot be used afterwards.
 	drainOnStop bool
+	// ReadKafka: read the flows of ReadTopic (written by the Fingerbank
+	// collector, or by pfflow_receiver in a cluster). Off, only the
+	// pfflow_receiver of this server feeds the pipeline (output direct).
+	ReadKafka      bool
+	stopLocalFlows func()
+}
+
+// acceptLocalFlows lets the pfflow_receiver of this process hand flows over
+// (output direct) until the returned function is called, before the pipeline
+// is drained.
+func (j *PfFlowJob) acceptLocalFlows(ctx context.Context) func() {
+	setLocalFlowSink(func(p *PfFlows) bool {
+		return j.deliverFlows(ctx, p)
+	})
+
+	var once sync.Once
+	return func() {
+		once.Do(func() { setLocalFlowSink(nil) })
+	}
 }
 
 var hostname, _ = os.Hostname()
@@ -76,20 +96,34 @@ func defaultIntConfig(config map[string]interface{}, name string, defaultVal int
 }
 
 func NewPfFlowJob(config map[string]interface{}) JobSetupConfig {
-	hosts := interfaceArrayToStringArray(config["kafka_brokers"].([]interface{}))
+	var hosts []string
+	if brokers, ok := config["kafka_brokers"].([]interface{}); ok {
+		hosts = interfaceArrayToStringArray(brokers)
+	}
 	SetupKafka(config)
 
 	fingerbankChan := SetupFingerPrintingJob(config)
 	return &PfFlowJob{
 		Task:            SetupTask(config),
 		Brokers:         hosts,
-		GroupID:         config["group_id"].(string),
-		ReadTopic:       config["read_topic"].(string),
-		UUID:            config["uuid"].(string),
-		UserName:        config["kafka_user"].(string),
-		Password:        config["kafka_pass"].(string),
+		GroupID:         defaultFromConfig(config, "group_id", ""),
+		ReadTopic:       defaultFromConfig(config, "read_topic", ""),
+		UUID:            defaultFromConfig(config, "uuid", ""),
+		UserName:        defaultFromConfig(config, "kafka_user", ""),
+		Password:        defaultFromConfig(config, "kafka_pass", ""),
 		fingerprintChan: fingerbankChan,
+		ReadKafka:       enabledSetting(config, "read_kafka", true),
 	}
+}
+
+// enabledSetting returns an enabled/disabled setting, defaultVal when missing.
+func enabledSetting(config map[string]interface{}, name string, defaultVal bool) bool {
+	v, ok := config[name].(string)
+	if !ok || v == "" {
+		return defaultVal
+	}
+
+	return sharedutils.ISENABLED[v]
 }
 
 // startSchedule starts a job that runs until pfcron stops: at once, then
@@ -587,8 +621,17 @@ const restartDelay = 30 * time.Second
 func (j *PfFlowJob) Run() {
 	ctx := log.LoggerNewContext(shutdownCtx)
 	pfflowSchedule.markStarted()
-	if len(j.Brokers) == 0 {
-		log.LogErrorf(ctx, "pfflow: no Kafka broker configured (kafka_brokers is empty), not consuming; fix the pfflow task and restart pfcron")
+	j.stopLocalFlows = j.acceptLocalFlows(ctx)
+	if !j.ReadKafka || len(j.Brokers) == 0 {
+		if j.ReadKafka {
+			log.LogErrorf(ctx, "pfflow: no Kafka broker configured (kafka_brokers is empty), not consuming; only the flows of the local pfflow_receiver (output direct) are processed")
+		}
+
+		// only the pfflow_receiver of this server feeds the pipeline
+		<-shutdownCtx.Done()
+		j.stopLocalFlows()
+		DrainFlowPipeline(ctx, pipelineDrainTimeout)
+		log.LogInfof(ctx, "pfflow stopped")
 		return
 	}
 
@@ -650,6 +693,9 @@ func (j *PfFlowJob) run(ctx context.Context) {
 		// may still wait in the pipeline, and Close() commits the last ones:
 		// process them before pfcron exits.
 		if j.drainOnStop && ctx.Err() != nil {
+			if j.stopLocalFlows != nil {
+				j.stopLocalFlows()
+			}
 			DrainFlowPipeline(ctx, pipelineDrainTimeout)
 		}
 
@@ -856,6 +902,12 @@ func (j *PfFlowJob) deliver(ctx context.Context, m kafka.Message) bool {
 		return true
 	}
 
+	return j.deliverFlows(ctx, pfFlows)
+}
+
+// deliverFlows hands flows (read from Kafka or received by pfflow's own
+// listener) to the aggregator and to the fingerprinting.
+func (j *PfFlowJob) deliverFlows(ctx context.Context, pfFlows *PfFlows) bool {
 	select {
 	case ChanPfFlow <- []*PfFlows{pfFlows}:
 	case <-ctx.Done():

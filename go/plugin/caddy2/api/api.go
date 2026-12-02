@@ -125,7 +125,10 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 
 	router.POST("/api/v1/radius_attributes", m.searchRadiusAttributes)
 
+	router.POST("/api/v1/nodes/network_communications", m.nodeFingerbankCommunications)
+	// former name, kept for compatibility
 	router.POST("/api/v1/nodes/fingerbank_communications", m.nodeFingerbankCommunications)
+	router.GET("/api/v1/flow_exporters", m.flowExporters)
 
 	router.POST("/api/v1/ntlm/test", m.ntlmTest)
 	router.POST("/api/v1/ntlm/event-report", m.eventReport)
