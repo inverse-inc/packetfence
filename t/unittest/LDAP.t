@@ -20,66 +20,96 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 9;
+use Test::More tests => 10;
 
 #This test will running last
 use Test::NoWarnings;
 
 use pf::LDAP;
+use IO::Socket::INET;
+use Convert::ASN1 qw(asn_read);
+use Net::LDAP::ASN qw(LDAPRequest LDAPResponse);
+# Loaded before it is stubbed: Net::LDAP requires it at connection time
+require IO::Socket::SSL;
 
-# Capture the IO::Socket::SSL arguments Net::LDAP builds for the handshake
+# The real Net::LDAP code runs; only IO::Socket::SSL is stubbed, to capture
+# the arguments the handshake gets
 my %ssl_args;
-
-{
-    package LDAPTest::Message;
-    sub new { bless {}, shift }
-    sub is_error { 1 }
-    sub code { 1 }
-    sub server_error { 'mocked' }
-    sub error { 'mocked' }
-
-    package LDAPTest::Conn;
-    sub new { bless {}, shift }
-    sub start_tls {
-        my ($self, %arg) = @_;
-        $arg{sslserver} = 'containers-gateway.internal' unless defined $arg{sslserver};
-        %ssl_args = Net::LDAP::_SSL_context_init_args(\%arg);
-        return LDAPTest::Message->new;
-    }
-    sub unbind { }
-    sub disconnect { }
-    sub host { 'containers-gateway.internal' }
-    sub port { 40389 }
-}
+my $ssl_calls = 0;
 
 no warnings qw(redefine once);
-local *Net::LDAPS::new = sub {
-    my ($class, $host, %arg) = @_;
-    %ssl_args = Net::LDAP::_SSL_context_init_args({ sslserver => $host, %arg });
+local *IO::Socket::SSL::new = sub {
+    my ($class, %arg) = @_;
+    $ssl_calls++;
+    %ssl_args = %arg;
     $@ = 'mocked';
     return undef;
 };
-local *Net::LDAP::new = sub { LDAPTest::Conn->new };
+local *IO::Socket::SSL::start_SSL = sub {
+    my ($class, $sock, $arg) = @_;
+    $ssl_calls++;
+    %ssl_args = %$arg;
+    $@ = 'mocked';
+    return undef;
+};
 use warnings;
 
+# An LDAP peer that accepts the StartTLS extended request, so that
+# Net::LDAP::start_tls goes on to the TLS handshake
+sub start_tls_peer {
+    my $listen = IO::Socket::INET->new(LocalAddr => '127.0.0.1', LocalPort => 0, Listen => 1, ReuseAddr => 1)
+      or die "listen: $!";
+    my $pid = fork() // die "fork: $!";
+    if ($pid == 0) {
+        my $client = $listen->accept or exit 1;
+        my $pdu;
+        while (asn_read($client, $pdu)) {
+            my $req = $LDAPRequest->decode($pdu) or last;
+            last unless exists $req->{extendedReq};
+            print $client $LDAPResponse->encode(
+                messageID   => $req->{messageID},
+                protocolOp  => { extendedResp => { resultCode => 0, matchedDN => '', errorMessage => '' } },
+            );
+            undef $pdu;
+        }
+        exit 0;
+    }
+    my $port = $listen->sockport;
+    close $listen;
+    return ($pid, $port);
+}
+
 sub connect_with {
-    my (%args) = @_;
+    my ($server, %args) = @_;
     %ssl_args = ();
-    pf::LDAP->compute_connection('containers-gateway.internal', { port => 40389, %args }, []);
+    $ssl_calls = 0;
+    local $SIG{PIPE} = 'IGNORE';
+    pf::LDAP->compute_connection($server, { port => 40389, %args }, []);
     return \%ssl_args;
 }
 
-my $ssl = connect_with(encryption => 'ssl', verify => 'require', sslserver => 'ldap.example.com');
+sub starttls_with {
+    my (%start_tls_options) = @_;
+    my ($pid, $port) = start_tls_peer();
+    my $ssl = connect_with('127.0.0.1', port => $port, encryption => 'starttls', start_tls_options => \%start_tls_options);
+    waitpid $pid, 0;
+    return $ssl;
+}
+
+my $ssl = connect_with('containers-gateway.internal', encryption => 'ssl', verify => 'require', sslserver => 'ldap.example.com');
 is($ssl->{SSL_verifycn_name}, 'ldap.example.com', "ldaps verifies the given server name");
 is($ssl->{SSL_hostname}, 'ldap.example.com', "ldaps sends the given server name as SNI");
 
-$ssl = connect_with(encryption => 'ssl', verify => 'require', sslserver => '192.0.2.10');
+$ssl = connect_with('containers-gateway.internal', encryption => 'ssl', verify => 'require', sslserver => '192.0.2.10');
 ok(!exists $ssl->{SSL_hostname}, "no SNI for an IP address");
 
-$ssl = connect_with(encryption => 'ssl', verify => 'require');
-ok(!exists $ssl->{SSL_hostname}, "no SNI override without a server name");
+$ssl = connect_with('containers-gateway.internal', encryption => 'ssl', verify => 'require');
+ok($ssl_calls && !exists $ssl->{SSL_hostname}, "no SNI override without a server name");
 
-$ssl = connect_with(encryption => 'starttls', start_tls_options => { verify => 'require', sslserver => 'ldap.example.com' });
+$ssl = connect_with('containers-gateway.internal', encryption => 'ssl', verify => 'none', sslserver => 'ldap.example.com');
+ok($ssl->{SSL_hostname} eq 'ldap.example.com' && !exists $ssl->{SSL_verifycn_name}, "ldaps with verify none sends the SNI without verifying it");
+
+$ssl = starttls_with(verify => 'require', sslserver => 'ldap.example.com');
 is($ssl->{SSL_verifycn_name}, 'ldap.example.com', "starttls verifies the given server name");
 is($ssl->{SSL_hostname}, 'ldap.example.com', "starttls sends the given server name as SNI");
 
