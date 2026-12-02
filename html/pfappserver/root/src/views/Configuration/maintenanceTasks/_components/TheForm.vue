@@ -225,6 +225,66 @@
                      :text="$i18n.t('Fingerprint Cache Expiration')"
     />
 
+    <form-group-read-kafka v-show="wants('read_kafka')"
+                     namespace="read_kafka"
+                     :column-label="$i18n.t('Read flows from Kafka')"
+                     :text="$i18n.t('Read the flows of the read topic, written by the Fingerbank collector or, in a cluster, by pfflow_receiver.')"
+                     enabled-value="enabled"
+                     disabled-value="disabled"
+    />
+
+    <form-group-write-kafka v-show="wants('write_kafka')"
+                     namespace="write_kafka"
+                     :column-label="$i18n.t('Write network events to Kafka')"
+                     :text="$i18n.t('Write the network events to the write topic.')"
+                     enabled-value="enabled"
+                     disabled-value="disabled"
+    />
+
+    <form-group-store-events v-show="wants('store_events')"
+                     namespace="store_events"
+                     :column-label="$i18n.t('Store network communications')"
+                     :text="$i18n.t('Store the network communications and the flow exporters in the database (Status > Network Communication, Status > Flow Exporters).')"
+                     enabled-value="enabled"
+                     disabled-value="disabled"
+    />
+
+    <form-group-store-events-scope v-show="wants('store_events_scope')"
+                     namespace="store_events_scope"
+                     :column-label="$i18n.t('Stored communications')"
+                     :text="$i18n.t('Which communications are stored: all (every flow with a MAC address), known (a side is a node of PacketFence) or registered (a side is a registered node).')"
+    />
+
+    <form-group-store-events-max-rows v-show="wants('store_events_max_rows')"
+                     namespace="store_events_max_rows"
+                     :column-label="$i18n.t('Maximum stored communications')"
+                     :text="$i18n.t('No new communication is stored while the table holds more rows (0: no limit).')"
+    />
+
+    <form-group-sflow-listen v-show="wants('sflow_listen')"
+                     namespace="sflow_listen"
+                     :column-label="$i18n.t('sFlow listen addresses')"
+                     :text="$i18n.t('Receive sFlow on these ip:port addresses (comma-separated). In a cluster, 0.0.0.0 stands for the addresses of the member, not the virtual IPs. Must not be a port of the Fingerbank collector (6343) when the collector runs on this server, or in a cluster.')"
+    />
+
+    <form-group-netflow-listen v-show="wants('netflow_listen')"
+                     namespace="netflow_listen"
+                     :column-label="$i18n.t('NetFlow/IPFIX listen addresses')"
+                     :text="$i18n.t('Receive NetFlow v5, v9 and IPFIX on these ip:port addresses (comma-separated). Must not be a port of the Fingerbank collector (2055, 4739) when the collector runs on this server, or in a cluster.')"
+    />
+
+    <form-group-output v-show="wants('output')"
+                     namespace="output"
+                     :column-label="$i18n.t('Output')"
+                     :text="$i18n.t('Where the flows go: direct (to the pfflow task of this server), kafka (to the read topic of the pfflow task) or automatic (kafka in a cluster, direct otherwise).')"
+    />
+
+    <form-group-health-port v-show="wants('health_port')"
+                     namespace="health_port"
+                     :column-label="$i18n.t('Health port')"
+                     :text="$i18n.t('TCP port pfudpproxy checks, in a cluster, to know the receiver runs on a member.')"
+    />
+
   </base-form>
 </template>
 <script>
@@ -267,7 +327,16 @@ import {
   FormGroupFingerprintNetworks,
   FormGroupFingerprintCacheExpiration,
   FormGroupFilterEvents,
-  FormGroupHeuristics
+  FormGroupHeuristics,
+  FormGroupReadKafka,
+  FormGroupWriteKafka,
+  FormGroupStoreEvents,
+  FormGroupStoreEventsScope,
+  FormGroupStoreEventsMaxRows,
+  FormGroupSflowListen,
+  FormGroupNetflowListen,
+  FormGroupOutput,
+  FormGroupHealthPort
 } from './'
 
 const components = {
@@ -307,7 +376,16 @@ const components = {
   FormGroupFingerprintNetworks,
   FormGroupFingerprintCacheExpiration,
   FormGroupFilterEvents,
-  FormGroupHeuristics
+  FormGroupHeuristics,
+  FormGroupReadKafka,
+  FormGroupWriteKafka,
+  FormGroupStoreEvents,
+  FormGroupStoreEventsScope,
+  FormGroupStoreEventsMaxRows,
+  FormGroupSflowListen,
+  FormGroupNetflowListen,
+  FormGroupOutput,
+  FormGroupHealthPort
 }
 
 export const props = {

@@ -75,6 +75,11 @@
       <template #cell(mac)="{ value }">
         <node-dropdown :id="value" variant="link" class="px-0" toggle-class="p-0" dropup />
       </template>
+      <template #cell(expected)="{ item }">
+        <b-badge v-if="item.expectedValue === false" variant="danger">{{ item.expected }}</b-badge>
+        <b-badge v-else-if="item.expectedValue === true" variant="success">{{ item.expected }}</b-badge>
+        <span v-else-if="item.profileStatus" class="text-muted small" v-b-tooltip.hover.top.d300 :title="item.profileStatus">{{ item.expected }}</span>
+      </template>
     </b-table>
       <b-container fluid v-if="selected.length"
         class="p-0">

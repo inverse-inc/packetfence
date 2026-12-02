@@ -19,8 +19,8 @@ export const useDevices = communication => {
     if (!(device in devices)) {
       devices[device] = { hosts: {}, protocols: {} }
     }
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       const [host, device_cache] = hosts_cache[i]
       const protocols = Object.entries(device_cache)
@@ -98,8 +98,8 @@ export const decorateHost = host => {
 
 export const useHosts = communication => {
   return Object.entries(communication).reduce((hosts, [device, value]) => {
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       let [host, device_cache] = hosts_cache[i]
       host = host.toLowerCase()
@@ -135,8 +135,8 @@ export const decorateProtocol = protocol => {
 
 export const useProtocols = communication => {
   return Object.entries(communication).reduce((protocols, [device, value]) => {
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       const [host, device_cache] = hosts_cache[i]
       const _protocols = Object.entries(device_cache)
