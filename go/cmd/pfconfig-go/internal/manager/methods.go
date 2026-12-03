@@ -25,18 +25,25 @@ var methodsFuncs = map[string]MethodFunc{
 func (m *Manager) dispatchMethod(request Request, namespace any) (any, error) {
 	fun, ok := methodsFuncs[request.Method]
 	if !ok {
-		return nil, fmt.Errorf("requested method '%s' not supported", request.Method)
+		return nil, fmt.Errorf("method '%s' not supported", request.Method)
 	}
-	return fun(request, namespace)
+	data, err := fun(request, namespace)
+	if err != nil {
+		return nil, errors.Join(fmt.Errorf("method '%s'", request.Method), err)
+	}
+	return data, nil
 }
 
 func arrayElement(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
-		return nil, errors.New("expected ArrayData")
+		return nil, ns.ErrExpectedArrayData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	if request.Index < 0 || request.Index >= len(conf.Values) {
-		return nil, fmt.Errorf("out of bound index %d", request.Index)
+		return nil, fmt.Errorf("out of bound index '%d'", request.Index)
 	}
 	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
@@ -44,7 +51,10 @@ func arrayElement(request Request, data any) (any, error) {
 func arrayIndexExists(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
-		return nil, errors.New("expected ArrayData")
+		return nil, ns.ErrExpectedArrayData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	result := 1
 	if request.Index < 0 || request.Index >= len(conf.Values) {
@@ -56,7 +66,10 @@ func arrayIndexExists(request Request, data any) (any, error) {
 func arraySize(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
-		return nil, errors.New("expected ArrayData")
+		return nil, ns.ErrExpectedArrayData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	return map[string]any{"size": len(conf.Values)}, nil
 }
@@ -64,7 +77,10 @@ func arraySize(request Request, data any) (any, error) {
 func nextKey(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
-		return nil, errors.New("expected HashData")
+		return nil, ns.ErrExpectedHashData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	var nextKey any
 	if len(request.LastKey) == 0 {
@@ -83,7 +99,10 @@ func nextKey(request Request, data any) (any, error) {
 func keyExists(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
-		return nil, errors.New("expected HashData")
+		return nil, ns.ErrExpectedHashData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	tmp := 0
 	if _, ok := conf.Sections[request.Search]; ok {
@@ -97,7 +116,10 @@ func keyExists(request Request, data any) (any, error) {
 func keys(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
-		return nil, errors.New("expected HashData")
+		return nil, ns.ErrExpectedHashData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	return map[string][]string{"keys": conf.SectionsOrdered}, nil
 }
@@ -106,7 +128,10 @@ func keys(request Request, data any) (any, error) {
 func element(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.ScalarData)
 	if !ok {
-		return nil, errors.New("expected ScalarData")
+		return nil, ns.ErrExpectedScalarData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	return map[string]any{"element": conf.Value}, nil
 }
@@ -115,7 +140,10 @@ func element(request Request, data any) (any, error) {
 func hashElement(request Request, data any) (any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
-		return nil, errors.New("expected HashData")
+		return nil, ns.ErrExpectedHashData
+	}
+	if conf == nil {
+		return nil, ns.ErrExpectedNonNilData
 	}
 	query, _ := ExtractQuery(request.Key) // already checked
 	tmp := map[string]any{
@@ -131,7 +159,7 @@ func hashElement(request Request, data any) (any, error) {
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {
-			return nil, fmt.Errorf("requested section %s does not exist", query.Key)
+			return nil, fmt.Errorf("section '%s' does not exist", query.Key)
 		}
 		tmp["element"] = section
 	}

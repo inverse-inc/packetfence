@@ -4,7 +4,15 @@ package namespace
 
 import (
 	"errors"
+	"fmt"
 	"strings"
+)
+
+var (
+	ErrExpectedScalarData = errors.New("expected ScalarData")
+	ErrExpectedArrayData  = errors.New("expected ArrayData")
+	ErrExpectedHashData   = errors.New("expected HashData")
+	ErrExpectedNonNilData = errors.New("expected non-nil data")
 )
 
 type (
@@ -51,6 +59,10 @@ const (
 	NamespaceFilterEngine
 )
 
+func NewErrMissingDep(s string) error {
+	return fmt.Errorf("missing dependency '%s'", s)
+}
+
 func (n *NamespaceInfos) Type() NamespaceType {
 	if strings.HasPrefix(n.Name, "config") {
 		return NamespaceConfig
@@ -79,6 +91,20 @@ func NewHashData(sections map[string]map[string]string, sectionsOrdered []string
 	return &outData
 }
 
+func GetHashDataFrom(data any) (*HashData, error) {
+	tmp, ok := data.(*HashData)
+	if !ok {
+		return nil, ErrExpectedHashData
+	}
+	if tmp == nil {
+		return nil, ErrExpectedNonNilData
+	}
+	return &HashData{
+		SectionsOrdered: tmp.SectionsOrdered,
+		Sections:        tmp.Sections,
+	}, nil
+}
+
 func NewArrayData(value []string) *ArrayData {
 	return &ArrayData{Values: value}
 }
@@ -88,15 +114,17 @@ func NewScalarData(value string) *ScalarData {
 }
 
 func DefaultBuildFromConf(data *BuildData) (any, error) {
-	var outData HashData
-	switch tmp := data.Data.(type) {
-	case *HashData:
-		outData.SectionsOrdered = tmp.SectionsOrdered
-		outData.Sections = tmp.Sections
-	default:
-		return nil, errors.New("expected *HashData type in DefaultBuildFromConf")
+	tmp, ok := data.Data.(*HashData)
+	if !ok {
+		return nil, ErrExpectedHashData
 	}
-	return &outData, nil
+	if tmp == nil {
+		return nil, ErrExpectedNonNilData
+	}
+	return &HashData{
+		SectionsOrdered: tmp.SectionsOrdered,
+		Sections:        tmp.Sections,
+	}, nil
 }
 
 // NamespaceDefinitions contains definitions of all managed namespaces
