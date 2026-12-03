@@ -183,7 +183,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - HTTP authentication source: passwords, MS-CHAP/EAP values and PSK/DPSK handshake attributes are no longer sent to the authorization API (#9661)
   - Email: a failed STARTTLS stops the send instead of continuing in cleartext (#9492)
   - httpd.portal no longer logs the MAC/IP of another client (#9433)
-  - Captive portal and httpd.dispatcher: the client IP is taken from `X-Forwarded-For` only when the request comes from a trusted proxy (haproxy-portal, the cluster servers or `captive_portal.loadbalancers_ip`), and haproxy-portal drops the forwarding headers sent by the clients, which could make the portal act on another client's address — load balancers and HTTP proxies in front of the portal must be listed in `captive_portal.loadbalancers_ip`, see the Upgrade Guide (#9796)
+  - Captive portal and httpd.dispatcher: the client IP is taken from `X-Forwarded-For` only when the request comes from a trusted proxy (haproxy-portal, the cluster servers or `captive_portal.loadbalancers_ip`), and haproxy-portal drops the forwarding headers sent by the clients, which could make the portal act on another client's address — load balancers and HTTP proxies in front of the portal must be listed in `captive_portal.loadbalancers_ip`, which accepts networks (CIDR) and is completed by the `PF_CAPTIVE_PORTAL_LOADBALANCERS_IP` environment variable, see the Upgrade Guide (#9796)
   - Kickbox source: the API key is no longer written to packetfence.log (#9518)
   - `pf_decrypt_with_key` returns a NUL-terminated copy (#9263)
   - `fixpermissions` restricts fingerbank.conf to 0660 (#9421)

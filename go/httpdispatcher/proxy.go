@@ -648,9 +648,10 @@ var localProxies = []string{"127.0.0.1", "::1", "100.64.0.1"}
 // trustedProxies returns whether an address is a proxy whose X-Forwarded-For
 // header is used: haproxy-portal on this server (the local addresses and the
 // other given addresses, e.g. the management IP and VIP) or a load balancer
-// (captive_portal.loadbalancers_ip)
+// (captive_portal.loadbalancers_ip: IP addresses or networks in CIDR notation)
 func trustedProxies(loadbalancersIP string, others ...string) func(string) bool {
 	trusted := make(map[string]bool)
+	var networks []*net.IPNet
 	for _, ip := range localProxies {
 		trusted[ip] = true
 	}
@@ -659,13 +660,37 @@ func trustedProxies(loadbalancersIP string, others ...string) func(string) bool 
 			trusted[ip] = true
 		}
 	}
-	for _, ip := range strings.Split(loadbalancersIP, ",") {
-		if ip = strings.TrimSpace(ip); ip != "" {
-			trusted[ip] = true
+	for _, entry := range strings.Split(loadbalancersIP, ",") {
+		entry = strings.TrimSpace(entry)
+		if entry == "" {
+			continue
+		}
+		if !strings.Contains(entry, "/") {
+			trusted[entry] = true
+			continue
+		}
+		// an invalid network is ignored (pf::web::client_ip logs it)
+		if _, network, err := net.ParseCIDR(entry); err == nil {
+			networks = append(networks, network)
 		}
 	}
 	return func(ip string) bool {
-		return trusted[ip]
+		if trusted[ip] {
+			return true
+		}
+		if len(networks) == 0 {
+			return false
+		}
+		address := net.ParseIP(ip)
+		if address == nil {
+			return false
+		}
+		for _, network := range networks {
+			if network.Contains(address) {
+				return true
+			}
+		}
+		return false
 	}
 }
 

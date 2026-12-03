@@ -17,6 +17,7 @@ address of the header that is not a trusted proxy.
 use strict;
 use warnings;
 use Readonly;
+use NetAddr::IP;
 use pf::config qw(%CAPTIVE_PORTAL $management_network);
 use pf::cluster qw($cluster_enabled);
 use pf::log;
@@ -25,20 +26,23 @@ Readonly our $CONTAINERS_GATEWAY_IP => '100.64.0.1';
 
 =head2 trusted_proxies
 
-The addresses of the proxies whose X-Forwarded-For header is used: the load
-balancers (captive_portal.loadbalancers_ip), the local host (loopback and the
-containers gateway), the management IP and VIP, and the IPs of the cluster
-members (their haproxy-portal can forward the requests to this server)
+The proxies whose X-Forwarded-For header is used: the load balancers
+(captive_portal.loadbalancers_ip, IP addresses or networks in CIDR notation),
+the local host (loopback and the containers gateway), the management IP and
+VIP, and the IPs of the cluster members (their haproxy-portal can forward the
+requests to this server).
+
+Returns the set built by build_trusted, to compute once per request.
 
 =cut
 
 sub trusted_proxies {
-    my %trusted = %{ $CAPTIVE_PORTAL{'loadbalancers_ip'} // {} };
-    $trusted{$_} = 1 for ('127.0.0.1', '::1', $CONTAINERS_GATEWAY_IP);
+    my @entries = keys %{ $CAPTIVE_PORTAL{'loadbalancers_ip'} // {} };
+    push @entries, '127.0.0.1', '::1', $CONTAINERS_GATEWAY_IP;
     if ($management_network) {
         for my $tag (qw(ip vip)) {
             my $ip = $management_network->tag($tag);
-            $trusted{$ip} = 1 if $ip;
+            push @entries, $ip if $ip;
         }
     }
 
@@ -46,17 +50,62 @@ sub trusted_proxies {
         for my $server (pf::cluster::enabled_servers()) {
             for my $section (grep { /^interface / } keys %$server) {
                 my $ip = $server->{$section}{ip};
-                $trusted{$ip} = 1 if $ip;
+                push @entries, $ip if $ip;
             }
+        }
+    }
+
+    return build_trusted(@entries);
+}
+
+=head2 build_trusted
+
+A set of trusted proxies from IP addresses and networks (CIDR notation):
+
+    { ips => { $ip => 1, ... }, networks => [ NetAddr::IP, ... ] }
+
+The networks are parsed here, once. An entry that is neither an IP address nor
+a network is logged and ignored.
+
+=cut
+
+sub build_trusted {
+    my (@entries) = @_;
+    my %trusted = (ips => {}, networks => []);
+    for my $entry (@entries) {
+        next unless defined($entry);
+        $entry =~ s/^\s+|\s+$//g;
+        next unless length($entry);
+        if (_is_ip($entry)) {
+            $trusted{ips}{$entry} = 1;
+            next;
+        }
+        my ($address, $prefix) = $entry =~ m{\A([^/]+)/(\d{1,3})\z};
+        my $network = (defined($address) && _is_ip($address)) ? NetAddr::IP->new($entry) : undef;
+        if ($network) {
+            push @{ $trusted{networks} }, $network;
+        } else {
+            get_logger->warn("Ignoring '$entry' in the trusted proxies of the captive portal: not an IP address or a network");
         }
     }
 
     return \%trusted;
 }
 
+# The syntax of an IPv4 or IPv6 address. Values of the X-Forwarded-For header
+# are only compared with the networks when they have it: NetAddr::IP would
+# resolve anything else as a host name.
+sub _is_ip {
+    my ($value) = @_;
+    return 1 if $value =~ /\A\d{1,3}(?:\.\d{1,3}){3}\z/;
+    return 1 if $value =~ /\A[0-9A-Fa-f:.]+\z/ && $value =~ /:/;
+    return 0;
+}
+
 =head2 is_trusted_proxy
 
-Whether an IP address is one of the trusted proxies
+Whether an IP address is one of the trusted proxies, or in one of their
+networks
 
 =cut
 
@@ -64,7 +113,14 @@ sub is_trusted_proxy {
     my ($ip, $trusted) = @_;
     return 0 unless defined($ip) && length($ip);
     $trusted //= trusted_proxies();
-    return exists $trusted->{$ip} ? 1 : 0;
+    return 1 if exists $trusted->{ips}{$ip};
+    return 0 unless @{ $trusted->{networks} } && _is_ip($ip);
+    my $address = NetAddr::IP->new($ip) or return 0;
+    for my $network (@{ $trusted->{networks} }) {
+        return 1 if $network->version == $address->version && $network->contains($address);
+    }
+
+    return 0;
 }
 
 =head2 client_ip
