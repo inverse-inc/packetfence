@@ -2,6 +2,7 @@
 package utils
 
 import (
+	"errors"
 	"os"
 	"reflect"
 	"slices"
@@ -68,4 +69,8 @@ func RemoveIfExists[S ~[]E, E comparable](s S, v E) S {
 		s = append(s[:i], s[i+1:]...)
 	}
 	return s
+}
+
+func NewErrWithHeader(s string, err error) error {
+	return errors.Join(errors.New(s), err)
 }
