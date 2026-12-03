@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
@@ -36,6 +37,7 @@ type Manager struct {
 	cache      *cache.ShardedCache[string, any]
 	nsGraph    *Graph
 	pfFolder   string // folder path of pf (usually /usr/local/pf/)
+	lockReload sync.RWMutex
 }
 
 type Query struct {
@@ -50,7 +52,7 @@ var queryRegex = regexp.MustCompile(`(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;(.+))?`)
 func ExtractQuery(s string) (Query, error) {
 	data := queryRegex.FindStringSubmatch(s)
 	if data == nil {
-		return Query{}, fmt.Errorf("bad query key format '%s'", s)
+		return Query{}, fmt.Errorf("bad request key format '%s'", s)
 	}
 	cacheKey := data[1]
 	if len(data[2]) > 0 {
@@ -84,7 +86,9 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 }
 
 func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
+	m.lockReload.RLock()
 	nsCache, ok := m.cache.Get(query.CacheKey)
+	m.lockReload.RUnlock()
 	if !ok {
 		// TODO: new overlay or namespace not yet built
 		return nil, fmt.Errorf("no %s in cache", query.CacheKey)
@@ -99,9 +103,12 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace) // TODO:remove it
 		nodes := m.nsGraph.GetNodesFrom(query.Namespace)
 		if err = m.reloadConfs(ctx, nodes); err != nil {
+			// critical error
 			return nil, err
 		}
+		m.lockReload.RLock()
 		nsCache, _ = m.cache.Get(query.CacheKey)
+		m.lockReload.RUnlock()
 	}
 	return nsCache.Value, nil
 }
@@ -167,6 +174,10 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 }
 
 func (m *Manager) reloadConfs(ctx context.Context, namespaces []string) error {
+	// TODO: improve lock perf, right now it lock everything, but it's 100% safe
+	m.lockReload.Lock()
+	defer m.lockReload.Unlock()
+	// sequential order is important
 	for _, key := range namespaces {
 		if err := m.loadNamespace(ctx, key); err != nil {
 			return err
@@ -198,7 +209,7 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	}
 	query, err := ExtractQuery(request.Key)
 	if err != nil {
-		return nil, err
+		return nil, utils.NewErrWithHeader("Process", err)
 	}
 	if _, supported := m.namespaces[query.Namespace]; !supported {
 		// if namespace not supported, proxy to Perl pfconfig
@@ -206,11 +217,11 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	}
 	nsCache, err := m.getCache(ctx, query)
 	if err != nil {
-		return nil, err
+		return nil, utils.NewErrWithHeader("Process", err)
 	}
 	data, err := m.dispatchMethod(request, nsCache)
 	if err != nil {
-		return nil, err
+		return nil, utils.NewErrWithHeader("Process", err)
 	}
 	return data, nil
 }
