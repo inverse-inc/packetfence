@@ -669,6 +669,18 @@ sub cleanupItemForUpdate {
     return;
 }
 
+=head2 cleanupItemForBulkUpdate
+
+cleanupItemForBulkUpdate: cleanup of one validated bulk_update item, $item is
+the stored item merged with the request
+
+=cut
+
+sub cleanupItemForBulkUpdate {
+    my ($self, $old_item, $new_data, $item) = @_;
+    return;
+}
+
 =head2 cleanupItemForReplace
 
 Hook to normalize the raw PUT payload before validation. Default is a
@@ -1335,13 +1347,35 @@ sub bulk_update_callback {
         return $status;
     }
 
+    $self->cleanupItemForBulkUpdate($old_item, $new_data, $new_item);
     delete $new_data->{id};
+    my $before = $self->raw_item_signature($cs, $id);
     if ($cs->update($id, $new_data)) {
+        # Same content: nothing to commit for this item
+        $ctx->{unchanged}++ if $self->raw_item_signature($cs, $id) eq $before;
         return 200;
     }
 
     $results->{message} = "unable to update";
     return 422;
+}
+
+=head2 raw_item_signature
+
+The stored values of an item as a string, to tell whether an update changed it.
+Values are compared as strings: a number from the request and the same value
+read from the file are the same in the file.
+
+=cut
+
+sub raw_item_signature {
+    my ($self, $cs, $id) = @_;
+    my $raw = $cs->readRaw($id) // {};
+    my %item = map {
+        my $v = $raw->{$_};
+        ($_ => ref($v) eq 'ARRAY' ? [ map { defined $_ ? "$_" : undef } @$v ] : defined $v ? "$v" : undef)
+    } keys %$raw;
+    return encode_json(\%item);
 }
 
 =head2 bulk_delete
@@ -1416,7 +1450,9 @@ sub bulk_action {
         $i++;
     }
 
-    if ($success) {
+    # Commit only when an item changed: a commit rewrites the file, bumps the
+    # configuration version and expires the namespace on the whole cluster
+    if ($success > ($ctx{unchanged} // 0)) {
         $cs->commit();
     }
 

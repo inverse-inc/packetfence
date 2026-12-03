@@ -55,6 +55,12 @@ sub build {
     my $json = encode_json( \%tmp_cfg );
     my $cfg  = decode_json($json);
 
+    # Break the Config::IniFiles section cache cycle so the object is freed
+    # on the next build, see pfconfig::namespaces::config::build
+    if (my $ini = tied(%tmp_cfg)) {
+        delete $ini->{_section_cache};
+    }
+
     $self->unarray_parameters($cfg);
 
     $self->{cfg} = $cfg;
@@ -258,9 +264,11 @@ sub isSelfSigned {
         $pemcert .= $row;
         if($row =~ /^\-+END(\s\w+)?\sCERTIFICATE\-+$/) {
             my $cert = Crypt::OpenSSL::X509->new_from_string($pemcert);
-            my $exts = $cert->extensions_by_oid();
+            # extensions_by_oid keeps memory on each call (Crypt::OpenSSL::X509 1.914),
+            # both die on a certificate without extensions
+            my $exts = eval { $cert->extensions_by_name() } || {};
             my $ca = $FALSE;
-            my $ext = $$exts{'2.5.29.19'};
+            my $ext = $$exts{basicConstraints};
             $ca = $TRUE if defined $ext && $ext->to_string() =~ /CA:TRUE/i;
             if ($cert->is_selfsigned && !$ca) {
                 $has_self_signed = 1;

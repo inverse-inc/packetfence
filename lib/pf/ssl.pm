@@ -233,7 +233,7 @@ sub fetch_all_intermediates {
 
     get_logger->info("Getting intermediate for ".$x509->subject());
     
-    my $ca_info_ext = $x509->extensions_by_oid()->{"1.3.6.1.5.5.7.1.1"};
+    my $ca_info_ext = eval { $x509->extensions_by_name()->{authorityInfoAccess} };
     unless($ca_info_ext) {
         get_logger->warn("Unable to read CA extension for certificate. Assuming end of the chain has been reached");
         return ($TRUE, $chain);
