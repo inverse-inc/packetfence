@@ -1,0 +1,21 @@
+Drop-in directory for api-aaa `no_auth` path exemptions installed by
+UI plugin packages.
+
+Each `*.conf` file is a plain list of API paths (one per line) that
+api-aaa should let through without an admin session. Lines are bare
+paths — the `no_auth` keyword is implicit in the folder name, so the
+plugin snippet does not have to spell the directive. Comments start
+with `#`; blank lines are OK; lines with internal whitespace are
+refused at parse time.
+
+Example `/usr/local/pf/conf/caddy-services/api-no-auth.conf.d/pfconnector.conf`:
+
+    # install.sh is operator-facing (curl-piped bootstrap)
+    /api/v1/plugin/pfconnector/install.sh
+
+Keeps per-plugin references out of PacketFence's core api.conf — a
+packetfence package upgrade will not rewrite plugin exemptions.
+
+For snippets that need raw api-aaa Caddyfile syntax (e.g. rare
+`session_backend` overrides), use the sibling `api-aaa.conf.d/*.conf`
+directory instead.
