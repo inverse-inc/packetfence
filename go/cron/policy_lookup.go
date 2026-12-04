@@ -204,7 +204,8 @@ func (m *Matcher) matchDest(ne *NetworkEvent) bool {
 		return false
 	}
 
-	return ne.DestInventoryitem.ExternalIDS[0] == m.DstMac.String()
+	// The inventory keeps the writer's case (e.g. from ip4log), mac.String() is lower case
+	return strings.EqualFold(ne.DestInventoryitem.ExternalIDS[0], m.DstMac.String())
 }
 
 type Policy struct {
