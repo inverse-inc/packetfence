@@ -58,9 +58,20 @@ func NewValueFromType[T any]() T {
 func LastFileUpdate(path string) (time.Time, error) {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return time.Now().UTC(), nil
+		}
 		return time.Now().UTC(), err
 	}
 	return fileInfo.ModTime().UTC(), nil
+}
+
+func TouchFile(path string) error {
+	file, err := os.OpenFile(path, os.O_RDONLY|os.O_CREATE, 0o644)
+	if err != nil {
+		return err
+	}
+	return file.Close()
 }
 
 // RemoveIfExists remove an element of a slice if it exists

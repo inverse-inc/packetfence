@@ -52,7 +52,7 @@ func usageAndExit(err error) {
 }
 
 func processPfconfigConf(args *CmdArgs) error {
-	pfconfigFilePath := filepath.Clean(filepath.Join(pfFolder, loader.RootConfDir, loader.PfconfigFilePath))
+	pfconfigFilePath := filepath.Clean(filepath.Join(pfFolder, loader.ConfFilesDir, loader.PfconfigFilePath))
 	pfconfig, err := loader.LoadConf(pfconfigFilePath)
 	if err != nil {
 		return err
