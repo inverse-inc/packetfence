@@ -216,6 +216,13 @@ sub build_child {
         get_logger->info("secure redirect has been disabled since the portal certificate is a self-signed");
     }
 
+    # The load balancers of the environment are always trusted, whatever is
+    # saved in pf.conf
+    $Config{'captive_portal'}{'loadbalancers_ip'} = merge_loadbalancers_ip(
+        $Config{'captive_portal'}{'loadbalancers_ip'},
+        $ENV{PF_CAPTIVE_PORTAL_LOADBALANCERS_IP},
+    );
+
     unless($Config{admin_login}{sso_base_url}) {
         if(isenabled($Config{'captive_portal'}{'secure_redirect'})) {
             $Config{admin_login}{sso_base_url} = "https://";
@@ -272,6 +279,20 @@ sub isSelfSigned {
     }
     close $BUNDLE;
     return $has_self_signed && $cert_count == 1;
+}
+
+=head2 merge_loadbalancers_ip
+
+The configured load balancers (captive_portal.loadbalancers_ip) with the ones
+of the environment (PF_CAPTIVE_PORTAL_LOADBALANCERS_IP) added, as a comma
+separated list without duplicates
+
+=cut
+
+sub merge_loadbalancers_ip {
+    my ($configured, $environment) = @_;
+    my @entries = grep { length } map { s/^\s+|\s+$//gr } map { split(/,/, $_ // '') } ($configured, $environment);
+    return join(',', uniq @entries);
 }
 
 =head1 AUTHOR

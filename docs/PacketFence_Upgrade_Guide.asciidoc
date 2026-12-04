@@ -1301,6 +1301,37 @@ zone have them, and about the interfaces defined for no server:
 /usr/local/pf/bin/pfcmd checkup
 ----
 
+=== Client IP address behind a proxy or load balancer
+
+The captive portal and httpd.dispatcher now use the `X-Forwarded-For` header
+only when the request comes from a trusted proxy: haproxy-portal on the
+PacketFence servers (and the other servers of a cluster), or one of the load
+balancers listed in *Load balancers IP* (`captive_portal.loadbalancers_ip`).
+haproxy-portal removes the `X-Forwarded-For` header sent by the clients unless
+the request comes from one of these load balancers. If a load balancer or
+another HTTP proxy sends the portal requests to PacketFence, add its IP
+addresses to *Load balancers IP*, otherwise the portal sees its address
+instead of the address of the client. Restart haproxy-portal to apply its new
+configuration:
+
+[source,bash]
+----
+/usr/local/pf/bin/pfcmd service haproxy-portal restart
+----
+
+*Load balancers IP* accepts IP addresses and networks in CIDR notation, for
+example `192.0.2.10, 198.51.100.0/24`.
+
+When haproxy-portal, httpd.portal and httpd.dispatcher don't run on the same
+host (services deployed as separate containers on several hosts), the portal
+and the dispatcher receive the requests from the address of haproxy-portal. Set
+the `PF_CAPTIVE_PORTAL_LOADBALANCERS_IP` environment variable of the
+PacketFence services to the addresses or the network of these proxies, and
+only to them: an address of that list is never used as the address of a
+client. Its entries are added to the ones saved in *Load balancers IP*. Set it
+before or together with the upgrade, otherwise the portal sees the address of
+haproxy-portal instead of the address of the client.
+
 === Admin SSO login
 
 If the SSO login of the admin interface is enabled
