@@ -80,8 +80,7 @@ sub build_trusted {
             $trusted{ips}{$entry} = 1;
             next;
         }
-        my ($address) = $entry =~ m{\A([^/]+)/\d{1,3}\z};
-        my $network = (defined($address) && _is_ip($address)) ? NetAddr::IP->new($entry) : undef;
+        my $network = $entry =~ m{/} ? _parse($entry) : undef;
         if ($network) {
             push @{ $trusted{networks} }, $network;
         } else {
@@ -90,6 +89,41 @@ sub build_trusted {
     }
 
     return \%trusted;
+}
+
+=head2 valid_entries
+
+The entries of a list that are an IP address or a network (CIDR notation),
+trimmed. The others are logged and left out: haproxy refuses to start with
+one of them in an ACL.
+
+=cut
+
+sub valid_entries {
+    my (@entries) = @_;
+    my @valid;
+    for my $entry (@entries) {
+        next unless defined($entry);
+        $entry =~ s/^\s+|\s+$//g;
+        next unless length($entry);
+        if (_parse($entry)) {
+            push @valid, $entry;
+        } else {
+            get_logger->warn("Ignoring '$entry' in the load balancers of the captive portal: not an IP address or a network");
+        }
+    }
+
+    return @valid;
+}
+
+# An IP address or a network (CIDR notation) as a NetAddr::IP, undef when it
+# is neither. Only a value with the syntax of an IP address is given to
+# NetAddr::IP.
+sub _parse {
+    my ($entry) = @_;
+    my ($address) = $entry =~ m{\A([^/]+)(?:/\d{1,3})?\z};
+    return undef unless defined($address) && _is_ip($address);
+    return NetAddr::IP->new($entry);
 }
 
 # The syntax of an IPv4 or IPv6 address. Values of the X-Forwarded-For header

@@ -21,6 +21,7 @@ use List::MoreUtils qw(uniq);
 use pf::log;
 use pf::util;
 use pf::cluster;
+use pf::web::client_ip;
 use pf::config qw(
     %Config
     $OS
@@ -51,14 +52,15 @@ tie our %NetworkConfig, 'pfconfig::cached_hash', "resource::network_config($host
 The rules of the portal frontends for the forwarding headers sent by the
 clients: X-Forwarded-For-Packetfence is always removed (haproxy-admin sets it
 for the portal preview), X-Forwarded-For is removed unless the request comes
-from one of the load balancers (captive_portal.loadbalancers_ip). The
-backends then add the client IP address (option forwardfor).
+from one of the load balancers (captive_portal.loadbalancers_ip; an entry
+that isn't an IP address or a network is left out, haproxy would not start
+with it). The backends then add the client IP address (option forwardfor).
 
 =cut
 
 sub forwarded_headers_rules {
     my ($loadbalancers_ip) = @_;
-    my @loadbalancers = grep { length } split(/\s*,\s*/, $loadbalancers_ip // '');
+    my @loadbalancers = pf::web::client_ip::valid_entries(split(/,/, $loadbalancers_ip // ''));
     my $rules = "        http-request del-header X-Forwarded-For-Packetfence\n";
     if (@loadbalancers) {
         $rules .= "        http-request del-header X-Forwarded-For unless { src @loadbalancers }";

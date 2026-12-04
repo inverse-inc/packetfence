@@ -21,7 +21,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 37;
+use Test::More tests => 39;
 use Test::NoWarnings;
 
 use pf::web::client_ip;
@@ -105,6 +105,19 @@ is(
     is($merge->(undef, undef), '', 'nothing configured');
     is($merge->('192.0.2.10', undef), '192.0.2.10', 'configuration only');
 }
+
+# haproxy refuses to start with an entry that isn't an IP address or a network
+is(
+    pf::services::manager::haproxy_portal::forwarded_headers_rules('192.0.2.10, 10.2.0.0/33, 192.0.2.300, lb.example.org, 2001:db8:1::/129, 198.51.100.0/24'),
+    "        http-request del-header X-Forwarded-For-Packetfence\n        http-request del-header X-Forwarded-For unless { src 192.0.2.10 198.51.100.0/24 }",
+    'malformed load balancers are left out of the rule'
+);
+
+is(
+    pf::services::manager::haproxy_portal::forwarded_headers_rules('10.2.0.0/33, lb.example.org'),
+    "        http-request del-header X-Forwarded-For-Packetfence\n        http-request del-header X-Forwarded-For",
+    'only malformed load balancers: both headers are removed'
+);
 
 is(
     pf::services::manager::haproxy_portal::forwarded_headers_rules(undef),
