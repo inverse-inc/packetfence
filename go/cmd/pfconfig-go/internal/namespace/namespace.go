@@ -43,7 +43,8 @@ type (
 	// NamespaceInfos contains static data (loaded at startup then read-only)
 	// about all managed namespaces
 	NamespaceInfos struct {
-		Path         *string   // config file path relative path to pf/conf folder (updated to absolute full path at startup)
+		ConfFile     *string   // config file path relative path to pf/conf folder (updated to absolute full path at startup)
+		ControlFile  string    // the file used to check conf updates
 		Name         string    // name::space (as PrimaryKey)
 		Build        BuildFunc // build function
 		DepResources []string  // dependencies on other namespaces (injected at Build())
@@ -130,34 +131,34 @@ func DefaultBuildFromConf(data *BuildData) (any, error) {
 // NamespaceDefinitions contains definitions of all managed namespaces
 var NamespaceDefinitions = []NamespaceInfos{
 	{
-		Name:  "config::FloatingDevices",
-		Path:  new("floating_network_device.conf"),
-		Build: BuildFloatingDevices,
+		Name:     "config::FloatingDevices",
+		ConfFile: new("floating_network_device.conf"),
+		Build:    BuildFloatingDevices,
 	},
 	{
-		Name:  "config::Cloud",
-		Path:  new("cloud.conf"),
-		Build: DefaultBuildFromConf,
+		Name:     "config::Cloud",
+		ConfFile: new("cloud.conf"),
+		Build:    DefaultBuildFromConf,
 	},
 	{
-		Name:  "config::Mfa",
-		Path:  new("mfa.conf"),
-		Build: DefaultBuildFromConf,
+		Name:     "config::Mfa",
+		ConfFile: new("mfa.conf"),
+		Build:    DefaultBuildFromConf,
 	},
 	{
-		Name:  "config::Syslog",
-		Path:  new("syslog.conf"),
-		Build: DefaultBuildFromConf,
+		Name:     "config::Syslog",
+		ConfFile: new("syslog.conf"),
+		Build:    DefaultBuildFromConf,
 	},
 	{
-		Name:  "config::PKI_Provider",
-		Path:  new("pki_provider.conf"),
-		Build: DefaultBuildFromConf,
+		Name:     "config::PKI_Provider",
+		ConfFile: new("pki_provider.conf"),
+		Build:    DefaultBuildFromConf,
 	},
 	{
-		Name:  "config::Stats",
-		Path:  new("stats.conf"),
-		Build: DefaultBuildFromConf,
+		Name:     "config::Stats",
+		ConfFile: new("stats.conf"),
+		Build:    DefaultBuildFromConf,
 	},
 	// TODO: Cron, Kafka, Report, Survey
 	{

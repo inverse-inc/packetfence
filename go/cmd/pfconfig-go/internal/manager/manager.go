@@ -54,6 +54,8 @@ func ExtractQuery(s string) (Query, error) {
 	if data == nil {
 		return Query{}, fmt.Errorf("bad request key format '%s'", s)
 	}
+	// the namespace is the PK
+	// namespace([overlay]) with optionnal overlay is the cache key (empty parenthesis if no overlay)
 	cacheKey := data[1]
 	if len(data[2]) > 0 {
 		cacheKey += "(" + data[2] + ")"
@@ -74,12 +76,10 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 		logger:     logger,
 	}
 	for _, ns := range ns.NamespaceDefinitions {
-		// no overlay at this point
-		if ns.Path != nil { // a conf file
-			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, loader.RootConfDir, *ns.Path)))
-		} else { // control file
-			ns.Path = new(filepath.Clean(filepath.Join(pfFolder, "var", "control", ns.Name+"()-control")))
+		if ns.ConfFile != nil {
+			ns.ConfFile = new(filepath.Clean(filepath.Join(pfFolder, loader.ConfFilesDir, *ns.ConfFile)))
 		}
+		ns.ControlFile = filepath.Clean(filepath.Join(pfFolder, loader.ControlFilesDir, ns.Name+"()-control"))
 		m.namespaces[ns.Name] = &ns
 	}
 	return &m
@@ -93,10 +93,10 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		// TODO: new overlay or namespace not yet built
 		return nil, fmt.Errorf("no %s in cache", query.CacheKey)
 	}
-	nsInfos := m.namespaces[query.Namespace]                     // already checked
-	lastConfigUpdate, err := utils.LastFileUpdate(*nsInfos.Path) // Path alreadu checked
+	nsInfos := m.namespaces[query.Namespace] // already checked
+	lastConfigUpdate, err := utils.LastFileUpdate(nsInfos.ControlFile)
 	if err != nil {
-		m.logger.ErrorContext(ctx, "cannot get modified time", "file", *nsInfos.Path, "err", err.Error())
+		m.logger.ErrorContext(ctx, "cannot get modified time", "file", nsInfos.ControlFile, "err", err.Error())
 		// treat it as expired
 	}
 	if err != nil || lastConfigUpdate.After(time.Unix(nsCache.InsertedAt, 0)) {
@@ -113,21 +113,6 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	return nsCache.Value, nil
 }
 
-func loadBaseConf(nsInfos *ns.NamespaceInfos) (any, error) {
-	switch nsInfos.Type() {
-	case ns.NamespaceConfig:
-		// .Path pointer has been checked already
-		conf, err := loader.LoadConf(*nsInfos.Path)
-		if err != nil {
-			return nil, err
-		} else {
-			return ns.NewHashData(conf.Sections, conf.SectionsOrdered), nil
-		}
-	default:
-		return nil, nil
-	}
-}
-
 func (m *Manager) LoadConfigs(ctx context.Context) error {
 	graph, err := NamespacesToGraph(slices.Collect(maps.Values(m.namespaces)))
 	if err != nil {
@@ -140,32 +125,48 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 	return m.reloadConfs(ctx, m.nsGraph.GetNodesKeys())
 }
 
+func loadBaseConf(nsInfos *ns.NamespaceInfos) (any, error) {
+	if nsInfos.Type() == ns.NamespaceConfig && nsInfos.ConfFile != nil {
+		conf, err := loader.LoadConf(*nsInfos.ConfFile)
+		if err != nil {
+			return nil, err
+		}
+		return ns.NewHashData(conf.Sections, conf.SectionsOrdered), nil
+	}
+	return nil, nil
+}
+
 func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
-	tmp := m.namespaces[namespace] // key exists at this point
-	conf, err := loadBaseConf(tmp)
+	nsInfos := m.namespaces[namespace] // key exists at this point (else fatal)
+	conf, err := loadBaseConf(nsInfos)
 	if err != nil {
 		return err
 	}
 	var data any
-	if tmp.Build != nil {
+	if nsInfos.Build != nil {
 		bd := ns.BuildData{
 			Data: conf,
 		}
-		if len(tmp.DepResources) > 0 {
-			bd.Deps = make(map[string]any, len(tmp.DepResources))
-			for _, dep := range tmp.DepResources {
+		if len(nsInfos.DepResources) > 0 {
+			bd.Deps = make(map[string]any, len(nsInfos.DepResources))
+			for _, dep := range nsInfos.DepResources {
 				c, ok := m.cache.Get(dep)
 				if !ok { // topological order ensure we have the dependencies
-					// error here means bad namespace definition or cyclic dep, already check before
+					// (fatal) error here means bad namespace definition or cyclic dep, already checked before
 					return fmt.Errorf("no dependency %s in cache", dep)
 				}
 				bd.Deps[dep] = c.Value
 			}
 		}
-		data, err = tmp.Build(&bd)
+		data, err = nsInfos.Build(&bd)
 		if err != nil {
 			return err
 		}
+	}
+	// touch file first, so the modTime is BEFORE cache insertion
+	if err = utils.TouchFile(nsInfos.ControlFile); err != nil {
+		m.logger.ErrorContext(ctx, "utils.TouchFile", "err", err.Error())
+		// ignore error
 	}
 	if err := m.cache.Set(ctx, namespace, data); err != nil {
 		return err
