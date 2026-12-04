@@ -58,6 +58,13 @@
 			# EST (RFC 7030) is device-facing too: enrollments use HTTP
 			# Basic against the profile's EST credentials, checked in pfpki.
 			no_auth /api/v1/pki/est/*
+			# Extension point: packages that install a UI plugin drop
+			# `no_auth` snippets in api-aaa.conf.d/ for the paths that
+			# subsystem is designed to serve without an admin session
+			# (install scripts, health probes, device-facing enrollment).
+			# The drop-in is scoped to each package and keeps PacketFence's
+			# core configuration free of per-plugin references.
+			import api-aaa.conf.d/*.conf
 			session_backend {$PF_SESSION_BACKEND:db} mem
 		}
 
