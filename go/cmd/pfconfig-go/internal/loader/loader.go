@@ -11,7 +11,8 @@ import (
 )
 
 const (
-	RootConfDir      = "conf"
+	ConfFilesDir     = "conf"
+	ControlFilesDir  = "var/control"
 	PfconfigFilePath = "pfconfig.conf"
 )
 
