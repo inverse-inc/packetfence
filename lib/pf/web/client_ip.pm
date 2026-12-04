@@ -80,7 +80,7 @@ sub build_trusted {
             $trusted{ips}{$entry} = 1;
             next;
         }
-        my ($address, $prefix) = $entry =~ m{\A([^/]+)/(\d{1,3})\z};
+        my ($address) = $entry =~ m{\A([^/]+)/\d{1,3}\z};
         my $network = (defined($address) && _is_ip($address)) ? NetAddr::IP->new($entry) : undef;
         if ($network) {
             push @{ $trusted{networks} }, $network;

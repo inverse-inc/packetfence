@@ -31,10 +31,6 @@ use Digest::MD5 qw(md5_hex);
 use Crypt::GeneratePassword qw(word);
 
 use pf::constants;
-use pf::config qw(
-    %CAPTIVE_PORTAL
-    $management_network
-);
 use pf::file_paths qw($conf_dir);
 use pf::ip4log;
 use pf::Connection::ProfileFactory;

@@ -6,7 +6,6 @@ use pf::ip4log;
 use pf::ip6log;
 use pf::config qw(
     $management_network
-    %CAPTIVE_PORTAL
     %ConfigNetworks
     $NO_PORT
     $NO_VLAN
