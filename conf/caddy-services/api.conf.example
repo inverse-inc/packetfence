@@ -58,12 +58,24 @@
 			# EST (RFC 7030) is device-facing too: enrollments use HTTP
 			# Basic against the profile's EST credentials, checked in pfpki.
 			no_auth /api/v1/pki/est/*
-			# Extension point: packages that install a UI plugin drop
-			# `no_auth` snippets in api-aaa.conf.d/ for the paths that
-			# subsystem is designed to serve without an admin session
-			# (install scripts, health probes, device-facing enrollment).
-			# The drop-in is scoped to each package and keeps PacketFence's
-			# core configuration free of per-plugin references.
+			# Extension points for UI-plugin packages. Two drop-in
+			# directories, deliberately split by auth posture so the
+			# folder name declares the decision and the plugin snippet
+			# does not spell `no_auth` on its own:
+			#
+			#   api-no-auth.conf.d/*.conf — one path per line, each line
+			#     is a bare `no_auth` path. Operator-facing endpoints
+			#     (install scripts, health probes, device-facing
+			#     enrollment) land here. Comments with `#`.
+			#
+			#   api-aaa.conf.d/*.conf — raw api-aaa directives
+			#     (additional `no_auth` lines that need full syntax, or
+			#     rare `session_backend` overrides). Imported inline.
+			#
+			# Both ship empty; each plugin package drops a file scoped
+			# to its own `/api/v1/plugin/<id>/` prefix, keeping core
+			# PacketFence configuration free of per-plugin references.
+			no_auth_from_dir api-no-auth.conf.d
 			import api-aaa.conf.d/*.conf
 			session_backend {$PF_SESSION_BACKEND:db} mem
 		}
