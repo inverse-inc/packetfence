@@ -243,6 +243,58 @@ PSONO_ENV = {'PSONO_CI_API_KEY_ID': 'key', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-s
 
 
 class ConfigurationTest(unittest.TestCase):
+    def test_psono_keys_never_reach_a_command_line(self):
+        # psono-field.sh passes the API key through the environment; psono.py reads it from there.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'ci/pulp').mkdir(parents=True)
+            (root/'addons/packetfence-perl').mkdir(parents=True)
+            shutil.copy(ROOT/'ci/pulp/psono-field.sh', root/'ci/pulp/psono-field.sh')
+            (root/'addons/packetfence-perl/psono.py').write_text(
+                'import json, os, sys\n'
+                'json.dump({"argv": sys.argv[1:], "id": os.environ.get("PSONO_API_KEY_ID"),\n'
+                '           "key": os.environ.get("PSONO_API_KEY_SECRET_KEY")}, open(os.environ["TEST_PSONO"], "w"))\n'
+                'print(\'{"website_password_password": "secret-value"}\')\n')
+            record = root/'psono.json'
+            env = {'PATH': os.environ['PATH'], 'PSONO_CI_API_KEY_ID': 'key-id', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-secret',
+                   'TEST_PSONO': str(record)}
+            result = subprocess.run(['bash', str(root/'ci/pulp/psono-field.sh'), 'entry', 'password'], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual((result.returncode, result.stdout), (0, 'secret-value'), result.stderr)
+            seen = json.loads(record.read_text())
+            self.assertEqual((seen['id'], seen['key']), ('key-id', 'key-secret'))
+            self.assertFalse([a for a in seen['argv'] if 'key-' in a], seen['argv'])
+        # psono.py takes the key from its environment only; an old caller passing it is refused, the key not echoed.
+        spec = importlib.util.spec_from_file_location('psono_under_test', ROOT/'addons/packetfence-perl/psono.py')
+        module = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, 'dont_write_bytecode', True):
+            spec.loader.exec_module(module)
+        module.api_read_secret = lambda data: {'application_password_password': json.loads(data)['api_key_id']}
+        keys = {'PSONO_API_KEY_ID': 'from-env', 'PSONO_API_KEY_SECRET_KEY': 'k'}
+        with mock.patch.dict(os.environ, keys), mock.patch('builtins.print') as printed, \
+                mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', '--return_value=password']):
+            module.main()
+        printed.assert_called_once_with('from-env')
+        self.assertEqual(module.api_key_secret_key, 'k')
+        for argv, env in ((['--api_key_secret_key=leaked-key'], keys), ([], {})):
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', *argv]), \
+                    self.assertRaises(SystemExit) as stopped:
+                module.main()
+            self.assertNotIn('leaked-key', str(stopped.exception.code))
+        script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
+        self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
+        # Signing reads this commit's psono.py, never a file the runner's workspace kept.
+        sign = (ROOT/'.github/workflows/reusable_sign_packages.yml').read_text()
+        self.assertNotIn(':/root', sign)
+        self.assertEqual(sign.count('python3 /tmp/psono.py --secret_id='), 2)
+        self.assertEqual(sign.count('/contents/addons/packetfence-perl/psono.py?ref=%s'), 2)
+        # Nowhere else either: every psono.py call takes the key from its environment.
+        found = subprocess.run(['git', 'grep', '-l', '-e', '--api_key_', '--', '.', ':!ChangeLog', ':!ci/pulp/tests'],
+                               cwd=ROOT, capture_output=True, text=True)
+        if found.returncode < 2:  # 1: nothing found; 2 and above: not a git checkout, nothing to scan
+            self.assertEqual(found.stdout.split(), [])
+
     def test_container_push_runs_in_deploy_containers_after_promotion(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         job = config['deploy_containers']
