@@ -43,3 +43,53 @@ func TestActionsForCatalog(t *testing.T) {
 		t.Errorf("ActionsFor(custom): got %v, want %v", got, want)
 	}
 }
+
+// Actions are the actions every can of the manifest names, through nested
+// some and every, deduped and sorted
+func TestManifestActions(t *testing.T) {
+	m := &Manifest{
+		Menu: Menu{Can: &Can{Some: []Can{
+			{Rule: "read widgets"},
+			{Every: []Can{{Rule: "read system"}, {Rule: "create-multiple users"}}},
+		}}},
+		API: map[string]APIMethod{
+			"list":   {Path: "widgets"},
+			"delete": {Path: "widgets/{id}", Can: &Can{Rule: "delete widgets"}},
+			"update": {Path: "widgets/{id}", Can: &Can{Rule: "update widgets"}},
+		},
+		Form: Form{
+			Fields: []Field{{Namespace: "n", Can: &Can{Rule: "read widgets"}}},
+			Tabs: []Tab{{
+				Title:  Text{"en": "x"},
+				Can:    &Can{Rule: "access widgets_admin"},
+				Fields: []Field{{Namespace: "y", Can: &Can{Rule: "write widgets"}}},
+			}},
+		},
+	}
+	want := []string{"SYSTEM_READ", "USERS_CREATE_MULTIPLE", "WIDGETS_ADMIN", "WIDGETS_DELETE", "WIDGETS_READ", "WIDGETS_UPDATE", "WIDGETS_WRITE"}
+	if got := m.Actions(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Actions() = %v, want %v", got, want)
+	}
+	wantTargets := map[string]bool{"SYSTEM": true, "USERS": true, "WIDGETS": true, "WIDGETS_ADMIN": true}
+	if got := m.Targets(); !reflect.DeepEqual(got, wantTargets) {
+		t.Errorf("Targets() = %v, want %v", got, wantTargets)
+	}
+	if got := (&Manifest{}).Actions(); got == nil || len(got) != 0 {
+		t.Errorf("Actions() of an empty manifest = %#v, want an empty list", got)
+	}
+}
+
+// a rule cannot name a built-in admin role as an action
+func TestCanReservedActions(t *testing.T) {
+	catalog := DefaultCatalog
+	for _, rule := range []string{"access all", "access none", "access all_pf_only"} {
+		if err := (&Can{Rule: rule}).Validate(catalog); err == nil {
+			t.Errorf("%q was accepted", rule)
+		}
+	}
+	for _, rule := range []string{"access widgets", "read all", "read widgets"} {
+		if err := (&Can{Rule: rule}).Validate(catalog); err != nil {
+			t.Errorf("%q was refused: %s", rule, err)
+		}
+	}
+}

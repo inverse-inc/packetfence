@@ -59,9 +59,7 @@ func TestPluginBundle(t *testing.T) {
 	os.WriteFile(filepath.Join(dir, "kit.js"), code, 0644)
 	os.WriteFile(filepath.Join(dir, "kit.conf"), []byte("[bundle]\nsha256="+hex.EncodeToString(sum[:])+"\n"), 0644)
 
-	h := &APIHandler{}
 	router := testRouter()
-	router.GET("/api/v1/plugins/:name/bundle.js", h.pluginBundle)
 	get := func(name, role string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("GET", "/api/v1/plugins/"+name+"/bundle.js", nil)

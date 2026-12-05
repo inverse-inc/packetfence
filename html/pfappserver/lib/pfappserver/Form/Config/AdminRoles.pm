@@ -52,6 +52,12 @@ has_field 'actions.contains' =>
    type => 'Select',
    options_method => \&options_actions,
    widget_wrapper => 'DynamicTableRow',
+   # the options are the core actions, the admin UI plugins name actions of
+   # their own (GET /api/v1/config/admin_roles/plugin_actions): any well formed action is valid
+   no_option_validation => 1,
+   apply => [
+        { check => \&check_action, message => "The action is invalid" },
+   ],
   );
 
 has_field 'allowed_roles' =>
@@ -196,6 +202,22 @@ has_field 'allowed_access_durations' =>
   );
 
 sub build_do_form_wrapper{ 0 }
+
+=head2 check_action
+
+An action is a core action (pf::constants::admin_roles) or an action an admin
+UI plugin names in its manifest ("read widgets" is WIDGETS_READ): uppercase
+letters, digits and "_". The built-in roles are not actions.
+
+=cut
+
+our %RESERVED_ACTIONS = map { $_ => 1 } qw(ALL ALL_PF_ONLY NONE);
+
+sub check_action {
+    my ($value, $field) = @_;
+    return 0 if !defined $value || ref $value;
+    return $value =~ /\A[A-Z][A-Z0-9_]{0,63}\z/ && !exists $RESERVED_ACTIONS{$value};
+}
 
 =head2 check_allowed_access_durations
 

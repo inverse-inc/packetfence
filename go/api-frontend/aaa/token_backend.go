@@ -4,6 +4,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"slices"
+	"sync/atomic"
 	"time"
 
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
@@ -46,9 +48,23 @@ func (ti *TokenInfo) AdminActions(ctx context.Context) map[string]bool {
 	return ActionsForRoles(ctx, roles)
 }
 
-// ActionsForRoles are the actions of admin roles (conf/adminroles.conf), the
-// union of the actions of each role. An unknown role has no action.
-func ActionsForRoles(ctx context.Context, roles []string) map[string]bool {
+// the role that holds every action
+const allAdminRole = "ALL"
+
+// the actions of the admin UI plugins, see SetPluginActions
+var pluginActions atomic.Pointer[func(context.Context) []string]
+
+// SetPluginActions sets the source of the actions the admin UI plugins name
+// that are not core actions (go/plugin/caddy2/api). An admin with the role
+// ALL holds them on top of the core actions, as it holds every core action.
+// It is called for each request of such an admin: it must not block.
+func SetPluginActions(list func(context.Context) []string) {
+	pluginActions.Store(&list)
+}
+
+// the union of the actions of each role in conf/adminroles.conf and of the
+// built-in roles (pfconfig config::AdminRoles)
+func roleActions(ctx context.Context, roles []string) map[string]bool {
 	actions := make(map[string]bool)
 	adminRoles := pfconfigdriver.GetStruct(ctx, "AdminRoles").(*pfconfigdriver.AdminRoles)
 
@@ -58,6 +74,26 @@ func ActionsForRoles(ctx context.Context, roles []string) map[string]bool {
 		}
 	}
 
+	return actions
+}
+
+// CoreActions are the admin role actions of core
+// (pf::constants::admin_roles), the actions of the role ALL
+func CoreActions(ctx context.Context) map[string]bool {
+	return roleActions(ctx, []string{allAdminRole})
+}
+
+// ActionsForRoles are the actions of admin roles (conf/adminroles.conf), the
+// union of the actions of each role. An unknown role has no action. The role
+// ALL also holds the actions of the admin UI plugins (SetPluginActions);
+// ALL_PF_ONLY does not.
+func ActionsForRoles(ctx context.Context, roles []string) map[string]bool {
+	actions := roleActions(ctx, roles)
+	if list := pluginActions.Load(); list != nil && slices.Contains(roles, allAdminRole) {
+		for _, action := range (*list)(ctx) {
+			actions[action] = true
+		}
+	}
 	return actions
 }
 

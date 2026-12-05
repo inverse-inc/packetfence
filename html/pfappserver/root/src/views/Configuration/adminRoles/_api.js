@@ -17,6 +17,11 @@ export default {
       return response.data.item
     })
   },
+  pluginActions: () => {
+    return apiCall.getQuiet('config/admin_roles/plugin_actions').then(response => {
+      return response.data.items
+    })
+  },
   itemOptions: id => {
     return apiCall.options(['config', 'admin_role', id]).then(response => {
       return response.data

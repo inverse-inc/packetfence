@@ -356,6 +356,13 @@ func TestUiPluginsAllowedToAnyAdmin(t *testing.T) {
 	if res, _ := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles", map[string]bool{"NODES_READ": true}); res {
 		t.Error("/api/v1/config/admin_roles was authorized without ADMIN_ROLES_READ")
 	}
+	// the plugin actions are with the admin roles, for the admin role editor
+	if res, _ := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles/plugin_actions", map[string]bool{"NODES_READ": true, "SYSTEM_READ": true}); res {
+		t.Error("/api/v1/config/admin_roles/plugin_actions was authorized without ADMIN_ROLES_READ")
+	}
+	if res, err := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles/plugin_actions", map[string]bool{"ADMIN_ROLES_READ": true}); !res {
+		t.Errorf("/api/v1/config/admin_roles/plugin_actions was not authorized with ADMIN_ROLES_READ: %v", err)
+	}
 	// the list is matched exactly: a path that only starts with it falls to
 	// the SYSTEM role
 	// the UI code of a bundle plugin: any admin, the handler checks menu.can
@@ -409,5 +416,39 @@ func TestPkiAdminRoleMapping(t *testing.T) {
 		if _, err := m.isAuthorizedAdminActions(ctx, "POST", path, map[string]bool{"PKI_READ": true}); err == nil {
 			t.Errorf("POST %s with only PKI_READ must be denied", path)
 		}
+	}
+}
+
+// An admin with the role ALL holds the actions of the admin UI plugins on top
+// of the core actions, the other roles only hold their own actions
+func TestActionsForRolesPluginActions(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	SetPluginActions(func(context.Context) []string { return []string{"WIDGETS_READ"} })
+	defer pluginActions.Store(nil)
+
+	all := ActionsForRoles(ctx, []string{"ALL"})
+	if !all["WIDGETS_READ"] || !all["SYSTEM_READ"] {
+		t.Errorf("ALL: WIDGETS_READ %v, SYSTEM_READ %v", all["WIDGETS_READ"], all["SYSTEM_READ"])
+	}
+	if both := ActionsForRoles(ctx, []string{"NONE", "ALL"}); !both["WIDGETS_READ"] {
+		t.Error("NONE,ALL: no WIDGETS_READ")
+	}
+	for _, role := range []string{"ALL_PF_ONLY", "NONE", "Node Manager", "unknown"} {
+		if ActionsForRoles(ctx, []string{role})["WIDGETS_READ"] {
+			t.Errorf("%s holds WIDGETS_READ", role)
+		}
+	}
+	if !ActionsForRoles(ctx, []string{"ALL_PF_ONLY"})["SYSTEM_READ"] {
+		t.Error("ALL_PF_ONLY: no SYSTEM_READ")
+	}
+	core := CoreActions(ctx)
+	if core["WIDGETS_READ"] || !core["SYSTEM_READ"] {
+		t.Errorf("CoreActions: WIDGETS_READ %v, SYSTEM_READ %v", core["WIDGETS_READ"], core["SYSTEM_READ"])
+	}
+
+	// without a source of plugin actions
+	pluginActions.Store(nil)
+	if ActionsForRoles(ctx, []string{"ALL"})["WIDGETS_READ"] {
+		t.Error("ALL holds WIDGETS_READ without plugin actions")
 	}
 }

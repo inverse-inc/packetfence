@@ -46,7 +46,36 @@ BEGIN {
 
 use pfappserver::Form::Config::AdminRoles;
 
-use Test::More tests => 3 + scalar @INVALID_INPUT;
+use pf::constants::admin_roles qw(@ADMIN_ACTIONS);
+
+our @VALID_ACTIONS;
+our @INVALID_ACTIONS;
+
+BEGIN {
+    # core actions, and the actions an admin UI plugin names in its manifest
+    @VALID_ACTIONS = (
+        ['SYSTEM_READ'],
+        ['WIDGETS_READ'],
+        ['WIDGETS'],
+        ['SYSTEM_READ', 'WIDGETS_CREATE_MULTIPLE', 'A1_B2'],
+    );
+    @INVALID_ACTIONS = (
+        ['ALL'],
+        ['ALL_PF_ONLY'],
+        ['NONE'],
+        ['widgets_read'],
+        ['WIDGETS READ'],
+        ['WIDGETS_READ,SYSTEM_READ'],
+        ["WIDGETS_READ\nactions=ALL"],
+        ['1WIDGETS'],
+        ['_WIDGETS'],
+        ['WIDGETS-READ'],
+        ['SYSTEM_READ', 'ALL'],
+        ['A' x 65],
+    );
+}
+
+use Test::More tests => 5 + scalar @INVALID_INPUT + scalar @VALID_ACTIONS + scalar @INVALID_ACTIONS;
 
 #This test will running last
 use Test::NoWarnings;
@@ -65,6 +94,29 @@ ok (ref $form->roles eq 'ARRAY', "Roles attribute is set");
         $form->process(params => $test->{in}, posted => 1);
         ok($form->has_errors(), $test->{msg});
     }
+}
+
+{
+    my @invalid = grep { !pfappserver::Form::Config::AdminRoles::check_action($_) } @ADMIN_ACTIONS;
+    is_deeply(\@invalid, [], "Every core action is a valid action");
+
+    for my $actions (@VALID_ACTIONS) {
+        $form = pfappserver::Form::Config::AdminRoles->new();
+        $form->process(params => { id => 'bob', description => 'bob', actions => $actions }, posted => 1);
+        ok(!$form->has_errors(), "Valid actions @$actions")
+            or diag(join(", ", map { $_->name . ": " . join(" ", @{ $_->errors }) } $form->error_fields));
+    }
+
+    for my $actions (@INVALID_ACTIONS) {
+        $form = pfappserver::Form::Config::AdminRoles->new();
+        $form->process(params => { id => 'bob', description => 'bob', actions => $actions }, posted => 1);
+        (my $shown = "@$actions") =~ s/\n/\\n/g;
+        ok((grep { $_->full_name =~ /^actions\.\d+$/ } $form->error_fields), "Invalid actions " . substr($shown, 0, 40));
+    }
+
+    # the options offered are the core actions
+    my %offered = map { $_->{value} => 1 } map { @{ $_->{options} } } @{ $form->field('actions.0')->options };
+    is_deeply([ sort keys %offered ], [ sort @ADMIN_ACTIONS ], "The options are the core actions");
 }
 
 =head1 AUTHOR
