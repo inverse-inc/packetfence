@@ -21,9 +21,10 @@ const bundleManifest = `{
   "manifestVersion": 1,
   "id": "kit",
   "title": {"en": "Kit"},
-  "menu": {"area": "status", "can": "read plugin"},
+  "actions": {"read": {}},
+  "menu": {"area": "status", "can": "read"},
   "template": "bundle",
-  "bundle": {"hostApi": 1, "mounts": ["page"]}
+  "bundle": {"hostApi": 1, "mounts": ["page"], "routes": [{"path": "/*", "can": "read"}]}
 }`
 
 // GET /api/v1/plugins/<name>/bundle.js: the code of the package, to the
@@ -45,7 +46,7 @@ func TestPluginBundle(t *testing.T) {
 	defer func() { pluginAdminActions = saved }()
 	pluginAdminActions = func(ctx context.Context, roles []string) map[string]bool {
 		if len(roles) == 1 && roles[0] == "reader" {
-			return map[string]bool{"PLUGIN_READ": true}
+			return map[string]bool{"PLUGIN_KIT_READ": true}
 		}
 		return map[string]bool{}
 	}

@@ -19,7 +19,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 17;                      # last test to print
+use Test::More tests => 15;                      # last test to print
 
 use Test::NoWarnings;
 
@@ -31,11 +31,11 @@ ok(!admin_can(["User Manager"],'NODES_READ'),"User Manager cannot read a node");
 
 ok(admin_can(["ALL"],'USERS_CREATE'),"ALL can create a user");
 
-ok(admin_can(["ALL"],'PLUGIN_READ', 'PLUGIN_WRITE'),"ALL can read and write the UI plugins");
-
-ok(exists $pf::constants::admin_roles::ADMIN_NOT_IN_READONLY{PLUGIN_WRITE}, "PLUGIN_WRITE is not allowed in readonly mode");
-
-ok(!exists $pf::constants::admin_roles::ADMIN_NOT_IN_READONLY{PLUGIN_READ}, "PLUGIN_READ is allowed in readonly mode");
+# the admin UI plugins ship their own actions (PLUGIN_<ID>_<VERB>), core has none for them
+{
+    no warnings 'once';
+    ok(!(grep { /^PLUGIN_/ } @pf::constants::admin_roles::ADMIN_ACTIONS), "no core action is the action of a plugin");
+}
 
 is_deeply(
     [admin_allowed_options(["User Manager"], 'allowed_access_levels')],

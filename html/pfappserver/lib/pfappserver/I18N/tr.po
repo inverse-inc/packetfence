@@ -3442,14 +3442,6 @@ msgstr ""
 msgid "PLUGIN"
 msgstr ""
 
-# pf::admin_roles (Actions)
-msgid "PLUGIN_READ"
-msgstr ""
-
-# pf::admin_roles (Actions)
-msgid "PLUGIN_WRITE"
-msgstr ""
-
 # pf::admin_roles (Actions groups)
 msgid "PORTAL_MODULE"
 msgstr ""

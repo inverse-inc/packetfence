@@ -75,25 +75,26 @@ type Form struct {
 // Manifest describes the admin UI page of a plugin, see
 // docs/ui-plugins/manifest.schema.json
 type Manifest struct {
-	ManifestVersion int                  `json:"manifestVersion"`
-	ID              string               `json:"id"`
-	Name            Text                 `json:"name,omitempty"`
-	Title           Text                 `json:"title"`
-	Description     Text                 `json:"description,omitempty"`
-	Icon            string               `json:"icon,omitempty"`
-	Icons           map[string]IconData  `json:"icons,omitempty"`
-	Menu            Menu                 `json:"menu"`
-	Template        string               `json:"template"`
-	API             map[string]APIMethod `json:"api,omitempty"`
-	Collection      *Collection          `json:"collection,omitempty"`
-	Form            Form                 `json:"form"`
-	Bundle          *Bundle              `json:"bundle,omitempty"`
+	ManifestVersion int                 `json:"manifestVersion"`
+	ID              string              `json:"id"`
+	Name            Text                `json:"name,omitempty"`
+	Title           Text                `json:"title"`
+	Description     Text                `json:"description,omitempty"`
+	Icon            string              `json:"icon,omitempty"`
+	Icons           map[string]IconData `json:"icons,omitempty"`
+	// the admin role actions the plugin ships, by verb (PluginAction)
+	Actions    map[string]PluginAction `json:"actions,omitempty"`
+	Menu       Menu                    `json:"menu"`
+	Template   string                  `json:"template"`
+	API        map[string]APIMethod    `json:"api,omitempty"`
+	Collection *Collection             `json:"collection,omitempty"`
+	Form       Form                    `json:"form"`
+	Bundle     *Bundle                 `json:"bundle,omitempty"`
 }
 
 // Bundle is the page of a plugin that ships its own UI code (template
-// "bundle"): its API is passed through (Passthrough), any path under
-// /api/v1/plugin/<name>/, PLUGIN_READ for GET and OPTIONS, PLUGIN_WRITE for
-// POST, PUT, PATCH and DELETE
+// "bundle"): its API is passed through (Passthrough), the paths and methods
+// of its routes, each with the can the admin needs
 type Bundle struct {
 	// the version of the host API of the admin UI the code is built for
 	HostAPI int `json:"hostApi"`
@@ -104,6 +105,42 @@ type Bundle struct {
 	Navbar *BundleNavbar `json:"navbar,omitempty"`
 	// seconds a call to the plugin may take, DefaultPassthroughTimeout when 0
 	Timeout int `json:"timeout,omitempty"`
+	// what of its API is passed through, and to whom: the first route that
+	// matches a request decides, a request no route matches is refused
+	Routes []BundleRoute `json:"routes"`
+}
+
+// BundleRoute maps paths and methods of the API of a bundle to the can an
+// admin needs for them:
+//
+//	{"path": "/write/*", "can": "write"}
+//	{"methods": ["GET", "OPTIONS", "POST"], "path": "/*", "can": "read"}
+//
+// The path is the one on the plugin service, decoded: exact ("/config"), or
+// ending in "/*" for everything under it ("/write/*" is not "/write"; "/*" is
+// every path). No methods: every method of ProxyMethods.
+type BundleRoute struct {
+	Methods []string `json:"methods,omitempty"`
+	Path    string   `json:"path"`
+	Can     *Can     `json:"can"`
+}
+
+// the most routes of a bundle
+const maxBundleRoutes = 64
+
+// a route path: "/" separated parts of unreserved characters, the last one
+// may be "*"
+var routePathRe = regexp.MustCompile(`^/(?:[A-Za-z0-9._~-]+/)*(?:[A-Za-z0-9._~-]+|\*)?$`)
+
+// Matches tells if the route is for a method and a decoded path
+func (r *BundleRoute) Matches(method, decoded string) bool {
+	if len(r.Methods) > 0 && !slices.Contains(r.Methods, method) {
+		return false
+	}
+	if prefix, found := strings.CutSuffix(r.Path, "*"); found {
+		return strings.HasPrefix(decoded, prefix)
+	}
+	return decoded == r.Path
 }
 
 // IconData is an icon a plugin ships (the format of vue-awesome): the admin UI
@@ -187,6 +224,7 @@ func ParseManifest(b []byte) (*Manifest, error) {
 	if d.More() {
 		return nil, errors.New("invalid manifest: trailing data")
 	}
+	m.bind()
 	return m, nil
 }
 
@@ -223,6 +261,61 @@ func argMatches(kind string, v any) bool {
 	return false
 }
 
+// validateActions checks the actions the plugin ships: their verbs, and the
+// PacketFence rules that grant them
+func (m *Manifest) validateActions(c *Catalog) error {
+	if len(m.Actions) > maxOwnActions {
+		return fmt.Errorf("actions: at most %d", maxOwnActions)
+	}
+	for verb, a := range m.Actions {
+		if !ownVerbRe.MatchString(verb) {
+			return fmt.Errorf("actions: %q is not a verb (lowercase letters and digits)", verb)
+		}
+		if len(a.GrantedBy) > maxGrantedBy {
+			return fmt.Errorf("actions.%s.grantedBy: at most %d", verb, maxGrantedBy)
+		}
+		for _, rule := range a.GrantedBy {
+			if err := validRule(c, rule); err != nil {
+				return fmt.Errorf("actions.%s.grantedBy: %w", verb, err)
+			}
+		}
+	}
+	return nil
+}
+
+// validateRoutes checks the routes of a bundle
+func (m *Manifest) validateRoutes(c *Catalog) error {
+	routes := m.Bundle.Routes
+	if len(routes) == 0 || len(routes) > maxBundleRoutes {
+		return fmt.Errorf("bundle.routes needs 1 to %d routes: the paths and methods of the plugin an admin may call, and the can each needs", maxBundleRoutes)
+	}
+	for i := range routes {
+		route := &routes[i]
+		if !routePathRe.MatchString(route.Path) {
+			return fmt.Errorf("bundle.routes[%d].path %q must be a path (\"/config\") or end in \"/*\" (\"/write/*\", \"/*\")", i, route.Path)
+		}
+		for _, part := range strings.Split(route.Path, "/") {
+			if part == "." || part == ".." {
+				return fmt.Errorf("bundle.routes[%d].path %q: no \".\" or \"..\" part", i, route.Path)
+			}
+		}
+		seen := map[string]bool{}
+		for _, method := range route.Methods {
+			if !slices.Contains(ProxyMethods, method) || seen[method] {
+				return fmt.Errorf("bundle.routes[%d].methods: %q is not one of %v, once", i, method, ProxyMethods)
+			}
+			seen[method] = true
+		}
+		if route.Can == nil {
+			return fmt.Errorf("bundle.routes[%d].can is required: the ACL an admin needs for the route", i)
+		}
+		if err := route.Can.Validate(c, m.Actions); err != nil {
+			return fmt.Errorf("bundle.routes[%d].can: %w", i, err)
+		}
+	}
+	return nil
+}
+
 // Validate checks a manifest against the catalog, id is the registered plugin id
 func (m *Manifest) Validate(c *Catalog, id string) error {
 	if !slices.Contains(c.ManifestVersions, m.ManifestVersion) {
@@ -257,11 +350,14 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 	if m.Menu.Group != "" && m.Menu.Section == "" {
 		return errors.New("menu.group needs a menu.section")
 	}
+	if err := m.validateActions(c); err != nil {
+		return err
+	}
 	// required: the API checks it on every call to the plugin
 	if m.Menu.Can == nil {
 		return errors.New("menu.can is required: the ACL an admin needs to see the page and call the plugin")
 	}
-	if err := m.Menu.Can.Validate(c); err != nil {
+	if err := m.Menu.Can.Validate(c, m.Actions); err != nil {
 		return fmt.Errorf("menu.can: %w", err)
 	}
 	if m.Menu.Icon != "" && !iconRe.MatchString(m.Menu.Icon) {
@@ -303,7 +399,7 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 		} else if m.Bundle.Navbar != nil {
 			return errors.New("bundle.navbar is only allowed with the navbar-panel mount")
 		}
-		return nil
+		return m.validateRoutes(c)
 	}
 	if m.Bundle != nil {
 		return fmt.Errorf("bundle is only allowed with the bundle template")
@@ -331,7 +427,7 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 	if err := m.validateAPI(c); err != nil {
 		return err
 	}
-	return m.Form.validate(c)
+	return m.Form.validate(c, m.Actions)
 }
 
 func (m *Manifest) validateAPI(c *Catalog) error {
@@ -349,7 +445,7 @@ func (m *Manifest) validateAPI(c *Catalog) error {
 			if !slices.Contains(c.ACL.Methods, method) {
 				return fmt.Errorf("api.%s: can is only allowed on %v, menu.can covers the others", method, c.ACL.Methods)
 			}
-			if err := a.Can.Validate(c); err != nil {
+			if err := a.Can.Validate(c, m.Actions); err != nil {
 				return fmt.Errorf("api.%s.can: %w", method, err)
 			}
 		}
@@ -384,7 +480,7 @@ func (m *Manifest) validateAPI(c *Catalog) error {
 	return nil
 }
 
-func (f *Form) validate(c *Catalog) error {
+func (f *Form) validate(c *Catalog, own map[string]PluginAction) error {
 	if len(f.Fields) > 0 && len(f.Tabs) > 0 {
 		return errors.New("form has either fields or tabs, not both")
 	}
@@ -394,7 +490,7 @@ func (f *Form) validate(c *Catalog) error {
 			return err
 		}
 		if tab.Can != nil {
-			if err := tab.Can.Validate(c); err != nil {
+			if err := tab.Can.Validate(c, own); err != nil {
 				return fmt.Errorf("form.tabs[%d].can: %w", i, err)
 			}
 		}
@@ -414,14 +510,14 @@ func (f *Form) validate(c *Catalog) error {
 		namespaces[field.Namespace] = true
 	}
 	for _, field := range fields {
-		if err := field.validate(c, namespaces); err != nil {
+		if err := field.validate(c, own, namespaces); err != nil {
 			return fmt.Errorf("form field %q: %w", field.Namespace, err)
 		}
 	}
 	return nil
 }
 
-func (f *Field) validate(c *Catalog, namespaces map[string]bool) error {
+func (f *Field) validate(c *Catalog, own map[string]PluginAction, namespaces map[string]bool) error {
 	if !validNamespace(f.Namespace) {
 		return errors.New("invalid namespace")
 	}
@@ -440,7 +536,7 @@ func (f *Field) validate(c *Catalog, namespaces map[string]bool) error {
 		}
 	}
 	if f.Can != nil {
-		if err := f.Can.Validate(c); err != nil {
+		if err := f.Can.Validate(c, own); err != nil {
 			return fmt.Errorf("can: %w", err)
 		}
 	}

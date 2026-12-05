@@ -17,9 +17,15 @@ const bundleManifest = `{
   "manifestVersion": 1,
   "id": "kit",
   "title": {"en": "Kit"},
-  "menu": {"area": "status", "can": "read plugin"},
+  "actions": {"read": {"grantedBy": ["read system"]}, "write": {}},
+  "menu": {"area": "status", "can": "read"},
   "template": "bundle",
-  "bundle": {"hostApi": 1, "mounts": ["page", "navbar-panel"], "navbar": {"icon": "toolbox"}, "timeout": 2}
+  "bundle": {"hostApi": 1, "mounts": ["page", "navbar-panel"], "navbar": {"icon": "toolbox"}, "timeout": 2,
+    "routes": [
+      {"methods": ["GET", "OPTIONS"], "path": "/*", "can": "read"},
+      {"methods": ["POST"], "path": "/search", "can": "read"},
+      {"path": "/*", "can": "write"}
+    ]}
 }`
 
 // a bundle plugin service: its manifest, a JSON echo, a file, an HTML page, a
@@ -70,7 +76,7 @@ func TestBundleManifest(t *testing.T) {
 		t.Fatalf("timeout %s", m.PassthroughTimeout())
 	}
 	for name, manifest := range map[string]string{
-		"no bundle":            strings.Replace(bundleManifest, `"bundle": {"hostApi": 1, "mounts": ["page", "navbar-panel"], "navbar": {"icon": "toolbox"}, "timeout": 2}`, `"description": {"en": "x"}`, 1),
+		"no bundle":            bundleManifest[:strings.Index(bundleManifest, `"bundle":`)] + `"description": {"en": "x"}}`,
 		"no hostApi":           strings.Replace(bundleManifest, `"hostApi": 1, `, ``, 1),
 		"hostApi 2":            strings.Replace(bundleManifest, `"hostApi": 1`, `"hostApi": 2`, 1),
 		"no mounts":            strings.Replace(bundleManifest, `"mounts": ["page", "navbar-panel"]`, `"mounts": []`, 1),
@@ -147,7 +153,7 @@ func TestPassthroughProxy(t *testing.T) {
 		route(w, r)
 		return w
 	}
-	const read, write = "PLUGIN_READ", "PLUGIN_READ,PLUGIN_WRITE"
+	const read, write = "PLUGIN_KIT_READ", "PLUGIN_KIT_READ,PLUGIN_KIT_WRITE"
 
 	for _, c := range []struct {
 		method, path, actions string
@@ -162,8 +168,8 @@ func TestPassthroughProxy(t *testing.T) {
 		{"PATCH", "/api/v1/plugin/kit/threads/1", write, 200},
 		{"DELETE", "/api/v1/plugin/kit/threads/1", read, 403},
 		{"DELETE", "/api/v1/plugin/kit/threads/1", write, 200},
-		{"GET", "/api/v1/plugin/kit/threads", "", 403},             // menu.can
-		{"GET", "/api/v1/plugin/kit/threads", "PLUGIN_WRITE", 403}, // menu.can is read plugin
+		{"GET", "/api/v1/plugin/kit/threads", "", 403},                 // menu.can
+		{"GET", "/api/v1/plugin/kit/threads", "PLUGIN_KIT_WRITE", 403}, // menu.can is read
 		{"GET", "/api/v1/plugin/kit/a/%2e%2e/b", read, 403},
 		{"GET", "/api/v1/plugin/kit/a/./b", read, 403},
 		{"GET", "/api/v1/plugin/kit/a%2F..%2F..%2Fb", read, 403}, // ".." behind an encoded "/"
@@ -189,7 +195,7 @@ func TestPassthroughProxy(t *testing.T) {
 	if got.Path != "/files/upload" || got.Query != "thread_id=3" || got.Body != body ||
 		got.Header.Get("Authorization") != "" || got.Header.Get(UsernameHeader) != "admin" ||
 		!strings.HasPrefix(got.Header.Get("Content-Type"), "multipart/form-data") ||
-		got.Header.Get(ActionsHeader) != "PLUGIN_READ,PLUGIN_WRITE" {
+		got.Header.Get(ActionsHeader) != "PLUGIN_KIT_READ,PLUGIN_KIT_WRITE" {
 		t.Errorf("upload as the plugin got it: %+v", got)
 	}
 
@@ -277,7 +283,7 @@ func TestBundleNeedsPackage(t *testing.T) {
 		r.Header.Set("Authorization", "Bearer admin-token")
 		path, _ := ProxyPath(r, "kit")
 		w := httptest.NewRecorder()
-		f.Proxy(w, r, registration, path, Identity{Username: "admin", Actions: map[string]bool{"PLUGIN_READ": true}}, nil)
+		f.Proxy(w, r, registration, path, Identity{Username: "admin", Actions: map[string]bool{"PLUGIN_KIT_READ": true}}, nil)
 		return w
 	}
 	if w := do(); w.Code != http.StatusBadGateway {

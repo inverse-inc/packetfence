@@ -1,0 +1,253 @@
+package uiplugins
+
+import (
+	"reflect"
+	"strings"
+	"testing"
+)
+
+// a manifest plugin (a page from the manifest) with actions of its own, some
+// granted by PacketFence actions
+const ownManifest = `{
+  "manifestVersion": 1,
+  "id": "kit-a",
+  "title": {"en": "Kit"},
+  "actions": {
+    "read": {"grantedBy": ["read system", "read nodes"]},
+    "write": {"grantedBy": ["update system"]},
+    "audit": {}
+  },
+  "menu": {"area": "status", "can": {"some": ["read", "read reports"]}},
+  "template": "bundle",
+  "bundle": {"hostApi": 1, "mounts": ["page"],
+    "routes": [
+      {"path": "/write/*", "can": "write"},
+      {"methods": ["GET"], "path": "/audit", "can": {"every": ["audit", "read"]}},
+      {"methods": ["GET", "OPTIONS", "POST", "DELETE"], "path": "/*", "can": "read"}
+    ]}
+}`
+
+func ownTestManifest(t *testing.T, manifest string) *Manifest {
+	t.Helper()
+	m, err := ParseManifest([]byte(manifest))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Validate(DefaultCatalog, m.ID); err != nil {
+		t.Fatal(err)
+	}
+	return m
+}
+
+func actionsOf(list string) map[string]bool {
+	actions := map[string]bool{}
+	for _, a := range strings.Split(list, ",") {
+		if a != "" {
+			actions[a] = true
+		}
+	}
+	return actions
+}
+
+// the action of a verb is PLUGIN_<ID>_<VERB>
+func TestOwnActionName(t *testing.T) {
+	for _, c := range []struct{ id, verb, want string }{
+		{"kit", "read", "PLUGIN_KIT_READ"},
+		{"kit-a", "runtests", "PLUGIN_KIT_A_RUNTESTS"},
+		{"kit_a", "x2", "PLUGIN_KIT_A_X2"},
+	} {
+		if got := OwnAction(c.id, c.verb); got != c.want {
+			t.Errorf("OwnAction(%q, %q) = %q, want %q", c.id, c.verb, got, c.want)
+		}
+	}
+	m := ownTestManifest(t, ownManifest)
+	if got, want := m.OwnActions(), []string{"PLUGIN_KIT_A_AUDIT", "PLUGIN_KIT_A_READ", "PLUGIN_KIT_A_WRITE"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("OwnActions() = %v, want %v", got, want)
+	}
+}
+
+// an admin holds an action of the plugin from an admin role, or from a
+// PacketFence action that grants it
+func TestEffectiveActions(t *testing.T) {
+	m := ownTestManifest(t, ownManifest)
+	for _, c := range []struct {
+		actions string
+		held    []string
+		sent    []string
+	}{
+		{"", []string{}, []string{}},
+		{"SYSTEM_READ", []string{"read"}, []string{"PLUGIN_KIT_A_READ"}},
+		{"NODES_READ", []string{"read"}, []string{"PLUGIN_KIT_A_READ"}},
+		{"SYSTEM_UPDATE", []string{"write"}, []string{"PLUGIN_KIT_A_WRITE"}},
+		{"SYSTEM_READ,SYSTEM_UPDATE", []string{"read", "write"}, []string{"PLUGIN_KIT_A_READ", "PLUGIN_KIT_A_WRITE"}},
+		{"PLUGIN_KIT_A_WRITE", []string{"write"}, []string{"PLUGIN_KIT_A_WRITE"}},
+		{"PLUGIN_KIT_A_AUDIT,REPORTS_READ,REPORTS_UPDATE,USERS_READ", []string{"audit"}, []string{"PLUGIN_KIT_A_AUDIT", "REPORTS_READ", "REPORTS_UPDATE"}},
+		// the actions of another plugin are not this one's
+		{"PLUGIN_KIT_READ,PLUGIN_KIT_B_READ,PLUGIN_KIT_A_READX", []string{}, []string{}},
+	} {
+		given := actionsOf(c.actions)
+		if got := m.Held(given); !reflect.DeepEqual(got, c.held) {
+			t.Errorf("Held(%q) = %v, want %v", c.actions, got, c.held)
+		}
+		if got := m.ActionsFor(DefaultCatalog, given); !reflect.DeepEqual(got, c.sent) {
+			t.Errorf("ActionsFor(%q) = %v, want %v", c.actions, got, c.sent)
+		}
+		if !reflect.DeepEqual(given, actionsOf(c.actions)) {
+			t.Errorf("the actions given were changed: %v", given)
+		}
+	}
+	// grantedBy is not a target of the manifest: its actions are not sent
+	if targets := m.Targets(); !reflect.DeepEqual(targets, map[string]bool{"REPORTS": true}) {
+		t.Errorf("Targets() = %v", targets)
+	}
+}
+
+// the route of a request decides the can it needs: the first that matches,
+// none is a refusal
+func TestBundleRoutes(t *testing.T) {
+	m := ownTestManifest(t, ownManifest)
+	const reader, writer, auditor = "SYSTEM_READ", "SYSTEM_READ,SYSTEM_UPDATE", "SYSTEM_READ,PLUGIN_KIT_A_AUDIT"
+	for _, c := range []struct {
+		method, path, actions string
+		allowed               bool
+	}{
+		{"GET", "/config", reader, true},
+		{"GET", "/", reader, true},
+		{"OPTIONS", "/threads/1", reader, true},
+		{"POST", "/chat", reader, true}, // a POST that needs the read action only
+		{"DELETE", "/threads/1", reader, true},
+		{"PUT", "/threads/1", reader, false},   // no route for PUT outside /write/
+		{"PUT", "/threads/1", writer, false},   // whoever asks
+		{"PATCH", "/threads/1", writer, false}, //
+		{"POST", "/write/settings", reader, false},
+		{"POST", "/write/settings", writer, true},
+		{"PATCH", "/write/settings", writer, true},
+		{"GET", "/write/pending", reader, false}, // the first route decides, not the next that would allow
+		{"GET", "/write/pending", writer, true},
+		{"GET", "/write", reader, true},              // "/write/*" is under /write/
+		{"POST", "/write%2Fsettings", reader, false}, // matched once decoded
+		{"POST", "/%77rite/settings", reader, false},
+		{"POST", "//write/settings", writer, false}, // an empty part: refused
+		{"POST", "/a//b", reader, false},
+		{"GET", "/threads/", reader, true}, // a trailing "/" is fine
+		{"GET", "/audit", reader, false},
+		{"GET", "/audit", auditor, true},
+		{"GET", "/audit", "PLUGIN_KIT_A_AUDIT", false}, // menu.can
+		{"POST", "/audit", reader, true},               // the route of /audit is GET only: the next one
+		{"GET", "/config", "", false},
+		{"GET", "/config", "PLUGIN_KIT_A_WRITE", false}, // menu.can
+		{"GET", "/config", "PLUGIN_KIT_A_READ", true},
+		{"GET", "/config", "REPORTS_READ", false}, // menu.can passes, the route needs read
+		{"TRACE", "/config", reader, false},
+	} {
+		err := AllowedPassthrough(m, c.method, c.path, actionsOf(c.actions))
+		if (err == nil) != c.allowed {
+			t.Errorf("%s %s with %q: allowed %v, want %v (%v)", c.method, c.path, c.actions, err == nil, c.allowed, err)
+		}
+	}
+	// a write is one by its method, whatever its route asks: refused on a
+	// read-only member
+	for method, write := range map[string]bool{"GET": false, "OPTIONS": false, "POST": true, "PUT": true, "PATCH": true, "DELETE": true} {
+		if got := IsWrite(m, method, "/chat"); got != write {
+			t.Errorf("IsWrite(%s) = %v, want %v", method, got, write)
+		}
+	}
+}
+
+func TestOwnActionsValidation(t *testing.T) {
+	replace := func(old, new string) string {
+		if !strings.Contains(ownManifest, old) {
+			t.Fatalf("no %q in the manifest", old)
+		}
+		return strings.Replace(ownManifest, old, new, 1)
+	}
+	for name, manifest := range map[string]string{
+		"a verb with _":            replace(`"audit": {}`, `"audit_log": {}`),
+		"a verb in upper case":     replace(`"audit": {}`, `"Audit": {}`),
+		"a verb with a target":     replace(`"audit": {}`, `"audit kit": {}`),
+		"grantedBy an own verb":    replace(`["update system"]`, `["read"]`),
+		"grantedBy an admin role":  replace(`["update system"]`, `["access all"]`),
+		"grantedBy unknown verb":   replace(`["update system"]`, `["fix system"]`),
+		"grantedBy a plugin's":     replace(`["update system"]`, `["read plugin_kit"]`),
+		"a can not declared":       replace(`"can": "write"}`, `"can": "configure"}`),
+		"a can on a plugin action": replace(`"can": "write"}`, `"can": "write plugin_kit_a"}`),
+		"no routes":                ownManifest[:strings.Index(ownManifest, `,`+"\n"+`    "routes"`)] + `}}`,
+		"empty routes":             ownManifest[:strings.Index(ownManifest, `"routes"`)] + `"routes": []}}`,
+		"a route without can":      replace(`{"path": "/write/*", "can": "write"}`, `{"path": "/write/*"}`),
+		"a relative route":         replace(`"/write/*"`, `"write/*"`),
+		"a pattern in the middle":  replace(`"/write/*"`, `"/write/*/x"`),
+		"a partial pattern":        replace(`"/write/*"`, `"/write*"`),
+		"a .. route":               replace(`"/write/*"`, `"/write/../*"`),
+		"a route with a query":     replace(`"/write/*"`, `"/write?x=1"`),
+		"an unknown method":        replace(`["GET"]`, `["TRACE"]`),
+		"a method in lower case":   replace(`["GET"]`, `["get"]`),
+		"a method twice":           replace(`["GET"]`, `["GET", "GET"]`),
+		"an unknown route key":     replace(`{"path": "/write/*", "can": "write"}`, `{"path": "/write/*", "can": "write", "public": true}`),
+		"an unknown action key":    replace(`"audit": {}`, `"audit": {"label": "x"}`),
+	} {
+		m, err := ParseManifest([]byte(manifest))
+		if err == nil {
+			err = m.Validate(DefaultCatalog, "kit-a")
+		}
+		if err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+	// the shared actions of the plugins are gone: a rule cannot name them
+	for _, rule := range []string{"read plugin", "write plugin"} {
+		if err := (&Can{Rule: rule}).Validate(DefaultCatalog, nil); err == nil {
+			t.Errorf("%q was accepted", rule)
+		}
+	}
+}
+
+// a rule that is a verb of the plugin, in a manifest that was not parsed
+// (ParseManifest binds it to its plugin), allows nobody
+func TestOwnRuleUnbound(t *testing.T) {
+	c := &Can{Rule: "read"}
+	if c.Allowed(map[string]bool{"READ": true, "_READ": true, "": true, "PLUGIN_KIT_READ": true}) {
+		t.Error("an unbound rule allowed an admin")
+	}
+}
+
+// the actions of an own verb work on the pages made from the manifest too
+func TestOwnActionsManifestPage(t *testing.T) {
+	manifest := strings.Replace(pluginManifest, `"menu":`, `"actions": {"manage": {"grantedBy": ["delete syslog"]}}, "menu":`, 1)
+	manifest = strings.Replace(manifest, `"can": "update syslog"`, `"can": "manage"`, 1)
+	if !strings.Contains(manifest, `"can": "manage"`) {
+		t.Fatal("the manifest of the tests has no update can to replace")
+	}
+	m := ownTestManifest(t, manifest)
+	path := strings.Replace(m.API["update"].Path, "{id}", "a", 1)
+	for actions, allowed := range map[string]bool{
+		"SYSLOG_READ":                     false,
+		"SYSLOG_READ,SYSLOG_UPDATE":       false,
+		"SYSLOG_READ,SYSLOG_DELETE":       true,
+		"SYSLOG_READ,PLUGIN_ACME_MANAGE":  true,
+		"SYSLOG_READ,PLUGIN_ACME2_MANAGE": false,
+	} {
+		if err := Allowed(m, "PATCH", "/"+strings.TrimPrefix(path, "/"), actionsOf(actions)); (err == nil) != allowed {
+			t.Errorf("PATCH with %q: allowed %v, want %v (%v)", actions, err == nil, allowed, err)
+		}
+	}
+}
+
+// two plugins whose actions would have the same names: one is kept
+func TestDropActionClashes(t *testing.T) {
+	registrations := map[string]Registration{}
+	for _, name := range []string{"kit", "kit-a", "kit_a", "kita", "kit-a-b", "kit_a_b", "kit-a_b"} {
+		registrations[name] = Registration{Name: name, Host: "127.0.0.1", Port: 1}
+	}
+	dropped := DropActionClashes(registrations)
+	if want := []string{"kit-a_b", "kit_a", "kit_a_b"}; !reflect.DeepEqual(dropped, want) {
+		t.Errorf("dropped %v, want %v", dropped, want)
+	}
+	for _, name := range []string{"kit", "kit-a", "kita", "kit-a-b"} {
+		if _, found := registrations[name]; !found {
+			t.Errorf("%s was dropped", name)
+		}
+	}
+	if len(registrations) != 4 {
+		t.Errorf("kept %v", registrations)
+	}
+}

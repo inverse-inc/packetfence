@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -32,20 +33,12 @@ func Error(w http.ResponseWriter, status int, message string) {
 // other). Allowed refuses the ones a manifest does not declare
 var ProxyMethods = []string{http.MethodGet, http.MethodOptions, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete}
 
-// the admin actions every plugin shares (lib/pf/constants/admin_roles.pm)
-const (
-	PluginReadAction  = "PLUGIN_READ"
-	PluginWriteAction = "PLUGIN_WRITE"
-)
-
-// the action a passed through request needs, by HTTP method
-var passthroughActions = map[string]string{
-	http.MethodGet:     PluginReadAction,
-	http.MethodOptions: PluginReadAction,
-	http.MethodPost:    PluginWriteAction,
-	http.MethodPut:     PluginWriteAction,
-	http.MethodPatch:   PluginWriteAction,
-	http.MethodDelete:  PluginWriteAction,
+// the methods that change something on a bundle plugin
+var writeMethods = map[string]bool{
+	http.MethodPost:   true,
+	http.MethodPut:    true,
+	http.MethodPatch:  true,
+	http.MethodDelete: true,
 }
 
 // ErrReadOnly refuses a write while the database is read-only (a cluster
@@ -57,7 +50,7 @@ var ErrReadOnly = errors.New("the database is read-only, changes are not allowed
 // search is a read)
 func IsWrite(m *Manifest, method, path string) bool {
 	if m.IsBundle() {
-		return passthroughActions[method] == PluginWriteAction
+		return writeMethods[method]
 	}
 	switch APIMethodOf(m, method, path) {
 	case "create", "update", "delete":
@@ -152,6 +145,7 @@ func APIMethodOf(m *Manifest, method, path string) string {
 // methods the manifest declares (path and verb), the admin must satisfy
 // menu.can, and the can of the method for create, update and delete.
 func Allowed(m *Manifest, method, path string, actions map[string]bool) error {
+	actions = m.Effective(actions)
 	if !m.Menu.Can.Allowed(actions) {
 		return errors.New("the admin roles do not satisfy menu.can")
 	}
@@ -165,24 +159,50 @@ func Allowed(m *Manifest, method, path string, actions map[string]bool) error {
 	return nil
 }
 
+// RouteOf is the route of a bundle a request is for: the first one whose
+// methods and path match the decoded path, nil when there is none
+func RouteOf(m *Manifest, method, decoded string) *BundleRoute {
+	if m.Bundle == nil {
+		return nil
+	}
+	if !strings.HasPrefix(decoded, "/") {
+		decoded = "/" + decoded
+	}
+	for i := range m.Bundle.Routes {
+		if m.Bundle.Routes[i].Matches(method, decoded) {
+			return &m.Bundle.Routes[i]
+		}
+	}
+	return nil
+}
+
 // AllowedPassthrough checks a request to a bundle plugin: the admin must
-// satisfy menu.can, and have PLUGIN_READ for GET and OPTIONS, PLUGIN_WRITE
-// for POST, PUT, PATCH and DELETE. The path, once decoded, cannot hold a "."
-// or ".." part, even from an encoded "/" (x%2F..%2Fother).
+// satisfy menu.can and the can of the route of the request (RouteOf), a
+// request without a route is refused. The path, once decoded, cannot hold a
+// "." or ".." part, even from an encoded "/" (x%2F..%2Fother), nor an empty
+// part before its end (a//b): a plugin that cleans such a path would land on
+// another route than the one checked here.
 func AllowedPassthrough(m *Manifest, method, path string, actions map[string]bool) error {
+	actions = m.Effective(actions)
 	if !m.Menu.Can.Allowed(actions) {
 		return errors.New("the admin roles do not satisfy menu.can")
 	}
-	action, found := passthroughActions[method]
-	if !found {
+	if !slices.Contains(ProxyMethods, method) {
 		return fmt.Errorf("%s is not allowed", method)
 	}
 	decoded, err := url.PathUnescape(path)
 	if err != nil || !safeDecoded(strings.TrimPrefix(decoded, "/"), true) {
 		return fmt.Errorf("invalid path %s", path)
 	}
-	if !actions[action] {
-		return fmt.Errorf("%s %s needs the admin action %s", method, path, action)
+	if parts := strings.Split(strings.TrimPrefix(decoded, "/"), "/"); slices.Contains(parts[:len(parts)-1], "") {
+		return fmt.Errorf("invalid path %s", path)
+	}
+	route := RouteOf(m, method, decoded)
+	if route == nil {
+		return fmt.Errorf("%s %s is not a route of the manifest", method, path)
+	}
+	if !route.Can.Allowed(actions) {
+		return fmt.Errorf("the admin roles do not satisfy the can of the route %s", route.Path)
 	}
 	return nil
 }
