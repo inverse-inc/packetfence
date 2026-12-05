@@ -184,6 +184,44 @@ func (a APIMethod) MarshalJSON() ([]byte, error) {
 	}{a.Path, a.Can})
 }
 
+// roles adds the admin roles of the Rule leaves of a Can (via Role) to into.
+// Walks nested Some and Every subtrees. Does not touch the catalog of verbs,
+// unlike Manifest.ActionsFor: this returns only the roles the expression
+// actually names, not every possible role on its targets. A nil *Can is a
+// no-op.
+func (c *Can) roles(into map[string]bool) {
+	if c == nil {
+		return
+	}
+	if c.Rule != "" {
+		into[Role(c.Rule)] = true
+		return
+	}
+	for i := range c.Some {
+		c.Some[i].roles(into)
+	}
+	for i := range c.Every {
+		c.Every[i].roles(into)
+	}
+}
+
+// Roles returns the admin roles the Can expression names, deduped and sorted.
+// A rule "read syslog" contributes SYSLOG_READ; "access system" contributes
+// SYSTEM. A nil *Can returns an empty (non-nil) slice.
+//
+// Used by Manifest.AdminRoles() to surface plugin-declared roles to the
+// admin-role editor.
+func (c *Can) Roles() []string {
+	into := map[string]bool{}
+	c.roles(into)
+	list := make([]string, 0, len(into))
+	for r := range into {
+		list = append(list, r)
+	}
+	sort.Strings(list)
+	return list
+}
+
 // targets adds the targets (uppercase, as in the admin roles) of the rules of
 // a Can
 func (c *Can) targets(into map[string]bool) {
@@ -201,6 +239,38 @@ func (c *Can) targets(into map[string]bool) {
 	for i := range c.Every {
 		c.Every[i].targets(into)
 	}
+}
+
+// AdminRoles returns the admin roles the manifest's Can expressions name
+// (Menu.Can, each API method's Can, each Form field's Can, each Form tab's
+// Can + its fields), deduped and sorted. The admin-role editor consumes
+// this via GET /api/v1/plugins/admin_roles so plugin-declared roles appear
+// in the actions dropdown alongside pf::constants::admin_roles' static set.
+//
+// A rule "read widgets" contributes WIDGETS_READ; a nested
+// {"some": ["read widgets", "write widgets"]} contributes both. A manifest
+// with no Can expression returns an empty slice.
+func (m *Manifest) AdminRoles() []string {
+	into := map[string]bool{}
+	m.Menu.Can.roles(into)
+	for _, a := range m.API {
+		a.Can.roles(into)
+	}
+	for _, field := range m.Form.Fields {
+		field.Can.roles(into)
+	}
+	for _, tab := range m.Form.Tabs {
+		tab.Can.roles(into)
+		for _, field := range tab.Fields {
+			field.Can.roles(into)
+		}
+	}
+	list := make([]string, 0, len(into))
+	for r := range into {
+		list = append(list, r)
+	}
+	sort.Strings(list)
+	return list
 }
 
 // Targets are the targets the cans of the manifest name (eg: SYSLOG for

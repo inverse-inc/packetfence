@@ -25,6 +25,8 @@ use pf::constants::config;
 use pf::constants::admin_roles qw(@ADMIN_ACTIONS);
 use pf::Authentication::constants;
 use List::MoreUtils qw(all);
+use pf::api::unifiedapiclient;
+use pf::log;
 
 ## Definition
 has_field 'id' =>
@@ -222,6 +224,37 @@ sub options_actions {
     @options = map {
         { group => $self->_localize($_), options => $groups{$_}, value => '' }
     } sort keys %groups;
+
+    # Plugin-declared roles. A UI plugin that declares roles via menu.can /
+    # api.can (see go/uiplugins) surfaces them here so admins can grant them
+    # without a PacketFence release. Fail-open: a timeout or non-200 from
+    # api-frontend degrades to the hardcoded @ADMIN_ACTIONS set above —
+    # admin UI stays reachable even when the plugin layer is down.
+    my $logger = get_logger();
+    my $seen = { map { $_->{value} => 1 } map { @{$_->{options}} } @options };
+    my $plugin_groups = {};
+    eval {
+        my $resp = pf::api::unifiedapiclient->default_client->call(
+            "GET", "/api/v1/plugins/admin_roles", {});
+        for my $item (@{ ($resp // {})->{items} // [] }) {
+            my ($role, $source) = ($item->{role}, $item->{source});
+            next unless $role && $source;
+            next if $seen->{$role}++;
+            $plugin_groups->{$source} ||= [];
+            push(@{$plugin_groups->{$source}},
+                { value => $role, label => $self->_localize($role) });
+        }
+    };
+    if (my $err = $@) {
+        $logger->warn("plugin admin-roles discovery failed (core roles still available): $err");
+    }
+    for my $source (sort keys %$plugin_groups) {
+        push(@options, {
+            group   => $source,
+            options => $plugin_groups->{$source},
+            value   => '',
+        });
+    }
 
     return \@options;
 };

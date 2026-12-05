@@ -220,6 +220,53 @@ func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httproute
 	}{Items: plugins, Status: http.StatusOK})
 }
 
+// pluginAdminRole is one entry of the pluginsAdminRoles response: an admin
+// role a plugin manifest names via menu.can or api.can, plus the plugin's id
+// so operators can see where the role came from. A role declared by two
+// plugins appears once, with the first plugin's id as source.
+type pluginAdminRole struct {
+	Role   string `json:"role"`
+	Source string `json:"source"`
+}
+
+// GET /api/v1/plugins/admin_roles: every admin role the installed plugin
+// manifests name, deduped. The admin-role editor merges these with the
+// hardcoded @pf::constants::admin_roles::ADMIN_ACTIONS list so operators
+// can grant plugin-declared roles without a PacketFence release.
+//
+// Requires ADMIN_ROLES_READ (via api-aaa): only operators who can view the
+// admin-role config see the discoverable role list.
+func (h *APIHandler) pluginsAdminRoles(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+	ctx := r.Context()
+	actions := pluginAdminActions(ctx, uiplugins.AdminRoles(r))
+	if !actions["ADMIN_ROLES_READ"] && !actions["ALL"] {
+		uiplugins.Error(w, http.StatusForbidden, "ADMIN_ROLES_READ is required")
+		return
+	}
+	items := []pluginAdminRole{}
+	registrations, err := pluginRegistrations.get(ctx, h.pluginDB)
+	if err != nil {
+		// the admin UI must work without any plugin, matching the
+		// same fail-open posture as the plugins() handler.
+		log.LoggerWContext(ctx).Error("Unable to load the UI plugins registrations: " + err.Error())
+	} else {
+		seen := map[string]bool{}
+		for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
+			for _, role := range plugin.Manifest.AdminRoles() {
+				if seen[role] {
+					continue
+				}
+				seen[role] = true
+				items = append(items, pluginAdminRole{Role: role, Source: plugin.ID})
+			}
+		}
+	}
+	json.NewEncoder(w).Encode(struct {
+		Items  []pluginAdminRole `json:"items"`
+		Status int               `json:"status"`
+	}{Items: items, Status: http.StatusOK})
+}
+
 // GET /api/v1/plugins/<name>/bundle.js: the code of a bundle plugin the
 // admin may use (menu.can), as its package installed it. The admin UI loads
 // it with the admin token, then imports it.

@@ -75,6 +75,7 @@ func testRouter() *httprouter.Router {
 	h := &APIHandler{}
 	router := httprouter.New()
 	router.GET("/api/v1/plugins", h.plugins)
+	router.GET("/api/v1/plugins/admin_roles", h.pluginsAdminRoles)
 	for _, method := range uiplugins.ProxyMethods {
 		router.Handle(method, "/api/v1/plugin/:name/*path", h.pluginProxy)
 	}
@@ -268,5 +269,87 @@ func TestSQLDBAccess(t *testing.T) {
 	wg.Wait()
 	if got := h.switchIPsForMacs(context.Background(), []string{"00:11:22:33:44:55"}); got["00:11:22:33:44:55"] != "10.1.2.3" {
 		t.Errorf("unexpected switch IPs %v", got)
+	}
+}
+
+// pluginsAdminRoles aggregates roles from every installed plugin manifest's
+// Can expressions, deduped. Platform operators grant these to admins via
+// the admin-role editor, which merges with pf::constants::admin_roles.
+func TestPluginsAdminRoles(t *testing.T) {
+	seen := []pluginRequest{}
+	acme := testPlugin(t, &seen)
+	router := testRouter()
+	saved := pluginAdminActions
+	defer func() { pluginAdminActions = saved }()
+	// The caller holds ADMIN_ROLES_READ; everything else denied.
+	pluginAdminActions = func(ctx context.Context, roles []string) map[string]bool {
+		if len(roles) == 1 && roles[0] == "role editor" {
+			return map[string]bool{"ADMIN_ROLES_READ": true}
+		}
+		return map[string]bool{}
+	}
+	get := func(role string) (int, []pluginAdminRole) {
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", "/api/v1/plugins/admin_roles", nil)
+		if role != "" {
+			r.Header.Set("X-PacketFence-Admin-Roles", role)
+		}
+		router.ServeHTTP(w, r)
+		var body struct {
+			Items  []pluginAdminRole `json:"items"`
+			Status int               `json:"status"`
+		}
+		_ = json.Unmarshal(w.Body.Bytes(), &body)
+		return w.Code, body.Items
+	}
+
+	// No ADMIN_ROLES_READ → 403
+	if code, _ := get(""); code != http.StatusForbidden {
+		t.Errorf("unauth: want 403, got %d", code)
+	}
+
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return map[string]uiplugins.Registration{"acme": acme}, nil
+	})
+	// Happy path: acme plugin declares SYSLOG_READ + SYSLOG_CREATE +
+	// SYSLOG_UPDATE via menu.can + api.can. Response shows source=acme
+	// for each.
+	code, items := get("role editor")
+	if code != http.StatusOK {
+		t.Fatalf("happy: want 200, got %d", code)
+	}
+	wantRoles := map[string]bool{"SYSLOG_READ": true, "SYSLOG_CREATE": true, "SYSLOG_UPDATE": true}
+	gotRoles := map[string]bool{}
+	for _, item := range items {
+		if item.Source != "acme" {
+			t.Errorf("source: want acme, got %q (role %q)", item.Source, item.Role)
+		}
+		gotRoles[item.Role] = true
+	}
+	for role := range wantRoles {
+		if !gotRoles[role] {
+			t.Errorf("missing role %q in items %+v", role, items)
+		}
+	}
+
+	// Registrations load failure: items empty, 200 (admin UI must work).
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return nil, errors.New("database unavailable")
+	})
+	code, items = get("role editor")
+	if code != http.StatusOK || len(items) != 0 {
+		t.Errorf("db-fail: want 200 + empty, got %d + %+v", code, items)
+	}
+
+	// Empty registration set → items=[] not nil.
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return map[string]uiplugins.Registration{}, nil
+	})
+	code, items = get("role editor")
+	if code != http.StatusOK {
+		t.Errorf("empty: want 200, got %d", code)
+	}
+	if items == nil {
+		t.Error("empty set should return non-nil items slice")
 	}
 }
