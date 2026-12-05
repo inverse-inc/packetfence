@@ -154,6 +154,7 @@ const schema = {
           properties: { icon: { type: 'string', pattern: '^[a-z0-9-]+(/[a-z0-9-]+)?$', description: 'A vue-awesome icon already used by core.' } }
         },
         timeout: { type: 'integer', minimum: 1, maximum: data.bundle.maxTimeout, description: 'Seconds a call to the plugin may take (default 60).' },
+        websockets: { type: 'boolean', description: 'The code may open WebSockets on /api/v1/plugin/<id>/<path>: each is a GET that needs the can of its route, from a page of the PacketFence origin, without the timeout.' },
         routes: {
           type: 'array',
           minItems: 1,
