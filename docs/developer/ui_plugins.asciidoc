@@ -221,6 +221,24 @@ plugin as text (escaped). It ignores the `pattern` values of an `OPTIONS` meta
 (regular expressions the browser would run): use a `matches` validator of the
 manifest instead.
 
+==== Public paths
+
+A plugin package can open paths of its plugin to requests with no admin login
+(a health probe, an install script, a webhook): a file
+`conf/caddy-services/api-no-auth.conf.d/<name>.conf`, one path per line under
+`/api/v1/plugin/<name>/`, read when `api-frontend` starts.
+
+Nobody is identified on such a path, even when the request carries a token:
+the plugin receives `X-PacketFence-Username`, `X-PacketFence-Admin-Roles` and
+`X-PacketFence-Admin-Actions` empty, never a token, and the request is signed
+like any other (the signature covers the empty identity). `menu.can` and the
+`can` of the API methods are not checked, there is no admin to check them
+against. The rest holds: a manifest page answers only the API methods of its
+manifest, a bundle plugin no path with a `.` or `..` part, the size limits, no
+write while the database is read-only. What a public path answers is the
+decision of the plugin: an empty `X-PacketFence-Username` with a valid
+signature is anybody.
+
 === Requests from PacketFence: the signature
 
 A plugin service is reachable by more than PacketFence: on a systemd host it

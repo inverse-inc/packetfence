@@ -458,7 +458,12 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 		// TODO change me and wrap actions into something that handles server errors
 		return nil
 	} else {
-		if h.isNoAuthPath(r.URL.Path) || h.HandleAAA(w, r) {
+		// a no_auth path: marked, so that the handlers after this one know
+		// that nobody was identified
+		if h.isNoAuthPath(r.URL.Path) {
+			return next.ServeHTTP(w, aaa.WithNoAuth(r))
+		}
+		if h.HandleAAA(w, r) {
 			return next.ServeHTTP(w, r)
 		}
 	}

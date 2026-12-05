@@ -13,8 +13,10 @@ import (
 	"testing"
 
 	"github.com/caddyserver/caddy/v2/caddytest"
+	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/go-utils/sharedutils"
+	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/julienschmidt/httprouter"
 )
@@ -245,5 +247,52 @@ func TestReadBarePathsFromDir_WhitespaceLineRefused(t *testing.T) {
 	_, err := readBarePathsFromDir(dir)
 	if err == nil {
 		t.Fatal("expected error on line with internal whitespace")
+	}
+}
+
+// a request let through on a no_auth path is marked for the handlers after
+// api-aaa, an authenticated one is not
+func TestApiAAAMarksNoAuth(t *testing.T) {
+	h := *apiAAA
+	h.NoAuthPaths = map[string]bool{"/api/v1/pki/acme/*": true}
+	called, marked := false, false
+	next := caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		called, marked = true, aaa.IsNoAuth(r)
+		return nil
+	})
+
+	req, _ := http.NewRequest("GET", "/api/v1/pki/acme/directory", nil)
+	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called {
+		t.Fatalf("no_auth path not passed: %v", err)
+	}
+	if !marked {
+		t.Error("no_auth path: the request is not marked")
+	}
+	if aaa.IsNoAuth(req) {
+		t.Error("no_auth path: the request of the client itself is marked")
+	}
+
+	// no login, not a no_auth path: refused
+	called, marked = false, false
+	req, _ = http.NewRequest("GET", "/api/v1/something-that-will-hopefuly-never-exist", nil)
+	recorder := httptest.NewRecorder()
+	if err := h.ServeHTTP(recorder, req, next); err != nil || called {
+		t.Fatalf("a request with no login was passed (%v)", err)
+	}
+
+	webservices := pfconfigdriver.GetStruct(ctx, "PfConfWebservices").(*pfconfigdriver.PfConfWebservices)
+	login, _ := http.NewRequest("POST", "/login",
+		bytes.NewBuffer([]byte(fmt.Sprintf(`{"username":"%s", "password":"%s"}`, webservices.User, webservices.Pass))))
+	recorder = httptest.NewRecorder()
+	h.handleLogin(recorder, login, httprouter.Params{})
+	var tokenResp map[string]string
+	json.Unmarshal(recorder.Body.Bytes(), &tokenResp)
+	req, _ = http.NewRequest("GET", "/api/v1/something-that-will-hopefuly-never-exist", nil)
+	req.Header.Set("Authorization", "Bearer "+tokenResp["token"])
+	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called {
+		t.Fatalf("authenticated request not passed: %v", err)
+	}
+	if marked {
+		t.Error("an authenticated request is marked as no_auth")
 	}
 }
