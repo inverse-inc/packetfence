@@ -7,7 +7,9 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -56,6 +58,10 @@ type ApiAAAHandler struct {
 	authorization      *aaa.TokenAuthorizationMiddleware  `json:"-"`
 	NoAuthPaths        map[string]bool                    `json:"no_auth_paths"`
 	TokenBackend       []string                           `json:"token_backend"`
+
+	// the paths of no_auth_from_dir: path, then the methods that skip
+	// authentication on it
+	NoAuthMethodPaths map[string]map[string]bool `json:"no_auth_method_paths,omitempty"`
 }
 
 // Setup the api-aaa middleware
@@ -63,6 +69,7 @@ type ApiAAAHandler struct {
 func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 
 	noAuthPaths := map[string]bool{}
+	noAuthMethodPaths := map[string]map[string]bool{}
 	tokenBackendArgs := []string{}
 	var err error
 	for c.Next() {
@@ -78,6 +85,35 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 					noAuthPaths[path] = true
 					fmt.Println("The following path will not be authenticated via the api-aaa module", path)
 				}
+			case "no_auth_from_dir":
+				// Reads the *.conf files of the directory: each line that
+				// is not blank or a # comment is a path that skips
+				// authentication, for GET, or "METHOD /path" for another
+				// method. A plugin package drops its file here (under its
+				// own /api/v1/plugin/<name>/), so that it does not spell
+				// no_auth in a configuration of its own. A relative
+				// directory is relative to this Caddyfile, as an import is.
+				// A missing directory is not an error: it ships empty.
+				args := c.RemainingArgs()
+				if len(args) != 1 {
+					return c.ArgErr()
+				}
+				dir := args[0]
+				if !filepath.IsAbs(dir) {
+					dir = filepath.Join(filepath.Dir(c.File()), dir)
+				}
+				entries, err := readBarePathsFromDir(dir)
+				if err != nil {
+					return fmt.Errorf("no_auth_from_dir %s: %w", args[0], err)
+				}
+				for _, e := range entries {
+					if noAuthMethodPaths[e.Path] == nil {
+						noAuthMethodPaths[e.Path] = map[string]bool{}
+					}
+					noAuthMethodPaths[e.Path][e.Method] = true
+					fmt.Println("The following path will not be authenticated via the api-aaa module", e.Method, e.Path)
+				}
+				fmt.Printf("api-aaa: %d path(s) without authentication read from %s\n", len(entries), dir)
 			case "session_backend":
 				args := c.RemainingArgs()
 
@@ -97,8 +133,68 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	}
 
 	s.NoAuthPaths = noAuthPaths
+	s.NoAuthMethodPaths = noAuthMethodPaths
 	s.TokenBackend = tokenBackendArgs
 	return nil
+}
+
+// noAuthEntry is a line of a no_auth_from_dir file: a path that skips
+// authentication for one method
+type noAuthEntry struct {
+	Method string
+	Path   string
+}
+
+// the methods a line of a no_auth_from_dir file can name
+var noAuthMethods = map[string]bool{
+	http.MethodGet: true, http.MethodOptions: true, http.MethodPost: true,
+	http.MethodPut: true, http.MethodPatch: true, http.MethodDelete: true,
+}
+
+// readBarePathsFromDir reads the *.conf files of dir. A missing directory is
+// not an error (no entry): it ships empty, a plugin package adds its file.
+//
+// A line is a path ("/api/v1/plugin/x/health": GET) or a method and a path
+// ("POST /api/v1/plugin/x/hook"). The path is exact, there is no pattern.
+// Blank lines and lines starting with # are skipped. Anything else is an
+// error that names the file and the line: more words, a method that is not
+// GET, OPTIONS, POST, PUT, PATCH or DELETE (upper case), a path that does
+// not start with "/". There is no comment at the end of a line.
+func readBarePathsFromDir(dir string) ([]noAuthEntry, error) {
+	files, err := filepath.Glob(filepath.Join(dir, "*.conf"))
+	if err != nil {
+		return nil, err
+	}
+	var entries []noAuthEntry
+	for _, file := range files {
+		content, err := os.ReadFile(file)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, fmt.Errorf("read %s: %w", file, err)
+		}
+		for i, line := range strings.Split(string(content), "\n") {
+			line = strings.TrimSpace(line)
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			entry := noAuthEntry{Method: http.MethodGet, Path: line}
+			if fields := strings.Fields(line); len(fields) == 2 {
+				entry = noAuthEntry{Method: fields[0], Path: fields[1]}
+			} else if len(fields) != 1 {
+				return nil, fmt.Errorf("%s:%d: a line is a path, or a method and a path (got %q)", file, i+1, line)
+			}
+			if !noAuthMethods[entry.Method] {
+				return nil, fmt.Errorf("%s:%d: %q is not a method (GET, OPTIONS, POST, PUT, PATCH, DELETE)", file, i+1, entry.Method)
+			}
+			if !strings.HasPrefix(entry.Path, "/") {
+				return nil, fmt.Errorf("%s:%d: a path starts with \"/\" (got %q)", file, i+1, entry.Path)
+			}
+			entries = append(entries, entry)
+		}
+	}
+	return entries, nil
 }
 
 func (m *ApiAAAHandler) Provision(_ caddy.Context) error {
@@ -389,18 +485,24 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 		// TODO change me and wrap actions into something that handles server errors
 		return nil
 	} else {
-		if h.isNoAuthPath(r.URL.Path) || h.HandleAAA(w, r) {
+		// a no_auth path: marked, so that the handlers after this one know
+		// that nobody was identified
+		if h.isNoAuthPath(r.Method, r.URL.Path) {
+			return next.ServeHTTP(w, aaa.WithNoAuth(r))
+		}
+		if h.HandleAAA(w, r) {
 			return next.ServeHTTP(w, r)
 		}
 	}
 	return nil
 }
 
-// isNoAuthPath tells whether the request path skips authentication. A
-// no_auth entry ending in "/*" covers every path below it; the path must
-// then be in its clean form, so that dot segments can't step out of it.
-func (h *ApiAAAHandler) isNoAuthPath(p string) bool {
-	if h.NoAuthPaths[p] {
+// isNoAuthPath tells whether the request skips authentication. A no_auth
+// entry covers every method; one ending in "/*" covers every path below it,
+// and the path must then be in its clean form, so that dot segments can't
+// step out of it. A path of no_auth_from_dir is exact, for its methods only.
+func (h *ApiAAAHandler) isNoAuthPath(method, p string) bool {
+	if h.NoAuthPaths[p] || h.NoAuthMethodPaths[p][method] {
 		return true
 	}
 	clean := path.Clean(p)

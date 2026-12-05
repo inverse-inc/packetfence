@@ -1,0 +1,36 @@
+PluginAnswer:
+  description: The answer of the plugin, with its status. Defined by the plugin.
+  content:
+    application/json:
+      schema:
+        type: object
+PluginForbidden:
+  description: The admin roles do not satisfy the `can` of the plugin, the request is not one the plugin declares, or the database is read-only.
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/Message"
+PluginNotFound:
+  description: No plugin of that name is registered, or it has no bundle.
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/Message"
+PluginRequestTooLarge:
+  description: The body of a request to a plugin is limited to 10 MB.
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/Message"
+PluginUnavailable:
+  description: The manifest of the plugin is unavailable, its service does not answer, or its answer is not one PacketFence passes.
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/Message"
+PluginsUnavailable:
+  description: The registrations of the plugins cannot be read.
+  content:
+    application/json:
+      schema:
+        $ref: "#/components/schemas/Message"

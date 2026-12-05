@@ -187,6 +187,28 @@ func AllowedPassthrough(m *Manifest, method, path string, actions map[string]boo
 	return nil
 }
 
+// AllowedPublic checks a request to a public path of a plugin, one api-aaa
+// lets through without authentication: there is no admin, so no can to
+// satisfy. What does not depend on the admin still holds: a manifest page
+// answers only the API methods it declares (path and verb), a bundle plugin
+// only the methods of AllowedPassthrough, on a path with no "." or ".." part.
+func AllowedPublic(m *Manifest, method, path string) error {
+	if !m.IsBundle() {
+		if APIMethodOf(m, method, path) == "" {
+			return fmt.Errorf("%s %s is not an API method of the manifest", method, path)
+		}
+		return nil
+	}
+	if _, found := passthroughActions[method]; !found {
+		return fmt.Errorf("%s is not allowed", method)
+	}
+	decoded, err := url.PathUnescape(path)
+	if err != nil || !safeDecoded(strings.TrimPrefix(decoded, "/"), true) {
+		return fmt.Errorf("invalid path %s", path)
+	}
+	return nil
+}
+
 // AdminRoles are the admin roles api-aaa sets in X-PacketFence-Admin-Roles
 // (the names of the roles, eg: ALL, not their actions)
 func AdminRoles(r *http.Request) []string {
@@ -205,6 +227,9 @@ type Identity struct {
 	Username string
 	Roles    []string
 	Actions  map[string]bool
+	// Anonymous is a request to a public path of the plugin (no_auth in
+	// api-aaa): nobody was identified, the rest is empty
+	Anonymous bool
 }
 
 // IdentityOf is the identity api-aaa set on a request, with the actions of its
@@ -340,7 +365,9 @@ func checkPassthroughAnswer(resp *http.Response) error {
 // path on the plugin service, URL encoded (ProxyPath), identity the admin
 // api-aaa checked. The request
 // is checked with Allowed against the manifest of the plugin, from the cache
-// of the Fetcher. The plugin gets the identity headers (its X-PacketFence-*
+// of the Fetcher. A request to a public path of the plugin (an Anonymous
+// identity) is checked with AllowedPublic instead: the plugin gets empty
+// identity headers, signed, and never a token. The plugin gets the identity headers (its X-PacketFence-*
 // headers are only these), never the admin token. Its answer must be JSON:
 // it is passed with fixed headers. A plugin whose manifest is unavailable,
 // that does not answer, or answers something else is a 502.
@@ -365,6 +392,16 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 	ctx, cancel := context.WithTimeout(r.Context(), timeout)
 	defer cancel()
 	r = r.WithContext(ctx)
+	if identity.Anonymous {
+		// nothing of an admin reaches the plugin: no name, no role, no
+		// action, and no token (the Authorization of the request was not
+		// checked)
+		identity = Identity{Anonymous: true}
+		r.Header.Del("Authorization")
+		allowed = func(m *Manifest, method, path string, _ map[string]bool) error {
+			return AllowedPublic(m, method, path)
+		}
+	}
 	if err := allowed(manifest, r.Method, path, identity.Actions); err != nil {
 		Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: %s", name, err))
 		return

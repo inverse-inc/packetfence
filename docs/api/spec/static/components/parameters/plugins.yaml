@@ -1,0 +1,7 @@
+plugin_name:
+  name: name
+  in: path
+  required: true
+  description: The name the plugin is registered under.
+  schema:
+    type: string
