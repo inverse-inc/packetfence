@@ -44,59 +44,21 @@ func TestActionsForCatalog(t *testing.T) {
 	}
 }
 
-// Roles returns the admin roles a Can expression names, deduped + sorted.
-// Covers nil, single leaf, nested Some, nested Every, deep nesting, dedup
-// of repeated rules.
-func TestCanRoles(t *testing.T) {
-	for _, tc := range []struct {
-		name string
-		can  *Can
-		want []string
-	}{
-		{"nil returns empty", nil, []string{}},
-		{"single rule", &Can{Rule: "read syslog"}, []string{"SYSLOG_READ"}},
-		{"access verb drops suffix", &Can{Rule: "access system"}, []string{"SYSTEM"}},
-		{"some OR",
-			&Can{Some: []Can{{Rule: "read syslog"}, {Rule: "write syslog"}}},
-			[]string{"SYSLOG_READ", "SYSLOG_WRITE"},
-		},
-		{"every AND",
-			&Can{Every: []Can{{Rule: "read users"}, {Rule: "create users"}}},
-			[]string{"USERS_CREATE", "USERS_READ"},
-		},
-		{"nested some+every",
-			&Can{Some: []Can{
-				{Rule: "read syslog"},
-				{Every: []Can{{Rule: "read users"}, {Rule: "write users"}}},
-			}},
-			[]string{"SYSLOG_READ", "USERS_READ", "USERS_WRITE"},
-		},
-		{"dedup repeated rule",
-			&Can{Some: []Can{{Rule: "read syslog"}, {Rule: "read syslog"}}},
-			[]string{"SYSLOG_READ"},
-		},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got := tc.can.Roles()
-			if !reflect.DeepEqual(got, tc.want) {
-				t.Errorf("Roles() = %v, want %v", got, tc.want)
-			}
-		})
-	}
-}
-
-// AdminRoles unions roles across Menu.Can + API + Form fields + Form tabs,
-// deduped and sorted. The admin-role editor consumes this to surface
-// plugin-declared roles.
-func TestManifestAdminRoles(t *testing.T) {
+// Actions are the actions every can of the manifest names, through nested
+// some and every, deduped and sorted
+func TestManifestActions(t *testing.T) {
 	m := &Manifest{
-		Menu: Menu{Can: &Can{Rule: "read widgets"}},
+		Menu: Menu{Can: &Can{Some: []Can{
+			{Rule: "read widgets"},
+			{Every: []Can{{Rule: "read system"}, {Rule: "create-multiple users"}}},
+		}}},
 		API: map[string]APIMethod{
+			"list":   {Path: "widgets"},
 			"delete": {Path: "widgets/{id}", Can: &Can{Rule: "delete widgets"}},
 			"update": {Path: "widgets/{id}", Can: &Can{Rule: "update widgets"}},
 		},
 		Form: Form{
-			Fields: []Field{{Namespace: "n", Can: &Can{Rule: "read widgets"}}}, // dedup
+			Fields: []Field{{Namespace: "n", Can: &Can{Rule: "read widgets"}}},
 			Tabs: []Tab{{
 				Title:  Text{"en": "x"},
 				Can:    &Can{Rule: "access widgets_admin"},
@@ -104,15 +66,30 @@ func TestManifestAdminRoles(t *testing.T) {
 			}},
 		},
 	}
-	want := []string{"WIDGETS_ADMIN", "WIDGETS_DELETE", "WIDGETS_READ", "WIDGETS_UPDATE", "WIDGETS_WRITE"}
-	if got := m.AdminRoles(); !reflect.DeepEqual(got, want) {
-		t.Errorf("AdminRoles() = %v, want %v", got, want)
+	want := []string{"SYSTEM_READ", "USERS_CREATE_MULTIPLE", "WIDGETS_ADMIN", "WIDGETS_DELETE", "WIDGETS_READ", "WIDGETS_UPDATE", "WIDGETS_WRITE"}
+	if got := m.Actions(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Actions() = %v, want %v", got, want)
+	}
+	wantTargets := map[string]bool{"SYSTEM": true, "USERS": true, "WIDGETS": true, "WIDGETS_ADMIN": true}
+	if got := m.Targets(); !reflect.DeepEqual(got, wantTargets) {
+		t.Errorf("Targets() = %v, want %v", got, wantTargets)
+	}
+	if got := (&Manifest{}).Actions(); got == nil || len(got) != 0 {
+		t.Errorf("Actions() of an empty manifest = %#v, want an empty list", got)
 	}
 }
 
-func TestManifestAdminRolesEmpty(t *testing.T) {
-	m := &Manifest{}
-	if got := m.AdminRoles(); len(got) != 0 {
-		t.Errorf("empty manifest AdminRoles() = %v, want empty", got)
+// a rule cannot name a built-in admin role as an action
+func TestCanReservedActions(t *testing.T) {
+	catalog := DefaultCatalog
+	for _, rule := range []string{"access all", "access none", "access all_pf_only"} {
+		if err := (&Can{Rule: rule}).Validate(catalog); err == nil {
+			t.Errorf("%q was accepted", rule)
+		}
+	}
+	for _, rule := range []string{"access widgets", "read all", "read widgets"} {
+		if err := (&Can{Rule: rule}).Validate(catalog); err != nil {
+			t.Errorf("%q was refused: %s", rule, err)
+		}
 	}
 }

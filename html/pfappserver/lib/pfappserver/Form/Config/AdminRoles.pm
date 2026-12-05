@@ -25,8 +25,6 @@ use pf::constants::config;
 use pf::constants::admin_roles qw(@ADMIN_ACTIONS);
 use pf::Authentication::constants;
 use List::MoreUtils qw(all);
-use pf::api::unifiedapiclient;
-use pf::log;
 
 ## Definition
 has_field 'id' =>
@@ -54,6 +52,12 @@ has_field 'actions.contains' =>
    type => 'Select',
    options_method => \&options_actions,
    widget_wrapper => 'DynamicTableRow',
+   # the options are the core actions, the admin UI plugins name actions of
+   # their own (GET /api/v1/config/admin_roles/plugin_actions): any well formed action is valid
+   no_option_validation => 1,
+   apply => [
+        { check => \&check_action, message => "The action is invalid" },
+   ],
   );
 
 has_field 'allowed_roles' =>
@@ -199,6 +203,22 @@ has_field 'allowed_access_durations' =>
 
 sub build_do_form_wrapper{ 0 }
 
+=head2 check_action
+
+An action is a core action (pf::constants::admin_roles) or an action an admin
+UI plugin names in its manifest ("read widgets" is WIDGETS_READ): uppercase
+letters, digits and "_". The built-in roles are not actions.
+
+=cut
+
+our %RESERVED_ACTIONS = map { $_ => 1 } qw(ALL ALL_PF_ONLY NONE);
+
+sub check_action {
+    my ($value, $field) = @_;
+    return 0 if !defined $value || ref $value;
+    return $value =~ /\A[A-Z][A-Z0-9_]{0,63}\z/ && !exists $RESERVED_ACTIONS{$value};
+}
+
 =head2 check_allowed_access_durations
 
 check_allowed_access_durations
@@ -224,37 +244,6 @@ sub options_actions {
     @options = map {
         { group => $self->_localize($_), options => $groups{$_}, value => '' }
     } sort keys %groups;
-
-    # Plugin-declared roles. A UI plugin that declares roles via menu.can /
-    # api.can (see go/uiplugins) surfaces them here so admins can grant them
-    # without a PacketFence release. Fail-open: a timeout or non-200 from
-    # api-frontend degrades to the hardcoded @ADMIN_ACTIONS set above —
-    # admin UI stays reachable even when the plugin layer is down.
-    my $logger = get_logger();
-    my $seen = { map { $_->{value} => 1 } map { @{$_->{options}} } @options };
-    my $plugin_groups = {};
-    eval {
-        my $resp = pf::api::unifiedapiclient->default_client->call(
-            "GET", "/api/v1/plugins/admin_roles", {});
-        for my $item (@{ ($resp // {})->{items} // [] }) {
-            my ($role, $source) = ($item->{role}, $item->{source});
-            next unless $role && $source;
-            next if $seen->{$role}++;
-            $plugin_groups->{$source} ||= [];
-            push(@{$plugin_groups->{$source}},
-                { value => $role, label => $self->_localize($role) });
-        }
-    };
-    if (my $err = $@) {
-        $logger->warn("plugin admin-roles discovery failed (core roles still available): $err");
-    }
-    for my $source (sort keys %$plugin_groups) {
-        push(@options, {
-            group   => $source,
-            options => $plugin_groups->{$source},
-            value   => '',
-        });
-    }
 
     return \@options;
 };

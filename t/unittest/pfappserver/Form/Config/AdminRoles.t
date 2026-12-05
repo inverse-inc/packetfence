@@ -46,23 +46,36 @@ BEGIN {
 
 use pfappserver::Form::Config::AdminRoles;
 
-# Options_actions merges plugin-declared roles returned by the Go-side
-# /api/v1/plugins/admin_roles endpoint. Monkey-patch the unified-API
-# client to assert (a) plugin roles land in the output under a source
-# optgroup; (b) the dropdown dedupes against the core set; (c) a thrown
-# UA (api-frontend down) falls back cleanly to the core set alone.
-my $stub_response;
-my $stub_should_die;
-{
-    no warnings 'redefine';
-    require pf::api::unifiedapiclient;
-    *pf::api::unifiedapiclient::call = sub {
-        die "stubbed api-frontend outage\n" if $stub_should_die;
-        return $stub_response;
-    };
+use pf::constants::admin_roles qw(@ADMIN_ACTIONS);
+
+our @VALID_ACTIONS;
+our @INVALID_ACTIONS;
+
+BEGIN {
+    # core actions, and the actions an admin UI plugin names in its manifest
+    @VALID_ACTIONS = (
+        ['SYSTEM_READ'],
+        ['WIDGETS_READ'],
+        ['WIDGETS'],
+        ['SYSTEM_READ', 'WIDGETS_CREATE_MULTIPLE', 'A1_B2'],
+    );
+    @INVALID_ACTIONS = (
+        ['ALL'],
+        ['ALL_PF_ONLY'],
+        ['NONE'],
+        ['widgets_read'],
+        ['WIDGETS READ'],
+        ['WIDGETS_READ,SYSTEM_READ'],
+        ["WIDGETS_READ\nactions=ALL"],
+        ['1WIDGETS'],
+        ['_WIDGETS'],
+        ['WIDGETS-READ'],
+        ['SYSTEM_READ', 'ALL'],
+        ['A' x 65],
+    );
 }
 
-use Test::More tests => 3 + 6 + scalar @INVALID_INPUT;
+use Test::More tests => 5 + scalar @INVALID_INPUT + scalar @VALID_ACTIONS + scalar @INVALID_ACTIONS;
 
 #This test will running last
 use Test::NoWarnings;
@@ -83,32 +96,27 @@ ok (ref $form->roles eq 'ARRAY', "Roles attribute is set");
     }
 }
 
-# options_actions() + plugin-declared roles
 {
-    # Happy path: one plugin declares two roles, one of which already
-    # exists as a core action (dedupe wins, keeps core group).
-    $stub_response   = { items => [
-        { role => 'PULP_READ',   source => 'pfconnector' },
-        { role => 'SYSTEM_READ', source => 'pfconnector' },
-    ] };
-    $stub_should_die = 0;
-    my $opts = $form->options_actions;
-    my %groups = map { $_->{group} => $_ } @$opts;
-    ok(exists $groups{'pfconnector'}, "plugin optgroup surfaced");
-    my @plugin_vals = map { $_->{value} } @{ $groups{'pfconnector'}{options} };
-    ok((grep { $_ eq 'PULP_READ' } @plugin_vals), "novel role PULP_READ appears under plugin optgroup");
-    ok(!(grep { $_ eq 'SYSTEM_READ' } @plugin_vals),
-        "SYSTEM_READ not duplicated under plugin optgroup (deduped against core)");
+    my @invalid = grep { !pfappserver::Form::Config::AdminRoles::check_action($_) } @ADMIN_ACTIONS;
+    is_deeply(\@invalid, [], "Every core action is a valid action");
 
-    # Fail-open: UA throws (api-frontend down), core roles still render.
-    $stub_should_die = 1;
-    $opts = $form->options_actions;
-    %groups = map { $_->{group} => $_ } @$opts;
-    ok(!exists $groups{'pfconnector'}, "ua throw: no plugin optgroup");
-    my $sys_group = $groups{'SYSTEM'};
-    ok($sys_group, "ua throw: core SYSTEM group still present");
-    ok((grep { $_->{value} eq 'SYSTEM_READ' } @{$sys_group->{options}}),
-        "ua throw: SYSTEM_READ still present under core group");
+    for my $actions (@VALID_ACTIONS) {
+        $form = pfappserver::Form::Config::AdminRoles->new();
+        $form->process(params => { id => 'bob', description => 'bob', actions => $actions }, posted => 1);
+        ok(!$form->has_errors(), "Valid actions @$actions")
+            or diag(join(", ", map { $_->name . ": " . join(" ", @{ $_->errors }) } $form->error_fields));
+    }
+
+    for my $actions (@INVALID_ACTIONS) {
+        $form = pfappserver::Form::Config::AdminRoles->new();
+        $form->process(params => { id => 'bob', description => 'bob', actions => $actions }, posted => 1);
+        (my $shown = "@$actions") =~ s/\n/\\n/g;
+        ok((grep { $_->full_name =~ /^actions\.\d+$/ } $form->error_fields), "Invalid actions " . substr($shown, 0, 40));
+    }
+
+    # the options offered are the core actions
+    my %offered = map { $_->{value} => 1 } map { @{ $_->{options} } } @{ $form->field('actions.0')->options };
+    is_deeply([ sort keys %offered ], [ sort @ADMIN_ACTIONS ], "The options are the core actions");
 }
 
 =head1 AUTHOR

@@ -22,6 +22,11 @@ const (
 // "read configuration_main")
 var canTargetRe = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
+// the built-in admin roles (pfconfig config::AdminRoles): a rule must not name
+// one as an action ("access all" would be ALL), an admin role holding it would
+// read as the built-in role
+var reservedActions = map[string]bool{"ALL": true, "ALL_PF_ONLY": true, "NONE": true}
+
 // Can is the ACL an admin needs, the JSON form of the acl.$can, acl.$some and
 // acl.$every of the core views:
 //
@@ -82,6 +87,9 @@ func (c *Can) validate(catalog *Catalog, depth int) error {
 		}
 		if !slices.Contains(catalog.ACL.Verbs, parts[0]) {
 			return fmt.Errorf("%q: unknown verb %q, one of %v", c.Rule, parts[0], catalog.ACL.Verbs)
+		}
+		if role := Role(c.Rule); reservedActions[role] {
+			return fmt.Errorf("%q: %s is an admin role, not an action", c.Rule, role)
 		}
 		return nil
 	}
@@ -184,113 +192,66 @@ func (a APIMethod) MarshalJSON() ([]byte, error) {
 	}{a.Path, a.Can})
 }
 
-// roles adds the admin roles of the Rule leaves of a Can (via Role) to into.
-// Walks nested Some and Every subtrees. Does not touch the catalog of verbs,
-// unlike Manifest.ActionsFor: this returns only the roles the expression
-// actually names, not every possible role on its targets. A nil *Can is a
-// no-op.
-func (c *Can) roles(into map[string]bool) {
+// rules calls fn with each rule ("<verb> <target>") of a Can, through its
+// nested some and every. A nil Can has no rule.
+func (c *Can) rules(fn func(rule string)) {
 	if c == nil {
 		return
 	}
 	if c.Rule != "" {
-		into[Role(c.Rule)] = true
+		fn(c.Rule)
 		return
 	}
 	for i := range c.Some {
-		c.Some[i].roles(into)
+		c.Some[i].rules(fn)
 	}
 	for i := range c.Every {
-		c.Every[i].roles(into)
+		c.Every[i].rules(fn)
 	}
 }
 
-// Roles returns the admin roles the Can expression names, deduped and sorted.
-// A rule "read syslog" contributes SYSLOG_READ; "access system" contributes
-// SYSTEM. A nil *Can returns an empty (non-nil) slice.
-//
-// Used by Manifest.AdminRoles() to surface plugin-declared roles to the
-// admin-role editor.
-func (c *Can) Roles() []string {
-	into := map[string]bool{}
-	c.roles(into)
-	list := make([]string, 0, len(into))
-	for r := range into {
-		list = append(list, r)
-	}
-	sort.Strings(list)
-	return list
-}
-
-// targets adds the targets (uppercase, as in the admin roles) of the rules of
-// a Can
-func (c *Can) targets(into map[string]bool) {
-	if c == nil {
-		return
-	}
-	if c.Rule != "" {
-		_, target, _ := strings.Cut(c.Rule, " ")
-		into[strings.ToUpper(target)] = true
-		return
-	}
-	for i := range c.Some {
-		c.Some[i].targets(into)
-	}
-	for i := range c.Every {
-		c.Every[i].targets(into)
-	}
-}
-
-// AdminRoles returns the admin roles the manifest's Can expressions name
-// (Menu.Can, each API method's Can, each Form field's Can, each Form tab's
-// Can + its fields), deduped and sorted. The admin-role editor consumes
-// this via GET /api/v1/plugins/admin_roles so plugin-declared roles appear
-// in the actions dropdown alongside pf::constants::admin_roles' static set.
-//
-// A rule "read widgets" contributes WIDGETS_READ; a nested
-// {"some": ["read widgets", "write widgets"]} contributes both. A manifest
-// with no Can expression returns an empty slice.
-func (m *Manifest) AdminRoles() []string {
-	into := map[string]bool{}
-	m.Menu.Can.roles(into)
+// rules calls fn with each rule of the cans of the manifest: menu.can, the
+// api methods, the fields and the tabs of the form
+func (m *Manifest) rules(fn func(rule string)) {
+	m.Menu.Can.rules(fn)
 	for _, a := range m.API {
-		a.Can.roles(into)
+		a.Can.rules(fn)
 	}
 	for _, field := range m.Form.Fields {
-		field.Can.roles(into)
+		field.Can.rules(fn)
 	}
 	for _, tab := range m.Form.Tabs {
-		tab.Can.roles(into)
+		tab.Can.rules(fn)
 		for _, field := range tab.Fields {
-			field.Can.roles(into)
+			field.Can.rules(fn)
 		}
 	}
-	list := make([]string, 0, len(into))
-	for r := range into {
-		list = append(list, r)
-	}
-	sort.Strings(list)
-	return list
 }
 
 // Targets are the targets the cans of the manifest name (eg: SYSLOG for
 // "read syslog")
 func (m *Manifest) Targets() map[string]bool {
 	targets := map[string]bool{}
-	m.Menu.Can.targets(targets)
-	for _, a := range m.API {
-		a.Can.targets(targets)
-	}
-	for _, field := range m.Form.Fields {
-		field.Can.targets(targets)
-	}
-	for _, tab := range m.Form.Tabs {
-		tab.Can.targets(targets)
-		for _, field := range tab.Fields {
-			field.Can.targets(targets)
-		}
-	}
+	m.rules(func(rule string) {
+		_, target, _ := strings.Cut(rule, " ")
+		targets[strings.ToUpper(target)] = true
+	})
 	return targets
+}
+
+// Actions are the admin role actions the cans of the manifest name (Role of
+// each rule, eg: SYSLOG_READ for "read syslog"), sorted. Unlike ActionsFor
+// these are only the actions the manifest names, held by the admin or not,
+// core actions or actions of the plugin's own.
+func (m *Manifest) Actions() []string {
+	actions := map[string]bool{}
+	m.rules(func(rule string) { actions[Role(rule)] = true })
+	list := make([]string, 0, len(actions))
+	for action := range actions {
+		list = append(list, action)
+	}
+	sort.Strings(list)
+	return list
 }
 
 // ActionsFor are the actions of the admin on the targets the manifest names,
