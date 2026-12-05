@@ -4,7 +4,36 @@
 import { createDebouncer } from 'promised-debounce'
 import usePreference from '@/composables/usePreference'
 import api from '@/views/Nodes/_api'
-import { decorateDevice, decorateProtocol, splitHost, splitProtocol } from './_composables/useCommunication'
+import i18n from '@/utils/locale'
+import { decorateDevice, decorateProtocol, serviceName, splitHost, splitProtocol } from './_composables/useCommunication'
+
+const sourceLabels = {
+  collector: () => i18n.t('Fingerbank collector'),
+  kafka: () => i18n.t('Flows (Fingerbank collector)'),
+  listener: () => i18n.t('Flows (PacketFence)')
+}
+
+// the details the admin API adds to an entry (flow_details), as table columns
+const decorateDetails = (detail = {}) => {
+  const { sources = [], direction, peer_mac, peer_device_type, peer_device_class, expected, profile_status, packets = 0, last_seen } = detail || {}
+  let expectedLabel = ''
+  if (expected === true)
+    expectedLabel = i18n.t('expected')
+  else if (expected === false)
+    expectedLabel = i18n.t('unexpected')
+  else if (profile_status)
+    expectedLabel = i18n.t('no profile')
+  return {
+    source: sources.map(s => (sourceLabels[s] ? sourceLabels[s]() : s)).join(', '),
+    direction: direction === 'out' ? i18n.t('outbound') : (direction === 'in' ? i18n.t('inbound') : ''),
+    peer: [peer_device_type || peer_device_class, peer_mac].filter(v => v).join(' - '),
+    expected: expectedLabel,
+    expectedValue: expected,
+    profileStatus: profile_status || '',
+    packets: packets || '',
+    last_seen: last_seen || ''
+  }
+}
 
 // Default values
 const state = () => {
@@ -25,15 +54,18 @@ const getters = {
   tabular: state => {
     const selectedHosts = state.selectedHosts.value
     const selectedProtocols = state.selectedProtocols.value
-    return Object.entries(state.cache).reduce((tabular, [device, { all_hosts_cache = {} }]) => {
+    return Object.entries(state.cache).reduce((tabular, [device, data]) => {
+      // all_hosts_cache / flow_details are null for a node without data (not replaced by a default value)
+      const { all_hosts_cache, flow_details } = data || {}
       const mac = decorateDevice(device)
-      const hosts_cache = Object.entries(all_hosts_cache)
+      const hosts_cache = Object.entries(all_hosts_cache || {})
       for (let h = 0; h < hosts_cache.length; h++) {
         const [host, device_cache] = hosts_cache[h]
         const protocols = Object.entries(device_cache)
         for (let p = 0; p < protocols.length; p++) {
           const [_protocol, count] = protocols[p]
           const protocol = decorateProtocol(_protocol)
+          const details = decorateDetails(((flow_details || {})[host] || {})[_protocol])
           if (
             (selectedHosts.length === 0 && selectedProtocols.length === 0)
             || (selectedHosts.length > 0 && selectedHosts.findIndex(selected => {
@@ -43,7 +75,7 @@ const getters = {
               return selected.toLowerCase() === protocol.toLowerCase() || RegExp(`^${selected}:`, 'i').test(protocol)
             }) > -1)
           ) {
-            tabular.push({ mac, device, host, protocol, count, ...splitHost(host), ...splitProtocol(protocol) })
+            tabular.push({ mac, device, host, protocol, service: serviceName(protocol), count, ...details, ...splitHost(host), ...splitProtocol(protocol) })
           }
         }
       }
@@ -258,8 +290,8 @@ const mutations = {
     state.status = 'success'
     // skip empty
     state.cache = Object.entries(response).reduce((items, [device, data]) => {
-      const { all_hosts_cache = {} } = data
-      if (Object.values(all_hosts_cache).length > 0) {
+      const { all_hosts_cache } = data || {}
+      if (Object.values(all_hosts_cache || {}).length > 0) {
         items[device] = data
       }
       return items

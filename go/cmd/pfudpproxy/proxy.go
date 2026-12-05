@@ -19,13 +19,16 @@ const (
 
 // UDPProxy handles forwarding UDP packets to healthy backends.
 type UDPProxy struct {
-	config    *ProxyConfig
-	lb        *LoadBalancer
-	listeners []*net.UDPConn
-	mu        sync.RWMutex
-	running   bool
-	stopChan  chan struct{}
-	wg        sync.WaitGroup
+	config *ProxyConfig
+	lb     *LoadBalancer
+	// receiverLB, when set, is used for the ports of pfflow_receiver
+	// (config.ReceiverPorts): the members where it runs (receiver.go)
+	receiverLB *LoadBalancer
+	listeners  []*net.UDPConn
+	mu         sync.RWMutex
+	running    bool
+	stopChan   chan struct{}
+	wg         sync.WaitGroup
 
 	// fwdConn is a shared unbound UDP connection used by all forwarders.
 	// Because it is not bound to a specific destination, WriteToUDP can
@@ -78,13 +81,54 @@ func (p *UDPProxy) Start(ctx context.Context) {
 	}
 	p.fwdConn = fwd
 
-	for _, port := range config.Ports {
+	ports := append([]int{}, config.Ports...)
+	if p.receiverLB != nil {
+		ports = append(ports, config.ReceiverPorts...)
+	}
+
+	for _, port := range ports {
 		p.wg.Add(1)
 		go func(port int) {
 			defer p.wg.Done()
 			p.listenAndForward(ctx, config.VIPAddress, port)
 		}(port)
 	}
+}
+
+// SetReceiverLoadBalancer forwards the ports of pfflow_receiver with lb,
+// before Start.
+func (p *UDPProxy) SetReceiverLoadBalancer(lb *LoadBalancer) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.receiverLB = lb
+}
+
+// lbFor returns the load balancer of a port: the receiver's for its ports.
+func (p *UDPProxy) lbFor(port int) *LoadBalancer {
+	if p.isReceiverPort(port) {
+		p.mu.RLock()
+		defer p.mu.RUnlock()
+		return p.receiverLB
+	}
+
+	return p.lb
+}
+
+// isReceiverPort tells whether port is forwarded to pfflow_receiver.
+func (p *UDPProxy) isReceiverPort(port int) bool {
+	p.mu.RLock()
+	defer p.mu.RUnlock()
+	if p.receiverLB == nil {
+		return false
+	}
+
+	for _, rp := range p.config.ReceiverPorts {
+		if rp == port {
+			return true
+		}
+	}
+
+	return false
 }
 
 // Stop gracefully stops the UDP proxy.
@@ -132,6 +176,13 @@ func (p *UDPProxy) Stop(ctx context.Context) {
 func (p *UDPProxy) UpdateConfig(ctx context.Context, newConfig *ProxyConfig) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+
+	if fmt.Sprint(p.config.ReceiverPorts) != fmt.Sprint(newConfig.ReceiverPorts) {
+		log.LoggerWContext(ctx).Warn(fmt.Sprintf("pfflow_receiver ports changed from %v to %v - service restart required to listen on them",
+			p.config.ReceiverPorts, newConfig.ReceiverPorts))
+		// keep forwarding the ports listened on
+		newConfig.ReceiverPorts = p.config.ReceiverPorts
+	}
 
 	if p.config.VIPAddress != newConfig.VIPAddress {
 		log.LoggerWContext(ctx).Info(fmt.Sprintf("VIP address changed from %s to %s",
@@ -237,7 +288,7 @@ func (p *UDPProxy) resolveAddr(key string) (*net.UDPAddr, error) {
 
 // forwardPacket forwards a UDP packet to the primary healthy backend.
 func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.UDPAddr, port int) {
-	backend := p.lb.GetPrimary()
+	backend := p.lbFor(port).GetPrimary()
 	if backend == nil {
 		log.LoggerWContext(ctx).Debug("No healthy backend available, dropping packet")
 		return
@@ -250,6 +301,19 @@ func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.
 		log.LoggerWContext(ctx).Error(fmt.Sprintf("Failed to resolve destination address %s: %s",
 			dstKey, err.Error()))
 		return
+	}
+
+	// pfflow_receiver: with the exporter's address (receiver.go)
+	if p.isReceiverPort(port) {
+		bp := relayBuffers.Get().(*[]byte)
+		defer relayBuffers.Put(bp)
+		wrapped, werr := wrapForReceiver((*bp)[:0], srcAddr, data)
+		if werr != nil {
+			log.LoggerWContext(ctx).Debug(fmt.Sprintf("Dropping a datagram from %s for pfflow_receiver: %s", srcAddr, werr))
+			return
+		}
+		*bp = wrapped
+		data = wrapped
 	}
 
 	// Use the shared unbound socket to send to the backend

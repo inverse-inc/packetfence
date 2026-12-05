@@ -68,6 +68,11 @@ const setup = (props, context) => {
       can: 'read nodes',
     },
     {
+      name: i18n.t('Flow Exporters'),
+      path: '/status/flow_exporters',
+      can: 'read switches'
+    },
+    {
       name: i18n.t('Services'),
       path: '/status/services',
       can: 'read services',

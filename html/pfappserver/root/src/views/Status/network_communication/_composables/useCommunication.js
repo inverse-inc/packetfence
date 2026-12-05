@@ -19,8 +19,8 @@ export const useDevices = communication => {
     if (!(device in devices)) {
       devices[device] = { hosts: {}, protocols: {} }
     }
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       const [host, device_cache] = hosts_cache[i]
       const protocols = Object.entries(device_cache)
@@ -98,8 +98,8 @@ export const decorateHost = host => {
 
 export const useHosts = communication => {
   return Object.entries(communication).reduce((hosts, [device, value]) => {
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       let [host, device_cache] = hosts_cache[i]
       host = host.toLowerCase()
@@ -128,6 +128,29 @@ export const splitProtocol = protocol => {
   return { proto, port }
 }
 
+// well-known services (IANA assignments), by decorated protocol (PROTO:port);
+// ports without a fixed assignment (RTP ranges, ...) are left out
+const services = {
+  'TCP:20': 'FTP data', 'TCP:21': 'FTP', 'TCP:22': 'SSH', 'TCP:23': 'Telnet', 'TCP:25': 'SMTP',
+  'TCP:53': 'DNS', 'UDP:53': 'DNS', 'UDP:67': 'DHCP', 'UDP:68': 'DHCP', 'UDP:69': 'TFTP',
+  'TCP:80': 'HTTP', 'TCP:88': 'Kerberos', 'UDP:88': 'Kerberos', 'TCP:110': 'POP3', 'UDP:123': 'NTP',
+  'UDP:137': 'NetBIOS name', 'UDP:138': 'NetBIOS datagram', 'TCP:139': 'NetBIOS session',
+  'TCP:143': 'IMAP', 'UDP:161': 'SNMP', 'UDP:162': 'SNMP trap', 'TCP:179': 'BGP', 'TCP:389': 'LDAP',
+  'TCP:443': 'HTTPS', 'UDP:443': 'QUIC', 'TCP:445': 'SMB', 'TCP:465': 'SMTPS', 'UDP:500': 'IKE',
+  'UDP:514': 'Syslog', 'TCP:554': 'RTSP', 'UDP:554': 'RTSP', 'TCP:587': 'SMTP submission',
+  'TCP:631': 'IPP (printing)', 'TCP:636': 'LDAPS', 'TCP:853': 'DNS over TLS', 'TCP:993': 'IMAPS',
+  'TCP:995': 'POP3S', 'TCP:1433': 'MS SQL', 'TCP:1883': 'MQTT', 'UDP:1812': 'RADIUS',
+  'UDP:1813': 'RADIUS accounting', 'UDP:1900': 'SSDP', 'UDP:2055': 'NetFlow', 'TCP:3268': 'LDAP GC',
+  'TCP:3306': 'MySQL', 'TCP:3389': 'RDP', 'UDP:3478': 'STUN', 'UDP:4500': 'IPsec NAT-T',
+  'UDP:4739': 'IPFIX', 'UDP:5004': 'RTP', 'UDP:5060': 'SIP', 'TCP:5060': 'SIP', 'TCP:5061': 'SIP TLS',
+  'UDP:5353': 'mDNS', 'TCP:5432': 'PostgreSQL', 'TCP:5900': 'VNC', 'UDP:6343': 'sFlow',
+  'TCP:8080': 'HTTP alternate', 'TCP:8443': 'HTTPS alternate', 'TCP:8883': 'MQTT TLS',
+  'TCP:9100': 'Raw printing (JetDirect)'
+}
+
+// the service name of a decorated protocol (PROTO:port), '' when unknown
+export const serviceName = protocol => services[`${protocol}`.toUpperCase()] || ''
+
 export const decorateProtocol = protocol => {
   const { proto, port } = splitProtocol(protocol)
   return `${proto.toUpperCase()}:${port}`
@@ -135,8 +158,8 @@ export const decorateProtocol = protocol => {
 
 export const useProtocols = communication => {
   return Object.entries(communication).reduce((protocols, [device, value]) => {
-    const { all_hosts_cache = {} } = value
-    const hosts_cache = Object.entries(all_hosts_cache)
+    const { all_hosts_cache } = value || {}
+    const hosts_cache = Object.entries(all_hosts_cache || {})
     for (let i = 0; i < hosts_cache.length; i++) {
       const [host, device_cache] = hosts_cache[i]
       const _protocols = Object.entries(device_cache)

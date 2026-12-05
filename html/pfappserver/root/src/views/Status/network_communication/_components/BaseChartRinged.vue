@@ -122,6 +122,7 @@
 </template>
 
 <script>
+import { serviceName } from '../_composables/useCommunication'
 const components = {}
 
 require('typeface-b612-mono') // custom pixel font
@@ -418,7 +419,9 @@ const setup = (props, context) => {
                   )
                   .reduce((lines, [proto, ports]) => {
                     Object.entries(ports).forEach(([port, count]) => {
-                      const text = `${escape(proto)}:${escape(port)}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
+                      const service = serviceName(`${proto}:${port}`)
+                      // the service name when known (HTTPS), else PROTO:port
+                      const text = `${service ? escape(service) : `${escape(proto)}:${escape(port)}`}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
                       lines.push({
                         key: `deviceTextPath-${node}-${proto}-${port}`,
                         props: {
@@ -600,7 +603,9 @@ const setup = (props, context) => {
                   )
                   .reduce((lines, [proto, ports]) => {
                     Object.entries(ports).forEach(([port, count]) => {
-                      const text = `${escape(proto)}:${escape(port)}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
+                      const service = serviceName(`${proto}:${port}`)
+                      // the service name when known (HTTPS), else PROTO:port
+                      const text = `${service ? escape(service) : `${escape(proto)}:${escape(port)}`}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
                       lines.push({
                         key: `innerHostTextPath-${node}-${proto}-${port}`,
                         props: {
@@ -784,7 +789,9 @@ const setup = (props, context) => {
                   )
                   .reduce((lines, [proto, ports]) => {
                     Object.entries(ports).forEach(([port, count]) => {
-                      const text = `${escape(proto)}:${escape(port)}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
+                      const service = serviceName(`${proto}:${port}`)
+                      // the service name when known (HTTPS), else PROTO:port
+                      const text = `${service ? escape(service) : `${escape(proto)}:${escape(port)}`}<tspan fill="rgba(0, 0, 0, 0.5)">(${escape(count)})</tspan>`
                       lines.push({
                         key: `outerHostTextPath-${node}-${proto}-${port}`,
                         props: {

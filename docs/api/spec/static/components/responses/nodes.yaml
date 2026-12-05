@@ -67,13 +67,21 @@ NodesNetworkCommunications:
               properties:
                 all_hosts_cache:
                   type: object
-                  description: Key contains the hostname.
+                  nullable: true
+                  description: Key contains the hostname. null when nothing is known about the node.
                   additionalProperties:
                     type: object
                     description: Key contains the protocol:port.
                     additionalProperties:
                       type: integer
-                      description: The total number of packets.
+                      description: The number of communications (Fingerbank collector) or flow records (pfflow).
+                flow_details:
+                  type: object
+                  description: Same keys as `all_hosts_cache` (host, then protocol:port), what PacketFence knows about each entry.
+                  additionalProperties:
+                    type: object
+                    additionalProperties:
+                      $ref: '#/components/schemas/NodeFlowDetail'
       example:
         items:
           d34db4c0ffee:
@@ -81,9 +89,65 @@ NodesNetworkCommunications:
               www.inverse.ca:
                 tcp:80: 123
                 tcp:443: 456
-              www.akamai.com:
-                tcp:53: 123
-                upd:53: 456
+              192.0.2.80:
+                tcp:443: 3
+            flow_details:
+              www.inverse.ca:
+                tcp:443:
+                  sources: [collector]
+                  expected: null
+              192.0.2.80:
+                tcp:443:
+                  sources: [listener]
+                  direction: out
+                  packets: 3072
+                  bytes: 4423680
+                  last_seen: '2026-12-01 21:44:00'
+                  peer_mac: '02:00:00:00:00:02'
+                  peer_device_type: Linux OS
+                  peer_device_class: Linux OS
+                  expected: false
+
+FlowExporters:
+  description: Request successful. Response contains the exporters pfflow received flows from.
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          items:
+            type: array
+            items:
+              type: object
+              properties:
+                switch_id:
+                  type: string
+                  description: The address of the exporter (agent address for sFlow, source address for NetFlow/IPFIX).
+                flow_type:
+                  type: string
+                  enum: [sflow, netflow5, netflow9, ipfix]
+                source:
+                  type: string
+                  description: '`kafka` (through the Fingerbank collector) or `listener` (pfflow''s own receiver).'
+                messages:
+                  type: integer
+                  description: The datagrams (Kafka messages) with flows.
+                flows:
+                  type: integer
+                  description: The flow records.
+                errors:
+                  type: integer
+                  description: The datagrams pfflow's receiver could not decode.
+                first_seen:
+                  type: string
+                last_seen:
+                  type: string
+                switch_seen:
+                  type: string
+                  nullable: true
+                  description: The last time PacketFence saw the switch at all (flows, RADIUS accounting, CoA).
+          status:
+            $ref: '#/components/schemas/Status'
 
 NodesNetworkGraph:
   description: Request successful. Response contains the network graph for bulk nodes.

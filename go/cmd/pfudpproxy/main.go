@@ -69,6 +69,15 @@ func main() {
 
 	// Create and start UDP proxy
 	proxy := NewUDPProxy(config, lb)
+
+	// PacketFence's flow receiver: its own ports and health (receiver.go)
+	var receiverLB *LoadBalancer
+	if len(config.ReceiverPorts) > 0 {
+		receiverLB = NewLoadBalancer(copyBackends(config.Backends))
+		go NewReceiverHealthChecker(config, receiverLB).Start(ctx)
+		proxy.SetReceiverLoadBalancer(receiverLB)
+	}
+
 	go proxy.Start(ctx)
 
 	// Notify systemd we're ready
@@ -78,7 +87,7 @@ func main() {
 	go setupSystemdWatchdog(ctx)
 
 	// Periodically refresh configuration
-	go refreshConfigLoop(ctx, proxy, lb)
+	go refreshConfigLoop(ctx, proxy, lb, receiverLB)
 
 	// Wait for shutdown signal
 	<-rootCtx.Done()
@@ -115,7 +124,7 @@ func setupSystemdWatchdog(ctx context.Context) {
 }
 
 // refreshConfigLoop periodically refreshes the configuration
-func refreshConfigLoop(ctx context.Context, proxy *UDPProxy, lb *LoadBalancer) {
+func refreshConfigLoop(ctx context.Context, proxy *UDPProxy, lb *LoadBalancer, receiverLB *LoadBalancer) {
 	ticker := time.NewTicker(configRefreshInterval)
 	defer ticker.Stop()
 
@@ -135,6 +144,9 @@ func refreshConfigLoop(ctx context.Context, proxy *UDPProxy, lb *LoadBalancer) {
 
 			// Update backends in load balancer
 			lb.UpdateBackends(config.Backends)
+			if receiverLB != nil {
+				receiverLB.UpdateBackends(copyBackends(config.Backends))
+			}
 
 			// Update proxy configuration if VIP changed
 			proxy.UpdateConfig(ctx, config)

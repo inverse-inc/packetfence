@@ -32,6 +32,7 @@ type JobSetupConfig interface {
 
 var builders = map[string]func(map[string]interface{}) JobSetupConfig{
 	"fingerbank_data_update":        NewFingerbankDataUpdate,
+	"fingerbank_device_profiles":    NewFingerbankDeviceProfiles,
 	"certificates_check":            NewCertificatesCheck,
 	"pki_certificates_check":        NewPkiCertificatesCheck,
 	"pki_process_cloud_revocations": NewPkiProcessCloudRevocations,
@@ -42,6 +43,7 @@ var builders = map[string]func(map[string]interface{}) JobSetupConfig{
 	"ip6log_cleanup":                NewIp6logCleanup,
 	"flush_dns_audit_log":           NewFlushDNSAuditLog,
 	"pfflow":                        NewPfFlowJob,
+	"pfflow_receiver":               NewPfFlowReceiverJob,
 	"purge_binary_logs":             MakeSingleWindowSqlJobSetupConfig(`PURGE BINARY LOGS BEFORE (NOW() - INTERVAL ? SECOND)`),
 	"admin_api_audit_log_cleanup":   MakeWindowSqlJobSetupConfig(`DELETE FROM admin_api_audit_log WHERE created_at < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
 	// ACME state grows quickly under churn: every device enrollment
@@ -89,6 +91,9 @@ var builders = map[string]func(map[string]interface{}) JobSetupConfig{
 	"switch_observability_acls_cleanup": MakeBatchSqlJobSetupConfig(
 		`DELETE FROM switch_observability_acls WHERE mac != '' AND NOT EXISTS (SELECT 1 FROM node WHERE node.mac = switch_observability_acls.mac) LIMIT ?`,
 	),
+	// written by pfflow (store_events, network_communication_store.go)
+	"network_communication_cleanup": MakeWindowSqlJobSetupConfig(`DELETE FROM network_communication WHERE last_seen < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
+	"flow_exporter_cleanup":         MakeWindowSqlJobSetupConfig(`DELETE FROM flow_exporter WHERE last_seen < DATE_SUB(?, INTERVAL ? SECOND) LIMIT ?`),
 }
 
 // ErrNoMaintenanceTasks is returned when pfconfig answers config::Cron without

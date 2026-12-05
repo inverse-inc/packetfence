@@ -1,0 +1,38 @@
+NodeFlowDetail:
+  type: object
+  description: What PacketFence knows about the communications of a node with a host over a protocol.
+  properties:
+    sources:
+      type: array
+      items:
+        type: string
+        enum: [collector, kafka, listener]
+      description: '`collector`: seen by the Fingerbank collector itself; `kafka`: flows through the Fingerbank collector; `listener`: flows received by pfflow.'
+    direction:
+      type: string
+      enum: [out, in]
+      description: '`out`: the node is the client; `in`: the host uses a service of the node.'
+    packets:
+      type: integer
+      description: Estimated packets (flow samples multiplied by the sampling rate).
+    bytes:
+      type: integer
+      description: Estimated bytes.
+    last_seen:
+      type: string
+    peer_mac:
+      type: string
+      description: The MAC address of the host.
+    peer_device_type:
+      type: string
+      description: The device type of the host, when it is a node.
+    peer_device_class:
+      type: string
+      description: The device class of the host, when it is a node.
+    expected:
+      type: boolean
+      nullable: true
+      description: Whether the Fingerbank profile of the node's device type expects the communication (outbound only), null without a profile.
+    profile_status:
+      type: string
+      description: Why the profile could not be used (ex. the Fingerbank account is not allowed to read it).

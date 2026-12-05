@@ -42,6 +42,7 @@
               v-bind="icon" />
           </div>
           <text-highlight :queries="[filter]">{{ item.protocol }}</text-highlight>
+          <small v-if="item.service" class="text-muted ml-1"><text-highlight :queries="[filter]">{{ item.service }}</text-highlight></small>
         </b-col>
         <b-col cols="auto mr-3">
           <b-badge v-if="item._num_devices"
@@ -66,7 +67,7 @@ const directives = {
 }
 
 import { computed, ref } from '@vue/composition-api'
-import { decorateProtocol, splitProtocol, useProtocols } from '../_composables/useCommunication'
+import { decorateProtocol, serviceName, splitProtocol, useProtocols } from '../_composables/useCommunication'
 
 const setup = (props, context) => {
 
@@ -81,7 +82,7 @@ const setup = (props, context) => {
       .map(item => {
         const { proto, port } = splitProtocol(item)
         const protocol = decorateProtocol(item)
-        return { proto, port, protocol }
+        return { proto, port, protocol, service: serviceName(protocol) }
       })
       .sort((a, b) => {
         if (a.proto === b.proto) {
@@ -98,7 +99,8 @@ const setup = (props, context) => {
       return items.value
     }
     return items.value
-      .filter(item => (item.proto.toLowerCase().indexOf(filter.value.toLowerCase()) > -1 || `${item.port}`.indexOf(filter.value) > -1))
+      .filter(item => (item.proto.toLowerCase().indexOf(filter.value.toLowerCase()) > -1 || `${item.port}`.indexOf(filter.value) > -1
+        || item.service.toLowerCase().indexOf(filter.value.toLowerCase()) > -1))
   })
 
   const decoratedItems = computed(() => {

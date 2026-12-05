@@ -12,7 +12,10 @@ NotifyAccess=all
 Environment=LOG_LEVEL=INFO
 ExecStartPre=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5 '-Mpf::services::manager::pfcron' -e 'pf::services::manager::pfcron->new()->generateConfig()'
 ExecStart=/usr/local/pf/sbin/pfcron-docker-wrapper
+# the ports of PacketFence's flow receiver (pfflow_receiver task: sflow_listen, netflow_listen)
+ExecStartPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pfcron_rules("add")'
 ExecStop=/bin/bash -c "docker stop pfcron ; echo Stopped"
+ExecStopPost=/bin/perl -I/usr/local/pf/lib -I/usr/local/pf/lib_perl/lib/perl5/ -Mpf::iptables -Mpf::config -e 'pf::iptables::iptables_pfcron_rules("REMOVE")'
 Restart=on-failure
 RestartSec=30
 Slice=packetfence.slice

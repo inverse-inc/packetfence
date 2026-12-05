@@ -123,8 +123,8 @@ const mutations = {
     state.status = 'success'
     // skip empty
     state.cache = Object.entries(response).reduce((items, [category, data]) => {
-      const { all_hosts_cache = {} } = data
-      if (Object.values(all_hosts_cache).length > 0) {
+      const { all_hosts_cache } = data || {}
+      if (Object.values(all_hosts_cache || {}).length > 0) {
         items[category] = data
       }
       return items

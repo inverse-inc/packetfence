@@ -52,12 +52,59 @@ export const useSearch = makeSearch('networkCommunication', {
       visible: true
     },
     {
+      key: 'service',
+      label: i18n.t('Service'),
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
       key: 'count',
       label: i18n.t('Count'),
       searchable: true,
       required: true,
       sortable: true,
       visible: true
+    },
+    {
+      key: 'source',
+      label: i18n.t('Source'),
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'direction',
+      label: i18n.t('Direction'),
+      searchable: true,
+      sortable: true,
+      visible: false
+    },
+    {
+      key: 'peer',
+      label: i18n.t('Host device'),
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'expected',
+      label: i18n.t('Expected'),
+      searchable: true,
+      sortable: true,
+      visible: true
+    },
+    {
+      key: 'packets',
+      label: i18n.t('Packets (estimate)'),
+      sortable: true,
+      visible: false
+    },
+    {
+      key: 'last_seen',
+      label: i18n.t('Last seen'),
+      sortable: true,
+      visible: false
     },
     {
       key: 'buttons',

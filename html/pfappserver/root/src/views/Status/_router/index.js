@@ -11,6 +11,7 @@ import DashboardSaasRoutes from '../dashboard_saas/_router'
 import MonitoringRoutes from '../monitoring/_router'
 import QueueRoutes from '../queue/_router'
 import NetworkCommunicationRoutes from '../network_communication/_router'
+import FlowExportersRoutes from '../flow_exporters/_router'
 import NetworkThreatsRoutes from '../network_threats/_router'
 import ServicesRoutes from '../services/_router'
 import ServicesSaasRoutes from '../services_saas/_router'
@@ -34,6 +35,7 @@ const children = [
   ...AssetsRoutes,
   ...QueueRoutes,
   ...NetworkCommunicationRoutes,
+  ...FlowExportersRoutes,
   ...NetworkThreatsRoutes,
   ...ServicesRoutes,
   ...ServicesSaasRoutes,

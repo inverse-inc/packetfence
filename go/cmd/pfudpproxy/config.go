@@ -32,6 +32,10 @@ type ProxyConfig struct {
 	HealthCheckInterval time.Duration
 	HealthCheckTimeout  time.Duration
 	ExpectedStatusCode  int
+	// UDP ports of PacketFence's flow receiver (pfflow_receiver), forwarded
+	// to the members where it runs, and its TCP health port (receiver.go)
+	ReceiverPorts      []int
+	ReceiverHealthPort int
 }
 
 // Backend represents a cluster member that can receive forwarded packets
@@ -75,6 +79,7 @@ func LoadConfig(ctx context.Context) (*ProxyConfig, error) {
 		return nil, fmt.Errorf("failed to load backends: %w", err)
 	}
 	config.Backends = backends
+	config.ReceiverPorts, config.ReceiverHealthPort = loadReceiverConfig(ctx, config.Ports)
 
 	return config, nil
 }

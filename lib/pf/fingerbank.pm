@@ -984,6 +984,75 @@ sub get_hosts_ports {
     return $rules;
 }
 
+=head2 update_device_communication_profiles
+
+Fetch from the Fingerbank cloud the expected outbound communications
+("host:port" entries, see fingerbank_dynamic_acl in pf::Switch) of the device
+types that show up in the communications stored by pfflow
+(network_communication), into device_communication_profile. The admin API marks
+the communications that the profile of the device doesn't expect.
+
+The cloud refuses this resource to accounts without the right permission: the
+answer is then stored as the status of the device type, without entries.
+
+Returns the number of device types fetched, undef without an API key
+
+=cut
+
+sub update_device_communication_profiles {
+    my $logger = get_logger;
+    unless (fingerbank::Config::is_api_key_configured()) {
+        $logger->info("No Fingerbank API key: the device communication profiles are not fetched");
+        return undef;
+    }
+
+    my ($status, $sth) = pf::dal->db_execute(
+        "SELECT DISTINCT node.device_type FROM node JOIN ("
+        . "SELECT src_mac AS mac FROM network_communication WHERE src_mac != '' "
+        . "UNION SELECT dst_mac FROM network_communication WHERE dst_mac != '') AS c ON c.mac = node.mac "
+        . "WHERE node.device_type IS NOT NULL AND node.device_type != ''"
+    );
+    if (is_error($status)) {
+        $logger->error("Unable to read the device types of the stored communications");
+        return 0;
+    }
+    my @device_types = map { $_->[0] } @{ $sth->fetchall_arrayref };
+    $sth->finish;
+
+    $api_client //= fingerbank::API->new_from_config;
+    my $fetched = 0;
+    for my $device_type (@device_types) {
+        my $device_id = device_name_to_device_id($device_type);
+        my ($result_status, $entries);
+        if (!defined($device_id)) {
+            $result_status = "unknown device type";
+        } else {
+            my ($code, $result) = @{ cache()->compute_with_undef("device_outbound_communications-$device_id", sub {
+                return [ $api_client->device_outbound_communications($device_id) ];
+            }, { expires_in => '6h' }) || [] };
+            if (defined($code) && $code == 200 && ref($result) eq 'ARRAY') {
+                $result_status = "ok";
+                $entries = encode_json([ grep { defined && !ref } @$result ]);
+            } else {
+                my $message = ref($result) ? encode_json($result) : ($result // '');
+                $result_status = substr("error " . ($code // '') . ": $message", 0, 255);
+            }
+        }
+        my ($upsert_status) = pf::dal->db_execute(
+            "INSERT INTO device_communication_profile (device_type, device_id, status, entries, fetched_at) VALUES (?, ?, ?, ?, NOW()) "
+            . "ON DUPLICATE KEY UPDATE device_id = VALUES(device_id), status = VALUES(status), entries = VALUES(entries), fetched_at = VALUES(fetched_at)",
+            $device_type, $device_id, $result_status, $entries,
+        );
+        if (is_error($upsert_status)) {
+            $logger->error("Unable to store the communication profile of $device_type");
+            next;
+        }
+        $logger->info("Communication profile of $device_type: $result_status");
+        $fetched++;
+    }
+    return $fetched;
+}
+
 =head2 CLONE
 
 Clear the cache in a thread environment

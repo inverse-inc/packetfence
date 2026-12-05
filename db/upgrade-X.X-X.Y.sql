@@ -641,6 +641,52 @@ CALL AddIndexUnlessExists('pki_acme_accounts', 'acme_account_profile_thumbprint'
     'UNIQUE KEY `acme_account_profile_thumbprint` (`profile_id`,`key_thumbprint`)');
 
 --
+-- pfflow: the network communications and the flow exporters it sees
+-- (pfflow store_events), shown by the admin interface
+--
+
+CREATE TABLE IF NOT EXISTS network_communication (
+  `src_mac` varchar(17) NOT NULL DEFAULT '',
+  `dst_mac` varchar(17) NOT NULL DEFAULT '',
+  `src_ip` varchar(45) NOT NULL,
+  `dst_ip` varchar(45) NOT NULL,
+  `dst_port` int(10) unsigned NOT NULL DEFAULT 0,
+  `proto` varchar(8) NOT NULL,
+  `source` varchar(16) NOT NULL DEFAULT 'kafka',
+  `switch_id` varchar(255) NOT NULL DEFAULT '',
+  `count` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `packets` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `bytes` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `first_seen` datetime NOT NULL,
+  `last_seen` datetime NOT NULL,
+  PRIMARY KEY (`src_mac`, `dst_mac`, `src_ip`, `dst_ip`, `dst_port`, `proto`, `source`),
+  KEY `network_communication_dst_mac` (`dst_mac`),
+  KEY `network_communication_last_seen` (`last_seen`)
+) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
+
+CREATE TABLE IF NOT EXISTS flow_exporter (
+  `switch_id` varchar(255) NOT NULL,
+  `flow_type` varchar(16) NOT NULL,
+  `source` varchar(16) NOT NULL,
+  `messages` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `flows` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `errors` bigint(20) unsigned NOT NULL DEFAULT 0,
+  `first_seen` datetime NOT NULL,
+  `last_seen` datetime NOT NULL,
+  PRIMARY KEY (`switch_id`, `flow_type`, `source`),
+  KEY `flow_exporter_last_seen` (`last_seen`)
+) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
+
+CREATE TABLE IF NOT EXISTS device_communication_profile (
+  `device_type` varchar(255) NOT NULL,
+  `device_id` int(11) DEFAULT NULL,
+  `status` varchar(255) NOT NULL DEFAULT '',
+  `entries` MEDIUMTEXT DEFAULT NULL,
+  `fetched_at` datetime NOT NULL,
+  PRIMARY KEY (`device_type`)
+) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
+
+--
 -- Clean up the helper / validation procedures
 --
 DROP PROCEDURE IF EXISTS ValidateVersion;

@@ -20,7 +20,7 @@ export default {
     })
   },
   fingerbankCommunications: params => {
-    return apiCall.post('nodes/fingerbank_communications', params).then(response => {
+    return apiCall.post('nodes/network_communications', params).then(response => {
       return response.data.items
     })
   },

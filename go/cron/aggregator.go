@@ -45,6 +45,9 @@ func NewAggregator(o *AggregatorOptions) *Aggregator {
 		Heuristics:       o.Heuristics,
 		db:               o.Db,
 		flushChan:        make(chan flushBatch, 1),
+		storeEvents:      o.StoreEvents,
+		storeScope:       o.StoreScope,
+		rowCap:           &rowCap{max: o.StoreMaxRows},
 	}
 }
 
@@ -53,6 +56,13 @@ type AggregatorOptions struct {
 	Timeout          time.Duration
 	Heuristics       bool
 	Db               *sql.DB
+	// StoreEvents stores the communications in network_communication and
+	// the exporters in flow_exporter (network_communication_store.go)
+	StoreEvents bool
+	// StoreScope: StoreScopeAll, StoreScopeKnown or StoreScopeRegistered
+	StoreScope string
+	// StoreMaxRows: no new communication is stored beyond (0: no limit)
+	StoreMaxRows int64
 }
 
 type AggregatorSession struct {
@@ -71,6 +81,9 @@ type Aggregator struct {
 	Heuristics       bool
 	db               *sql.DB
 	flushChan        chan flushBatch
+	storeEvents      bool
+	storeScope       string
+	rowCap           *rowCap
 }
 
 func emptyMac(mac string) bool {
@@ -429,12 +442,16 @@ func (a *Aggregator) handleEvents() {
 			// once per window by the flusher, off this goroutine.
 			if id := switchID(pfflows.Header.AgentAddr); id != "" {
 				stats.noteAgent(id)
+				stats.noteExporter(id, pfflows.Header.FlowType, pfflows.flowSource(), len(*pfflows.Flows), pfflows.Errors)
 			}
 
+			source := pfflows.flowSource()
 			for _, f := range *pfflows.Flows {
 				if a.Heuristics {
 					f.Heuristics()
 				}
+
+				f.Source = source
 
 				key := f.Key(&pfflows.Header)
 				a.events[key] = append(a.events[key], f)

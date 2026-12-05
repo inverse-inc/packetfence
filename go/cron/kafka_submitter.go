@@ -197,6 +197,17 @@ func interfaceArrayToStringArray(a []interface{}) []string {
 	return array
 }
 
+// storeScopeSetting returns store_events_scope, StoreScopeKnown when missing or invalid.
+func storeScopeSetting(config map[string]interface{}) string {
+	switch v := defaultFromConfig(config, "store_events_scope", StoreScopeKnown); v {
+	case StoreScopeAll, StoreScopeKnown, StoreScopeRegistered:
+		return v
+	default:
+		log.LogErrorf(context.Background(), "pfflow: invalid store_events_scope %q, using %q", v, StoreScopeKnown)
+		return StoreScopeKnown
+	}
+}
+
 func SetupKafka(config map[string]interface{}) {
 	aggregatorMu.Lock()
 	defer aggregatorMu.Unlock()
@@ -207,18 +218,23 @@ func SetupKafka(config map[string]interface{}) {
 	}
 
 	ctx := context.Background()
-	GlobalReportingEntity.UUID = config["uuid"].(string)
-	batch_submit := int(config["submit_batch"].(float64))
-	hosts := interfaceArrayToStringArray(config["kafka_brokers"].([]interface{}))
+	GlobalReportingEntity.UUID = defaultFromConfig(config, "uuid", "")
+	batch_submit := defaultIntConfig(config, "submit_batch", 100)
+	var hosts []string
+	if brokers, ok := config["kafka_brokers"].([]interface{}); ok {
+		hosts = interfaceArrayToStringArray(brokers)
+	}
 	aggregatorChan := make(chan []*NetworkEvent, batch_submit)
 	options := KafkaSubmiterOptions{
 		SubmitChan:   aggregatorChan,
 		Hosts:        hosts,
-		Topic:        config["write_topic"].(string),
-		Username:     config["kafka_user"].(string),
-		Password:     config["kafka_pass"].(string),
-		FilterEvents: sharedutils.ISENABLED[config["filter_events"].(string)],
+		Topic:        defaultFromConfig(config, "write_topic", ""),
+		Username:     defaultFromConfig(config, "kafka_user", ""),
+		Password:     defaultFromConfig(config, "kafka_pass", ""),
+		FilterEvents: sharedutils.ISENABLED[defaultFromConfig(config, "filter_events", "enabled")],
 	}
+	writeKafka := enabledSetting(config, "write_kafka", true)
+	storeEvents := enabledSetting(config, "store_events", true)
 
 	// Retry database connection until it succeeds
 	var db *sql.DB
@@ -233,23 +249,32 @@ func SetupKafka(config map[string]interface{}) {
 	}
 
 	go UpdatePolicyMap(ctx, db)
-	submitter, err := NewKafkaSubmiter(&options)
-	if err != nil {
-		log.LogErrorf(ctx, "SetupKafka: failed to create Kafka submitter: %s", err.Error())
-		return
+	// The network events go to Kafka only with write_kafka; without it (or
+	// when the submitter can't be created) the aggregator still runs: it
+	// stores the communications and the exporters (store_events).
+	var eventChan chan []*NetworkEvent
+	if writeKafka {
+		submitter, err := NewKafkaSubmiter(&options)
+		if err != nil {
+			log.LogErrorf(ctx, "SetupKafka: failed to create Kafka submitter, network events are not sent to Kafka: %s", err.Error())
+		} else {
+			go submitter.Run()
+			pipelineMu.Lock()
+			pipelineSubmitter = submitter
+			pipelineMu.Unlock()
+			eventChan = aggregatorChan
+		}
 	}
-
-	go submitter.Run()
-	pipelineMu.Lock()
-	pipelineSubmitter = submitter
-	pipelineMu.Unlock()
 
 	aggregator := NewAggregator(
 		&AggregatorOptions{
-			NetworkEventChan: aggregatorChan,
+			NetworkEventChan: eventChan,
 			Timeout:          time.Minute,
-			Heuristics:       sharedutils.ISENABLED[config["heuristics"].(string)],
+			Heuristics:       sharedutils.ISENABLED[defaultFromConfig(config, "heuristics", "disabled")],
 			Db:               db,
+			StoreEvents:      storeEvents,
+			StoreScope:       storeScopeSetting(config),
+			StoreMaxRows:     int64(defaultIntConfig(config, "store_events_max_rows", 1000000)),
 		},
 	)
 	go aggregator.handleEvents()

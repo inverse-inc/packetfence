@@ -20,10 +20,47 @@ type windowStats struct {
 	// are marked as seen in switch_observability once per flush instead of
 	// once per Kafka message on the ingest goroutine.
 	agents map[string]struct{}
+	// exporters counts the messages and flows per exporter, flow type and
+	// source, stored in flow_exporter (store_events)
+	exporters map[exporterKey]*exporterCounts
+}
+
+type exporterKey struct {
+	switchID string
+	flowType uint16
+	source   string
+}
+
+type exporterCounts struct {
+	messages int
+	flows    int
+	errors   int
 }
 
 func newWindowStats() windowStats {
-	return windowStats{agents: map[string]struct{}{}}
+	return windowStats{agents: map[string]struct{}{}, exporters: map[exporterKey]*exporterCounts{}}
+}
+
+func (s *windowStats) noteExporter(switchID string, flowType uint16, source string, flows int, errors int) {
+	if s.exporters == nil {
+		s.exporters = map[exporterKey]*exporterCounts{}
+	}
+
+	k := exporterKey{switchID: switchID, flowType: flowType, source: source}
+	c := s.exporters[k]
+	if c == nil {
+		c = &exporterCounts{}
+		s.exporters[k] = c
+	}
+
+	if errors > 0 {
+		// datagrams pfflow's receiver couldn't decode: not messages with flows
+		c.errors += errors
+		return
+	}
+
+	c.messages++
+	c.flows += flows
 }
 
 func (s *windowStats) noteAgent(addr string) {
@@ -51,6 +88,10 @@ func (a *Aggregator) flusher(ctx context.Context) {
 func (a *Aggregator) flush(ctx context.Context, batch flushBatch) {
 	start := time.Now()
 	a.markSwitchesSeen(ctx, batch.stats.agents)
+	if a.storeEvents {
+		storeFlowExporters(ctx, a.db, batch.stats.exporters, batch.tickedAt)
+	}
+
 	if len(batch.events) == 0 {
 		// Only exporters to record this window (see handleEvents).
 		log.LogDebugf(ctx, "pfflow aggregator: %d messages carried no flows this window, %d exporter(s) marked as seen", batch.stats.messages, len(batch.stats.agents))
@@ -58,6 +99,10 @@ func (a *Aggregator) flush(ctx context.Context, batch flushBatch) {
 	}
 
 	ipsLookedUp := resolveMissingMacs(ctx, a.db, batch.events)
+	if a.storeEvents {
+		// from the flows (ports, sampling rate, source), with the MACs resolved
+		a.storeCommunications(ctx, batch.events, batch.tickedAt)
+	}
 	macDone := time.Now()
 
 	networkEvents := buildNetworkEvents(batch.events)

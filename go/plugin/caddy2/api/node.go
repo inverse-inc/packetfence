@@ -51,7 +51,7 @@ func (h *APIHandler) nodeFingerbankCommunications(w http.ResponseWriter, r *http
 	clientCache := map[string]collectorCaller{}
 	clientForMac := map[string]collectorCaller{}
 	for _, mac := range requestPayload.Nodes {
-		clientForMac[mac] = collectorClientForSwitchIP(ctx, switchIPs[normalizeMac(mac)], defaultClient, connectors, clientCache)
+		clientForMac[mac] = collectorClientForSwitchIP(ctx, switchIPs[colonMac(mac)], defaultClient, connectors, clientCache)
 	}
 
 	endpoints := map[string]common.CollectorEndpointCommunications{}
@@ -73,6 +73,10 @@ func (h *APIHandler) nodeFingerbankCommunications(w http.ResponseWriter, r *http
 	}
 
 	wg.Wait()
+
+	// the communications stored by pfflow (store_events): shown with or
+	// without the collector
+	mergeStoredCommunications(ctx, h.pluginDB(ctx), requestPayload.Nodes, endpoints)
 
 	err = json.NewEncoder(w).Encode(gin.H{"items": endpoints})
 	sharedutils.CheckError(err)
@@ -157,7 +161,8 @@ func (h *APIHandler) switchIPsForMacs(ctx context.Context, macs []string) map[st
 
 	args := []interface{}{}
 	for _, mac := range macs {
-		if mac = normalizeMac(mac); mac != "" {
+		// the admin interface sends the MACs without separators
+		if mac = colonMac(mac); mac != "" {
 			args = append(args, mac)
 		}
 	}

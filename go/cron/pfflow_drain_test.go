@@ -176,20 +176,50 @@ func TestStartSchedule(t *testing.T) {
 	}
 }
 
+// Without Kafka (no broker), pfflow keeps running for the flows of the local
+// pfflow_receiver (output direct) and stops accepting them on shutdown.
 func TestPfFlowRunWithoutBrokers(t *testing.T) {
 	pfflowSchedule.started.Store(false)
-	t.Cleanup(func() { pfflowSchedule.started.Store(false) })
+	prevCtx := shutdownCtx
+	ctx, cancel := context.WithCancel(context.Background())
+	shutdownCtx = ctx
+	t.Cleanup(func() {
+		cancel()
+		shutdownCtx = prevCtx
+		pfflowSchedule.started.Store(false)
+		setLocalFlowSink(nil)
+	})
 
 	done := make(chan struct{})
 	go func() {
-		(&PfFlowJob{ReadTopic: "pfflows_events", GroupID: "network_group"}).Run()
+		(&PfFlowJob{ReadKafka: true, ReadTopic: "pfflows_events", GroupID: "network_group"}).Run()
 		close(done)
 	}()
 
+	deadline := time.Now().Add(5 * time.Second)
+	for !localFlowSinkSet() {
+		if time.Now().After(deadline) {
+			t.Fatal("Run with an empty kafka_brokers does not accept the local flows")
+		}
+
+		time.Sleep(10 * time.Millisecond)
+	}
+
 	select {
 	case <-done:
-	case <-time.After(5 * time.Second):
-		t.Fatal("Run with an empty kafka_brokers did not return")
+		t.Fatal("Run with an empty kafka_brokers returned before the shutdown")
+	case <-time.After(200 * time.Millisecond):
+	}
+
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(pipelineDrainTimeout + 5*time.Second):
+		t.Fatal("Run did not return after the shutdown")
+	}
+
+	if localFlowSinkSet() {
+		t.Error("the local flows are still accepted after the shutdown")
 	}
 }
 

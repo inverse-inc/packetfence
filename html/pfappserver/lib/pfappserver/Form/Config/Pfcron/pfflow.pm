@@ -120,6 +120,63 @@ has_field 'fingerprint_networks' => (
     },
 );
 
+has_field 'read_kafka' => (
+    type            => 'Toggle',
+    checkbox_value  => 'enabled',
+    unchecked_value => 'disabled',
+    default_method  => \&default_field_method,
+    tags => {
+        after_element   => \&help,
+        help            => "Read the flows of the read topic (written by the Fingerbank collector, or by pfflow_receiver in a cluster)",
+    },
+);
+
+has_field 'write_kafka' => (
+    type            => 'Toggle',
+    checkbox_value  => 'enabled',
+    unchecked_value => 'disabled',
+    default_method  => \&default_field_method,
+    tags => {
+        after_element   => \&help,
+        help            => "Write the network events to the write topic",
+    },
+);
+
+has_field 'store_events' => (
+    type            => 'Toggle',
+    checkbox_value  => 'enabled',
+    unchecked_value => 'disabled',
+    default_method  => \&default_field_method,
+    tags => {
+        after_element   => \&help,
+        help            => "Store the network communications and the flow exporters in the database (Status > Network Communication, Status > Flow Exporters)",
+    },
+);
+
+has_field 'store_events_scope' => (
+    type => 'Select',
+    default_method  => \&default_field_method,
+    options => [
+        { value => 'all', label => 'All (every flow with a MAC address)' },
+        { value => 'known', label => 'Known (a side is a node of PacketFence)' },
+        { value => 'registered', label => 'Registered (a side is a registered node)' },
+    ],
+    tags => {
+        after_element   => \&help,
+        help            => "Which communications are stored",
+    },
+);
+
+has_field 'store_events_max_rows' => (
+    type => 'PosInteger',
+    default_method  => \&default_field_method,
+    tags => {
+        after_element   => \&help,
+        help            => "No new communication is stored while the table holds more rows (0: no limit)",
+    },
+);
+
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>
