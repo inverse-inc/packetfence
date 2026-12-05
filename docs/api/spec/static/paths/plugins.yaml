@@ -1,0 +1,223 @@
+/api/v1/plugins:
+  description: Served by the api handler of api-frontend (go/plugin/caddy2/api)
+  get:
+    summary: List the admin UI plugins the admin may use.
+    description: |
+      The plugins registered in PacketFence whose manifest is reachable and
+      valid, and whose `menu.can` the admin roles satisfy. The admin UI calls
+      it after the login to add their pages. The list is empty without any
+      plugin, and when the registrations cannot be read. See the developer
+      guide, "Admin UI plugins".
+    operationId: api.v1.Plugins.list
+    parameters: []
+    responses:
+      '200':
+        description: Request successful. Response contains the plugins.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Plugin'
+                status:
+                  type: integer
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+    tags:
+      - Plugins
+
+/api/v1/plugins/{name}/bundle.js:
+  description: Served by the api handler of api-frontend (go/plugin/caddy2/api)
+  parameters:
+    - $ref: '#/components/parameters/plugin_name'
+  get:
+    summary: Get the UI code of a bundle plugin.
+    description: |
+      The ES module of a plugin of template `bundle`, as its package installed
+      it (`conf/plugins.d/<name>.js`, checked against the SHA-256 of its
+      descriptor). Requires the `menu.can` of the plugin.
+    operationId: api.v1.Plugins.bundle
+    responses:
+      '200':
+        description: Request successful. Response contains the code.
+        content:
+          text/javascript:
+            schema:
+              type: string
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+
+/api/v1/plugin/{name}/{path}:
+  description: |
+    Served by the api handler of api-frontend (go/plugin/caddy2/api): the
+    request is passed to the service of the plugin, on `/<path>` (`path` can
+    hold several segments). What it accepts and answers is defined by the
+    plugin.
+
+    A plugin of manifest pages (templates `collection` and `resource`) is
+    called only on the API methods its manifest declares (path and verb),
+    with the `can` of the method; its answer is JSON. A plugin of template
+    `bundle` is called on any path, with the admin role actions PLUGIN_READ
+    (GET, OPTIONS) or PLUGIN_WRITE (POST, PUT, PATCH, DELETE); an answer that
+    is not JSON is passed as a download. Both require the `menu.can` of the
+    plugin. A write is refused while the database is read-only.
+
+    Public paths: a plugin package can list paths of its plugin in
+    `conf/caddy-services/api-no-auth.conf.d/<name>.conf`. They are answered
+    without a login (no 401): nobody is identified, the `can` are not
+    checked, and the plugin receives empty identity headers. What such a
+    path answers is the decision of the plugin.
+  parameters:
+    - $ref: '#/components/parameters/plugin_name'
+    - name: path
+      in: path
+      required: true
+      description: The path on the plugin service, without a `.` or `..` segment.
+      schema:
+        type: string
+  get:
+    summary: 'Call a plugin: read.'
+    operationId: api.v1.Plugin.proxy.get
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+  options:
+    summary: 'Call a plugin: the meta of a form.'
+    operationId: api.v1.Plugin.proxy.options
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+  post:
+    summary: 'Call a plugin: search or create.'
+    operationId: api.v1.Plugin.proxy.post
+    requestBody:
+      description: Passed as is to the plugin service, at most 10 MB.
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '413':
+        $ref: '#/components/responses/PluginRequestTooLarge'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+  put:
+    summary: 'Call a bundle plugin: write.'
+    operationId: api.v1.Plugin.proxy.put
+    requestBody:
+      description: Passed as is to the plugin service, at most 10 MB.
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '413':
+        $ref: '#/components/responses/PluginRequestTooLarge'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+  patch:
+    summary: 'Call a plugin: update.'
+    operationId: api.v1.Plugin.proxy.patch
+    requestBody:
+      description: Passed as is to the plugin service, at most 10 MB.
+      required: false
+      content:
+        application/json:
+          schema:
+            type: object
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '413':
+        $ref: '#/components/responses/PluginRequestTooLarge'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
+  delete:
+    summary: 'Call a plugin: delete.'
+    operationId: api.v1.Plugin.proxy.delete
+    responses:
+      '200':
+        $ref: '#/components/responses/PluginAnswer'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/PluginForbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '502':
+        $ref: '#/components/responses/PluginUnavailable'
+      '503':
+        $ref: '#/components/responses/PluginsUnavailable'
+    tags:
+      - Plugins
