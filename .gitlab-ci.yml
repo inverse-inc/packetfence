@@ -683,7 +683,6 @@ variables:
   - pfsetacls
   - pfsso
   - pfperl-api
-  - pfconnector
   - pfpki
   - pfcron
   - haproxy-portal
@@ -698,7 +697,6 @@ variables:
   - github-apps-token
   - pfstats
   - caddy-l4
-  - pfdns-connector
   - pfdhcp
 
 ################################################################################
@@ -870,11 +868,8 @@ radiusd_related:
   extends:
     - .build_img_container_job
   stage: build_images_radiusd_related
-  # pfconnector-remote compiles in pfbuild-debian-bookworm, which build_toolchain_images builds when it runs.
   needs:
     - radiusd
-    - job: build_toolchain_images
-      optional: true
   variables:
     IMAGE_TAGS: ${CI_COMMIT_REF_SLUG}
   parallel:
@@ -885,7 +880,6 @@ radiusd_related:
           - "radiusd-cli"
           - "radiusd-load-balancer"
           - "radiusd-eduroam"
-          - "pfconnector-remote"
   rules:
     - !reference [.gated_by_build_img_container_unless_tested, rules]
     - !reference [.build_img_service_rules, rules]
