@@ -73,6 +73,8 @@ tags:
     description: Manage Security Events and Violations.
   - name: Services
     description: Manage PacketFence services.
+  - name: Plugins
+    description: The admin UI plugins, and the calls to their services.
   - name: Session
     description: Manage session, get the current users' allowed roles and actions.
   - name: PfConnector

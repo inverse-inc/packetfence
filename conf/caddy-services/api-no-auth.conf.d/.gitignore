@@ -1,0 +1,19 @@
+# Drop-in directory for api-aaa `no_auth` path exemptions installed by
+# UI plugin packages. Each `*.conf` file is a plain list of API paths
+# (one per line) that api-aaa should let through without an admin
+# session. Lines are bare paths — the `no_auth` keyword is implicit in
+# the folder name, so the plugin snippet does not have to spell the
+# directive. Comments start with `#`; blank lines are OK; lines with
+# internal whitespace are refused at parse time.
+#
+# Keeps per-plugin references out of PacketFence's core api.conf: a
+# packetfence package upgrade will not rewrite plugin exemptions.
+#
+# This file is a .gitignore (not a .gitkeep) so dist_ignore keeps it out
+# of the source tarball: the RPM ships this directory as %dir only, and
+# any file in it would fail the build as an unpackaged file.
+
+# Ignore everything in this directory
+*
+# Except this file
+!.gitignore

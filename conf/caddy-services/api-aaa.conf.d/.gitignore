@@ -1,0 +1,17 @@
+# Drop-in directory for api-aaa `no_auth` entries installed by UI plugin
+# packages. Each `*.conf` file here is included inside the `api-aaa`
+# Caddyfile block at startup; files should contain `no_auth` lines only
+# and be scoped to the `/api/v1/plugin/<plugin-id>/` prefix the owning
+# plugin reserves.
+#
+# Keeps per-plugin references out of PacketFence's core api.conf: a
+# packetfence package upgrade will not rewrite plugin exemptions.
+#
+# This file is a .gitignore (not a .gitkeep) so dist_ignore keeps it out
+# of the source tarball: the RPM ships this directory as %dir only, and
+# any file in it would fail the build as an unpackaged file.
+
+# Ignore everything in this directory
+*
+# Except this file
+!.gitignore

@@ -8,11 +8,15 @@ import (
 	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/caddyserver/caddy/v2/caddytest"
+	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/go-utils/sharedutils"
+	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/julienschmidt/httprouter"
 )
@@ -191,5 +195,104 @@ func TestIsNoAuthPath(t *testing.T) {
 		if got := h.isNoAuthPath(p); got != want {
 			t.Errorf("isNoAuthPath(%q) = %v, want %v", p, got, want)
 		}
+	}
+}
+
+func TestReadBarePathsFromDir_HappyPath(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("pfconnector.conf", "# install.sh for the pfconnector plugin\n/api/v1/plugin/pfconnector/install.sh\n")
+	write("example.conf", "/api/v1/plugin/example/health\n\n# trailing blank + comment OK\n")
+	// Non-.conf file: ignored.
+	write("README", "/api/v1/ignore/me\n")
+
+	got, err := readBarePathsFromDir(dir)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	want := map[string]bool{
+		"/api/v1/plugin/pfconnector/install.sh": true,
+		"/api/v1/plugin/example/health":         true,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d paths, want %d; got=%v", len(got), len(want), got)
+	}
+	for _, p := range got {
+		if !want[p] {
+			t.Errorf("unexpected path %q", p)
+		}
+	}
+}
+
+func TestReadBarePathsFromDir_MissingDirIsNotError(t *testing.T) {
+	got, err := readBarePathsFromDir(filepath.Join(t.TempDir(), "does-not-exist"))
+	if err != nil {
+		t.Fatalf("missing dir should NOT be an error: %v", err)
+	}
+	if len(got) != 0 {
+		t.Fatalf("missing dir should yield zero paths; got %v", got)
+	}
+}
+
+func TestReadBarePathsFromDir_WhitespaceLineRefused(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "bad.conf"),
+		[]byte("# valid\n/api/v1/foo bar\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := readBarePathsFromDir(dir)
+	if err == nil {
+		t.Fatal("expected error on line with internal whitespace")
+	}
+}
+
+// a request let through on a no_auth path is marked for the handlers after
+// api-aaa, an authenticated one is not
+func TestApiAAAMarksNoAuth(t *testing.T) {
+	h := *apiAAA
+	h.NoAuthPaths = map[string]bool{"/api/v1/pki/acme/*": true}
+	called, marked := false, false
+	next := caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		called, marked = true, aaa.IsNoAuth(r)
+		return nil
+	})
+
+	req, _ := http.NewRequest("GET", "/api/v1/pki/acme/directory", nil)
+	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called {
+		t.Fatalf("no_auth path not passed: %v", err)
+	}
+	if !marked {
+		t.Error("no_auth path: the request is not marked")
+	}
+	if aaa.IsNoAuth(req) {
+		t.Error("no_auth path: the request of the client itself is marked")
+	}
+
+	// no login, not a no_auth path: refused
+	called, marked = false, false
+	req, _ = http.NewRequest("GET", "/api/v1/something-that-will-hopefuly-never-exist", nil)
+	recorder := httptest.NewRecorder()
+	if err := h.ServeHTTP(recorder, req, next); err != nil || called {
+		t.Fatalf("a request with no login was passed (%v)", err)
+	}
+
+	webservices := pfconfigdriver.GetStruct(ctx, "PfConfWebservices").(*pfconfigdriver.PfConfWebservices)
+	login, _ := http.NewRequest("POST", "/login",
+		bytes.NewBuffer([]byte(fmt.Sprintf(`{"username":"%s", "password":"%s"}`, webservices.User, webservices.Pass))))
+	recorder = httptest.NewRecorder()
+	h.handleLogin(recorder, login, httprouter.Params{})
+	var tokenResp map[string]string
+	json.Unmarshal(recorder.Body.Bytes(), &tokenResp)
+	req, _ = http.NewRequest("GET", "/api/v1/something-that-will-hopefuly-never-exist", nil)
+	req.Header.Set("Authorization", "Bearer "+tokenResp["token"])
+	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called {
+		t.Fatalf("authenticated request not passed: %v", err)
+	}
+	if marked {
+		t.Error("an authenticated request is marked as no_auth")
 	}
 }

@@ -1,13 +1,16 @@
 package apiaaa
 
 import (
+	"bufio"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -78,6 +81,26 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 					noAuthPaths[path] = true
 					fmt.Println("The following path will not be authenticated via the api-aaa module", path)
 				}
+			case "no_auth_from_dir":
+				// Reads *.conf files in the directory, treats each
+				// non-blank, non-# line as a bare `no_auth` path.
+				// Operators drop plugin-owned files here (one line =
+				// one path) so the plugin does not spell `no_auth` in
+				// its own config and the directive decision stays on
+				// api-aaa's side. Missing directory is not an error —
+				// most deployments ship it empty.
+				args := c.RemainingArgs()
+				if len(args) != 1 {
+					return c.ArgErr()
+				}
+				paths, err := readBarePathsFromDir(args[0])
+				if err != nil {
+					return fmt.Errorf("no_auth_from_dir %s: %w", args[0], err)
+				}
+				for _, p := range paths {
+					noAuthPaths[p] = true
+					fmt.Println("The following path will not be authenticated via the api-aaa module", p)
+				}
 			case "session_backend":
 				args := c.RemainingArgs()
 
@@ -99,6 +122,52 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	s.NoAuthPaths = noAuthPaths
 	s.TokenBackend = tokenBackendArgs
 	return nil
+}
+
+// readBarePathsFromDir enumerates *.conf files in dir and returns each
+// non-blank, non-comment line as a bare path. Missing directory is not
+// an error (returns an empty slice): deployments ship the drop-in
+// directory empty and populate it per installed plugin package.
+//
+// Line shape: each line is a single path (absolute, Caddyfile-matcher
+// syntax). Blank lines and `#`-prefixed comments are skipped. Lines
+// with internal whitespace are refused — the directive accepts one
+// path per line, no inline comments, no mixed directives.
+func readBarePathsFromDir(dir string) ([]string, error) {
+	entries, err := filepath.Glob(filepath.Join(dir, "*.conf"))
+	if err != nil {
+		return nil, err
+	}
+	var paths []string
+	for _, file := range entries {
+		f, err := os.Open(file)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, fmt.Errorf("read %s: %w", file, err)
+		}
+		scanner := bufio.NewScanner(f)
+		lineNo := 0
+		for scanner.Scan() {
+			lineNo++
+			line := strings.TrimSpace(scanner.Text())
+			if line == "" || strings.HasPrefix(line, "#") {
+				continue
+			}
+			if strings.ContainsAny(line, " \t") {
+				f.Close()
+				return nil, fmt.Errorf("%s:%d: a line must be one path, no whitespace (got %q)", file, lineNo, line)
+			}
+			paths = append(paths, line)
+		}
+		if err := scanner.Err(); err != nil {
+			f.Close()
+			return nil, fmt.Errorf("scan %s: %w", file, err)
+		}
+		f.Close()
+	}
+	return paths, nil
 }
 
 func (m *ApiAAAHandler) Provision(_ caddy.Context) error {
@@ -389,7 +458,12 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 		// TODO change me and wrap actions into something that handles server errors
 		return nil
 	} else {
-		if h.isNoAuthPath(r.URL.Path) || h.HandleAAA(w, r) {
+		// a no_auth path: marked, so that the handlers after this one know
+		// that nobody was identified
+		if h.isNoAuthPath(r.URL.Path) {
+			return next.ServeHTTP(w, aaa.WithNoAuth(r))
+		}
+		if h.HandleAAA(w, r) {
 			return next.ServeHTTP(w, r)
 		}
 	}

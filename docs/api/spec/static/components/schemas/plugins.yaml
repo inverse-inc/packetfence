@@ -1,0 +1,10 @@
+Plugin:
+  type: object
+  properties:
+    id:
+      description: The name the plugin is registered under.
+      type: string
+    manifest:
+      description: The manifest of the plugin, as its service answers it (docs/ui-plugins/manifest.schema.json).
+      type: object
+      additionalProperties: true
