@@ -83,6 +83,28 @@
       },
       "description": "The icons the plugin ships (vue-awesome data: SVG path data, no markup), registered by the admin UI as \"<id>/<name>\": icon, menu.icon, bundle.navbar.icon and the bundle can use them. A plugin never needs an icon added to the admin UI."
     },
+    "actions": {
+      "type": "object",
+      "maxProperties": 16,
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9]{0,31}$"
+      },
+      "description": "The admin role actions the plugin ships, by verb (lowercase letters and digits). The action of the verb \"read\" of the plugin kit is PLUGIN_KIT_READ (the id in upper case, \"-\" as \"_\"): the admin role ALL holds it, the admin role editor offers it, and a can names it with the verb alone (\"read\").",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "grantedBy": {
+            "type": "array",
+            "maxItems": 16,
+            "items": {
+              "$ref": "#/$defs/rule"
+            },
+            "description": "PacketFence admin role actions that also give this one: an admin holding any of them holds it, eg: [\"read system\"]."
+          }
+        }
+      }
+    },
     "menu": {
       "type": "object",
       "additionalProperties": false,
@@ -124,7 +146,7 @@
         },
         "can": {
           "$ref": "#/$defs/can",
-          "description": "The ACL needed to see the item and its pages, and to call the plugin (checked by the API on every call), eg: \"read system\"."
+          "description": "The ACL needed to see the item and its pages, and to call the plugin (checked by the API on every call), eg: \"read\" (an action of the plugin) or \"read system\"."
         }
       }
     },
@@ -138,10 +160,11 @@
     "bundle": {
       "type": "object",
       "additionalProperties": false,
-      "description": "The page is the plugin's own code (template \"bundle\"): its API is passed through, any path under /api/v1/plugin/<id>/, PLUGIN_READ for GET and OPTIONS, PLUGIN_WRITE for POST, PUT, PATCH and DELETE.",
+      "description": "The page is the plugin's own code (template \"bundle\"): its API is passed through, the paths and methods of its routes under /api/v1/plugin/<id>/, each to the admins who satisfy its can.",
       "required": [
         "hostApi",
-        "mounts"
+        "mounts",
+        "routes"
       ],
       "properties": {
         "hostApi": {
@@ -181,6 +204,47 @@
           "minimum": 1,
           "maximum": 300,
           "description": "Seconds a call to the plugin may take (default 60)."
+        },
+        "routes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 64,
+          "description": "What of the API of the plugin is passed through, and to whom. The first route whose methods and path match a request decides: the admin needs its can. A request no route matches is refused.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "can"
+            ],
+            "properties": {
+              "methods": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "GET",
+                    "OPTIONS",
+                    "POST",
+                    "PUT",
+                    "PATCH",
+                    "DELETE"
+                  ]
+                },
+                "description": "The HTTP methods of the route, every one without it."
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:(?!\\.{1,2}/)[A-Za-z0-9._~-]+/)*(?:(?!\\.{1,2}$)[A-Za-z0-9._~-]+|\\*)?$",
+                "description": "The path on the plugin service, matched once decoded: exact (\"/config\"), or ending in \"/*\" for every path under it (\"/write/*\" is not \"/write\"; \"/*\" is every path)."
+              },
+              "can": {
+                "$ref": "#/$defs/can",
+                "description": "The ACL an admin needs for the route."
+              }
+            }
+          }
         }
       },
       "if": {
@@ -410,12 +474,20 @@
         }
       }
     },
+    "rule": {
+      "description": "A PacketFence admin role action as \"<verb> <target>\": \"read syslog\" is SYSLOG_READ, \"access reports\" is REPORTS.",
+      "type": "string",
+      "pattern": "^(create|create-overwrite|create-multiple|delete|mark-as-sponsor|probe|read|read-sponsored|set-access-level|set-access-duration|set-bandwidth-balance|set-role|set-time-balance|set-unreg-date|trigger-radius-mfa|trigger-portal-mfa|update|write|master|access) (?!plugin(_|$))[a-z][a-z0-9_]*$"
+    },
     "can": {
-      "description": "The ACL an admin needs, as acl.$can, acl.$some and acl.$every: \"<verb> <target>\", { \"some\": [can, ...] } or { \"every\": [can, ...] }. The target is the one of a core admin role action (\"read syslog\" is SYSLOG_READ) or one of the plugin's own (\"read widgets\" is WIDGETS_READ, held by the admin role ALL and offered in the admin role editor). A rule cannot be ALL, ALL_PF_ONLY or NONE (\"access all\").",
+      "description": "The ACL an admin needs, as acl.$can, acl.$some and acl.$every: \"<verb>\" (an action the plugin ships, a key of actions: \"read\" of the plugin kit is PLUGIN_KIT_READ), \"<verb> <target>\" (a PacketFence admin role action: \"read syslog\" is SYSLOG_READ), { \"some\": [can, ...] } or { \"every\": [can, ...] }. A rule cannot be ALL, ALL_PF_ONLY or NONE (\"access all\"), nor name the action of a plugin with a target (\"read plugin_kit\").",
       "oneOf": [
         {
           "type": "string",
-          "pattern": "^(create|create-overwrite|create-multiple|delete|mark-as-sponsor|probe|read|read-sponsored|set-access-level|set-access-duration|set-bandwidth-balance|set-role|set-time-balance|set-unreg-date|trigger-radius-mfa|trigger-portal-mfa|update|write|master|access) [a-z][a-z0-9_]*$"
+          "pattern": "^[a-z][a-z0-9]{0,31}$"
+        },
+        {
+          "$ref": "#/$defs/rule"
         },
         {
           "type": "object",

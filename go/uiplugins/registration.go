@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"net"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -97,6 +98,30 @@ func (r Registration) Validate() error {
 		return fmt.Errorf("invalid port %d", r.Port)
 	}
 	return nil
+}
+
+// DropActionClashes removes the registrations whose actions would be named as
+// the ones of another plugin (ActionPrefix: kit-a and kit_a are both
+// PLUGIN_KIT_A_): of such names the first one, sorted, is kept. It returns
+// the names removed, sorted.
+func DropActionClashes(registrations map[string]Registration) []string {
+	names := make([]string, 0, len(registrations))
+	for name := range registrations {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	owners := map[string]string{}
+	dropped := []string{}
+	for _, name := range names {
+		prefix := ActionPrefix(name)
+		if _, taken := owners[prefix]; taken {
+			delete(registrations, name)
+			dropped = append(dropped, name)
+			continue
+		}
+		owners[prefix] = name
+	}
+	return dropped
 }
 
 // RegisterDB adds or replaces the registration of a plugin in database

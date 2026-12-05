@@ -44,12 +44,15 @@ func TestActionsForCatalog(t *testing.T) {
 	}
 }
 
-// Actions are the actions every can of the manifest names, through nested
-// some and every, deduped and sorted
+// Targets are the PacketFence targets every can of the manifest names, through
+// nested some and every; OwnActions the actions the plugin ships
 func TestManifestActions(t *testing.T) {
 	m := &Manifest{
+		ID:      "kit-a",
+		Actions: map[string]PluginAction{"read": {}, "runtests": {GrantedBy: []string{"read nodes"}}},
 		Menu: Menu{Can: &Can{Some: []Can{
 			{Rule: "read widgets"},
+			{Rule: "read"},
 			{Every: []Can{{Rule: "read system"}, {Rule: "create-multiple users"}}},
 		}}},
 		API: map[string]APIMethod{
@@ -66,16 +69,16 @@ func TestManifestActions(t *testing.T) {
 			}},
 		},
 	}
-	want := []string{"SYSTEM_READ", "USERS_CREATE_MULTIPLE", "WIDGETS_ADMIN", "WIDGETS_DELETE", "WIDGETS_READ", "WIDGETS_UPDATE", "WIDGETS_WRITE"}
-	if got := m.Actions(); !reflect.DeepEqual(got, want) {
-		t.Errorf("Actions() = %v, want %v", got, want)
+	want := []string{"PLUGIN_KIT_A_READ", "PLUGIN_KIT_A_RUNTESTS"}
+	if got := m.OwnActions(); !reflect.DeepEqual(got, want) {
+		t.Errorf("OwnActions() = %v, want %v", got, want)
 	}
 	wantTargets := map[string]bool{"SYSTEM": true, "USERS": true, "WIDGETS": true, "WIDGETS_ADMIN": true}
 	if got := m.Targets(); !reflect.DeepEqual(got, wantTargets) {
 		t.Errorf("Targets() = %v, want %v", got, wantTargets)
 	}
-	if got := (&Manifest{}).Actions(); got == nil || len(got) != 0 {
-		t.Errorf("Actions() of an empty manifest = %#v, want an empty list", got)
+	if got := (&Manifest{}).OwnActions(); got == nil || len(got) != 0 {
+		t.Errorf("OwnActions() of an empty manifest = %#v, want an empty list", got)
 	}
 }
 
@@ -83,12 +86,12 @@ func TestManifestActions(t *testing.T) {
 func TestCanReservedActions(t *testing.T) {
 	catalog := DefaultCatalog
 	for _, rule := range []string{"access all", "access none", "access all_pf_only"} {
-		if err := (&Can{Rule: rule}).Validate(catalog); err == nil {
+		if err := (&Can{Rule: rule}).Validate(catalog, nil); err == nil {
 			t.Errorf("%q was accepted", rule)
 		}
 	}
 	for _, rule := range []string{"access widgets", "read all", "read widgets"} {
-		if err := (&Can{Rule: rule}).Validate(catalog); err != nil {
+		if err := (&Can{Rule: rule}).Validate(catalog, nil); err != nil {
 			t.Errorf("%q was refused: %s", rule, err)
 		}
 	}

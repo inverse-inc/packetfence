@@ -52,8 +52,9 @@ has_field 'actions.contains' =>
    type => 'Select',
    options_method => \&options_actions,
    widget_wrapper => 'DynamicTableRow',
-   # the options are the core actions, the admin UI plugins name actions of
-   # their own (GET /api/v1/config/admin_roles/plugin_actions): any well formed action is valid
+   # the options are the core actions, the admin UI plugins ship actions of
+   # their own (PLUGIN_<ID>_<VERB>, GET /api/v1/config/admin_roles/plugin_actions):
+   # any well formed action is valid
    no_option_validation => 1,
    apply => [
         { check => \&check_action, message => "The action is invalid" },
@@ -206,8 +207,8 @@ sub build_do_form_wrapper{ 0 }
 =head2 check_action
 
 An action is a core action (pf::constants::admin_roles) or an action an admin
-UI plugin names in its manifest ("read widgets" is WIDGETS_READ): uppercase
-letters, digits and "_". The built-in roles are not actions.
+UI plugin ships (the verb "read" of the plugin widgets is PLUGIN_WIDGETS_READ):
+uppercase letters, digits and "_". The built-in roles are not actions.
 
 =cut
 

@@ -38,7 +38,7 @@ import {
   BaseServices
 } from '@/components/new/'
 import { lookupPersons } from '@/views/Users/_api/lookupPersons'
-import { closePanel, escapeHtml, isPanelFullscreen, openPanel, setPanelBadge, togglePanelFullscreen } from './'
+import { canOf, closePanel, escapeHtml, isPanelFullscreen, openPanel, setPanelBadge, togglePanelFullscreen, usePlugin } from './'
 
 const PREFIX = '[pf-ui-plugins]'
 
@@ -148,7 +148,10 @@ const scopedApi = id => {
  *                notification of a task under way (eg uploads), updated in
  *                place by its key: its toast stays with a progress bar
  *                (0-100) until done, then shows the result (ok or not)
- *   can          can('read plugin'), the ACL of the admin, as a manifest can
+ *   can          can('write'), can('read nodes'): the ACL of the admin, as a
+ *                manifest can. A verb alone is an action of the plugin
+ *                (manifest "actions"), held from an admin role or from a
+ *                PacketFence action that grants it
  *   t            i18n.t of the admin UI, locale() its language
  *   navigate     router.push of the admin UI; closes the open navbar panel
  *                (the admin goes to another page)
@@ -219,7 +222,8 @@ export const hostApi = (id, { router, store }) => Object.freeze({
   progress: (key, { message = '', progress = 0, done = false, ok = true } = {}) => store.dispatch('notification/progress', {
     key: `plugin:${id}:${key}`, message: escapeHtml(`${message}`), progress: +progress || 0, done: !!done, ok: !!ok
   }),
-  can: expression => can(expression),
+  // with the actions of this plugin the admin holds: can('write')
+  can: expression => canOf((usePlugin(id) || {}).manifest)(expression),
   t: (...args) => i18n.t(...args),
   locale: () => i18n.locale,
   lookup,
