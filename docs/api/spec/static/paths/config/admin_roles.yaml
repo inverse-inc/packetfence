@@ -1,0 +1,35 @@
+/api/v1/config/admin_roles/plugin_actions:
+  description: Served by the api handler of api-frontend (go/plugin/caddy2/api)
+  get:
+    description: List the admin role actions the manifests of the admin UI plugins name that are not core actions, for the admin role editor. Requires the ADMIN_ROLES_READ admin role.
+    operationId: api.v1.Config.AdminRoles.plugin_actions
+    parameters: []
+    responses:
+      '200':
+        description: Request successful. Response contains the actions, empty without any plugin.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      action:
+                        description: The admin role action, ex. WIDGETS_READ for a manifest naming "read widgets"
+                        type: string
+                      plugins:
+                        description: The plugins naming the action
+                        type: array
+                        items:
+                          type: string
+                status:
+                  type: integer
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+    tags:
+      - Config/AdminRoles

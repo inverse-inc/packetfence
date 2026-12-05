@@ -38,6 +38,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - New `switch_cache_ifindex` maintenance task keeps the ifIndex cache of switches warm, so a wired RADIUS request no longer waits for the SNMP walk (#9368)
   - Security events can email the endpoint owner and extra recipients with a selectable template (#9430)
   - Connection profiles can disable the self-service status page and device registration (#9428)
+  - Admin UI plugins can name admin role actions of their own in their manifest (ex: `read widgets` is `WIDGETS_READ`) — held by the admin role `ALL`, and offered in the admin role editor to give them to other roles (#9894)
   - Saved searches in every admin sidebar section, collapsible (#9570, #9571)
   - New pfcron task `pki_revoked_certs_cleanup` (disabled by default) purges expired revoked PKI certificates (#9436)
   - New pfcron task `node_meta_billing_retention` prunes `node_meta` rows carrying the monthly MARD + guest-device billing aggregates that `pf-reporting-api` reads. PacketFence co-writes one row per (metric-month, MAC) to `node_meta` at RADIUS audit flush and guest-completion ingest (names `mard-YYYYMM` / `guest-YYYYMM`), making the monthly counts O(distinct devices per month) instead of a full scan of the raw audit tables. Default retention is 60 days (current + prior billable month); SaaS deployments refuse a shorter window

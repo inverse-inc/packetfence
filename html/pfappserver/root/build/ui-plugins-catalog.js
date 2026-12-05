@@ -202,7 +202,7 @@ const schema = {
   $defs: {
     text,
     can: {
-      description: 'The ACL an admin needs, as acl.$can, acl.$some and acl.$every: "<verb> <target>", { "some": [can, ...] } or { "every": [can, ...] }.',
+      description: 'The ACL an admin needs, as acl.$can, acl.$some and acl.$every: "<verb> <target>", { "some": [can, ...] } or { "every": [can, ...] }. The target is the one of a core admin role action ("read syslog" is SYSLOG_READ) or one of the plugin\'s own ("read widgets" is WIDGETS_READ, held by the admin role ALL and offered in the admin role editor). A rule cannot be ALL, ALL_PF_ONLY or NONE ("access all").',
       oneOf: [
         { type: 'string', pattern: `^(${data.acl.verbs.join('|')}) [a-z][a-z0-9_]*$` },
         { type: 'object', additionalProperties: false, required: ['some'], properties: { some: { type: 'array', minItems: 1, maxItems: 16, items: { $ref: '#/$defs/can' } } } },
