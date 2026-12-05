@@ -108,6 +108,11 @@ type Bundle struct {
 	// what of its API is passed through, and to whom: the first route that
 	// matches a request decides, a request no route matches is refused
 	Routes []BundleRoute `json:"routes"`
+	// the code may open WebSockets on /api/v1/plugin/<name>/<path>: each is a
+	// GET, needing the can of its route, authenticated by the token cookie
+	// of the admin UI. They are passed through, without the timeout, see
+	// Fetcher.Proxy
+	WebSockets bool `json:"websockets,omitempty"`
 }
 
 // BundleRoute maps paths and methods of the API of a bundle to the can an
