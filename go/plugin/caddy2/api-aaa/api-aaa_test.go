@@ -10,8 +10,10 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
+	"github.com/caddyserver/caddy/v2/caddyconfig/caddyfile"
 	"github.com/caddyserver/caddy/v2/caddytest"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
@@ -192,38 +194,82 @@ func TestIsNoAuthPath(t *testing.T) {
 		"/api/v1/pki/est//cacerts":         false,
 		"/api/v1/pki/profiles":             false,
 	} {
-		if got := h.isNoAuthPath(p); got != want {
-			t.Errorf("isNoAuthPath(%q) = %v, want %v", p, got, want)
+		// a no_auth entry covers every method
+		for _, method := range []string{"GET", "POST"} {
+			if got := h.isNoAuthPath(method, p); got != want {
+				t.Errorf("isNoAuthPath(%s, %q) = %v, want %v", method, p, got, want)
+			}
 		}
+	}
+}
+
+// a path of no_auth_from_dir skips authentication for its methods only, and
+// is exact
+func TestIsNoAuthPathByMethod(t *testing.T) {
+	h := &ApiAAAHandler{
+		NoAuthPaths: map[string]bool{"/api/v1/pki/acme/*": true},
+		NoAuthMethodPaths: map[string]map[string]bool{
+			"/api/v1/reports/health": {"GET": true},
+			"/api/v1/reports/hook":   {"POST": true, "PUT": true},
+			"/api/v1/reports/all/*":  {"GET": true},
+		},
+	}
+	for _, c := range []struct {
+		method, path string
+		want         bool
+	}{
+		{"GET", "/api/v1/reports/health", true},
+		{"POST", "/api/v1/reports/health", false},
+		{"DELETE", "/api/v1/reports/health", false},
+		{"OPTIONS", "/api/v1/reports/health", false},
+		{"get", "/api/v1/reports/health", false},
+		{"GET", "/api/v1/reports/health/", false},
+		{"GET", "/api/v1/reports/health/x", false},
+		{"GET", "/api/v1/reports/x/../health", false},
+		{"POST", "/api/v1/reports/hook", true},
+		{"PUT", "/api/v1/reports/hook", true},
+		{"GET", "/api/v1/reports/hook", false},
+		// no pattern in a path of no_auth_from_dir
+		{"GET", "/api/v1/reports/all/x", false},
+		{"GET", "/api/v1/reports/other", false},
+		// the no_auth entries are not narrowed
+		{"POST", "/api/v1/pki/acme/new-order", true},
+	} {
+		if got := h.isNoAuthPath(c.method, c.path); got != c.want {
+			t.Errorf("isNoAuthPath(%s, %q) = %v, want %v", c.method, c.path, got, c.want)
+		}
+	}
+}
+
+func writeNoAuthFile(t *testing.T, dir, name, content string) {
+	t.Helper()
+	if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 
 func TestReadBarePathsFromDir_HappyPath(t *testing.T) {
 	dir := t.TempDir()
-	write := func(name, content string) {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	write("pfconnector.conf", "# install.sh for the pfconnector plugin\n/api/v1/plugin/pfconnector/install.sh\n")
-	write("example.conf", "/api/v1/plugin/example/health\n\n# trailing blank + comment OK\n")
+	writeNoAuthFile(t, dir, "a.conf", "# a path alone: GET\n/api/v1/reports/health\n")
+	writeNoAuthFile(t, dir, "b.conf", "  POST /api/v1/reports/hook  \n\n# trailing blank + comment OK\nOPTIONS\t/api/v1/reports/hook\r\n")
 	// Non-.conf file: ignored.
-	write("README", "/api/v1/ignore/me\n")
+	writeNoAuthFile(t, dir, "README", "/api/v1/ignore/me\n")
 
 	got, err := readBarePathsFromDir(dir)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	want := map[string]bool{
-		"/api/v1/plugin/pfconnector/install.sh": true,
-		"/api/v1/plugin/example/health":         true,
+	want := map[noAuthEntry]bool{
+		{"GET", "/api/v1/reports/health"}:   true,
+		{"POST", "/api/v1/reports/hook"}:    true,
+		{"OPTIONS", "/api/v1/reports/hook"}: true,
 	}
 	if len(got) != len(want) {
-		t.Fatalf("got %d paths, want %d; got=%v", len(got), len(want), got)
+		t.Fatalf("got %d entries, want %d; got=%v", len(got), len(want), got)
 	}
-	for _, p := range got {
-		if !want[p] {
-			t.Errorf("unexpected path %q", p)
+	for _, e := range got {
+		if !want[e] {
+			t.Errorf("unexpected entry %+v", e)
 		}
 	}
 }
@@ -238,15 +284,70 @@ func TestReadBarePathsFromDir_MissingDirIsNotError(t *testing.T) {
 	}
 }
 
-func TestReadBarePathsFromDir_WhitespaceLineRefused(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "bad.conf"),
-		[]byte("# valid\n/api/v1/foo bar\n"), 0o644); err != nil {
+func TestReadBarePathsFromDir_BadLineRefused(t *testing.T) {
+	for _, line := range []string{
+		"/api/v1/foo bar",             // not a method
+		"GET /api/v1/foo # a comment", // more words
+		"post /api/v1/foo",            // a method is upper case
+		"HEAD /api/v1/foo",            // not a method of a no_auth path
+		"POST api/v1/foo",             // not a path
+		"api/v1/foo",                  // not a path
+		"GET,POST /api/v1/foo",        // one method a line
+	} {
+		dir := t.TempDir()
+		writeNoAuthFile(t, dir, "bad.conf", "# valid\n/api/v1/ok\n"+line+"\n")
+		_, err := readBarePathsFromDir(dir)
+		if err == nil {
+			t.Errorf("%q: expected an error", line)
+			continue
+		}
+		if !strings.Contains(err.Error(), "bad.conf:3") {
+			t.Errorf("%q: the error does not name the file and the line: %v", line, err)
+		}
+	}
+}
+
+// no_auth_from_dir: a relative directory is relative to the Caddyfile, not
+// to the working directory of the process; the methods are kept
+func TestNoAuthFromDirCaddyfile(t *testing.T) {
+	conf := t.TempDir()
+	if err := os.Mkdir(filepath.Join(conf, "no-auth.d"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	_, err := readBarePathsFromDir(dir)
-	if err == nil {
-		t.Fatal("expected error on line with internal whitespace")
+	writeNoAuthFile(t, filepath.Join(conf, "no-auth.d"), "a.conf", "/api/v1/reports/health\nPOST /api/v1/reports/hook\n")
+	other := t.TempDir()
+	if err := os.Mkdir(filepath.Join(other, "abs.d"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	writeNoAuthFile(t, filepath.Join(other, "abs.d"), "b.conf", "DELETE /api/v1/reports/old\n")
+
+	caddyfilePath := filepath.Join(conf, "api.conf")
+	input := "api-aaa {\n\tno_auth /api/v1/pki/acme/*\n\tno_auth_from_dir no-auth.d\n\tno_auth_from_dir " +
+		filepath.Join(other, "abs.d") + "\n\tno_auth_from_dir missing.d\n}\n"
+	tokens, err := caddyfile.Tokenize([]byte(input), caddyfilePath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &ApiAAAHandler{}
+	if err := h.UnmarshalCaddyfile(caddyfile.NewDispenser(tokens)); err != nil {
+		t.Fatal(err)
+	}
+	if !h.NoAuthPaths["/api/v1/pki/acme/*"] || len(h.NoAuthPaths) != 1 {
+		t.Errorf("no_auth: %v", h.NoAuthPaths)
+	}
+	for _, c := range []struct {
+		method, path string
+		want         bool
+	}{
+		{"GET", "/api/v1/reports/health", true},
+		{"POST", "/api/v1/reports/health", false},
+		{"POST", "/api/v1/reports/hook", true},
+		{"GET", "/api/v1/reports/hook", false},
+		{"DELETE", "/api/v1/reports/old", true},
+	} {
+		if got := h.isNoAuthPath(c.method, c.path); got != c.want {
+			t.Errorf("isNoAuthPath(%s, %q) = %v, want %v (%v)", c.method, c.path, got, c.want, h.NoAuthMethodPaths)
+		}
 	}
 }
 

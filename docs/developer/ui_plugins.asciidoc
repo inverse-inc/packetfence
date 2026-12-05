@@ -225,8 +225,20 @@ manifest instead.
 
 A plugin package can open paths of its plugin to requests with no admin login
 (a health probe, an install script, a webhook): a file
-`conf/caddy-services/api-no-auth.conf.d/<name>.conf`, one path per line under
-`/api/v1/plugin/<name>/`, read when `api-frontend` starts.
+`conf/caddy-services/api-no-auth.conf.d/<name>.conf`, one line per path under
+`/api/v1/plugin/<name>/`, read when `api-frontend` starts:
+
+----
+# GET
+/api/v1/plugin/<name>/health
+# another method: METHOD /path
+POST /api/v1/plugin/<name>/hook
+----
+
+The path is exact, and public for the method of its line only (GET, OPTIONS,
+POST, PUT, PATCH or DELETE): any other method on it needs a login, with the
+`can` of the manifest. A comment is a line of its own; a line that is
+anything else is refused and `api-frontend` does not load its configuration.
 
 Nobody is identified on such a path, even when the request carries a token:
 the plugin receives `X-PacketFence-Username`, `X-PacketFence-Admin-Roles` and

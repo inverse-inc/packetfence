@@ -1,10 +1,14 @@
-# Drop-in directory for api-aaa `no_auth` path exemptions installed by
-# UI plugin packages. Each `*.conf` file is a plain list of API paths
-# (one per line) that api-aaa should let through without an admin
-# session. Lines are bare paths — the `no_auth` keyword is implicit in
-# the folder name, so the plugin snippet does not have to spell the
-# directive. Comments start with `#`; blank lines are OK; lines with
-# internal whitespace are refused at parse time.
+# Drop-in directory for the API paths that api-aaa lets through without an
+# admin session, installed by UI plugin packages. Each `*.conf` file is a
+# list, one line per path:
+#
+#   /api/v1/plugin/<name>/health        GET
+#   POST /api/v1/plugin/<name>/hook     another method: METHOD /path
+#
+# The path is exact, and only the method of the line skips authentication.
+# The `no_auth` keyword is implicit in the folder name. Comments start with
+# `#`, on lines of their own; blank lines are OK; any other line is refused
+# at parse time and api-frontend does not load its configuration.
 #
 # Keeps per-plugin references out of PacketFence's core api.conf: a
 # packetfence package upgrade will not rewrite plugin exemptions.

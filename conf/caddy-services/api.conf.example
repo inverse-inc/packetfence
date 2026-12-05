@@ -63,10 +63,13 @@
 			# folder name declares the decision and the plugin snippet
 			# does not spell `no_auth` on its own:
 			#
-			#   api-no-auth.conf.d/*.conf — one path per line, each line
-			#     is a bare `no_auth` path. Operator-facing endpoints
-			#     (install scripts, health probes, device-facing
-			#     enrollment) land here. Comments with `#`.
+			#   api-no-auth.conf.d/*.conf — one line per path: the path
+			#     alone skips authentication for GET, `METHOD /path` for
+			#     another method (eg `POST /api/v1/plugin/x/hook`). The
+			#     path is exact. Operator-facing endpoints (install
+			#     scripts, health probes, device-facing enrollment) land
+			#     here. Comments with `#`, on lines of their own. The
+			#     directory is relative to this file.
 			#
 			#   api-aaa.conf.d/*.conf — raw api-aaa directives
 			#     (additional `no_auth` lines that need full syntax, or

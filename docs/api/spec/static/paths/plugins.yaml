@@ -74,8 +74,9 @@
     plugin. A write is refused while the database is read-only.
 
     Public paths: a plugin package can list paths of its plugin in
-    `conf/caddy-services/api-no-auth.conf.d/<name>.conf`. They are answered
-    without a login (no 401): nobody is identified, the `can` are not
+    `conf/caddy-services/api-no-auth.conf.d/<name>.conf`, each for one
+    method (GET unless the line names another). They are answered without a
+    login (no 401) for that method: nobody is identified, the `can` are not
     checked, and the plugin receives empty identity headers. What such a
     path answers is the decision of the plugin.
   parameters:
