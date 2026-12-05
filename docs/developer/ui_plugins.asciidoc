@@ -191,7 +191,9 @@ and `Cookie` are removed). The plugin gets the admin api-aaa checked instead:
   about `syslog`)
 
 No other `X-PacketFence-*` header reaches the plugin, whatever its spelling
-(`_` for `-`, case). The plugin checks that these headers come from
+(`_` for `-`, case). api-aaa removes these headers from every request it
+receives, before it identifies the admin: on a path that needs no login they
+are absent, never the ones of the client, and a bundle plugin gets no token. The plugin checks that these headers come from
 PacketFence with the signature of the request, see <<_requests_from_packetfence_the_signature>>.
 
 *Limits.* A request body is limited to 10 MB, a call to a manifest page to

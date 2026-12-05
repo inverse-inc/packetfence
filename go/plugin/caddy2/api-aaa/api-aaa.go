@@ -376,6 +376,10 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 
 	defer panichandler.Http(ctx, w)
 
+	// the identity of a request is the one HandleAAA sets, never the one its
+	// client sent: a path without a login has none
+	aaa.DropIdentityHeaders(r.Header)
+
 	defer func() {
 		// We default to application/json if there is no content type
 		if w.Header().Get("Content-Type") == "" {
