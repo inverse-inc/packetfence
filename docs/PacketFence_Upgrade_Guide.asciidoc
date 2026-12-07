@@ -941,6 +941,20 @@ Internet Explorer 11 on Windows 7 when an RSA certificate is in use.
 
 == Upgrading from a version prior to X.Y.Z
 
+=== Captive portal behind the connectors through the PROXY protocol
+
+`captive_portal.connector_proxy_protocol` is a new setting, enabled by
+default: haproxy-portal listens on ports 8880 and 8843 with the PROXY
+protocol, and the connectors of the connector plugin
+(`packetfence-plugin-pfconnector`) tunnel their ports 80 and 443 to these
+listeners with the address of the device, so the captive portal sees the
+device behind the connector instead of the tunnel. The listeners exist even
+on a server without a portal interface, and only this server and the other
+members of its cluster may reach them. Restart haproxy-portal and iptables
+after the upgrade. To keep the previous behavior (the connectors tunnel ports
+80 and 443 of the management address), set it to `disabled` in
+_Configuration -> System Configuration -> Captive Portal_.
+
 === Person fields of the captive portal modules
 
 The `psk`, `potd`, `otp` and `sponsored_date` person fields can no longer be
