@@ -23,15 +23,9 @@ configure_and_check() {
     DST_FILE=${DST_FILE:-}
     CONTAINER_NAME=pfconfig_material
 
-    if [ -n "${CI_COMMIT_TAG}" ]; then
-        # release
-        IMAGE_TAG=${CI_COMMIT_TAG}
-    elif [ -n "${CI_COMMIT_REF_SLUG}" ]; then
-        # all branches (maintenance included and devel)
-        IMAGE_TAG=${CI_COMMIT_REF_SLUG}
-    else
-        IMAGE_TAG=localdev
-    fi
+    # release tag, feature branch pipeline tag, or branch slug
+    IMAGE_TAG=$(sh "${PF_SRC_DIR}/ci/lib/common/image-tag.sh")
+    IMAGE_TAG=${IMAGE_TAG:-localdev}
 
     declare -p CI_COMMIT_TAG CI_COMMIT_REF_SLUG
     declare -p IMAGE_TAG
@@ -58,15 +52,11 @@ fetch_git_credentials_from_psono() {
     fi
 
     # Plain assignment, not export VAR=$(...): the latter masks a psono.py failure from set -e.
-    GIT_USER_NAME=$(python3 "${PSONO_SCRIPT}" \
-        --api_key_id="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" \
-        --api_key_secret_key="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" \
+    GIT_USER_NAME=$(PSONO_API_KEY_ID="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" PSONO_API_KEY_SECRET_KEY="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" python3 "${PSONO_SCRIPT}" \
         --secret_id="${PSONO_WEBSITE_PFCOM_TOKEN}" \
         --return_value=username)
 
-    GIT_USER_PASSWORD=$(python3 "${PSONO_SCRIPT}" \
-        --api_key_id="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" \
-        --api_key_secret_key="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" \
+    GIT_USER_PASSWORD=$(PSONO_API_KEY_ID="${PSONO_WEBSITE_PFCOM_API_KEY_ID}" PSONO_API_KEY_SECRET_KEY="${PSONO_WEBSITE_PFCOM_API_SECRET_KEY}" python3 "${PSONO_SCRIPT}" \
         --secret_id="${PSONO_WEBSITE_PFCOM_TOKEN}" \
         --return_value=password)
 
