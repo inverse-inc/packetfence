@@ -22,7 +22,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 32;
+use Test::More tests => 35;
 use Test::NoWarnings;
 
 use pf::constants qw($TRUE $FALSE);
@@ -497,6 +497,24 @@ my $x509_info = pf::ssl::x509_info($x509);
 
 is($x509_info->{common_name}, "www.inverse.ca", "Common name is properly read in x509_info");
 is_deeply($x509_info->{subject_alt_name},['DNS:api.fingerbank.org','DNS:chat.inverse.ca','DNS:demo.sogo.nu','DNS:fingerbank.org','DNS:git.inverse.ca','DNS:help.inverse.ca','DNS:inverse.ca','DNS:jollyjumper.inverse.ca','DNS:kimai.inverse.ca','DNS:lists.inverse.ca','DNS:monitoring.inverse.ca','DNS:packages.inverse.ca','DNS:packetfence.org','DNS:psono.inverse.ca','DNS:sogo-demo.inverse.ca','DNS:sogo.inverse.ca','DNS:sogo.nu','DNS:wiki.inverse.ca','DNS:www.fingerbank.org','DNS:www.inverse.ca','DNS:www.packetfence.org','DNS:www.sogo.nu'],"Subject alternative name is properly read from the x509_info");
+
+# A v1 certificate has no extensions: extensions_by_name croaks on it
+my $no_extensions_cert = <<'EOF';
+-----BEGIN CERTIFICATE-----
+MIIBFDCBuwIULb93tt6ep1I5+I3hchX1o3QEtzYwCgYIKoZIzj0EAwIwDTELMAkG
+A1UEAwwCdjEwHhcNMjYxMjA3MTk0NzA5WhcNMjYxMjA4MTk0NzA5WjANMQswCQYD
+VQQDDAJ2MTBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABP5lxicFF0LeYypjPK7O
+mU2vl4ETb0Ta/S8LJcAmT3Dg5EnLxBG3z6x0vOq2vStc43u7hkdEZbEoyMp12mcA
+SjcwCgYIKoZIzj0EAwIDSAAwRQIgYykRoUtHu1EPp8YJTZwQ4D0ez73hHSsLoSK1
+UY7iui8CIQCTGnkg+d9irjatZ36jsWTMs/jEO2lR5dd7owCNnfz5JA==
+-----END CERTIFICATE-----
+EOF
+
+$x509 = pf::ssl::x509_from_string($no_extensions_cert);
+my $no_ext_info = eval { pf::ssl::x509_info($x509) };
+ok($no_ext_info, "x509_info does not die on a certificate without extensions") or diag($@);
+is($no_ext_info->{common_name}, "v1", "Common name is read from a certificate without extensions");
+is_deeply($no_ext_info->{subject_alt_name}, [], "A certificate without extensions has no subject alternative name");
 
 =head1 AUTHOR
 
