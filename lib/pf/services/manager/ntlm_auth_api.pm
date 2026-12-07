@@ -31,6 +31,9 @@ use pf::file_paths qw(
 );
 use pf::util qw(isenabled isdisabled safe_pf_run);
 use pf::constants qw($TRUE $FALSE);
+use pf::constants::user;
+use File::Basename qw(basename dirname);
+use File::Temp;
 
 extends 'pf::services::manager';
 
@@ -57,19 +60,25 @@ sub generateConfig {
         print("Warning: Some of the database settings are missing while generating db.ini, ntlm-auth-api might not able to start properly\n")
     }
 
+    # Written from Perl, never through `sudo echo`: sudo logs its command line,
+    # which would put the DB password in auth.log/journald (#9900).
     my $db_ini = "$generated_conf_dir/" . $self->name . '.d/' . "db.ini";
-    safe_pf_run("sudo", "echo", "[DB]", {stdout => $db_ini});
-    safe_pf_run("sudo", "echo", "DB_HOST=$db_host", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "DB_PORT=$db_port", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "DB_USER=$db_user", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "DB_PASS=$db_pass", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "DB=$db", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "DB_UNIX_SOCKET=$db_unix_socket", {stdout => $db_ini, stdout_append => 1});
-
-    safe_pf_run("sudo", "echo", "[CACHE]", {stdout => $db_ini, stdout_append => 1});
-
-    safe_pf_run("sudo", "echo", "CACHE_HOST=$redis_cache_host", {stdout => $db_ini, stdout_append => 1});
-    safe_pf_run("sudo", "echo", "CACHE_PORT=$redis_cache_port", {stdout => $db_ini, stdout_append => 1});
+    write_conf_file(
+        $db_ini,
+        join('',
+            "[DB]\n",
+            "DB_HOST=$db_host\n",
+            "DB_PORT=$db_port\n",
+            "DB_USER=$db_user\n",
+            "DB_PASS=$db_pass\n",
+            "DB=$db\n",
+            "DB_UNIX_SOCKET=$db_unix_socket\n",
+            "[CACHE]\n",
+            "CACHE_HOST=$redis_cache_host\n",
+            "CACHE_PORT=$redis_cache_port\n",
+        ),
+        0640,
+    );
 
     my $host_id = hostname();
     for my $identifier (local_domains(\%ConfigDomain)) {
@@ -80,11 +89,35 @@ sub generateConfig {
 
             $identifier =~ s/$host_id //i;
             my $env_file = "$generated_conf_dir/" . $self->name . '.d/' . "$identifier.env";
-            safe_pf_run("sudo", "echo", "HOST=$ntlm_auth_host", {stdout => $env_file});
-            safe_pf_run("sudo", "echo", "LISTEN=$ntlm_auth_port", {stdout => $env_file, stdout_append => 1});
-            safe_pf_run("sudo", "echo", "IDENTIFIER=$identifier", {stdout => $env_file, stdout_append => 1});
+            write_conf_file($env_file, "HOST=$ntlm_auth_host\nLISTEN=$ntlm_auth_port\nIDENTIFIER=$identifier\n", 0644);
         }
     }
+}
+
+=head2 write_conf_file
+
+Write $content to $file with $mode: the content goes to a 0600 temporary
+file in the same directory, which gets its final mode and the pf owner before
+being renamed over $file. So $file is never partially written nor readable by
+anyone else, not even for a moment, and a failed write leaves it untouched.
+generateConfig still recreates the whole directory beforehand, so the files
+are missing while it runs.
+
+=cut
+
+sub write_conf_file {
+    my ($file, $content, $mode) = @_;
+    my $dir = dirname($file);
+    my $temp = File::Temp->new(DIR => $dir, TEMPLATE => '.' . basename($file) . '.XXXXXX')
+      or die "cannot create a temporary file in $dir: $!";
+    print {$temp} $content or die "cannot write to $temp: $!";
+    close($temp) or die "cannot write to $temp: $!";
+    chmod($mode, $temp->filename) or die "cannot set the mode of $temp: $!";
+    # Only effective when running as root: otherwise the file already belongs to us.
+    chown($pf::constants::user::PF_UID, $pf::constants::user::PF_GID, $temp->filename) if $> == 0;
+    rename($temp->filename, $file) or die "cannot rename $temp to $file: $!";
+    $temp->unlink_on_destroy(0);
+    return;
 }
 
 sub isManaged {
