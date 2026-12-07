@@ -1227,7 +1227,8 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(feature.returncode, 0, feature.stderr)
         self.assertIn('feature/x is not published', feature.stdout)
         os_list = re.search(r"^OS_SUPPORTED='(.*)'$", (ROOT/'ci/lib/common/functions.sh').read_text(), re.M).group(1).split()
-        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('rhel8', 'RHEL-8')):
+        self.assertIn('Debian-13', os_list)  # GitHub builds debian13 only: it must reach the Pulp step
+        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('debian13', 'Debian-13'), ('rhel8', 'RHEL-8')):
             result = subprocess.run(['bash', str(script), image, '/nonexistent.pkg'], env=env, capture_output=True, text=True)
             if os_name in os_list:  # supported: needs the Pulp account, refused here before any network access
                 self.assertEqual(result.returncode, 1, image)
