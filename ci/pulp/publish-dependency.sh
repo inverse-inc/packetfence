@@ -2,11 +2,11 @@
 # A dependency package built by GitHub Actions (packetfence-perl, fingerbank perl-client) -> the native
 # repository of this branch's release (conf/pf-release) on the package origin, next to the PacketFence
 # packages that depend on it. A version the repository already serves is left as it is (a rebuild never
-# replaces a released package). Usage: publish-dependency.sh debian11|debian12|rhel8 <package files...>
+# replaces a released package). Usage: publish-dependency.sh debian11|debian12|debian13|rhel8 <package files...>
 set -euo pipefail
 ROOT=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
 cd "$ROOT"
-image=${1:?debian11, debian12 or rhel8}
+image=${1:?debian11, debian12, debian13 or rhel8}
 shift
 (( $# )) || { echo 'No package to publish' >&2; exit 1; }
 # A feature branch's build (a [perl] commit) stays out of the release repositories.
@@ -18,6 +18,7 @@ fi
 case $image in
     debian11) kind=deb target=bullseye os=Debian-11 ;;
     debian12) kind=deb target=bookworm os=Debian-12 ;;
+    debian13) kind=deb target=trixie os=Debian-13 ;;
     rhel8) kind=rpm target=8 os=RHEL-8 ;;
     *) echo "Unknown image type $image" >&2; exit 1 ;;
 esac
