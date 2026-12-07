@@ -21,9 +21,10 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 17;
+use Test::More tests => 28;
 use Test::Mojo;
 use Utils;
+use Test::MockModule;
 
 #This test will running last
 use Test::NoWarnings;
@@ -134,6 +135,52 @@ $t->post_ok(
         message => 'Unable to validate',
     }
 );
+
+# Saving a RADIUS source reached through a connector reprovisions the static
+# tunnels of that connector (test_networks has 12.36.24.0/24). The host may be
+# a hostname: it is resolved through pfdns-connector like at authentication
+# time, and a host that cannot be resolved must not fail the save.
+my %resolved = (
+    'radius.connector.example' => '12.36.24.10',
+);
+my @reprovisioned;
+my $factory_mock = Test::MockModule->new('pf::factory::connector');
+$factory_mock->mock('resolve', sub { my ($class, $host) = @_; return $host =~ /^\d+\.\d+\.\d+\.\d+$/ ? $host : $resolved{$host} });
+my $connector_mock = Test::MockModule->new('pf::connector');
+$connector_mock->mock('reprovision_static', sub { push @reprovisioned, $_[0]->id; return });
+
+my %connector_options = (%options, use_connector => '1');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_HOSTNAME',
+        %connector_options,
+        host => 'radius.connector.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, ['test_networks'], 'a hostname resolved into a connector network reprovisions that connector');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_UNRESOLVED',
+        %connector_options,
+        host => 'radius.unresolved.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, [], 'a hostname that cannot be resolved does not fail the save');
+
+@reprovisioned = ();
+$t->patch_ok(
+    "/api/v1/config/source/RADIUS_CONNECTOR_UNRESOLVED" => json => {
+        description => 'still unresolved',
+    }
+)->status_is(200);
+
+@reprovisioned = ();
+$t->delete_ok("/api/v1/config/source/RADIUS_CONNECTOR_HOSTNAME")->status_is(200);
+is_deeply(\@reprovisioned, ['test_networks'], 'removing the source closes the tunnel on its connector');
 
 =head1 AUTHOR
 
