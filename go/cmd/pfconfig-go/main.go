@@ -36,8 +36,8 @@ type CmdArgs struct {
 
 func processArgs() (*CmdArgs, error) {
 	proto := flag.String("proto", "unix", "Protocol for the socket")
-	port := flag.String("port", "44444", "Port for TCP server")
-	host := flag.String("host", "containers-gateway.internal", "Host for TCP server")
+	port := flag.String("port", "44445", "Port for TCP server")
+	host := flag.String("host", "127.0.0.1", "Host for TCP server")
 	flag.Parse()
 	if *proto != "unix" && *proto != "tcp" {
 		return nil, fmt.Errorf("invalid proto %s", *proto)
@@ -61,7 +61,7 @@ func processPfconfigConf(args *CmdArgs) error {
 	if !ok {
 		return errors.New("pfconfig.conf has not [general] section")
 	}
-	if v, ok := pfconfigValues["tcp_port"]; ok {
+	if v, ok := pfconfigValues["tcp_port_v2"]; ok {
 		args.Port = v
 	}
 	if v, ok := pfconfigValues["tcp_host"]; ok {

@@ -108,6 +108,8 @@ func (c *ShardedCache[K, V]) SetAsync(ctx context.Context, key K, value V) error
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-c.stopCh:
+		return nil
 	}
 }
 
@@ -126,6 +128,8 @@ func (c *ShardedCache[K, V]) DeleteAsync(ctx context.Context, key K) error {
 		return nil
 	case <-ctx.Done():
 		return ctx.Err()
+	case <-c.stopCh:
+		return nil
 	}
 }
 
