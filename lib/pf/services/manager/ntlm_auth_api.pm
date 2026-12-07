@@ -114,7 +114,10 @@ sub write_conf_file {
     close($temp) or die "cannot write to $temp: $!";
     chmod($mode, $temp->filename) or die "cannot set the mode of $temp: $!";
     # Only effective when running as root: otherwise the file already belongs to us.
-    chown($pf::constants::user::PF_UID, $pf::constants::user::PF_GID, $temp->filename) if $> == 0;
+    if ($> == 0) {
+        chown($pf::constants::user::PF_UID, $pf::constants::user::PF_GID, $temp->filename)
+          or die "cannot set the owner of $temp: $!";
+    }
     rename($temp->filename, $file) or die "cannot rename $temp to $file: $!";
     $temp->unlink_on_destroy(0);
     return;

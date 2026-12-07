@@ -20,10 +20,16 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 17;
+use Test::More tests => 20;
 
 #This test will running last
 use Test::NoWarnings;
+
+our $FAIL_CHOWN;
+BEGIN {
+    # Lets a test make chown fail; must be set before the module is compiled.
+    *CORE::GLOBAL::chown = sub { $FAIL_CHOWN ? 0 : CORE::chown(@_) };
+}
 
 use pf::services::manager::ntlm_auth_api;
 use File::Temp qw(tempdir);
@@ -150,6 +156,23 @@ is_deeply(
     my @leftovers = grep { !/^\.\.?$/ && $_ ne 'db.ini' } readdir($dh);
     closedir($dh);
     is_deeply(\@leftovers, [], 'no temporary file is left behind on failure');
+}
+
+SKIP: {
+    # The owner is only set, so chown can only fail, when running as root.
+    skip 'the owner is only set when running as root', 3 if $> != 0;
+    my $tmpdir = tempdir(CLEANUP => 1);
+    my $target = "$tmpdir/db.ini";
+    local $FAIL_CHOWN = 1;
+    ok(
+        !eval { pf::services::manager::ntlm_auth_api::write_conf_file($target, "DB_PASS=secret\n", 0640); 1 },
+        'write_conf_file dies when the owner cannot be set',
+    );
+    ok(!-e $target, 'a file with the wrong owner is not put in place');
+    opendir(my $dh, $tmpdir) or die $!;
+    my @leftovers = grep { !/^\.\.?$/ } readdir($dh);
+    closedir($dh);
+    is_deeply(\@leftovers, [], 'no temporary file is left behind when the owner cannot be set');
 }
 
 =head1 AUTHOR
