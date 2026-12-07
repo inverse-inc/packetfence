@@ -191,7 +191,8 @@ func AllowedPassthrough(m *Manifest, method, path string, actions map[string]boo
 // lets through without authentication: there is no admin, so no can to
 // satisfy. What does not depend on the admin still holds: a manifest page
 // answers only the API methods it declares (path and verb), a bundle plugin
-// only the methods of AllowedPassthrough, on a path with no "." or ".." part.
+// only the methods of the proxy (ProxyMethods), on a path with no "." or ".."
+// part.
 func AllowedPublic(m *Manifest, method, path string) error {
 	if !m.IsBundle() {
 		if APIMethodOf(m, method, path) == "" {
@@ -199,7 +200,9 @@ func AllowedPublic(m *Manifest, method, path string) error {
 		}
 		return nil
 	}
-	if _, found := passthroughActions[method]; !found {
+	// the methods of the proxy, not the table of the actions of a method:
+	// there is no admin and no action here
+	if !proxyMethod(method) {
 		return fmt.Errorf("%s is not allowed", method)
 	}
 	decoded, err := url.PathUnescape(path)
@@ -207,6 +210,16 @@ func AllowedPublic(m *Manifest, method, path string) error {
 		return fmt.Errorf("invalid path %s", path)
 	}
 	return nil
+}
+
+// proxyMethod reports whether a method is one of the proxy (ProxyMethods)
+func proxyMethod(method string) bool {
+	for _, known := range ProxyMethods {
+		if method == known {
+			return true
+		}
+	}
+	return false
 }
 
 // AdminRoles are the admin roles api-aaa sets in X-PacketFence-Admin-Roles
