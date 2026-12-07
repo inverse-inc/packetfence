@@ -44,6 +44,58 @@ PSONO_ENV = {'PSONO_CI_API_KEY_ID': 'key', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-s
 
 
 class ConfigurationTest(unittest.TestCase):
+    def test_psono_keys_never_reach_a_command_line(self):
+        # psono-field.sh passes the API key through the environment; psono.py reads it from there.
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'ci/pulp').mkdir(parents=True)
+            (root/'addons/packetfence-perl').mkdir(parents=True)
+            shutil.copy(ROOT/'ci/pulp/psono-field.sh', root/'ci/pulp/psono-field.sh')
+            (root/'addons/packetfence-perl/psono.py').write_text(
+                'import json, os, sys\n'
+                'json.dump({"argv": sys.argv[1:], "id": os.environ.get("PSONO_API_KEY_ID"),\n'
+                '           "key": os.environ.get("PSONO_API_KEY_SECRET_KEY")}, open(os.environ["TEST_PSONO"], "w"))\n'
+                'print(\'{"website_password_password": "secret-value"}\')\n')
+            record = root/'psono.json'
+            env = {'PATH': os.environ['PATH'], 'PSONO_CI_API_KEY_ID': 'key-id', 'PSONO_CI_API_SECRET_KEY_HEX': 'key-secret',
+                   'TEST_PSONO': str(record)}
+            result = subprocess.run(['bash', str(root/'ci/pulp/psono-field.sh'), 'entry', 'password'], env=env,
+                                    capture_output=True, text=True)
+            self.assertEqual((result.returncode, result.stdout), (0, 'secret-value'), result.stderr)
+            seen = json.loads(record.read_text())
+            self.assertEqual((seen['id'], seen['key']), ('key-id', 'key-secret'))
+            self.assertFalse([a for a in seen['argv'] if 'key-' in a], seen['argv'])
+        # psono.py takes the key from its environment only; an old caller passing it is refused, the key not echoed.
+        spec = importlib.util.spec_from_file_location('psono_under_test', ROOT/'addons/packetfence-perl/psono.py')
+        module = importlib.util.module_from_spec(spec)
+        with mock.patch.object(sys, 'dont_write_bytecode', True):
+            spec.loader.exec_module(module)
+        module.api_read_secret = lambda data: {'application_password_password': json.loads(data)['api_key_id']}
+        keys = {'PSONO_API_KEY_ID': 'from-env', 'PSONO_API_KEY_SECRET_KEY': 'k'}
+        with mock.patch.dict(os.environ, keys), mock.patch('builtins.print') as printed, \
+                mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', '--return_value=password']):
+            module.main()
+        printed.assert_called_once_with('from-env')
+        self.assertEqual(module.api_key_secret_key, 'k')
+        for argv, env in ((['--api_key_secret_key=leaked-key'], keys), ([], {})):
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(sys, 'argv', ['psono.py', '--secret_id=x', *argv]), \
+                    self.assertRaises(SystemExit) as stopped:
+                module.main()
+            self.assertNotIn('leaked-key', str(stopped.exception.code))
+        script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
+        self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
+        # Signing reads this commit's psono.py, never a file the runner's workspace kept.
+        sign = (ROOT/'.github/workflows/reusable_sign_packages.yml').read_text()
+        self.assertNotIn(':/root', sign)
+        self.assertEqual(sign.count('python3 /tmp/psono.py --secret_id='), 2)
+        self.assertEqual(sign.count('/contents/addons/packetfence-perl/psono.py?ref=%s'), 2)
+        # Nowhere else either: every psono.py call takes the key from its environment.
+        found = subprocess.run(['git', 'grep', '-l', '-e', '--api_key_', '--', '.', ':!ChangeLog', ':!ci/pulp/tests'],
+                               cwd=ROOT, capture_output=True, text=True)
+        if found.returncode < 2:  # 1: nothing found; 2 and above: not a git checkout, nothing to scan
+            self.assertEqual(found.stdout.split(), [])
+
     def test_container_push_runs_in_deploy_containers_with_the_packages(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         job = config['deploy_containers']
@@ -210,6 +262,86 @@ class ConfigurationTest(unittest.TestCase):
         block = block[:block.index('\ndone\n')]
         self.assertIn('if [[ "${CI_COMMIT_REF_NAME:-}" != devel ]]; then', block)
         self.assertLess(block.index('exit 1'), block.index('continue'))
+
+    def test_a_pulp_error_is_not_a_missing_native_repository(self):
+        # Unreachable Pulp: exit 2, which every caller turns into a failure (never the devel skip or the file tree).
+        env = {'PATH': os.environ['PATH'], 'PULP_URL': 'http://127.0.0.1:9', 'PULP_USERNAME': 'u', 'PULP_PASSWORD': 'p'}
+        result = subprocess.run([sys.executable, str(ROOT/'ci/pulp/native.py'), 'deb', '14.0', 'bookworm'],
+                                env=env, capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertNotIn('p@', result.stderr)
+        script = (ROOT/'ci/pulp/publish-packages.sh').read_text()
+        self.assertEqual(script.count('python3 ci/pulp/native.py'), 2)
+        self.assertEqual(script.count('(( status < 2 )) || exit 1'), 2)
+
+    def test_github_dependency_packages_go_to_the_package_origin(self):
+        # packetfence-perl and perl-client: no rsync to web.inverse.ca any more, and no secret on a command line.
+        workflow = (ROOT/'.github/workflows/reusable_upload_packages.yml').read_text()
+        for gone in ('rsync', 'inverse.ca', 'WEB_INVERSE_IP_ADDRESS', 'ssh-add'):
+            self.assertNotIn(gone, workflow)
+        job = yaml.safe_load(workflow)['jobs']['upload-package']
+        run = job['steps'][-1]
+        self.assertIn('bash ci/pulp/publish-dependency.sh', run['run'])
+        self.assertNotIn('${{', run['run'])
+        self.assertIn('publish-ppa', job['container']['image'])
+        script = ROOT/'ci/pulp/publish-dependency.sh'
+        env = {'PATH': os.environ['PATH'], 'BRANCH_NAME': 'maintenance/1.0'}
+        feature = subprocess.run(['bash', str(script), 'debian12', '/nonexistent.pkg'], env={**env, 'BRANCH_NAME': 'feature/x'},
+                                 capture_output=True, text=True)
+        self.assertEqual(feature.returncode, 0, feature.stderr)
+        self.assertIn('feature/x is not published', feature.stdout)
+        os_list = re.search(r"^OS_SUPPORTED='(.*)'$", (ROOT/'ci/lib/common/functions.sh').read_text(), re.M).group(1).split()
+        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('rhel8', 'RHEL-8')):
+            result = subprocess.run(['bash', str(script), image, '/nonexistent.pkg'], env=env, capture_output=True, text=True)
+            if os_name in os_list:  # supported: needs the Pulp account, refused here before any network access
+                self.assertEqual(result.returncode, 1, image)
+                self.assertIn('PSONO_CI_PULP_PACKAGES_ID is empty', result.stderr)
+            else:  # an OS this release does not serve is skipped, not an error
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('does not support', result.stdout)
+        for args in (['debian12'], ['windows', 'x.msi']):
+            self.assertNotEqual(subprocess.run(['bash', str(script), *args], env=env, capture_output=True).returncode, 0)
+
+    def test_a_released_dependency_version_is_never_replaced(self):
+        spec = importlib.util.spec_from_file_location('published', ROOT/'ci/pulp/published.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        class FakePulp:
+            def __init__(self, count):
+                self.count, self.params = count, None
+            def find(self, kind, name):
+                return {'publication': 'pub'}
+            def request(self, method, href, params=None):
+                if href == 'pub':
+                    return {'repository_version': 'v9'}  # the served version, not the latest
+                self.params = params
+                return {'count': self.count}
+
+        for count, expected in ((1, True), (0, False)):
+            client = FakePulp(count)
+            fields = {'package': 'packetfence-perl', 'version': '1.2.5', 'architecture': 'all'}
+            self.assertEqual(module.published(client, 'deb', 'packetfence-15-0-deb', fields), expected)
+            self.assertEqual(client.params, {**fields, 'repository_version': 'v9', 'limit': 1})
+        unpublished = FakePulp(1)
+        unpublished.find = lambda kind, name: {}  # a distribution that serves nothing yet
+        self.assertFalse(module.published(unpublished, 'deb', 'r', fields))
+        if shutil.which('dpkg-deb'):
+            with tempfile.TemporaryDirectory() as folder:
+                tree = Path(folder)/'pkg'
+                (tree/'DEBIAN').mkdir(parents=True)
+                (tree/'DEBIAN/control').write_text('Package: packetfence-perl\nVersion: 1.2.5\nArchitecture: all\n'
+                                                   'Maintainer: x <x@example.org>\nDescription: x\n')
+                deb = Path(folder)/'p.deb'
+                subprocess.run(['dpkg-deb', '--build', str(tree), str(deb)], check=True, capture_output=True)
+                self.assertEqual(module.identity('deb', deb), fields)
+        # A lookup that cannot be made is an error (2), never "not published" (1).
+        env = {'PATH': os.environ['PATH'], 'PULP_URL': 'http://127.0.0.1:9', 'PULP_USERNAME': 'u', 'PULP_PASSWORD': 'p'}
+        result = subprocess.run([sys.executable, str(ROOT/'ci/pulp/published.py'), 'deb', 'r', '/nonexistent.deb'],
+                                env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
+        self.assertLess(script.index('ci/pulp/published.py'), script.index('pulp_publish.py deb'))
 
     def test_every_service_image_is_in_the_push_list(self):
         # A service image missing from container-images.json would never reach the registry.
