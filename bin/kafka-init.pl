@@ -16,7 +16,7 @@ use lib qw(/usr/local/pf/lib);
 use lib qw(/usr/local/pf/lib_perl/lib/perl5);
 use pf::file_paths qw($kafka_config_file);
 use pf::IniFiles;
-use pf::cluster qw($cluster_enabled @cluster_hosts %ConfigCluster);
+use pf::cluster qw($cluster_enabled @db_cluster_servers);
 use pfconfig::manager;
 use Crypt::OpenSSL::Random;
 use MIME::Base64;
@@ -55,8 +55,11 @@ my @setup_values = (
 
 );
 
+# Every server of every zone (layer 3 / multi-zone cluster): the PacketFence
+# services of each server use the broker running on that server, so each one
+# needs its own host section. @cluster_hosts only holds the local zone.
 sub get_kafka_config() {
-    return {%ConfigCluster{@cluster_hosts}}
+    return { map { $_->{host} => $_ } @db_cluster_servers };
 }
 
 for my $setup (@setup_values) {
