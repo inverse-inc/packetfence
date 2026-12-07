@@ -25,6 +25,7 @@ has 'primary_key' => 'source_id';
 use pf::ConfigStore::Source;
 use pf::factory::connector;
 use pf::util qw(listify);
+use pf::log;
 use pfappserver::Form::Config::Source;
 use pfappserver::Form::Config::Source::AdminProxy;
 use pfappserver::Form::Config::Source::AD;
@@ -130,7 +131,17 @@ sub reprovision_connector_static {
     return unless ($source->{type} // '') eq 'RADIUS' && pf::util::isenabled($source->{use_connector});
     my %seen;
     for my $host (@{ listify($source->{host}) }) {
-        my $connector = pf::factory::connector->for_ip($host);
+        # Best-effort, like reprovision_static: the source is already saved.
+        # The host may be a name, resolved as at authentication time
+        # (pf::Authentication::Source::RADIUSSource::_send_radius_auth).
+        my $connector = eval {
+            my $ip = pf::factory::connector->resolve($host);
+            defined($ip) ? pf::factory::connector->for_ip($ip) : undef;
+        };
+        if ($@) {
+            get_logger->warn("Unable to find the connector of RADIUS source $id host $host: $@");
+            next;
+        }
         next unless defined($connector) && defined($connector->id) && $connector->id ne 'local_connector';
         $connector->reprovision_static() unless $seen{$connector->id}++;
     }
