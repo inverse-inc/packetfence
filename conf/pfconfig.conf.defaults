@@ -4,6 +4,7 @@ proto=[% ENV.env_or_default("PFCONFIG_PROTO", "tcp") %]
 backend=[% ENV.env_or_default("PFCONFIG_BACKEND", "mysql") %]
 tcp_host=[% ENV.env_or_default("PFCONFIG_TCP_HOST", "containers-gateway.internal") %]
 tcp_port=[% ENV.env_or_default("PFCONFIG_TCP_PORT", "44444") %]
+tcp_port_v2=[% ENV.env_or_default("PFCONFIG_V2_TCP_PORT", "44445") %]
 
 [git_storage]
 status=[% ENV.env_or_default("PFCONFIG_GIT_STORAGE_STATUS", "disabled") %]
