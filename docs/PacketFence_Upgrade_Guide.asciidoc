@@ -1022,7 +1022,7 @@ error and continue from that script. After the list is complete, run
 `perl addons/upgrade/add-default-params-to-auth.pl`, followed by the
 `addons/full-upgrade/hooks/hook-do-upgrade-post-config-upgrade.sh` hook if present.
 
-For each [filename]`*.dpkg-dist` file under [filename]`/usr/local/pf/`, merge the
+For each [filename]`*.rpmnew` (RPM-based systems) or [filename]`*.dpkg-dist` (Debian-based systems) file under [filename]`/usr/local/pf/`, merge the
 package defaults with your local changes. Keep a backup of the active file before
 merging and retain any unmerged updates under the `.upgrade-new` suffix for manual
 review. Then run `addons/full-upgrade/hooks/hook-do-upgrade-post-pkgnew-handling.sh`
