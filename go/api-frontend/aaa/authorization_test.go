@@ -3,6 +3,7 @@ package aaa
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -283,6 +284,81 @@ func TestTokenAuthorizationMiddlewareBearerRequestIsAuthorized(t *testing.T) {
 
 }
 
+// With a token cookie and an Authorization header, the cookie is the token
+// that is checked: what comes after gets that one, not the other
+func TestBearerRequestIsAuthorizedPassesTheCheckedToken(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	backend := NewMemTokenBackend(1*time.Second, 1*time.Second, []string{})
+	m := NewTokenAuthorizationMiddleware(backend)
+	backend.StoreTokenInfo("cookie-token", &TokenInfo{Username: "bob", AdminRoles: map[string]bool{"ALL": true}})
+
+	req, _ := http.NewRequest("GET", "/api/v1/users", nil)
+	req.AddCookie(&http.Cookie{Name: "token", Value: "cookie-token"})
+	addBearerTokenToTestRequest(req, "another-token")
+	if ok, err := m.BearerRequestIsAuthorized(ctx, req); !ok {
+		t.Fatal("the request of the cookie token is refused", err)
+	}
+	if got := req.Header.Get("Authorization"); got != "Bearer cookie-token" || req.Header.Get("X-PacketFence-Username") != "bob" {
+		t.Errorf("Authorization %q for %q", got, req.Header.Get("X-PacketFence-Username"))
+	}
+
+	// without a cookie the header is the token, left as it is
+	backend.StoreTokenInfo("header-token", &TokenInfo{Username: "bob", AdminRoles: map[string]bool{"ALL": true}})
+	req, _ = http.NewRequest("GET", "/api/v1/users", nil)
+	addBearerTokenToTestRequest(req, "header-token")
+	if ok, err := m.BearerRequestIsAuthorized(ctx, req); !ok || req.Header.Get("Authorization") != "Bearer header-token" {
+		t.Errorf("header token: %v %v %q", ok, err, req.Header.Get("Authorization"))
+	}
+}
+
+// the actions of the API paths that are not core actions are held by nobody.
+// They are told from the action of a plugin by their name, as the admin role
+// form does (pfappserver::Form::Config::AdminRoles check_action): the action
+// of a method (_READ, _CREATE, _UPDATE, _DELETE) on what a core action
+// already names. A path entry with a role no core action names would not be
+// told apart: this test fails.
+func TestPathActions(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	core := CoreActions(ctx)
+	if len(core) == 0 {
+		t.Fatal("no core action")
+	}
+	suffixes := []string{"_READ", "_CREATE", "_UPDATE", "_DELETE"}
+	bases := map[string]bool{}
+	for action := range core {
+		for _, suffix := range suffixes {
+			if base, found := strings.CutSuffix(action, suffix); found {
+				bases[base] = true
+			}
+		}
+	}
+	actions := PathActions()
+	for _, action := range []string{"SYSTEM_READ", "NODES_READ", "REPORTS_DELETE", "CONFIGURATION_MAIN_DELETE", "PFCRON_DELETE", "ADMIN_API_AUDIT_LOG_CREATE"} {
+		if !actions[action] {
+			t.Errorf("%s is not a path action", action)
+		}
+	}
+	notCore := 0
+	for action := range actions {
+		if core[action] {
+			continue
+		}
+		notCore++
+		known := false
+		for _, suffix := range suffixes {
+			if base, found := strings.CutSuffix(action, suffix); found && bases[base] {
+				known = true
+			}
+		}
+		if !known {
+			t.Errorf("%s: a path asks for it, no core action names what it is on", action)
+		}
+	}
+	if notCore == 0 {
+		t.Error("every path action is a core action: REPORTS_DELETE was expected not to be")
+	}
+}
+
 func addBearerTokenToTestRequest(r *http.Request, token string) {
 	r.Header.Set("Authorization", "Bearer "+token)
 }
@@ -356,6 +432,13 @@ func TestUiPluginsAllowedToAnyAdmin(t *testing.T) {
 	if res, _ := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles", map[string]bool{"NODES_READ": true}); res {
 		t.Error("/api/v1/config/admin_roles was authorized without ADMIN_ROLES_READ")
 	}
+	// the plugin actions are with the admin roles, for the admin role editor
+	if res, _ := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles/plugin_actions", map[string]bool{"NODES_READ": true, "SYSTEM_READ": true}); res {
+		t.Error("/api/v1/config/admin_roles/plugin_actions was authorized without ADMIN_ROLES_READ")
+	}
+	if res, err := m.isAuthorizedAdminActions(ctx, "GET", "/api/v1/config/admin_roles/plugin_actions", map[string]bool{"ADMIN_ROLES_READ": true}); !res {
+		t.Errorf("/api/v1/config/admin_roles/plugin_actions was not authorized with ADMIN_ROLES_READ: %v", err)
+	}
 	// the list is matched exactly: a path that only starts with it falls to
 	// the SYSTEM role
 	// the UI code of a bundle plugin: any admin, the handler checks menu.can
@@ -409,5 +492,39 @@ func TestPkiAdminRoleMapping(t *testing.T) {
 		if _, err := m.isAuthorizedAdminActions(ctx, "POST", path, map[string]bool{"PKI_READ": true}); err == nil {
 			t.Errorf("POST %s with only PKI_READ must be denied", path)
 		}
+	}
+}
+
+// An admin with the role ALL holds the actions of the admin UI plugins on top
+// of the core actions, the other roles only hold their own actions
+func TestActionsForRolesPluginActions(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	SetPluginActions(func(context.Context) []string { return []string{"WIDGETS_READ"} })
+	defer pluginActions.Store(nil)
+
+	all := ActionsForRoles(ctx, []string{"ALL"})
+	if !all["WIDGETS_READ"] || !all["SYSTEM_READ"] {
+		t.Errorf("ALL: WIDGETS_READ %v, SYSTEM_READ %v", all["WIDGETS_READ"], all["SYSTEM_READ"])
+	}
+	if both := ActionsForRoles(ctx, []string{"NONE", "ALL"}); !both["WIDGETS_READ"] {
+		t.Error("NONE,ALL: no WIDGETS_READ")
+	}
+	for _, role := range []string{"ALL_PF_ONLY", "NONE", "Node Manager", "unknown"} {
+		if ActionsForRoles(ctx, []string{role})["WIDGETS_READ"] {
+			t.Errorf("%s holds WIDGETS_READ", role)
+		}
+	}
+	if !ActionsForRoles(ctx, []string{"ALL_PF_ONLY"})["SYSTEM_READ"] {
+		t.Error("ALL_PF_ONLY: no SYSTEM_READ")
+	}
+	core := CoreActions(ctx)
+	if core["WIDGETS_READ"] || !core["SYSTEM_READ"] {
+		t.Errorf("CoreActions: WIDGETS_READ %v, SYSTEM_READ %v", core["WIDGETS_READ"], core["SYSTEM_READ"])
+	}
+
+	// without a source of plugin actions
+	pluginActions.Store(nil)
+	if ActionsForRoles(ctx, []string{"ALL"})["WIDGETS_READ"] {
+		t.Error("ALL holds WIDGETS_READ without plugin actions")
 	}
 }

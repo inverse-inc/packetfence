@@ -52,6 +52,12 @@ has_field 'actions.contains' =>
    type => 'Select',
    options_method => \&options_actions,
    widget_wrapper => 'DynamicTableRow',
+   # the options are the core actions, the admin UI plugins name actions of
+   # their own (GET /api/v1/config/admin_roles/plugin_actions): any well formed action is valid
+   no_option_validation => 1,
+   apply => [
+        { check => \&check_action, message => "The action is invalid" },
+   ],
   );
 
 has_field 'allowed_roles' =>
@@ -196,6 +202,37 @@ has_field 'allowed_access_durations' =>
   );
 
 sub build_do_form_wrapper{ 0 }
+
+=head2 check_action
+
+An action is a core action (pf::constants::admin_roles) or an action an admin
+UI plugin names in its manifest ("read widgets" is WIDGETS_READ): uppercase
+letters, digits and "_". The built-in roles are not actions.
+
+Nor is the action of an API method on what core already has actions for when
+it is not a core action itself (REPORTS_DELETE, CONFIGURATION_MAIN_DELETE):
+api-aaa asks for it on a path of the API (go/api-frontend/aaa PathActions), no
+role holds it, and a role given it would open that path.
+
+=cut
+
+our %RESERVED_ACTIONS = map { $_ => 1 } qw(ALL ALL_PF_ONLY NONE);
+
+our %CORE_ACTIONS = map { $_ => 1 } @ADMIN_ACTIONS;
+
+our $API_METHOD_ACTION_RE = qr/\A(.+)_(?:READ|CREATE|UPDATE|DELETE)\z/;
+
+# what the core actions of the API methods are on: NODES, REPORTS, ...
+our %CORE_ACTION_TARGETS = map { $_ =~ $API_METHOD_ACTION_RE ? ($1 => 1) : () } @ADMIN_ACTIONS;
+
+sub check_action {
+    my ($value, $field) = @_;
+    return 0 if !defined $value || ref $value;
+    return 1 if exists $CORE_ACTIONS{$value};
+    return 0 if $value !~ /\A[A-Z][A-Z0-9_]{0,63}\z/ || exists $RESERVED_ACTIONS{$value};
+    return 0 if $value =~ $API_METHOD_ACTION_RE && exists $CORE_ACTION_TARGETS{$1};
+    return 1;
+}
 
 =head2 check_allowed_access_durations
 

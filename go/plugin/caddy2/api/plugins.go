@@ -4,6 +4,7 @@ package api
 //
 //	GET /api/v1/plugins                the plugins whose manifest is reachable and valid
 //	GET /api/v1/plugins/<name>/bundle.js  the code of a bundle plugin, from its package (go/uiplugins BundleCode)
+//	GET /api/v1/config/admin_roles/plugin_actions  the admin role actions the manifests name that core does not have
 //	*   /api/v1/plugin/<name>/<path>   the declared API, proxied to <scheme>://<host>:<port>/<path> (go/uiplugins Proxy)
 //
 // The plugins register themselves in the ui_plugin table (go/uiplugins,
@@ -16,6 +17,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"sort"
 	"sync"
 	"time"
 
@@ -218,6 +220,179 @@ func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httproute
 		Items  []uiplugins.Plugin `json:"items"`
 		Status int                `json:"status"`
 	}{Items: plugins, Status: http.StatusOK})
+}
+
+// pluginAction is an admin role action a plugin manifest names in a can and
+// that core does not have (eg: CONNECTORS_READ for "read connectors"), with
+// the plugins that name it
+type pluginAction struct {
+	Action  string   `json:"action"`
+	Plugins []string `json:"plugins"`
+}
+
+// how long the plugin actions are reused
+const pluginActionsTTL = 5 * time.Second
+
+// how long computing the plugin actions may take: reading the registrations
+// and fetching the manifests that are not cached
+const pluginActionsTimeout = 10 * time.Second
+
+// how long the admin actions of a request wait for the plugin actions, only
+// until they are known a first time
+const pluginActionsFirstWait = 2 * time.Second
+
+// how long GET .../plugin_actions waits for a computation: the admin role
+// editor is not held longer by a plugin that is slow to answer, it gets the
+// previous answer
+const pluginActionsListWait = 3 * time.Second
+
+type pluginActionsCache struct {
+	lock    sync.Mutex
+	actions []pluginAction
+	known   bool
+	expires time.Time
+	// one computation at a time, never under lock
+	group singleflight.Group
+}
+
+var pluginActions = &pluginActionsCache{}
+
+// the admin role actions of core: a plugin action is one that is not among
+// them. A variable for the tests
+var pluginCoreActions = aaa.CoreActions
+
+// the actions api-aaa can ask for on a path of the API. Some are not core
+// actions and nobody holds them (eg: REPORTS_DELETE): a manifest naming one
+// ("delete reports") does not make it a plugin action, which the role ALL
+// would hold and an admin role could be given
+var pluginPathActions = aaa.PathActions()
+
+// get returns the plugin actions, computed at most every pluginActionsTTL by
+// a single computation that does not depend on the request that started it.
+// A fresh answer is returned at once. Otherwise the computation is awaited
+// for wait at most (and the request), then the previous answer is returned,
+// nil when there is none yet. When the registrations cannot be read the
+// previous answer is kept, and without one the actions stay unknown.
+func (c *pluginActionsCache) get(ctx context.Context, database func(context.Context) *sql.DB, wait time.Duration) []pluginAction {
+	c.lock.Lock()
+	actions, fresh := c.actions, c.known && time.Now().Before(c.expires)
+	c.lock.Unlock()
+	if fresh {
+		return actions
+	}
+	refresh := c.group.DoChan("actions", func() (any, error) {
+		qctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pluginActionsTimeout)
+		defer cancel()
+		actions, err := computePluginActions(qctx, database)
+		c.lock.Lock()
+		defer c.lock.Unlock()
+		if err != nil {
+			log.LoggerWContext(ctx).Warn("Unable to load the UI plugins registrations, the plugin actions are not refreshed: " + err.Error())
+			// the previous answer is kept. Without one the actions stay
+			// unknown: the next request computes them again, and the one
+			// of an admin with the role ALL waits for it (eg: the database
+			// was not reachable yet when the service started)
+			if c.known {
+				c.expires = time.Now().Add(pluginActionsTTL)
+			}
+			return c.actions, nil
+		}
+		c.actions, c.known, c.expires = actions, true, time.Now().Add(pluginActionsTTL)
+		return actions, nil
+	})
+	if wait <= 0 {
+		return actions
+	}
+	timer := time.NewTimer(wait)
+	defer timer.Stop()
+	select {
+	case result := <-refresh:
+		actions, _ = result.Val.([]pluginAction)
+	case <-timer.C:
+	case <-ctx.Done():
+	}
+	return actions
+}
+
+func (c *pluginActionsCache) reset() {
+	c.lock.Lock()
+	defer c.lock.Unlock()
+	c.actions, c.known, c.expires = nil, false, time.Time{}
+}
+
+// the actions the manifests of the reachable plugins name that core does not
+// have, sorted, each with the sorted plugins that name it. An action api-aaa
+// asks for on a path of the API is not one (pluginPathActions).
+func computePluginActions(ctx context.Context, database func(context.Context) *sql.DB) ([]pluginAction, error) {
+	registrations, err := pluginRegistrations.get(ctx, database)
+	if err != nil {
+		return nil, err
+	}
+	core := pluginCoreActions(ctx)
+	byAction := map[string][]string{}
+	// sorted by plugin id
+	for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
+		for _, action := range plugin.Manifest.Actions() {
+			if !core[action] && !pluginPathActions[action] {
+				byAction[action] = append(byAction[action], plugin.ID)
+			}
+		}
+	}
+	actions := make([]pluginAction, 0, len(byAction))
+	for action, plugins := range byAction {
+		actions = append(actions, pluginAction{Action: action, Plugins: plugins})
+	}
+	sort.Slice(actions, func(i, j int) bool { return actions[i].Action < actions[j].Action })
+	return actions, nil
+}
+
+// allPluginActions are the plugin actions an admin with the role ALL holds on
+// top of the core actions (aaa.SetPluginActions): every one of them. Called
+// for each request of such an admin, it only waits until the plugin actions
+// are known a first time.
+func (h *APIHandler) allPluginActions(ctx context.Context) []string {
+	wait := time.Duration(0)
+	pluginActions.lock.Lock()
+	if !pluginActions.known {
+		wait = pluginActionsFirstWait
+	}
+	pluginActions.lock.Unlock()
+	actions := pluginActions.get(ctx, h.pluginDB, wait)
+	names := make([]string, len(actions))
+	for i := range actions {
+		names[i] = actions[i].Action
+	}
+	return names
+}
+
+// GET /api/v1/config/admin_roles/plugin_actions: the admin role actions the
+// manifests of the plugins name that core does not have. The admin role
+// editor offers them with the core actions. It is under the admin roles of
+// the configuration, served here and not by the Perl API: api-aaa asks for
+// ADMIN_ROLES_READ as for the rest of /api/v1/config/admin_roles. Without any
+// plugin, or when the plugins cannot be loaded, the list is empty: the admin
+// UI must work without any plugin.
+func (h *APIHandler) pluginActionsList(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+	actions := pluginActions.get(r.Context(), h.pluginDB, pluginActionsListWait)
+	if actions == nil {
+		actions = []pluginAction{}
+	}
+	json.NewEncoder(w).Encode(struct {
+		Items  []pluginAction `json:"items"`
+		Status int            `json:"status"`
+	}{Items: actions, Status: http.StatusOK})
+}
+
+// pluginRoutes adds the routes of the admin UI plugins
+func (h *APIHandler) pluginRoutes(router *httprouter.Router) {
+	router.GET("/api/v1/plugins", h.plugins)
+	// with the admin roles, not under /api/v1/plugins/: a static segment
+	// there conflicts with :name
+	router.GET("/api/v1/config/admin_roles/plugin_actions", h.pluginActionsList)
+	router.GET("/api/v1/plugins/:name/bundle.js", h.pluginBundle)
+	for _, method := range uiplugins.ProxyMethods {
+		router.Handle(method, "/api/v1/plugin/:name/*path", h.pluginProxy)
+	}
 }
 
 // GET /api/v1/plugins/<name>/bundle.js: the code of a bundle plugin the

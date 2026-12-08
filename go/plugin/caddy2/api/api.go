@@ -13,13 +13,13 @@ import (
 	"github.com/caddyserver/caddy/v2/caddyconfig/httpcaddyfile"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
+	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
 	"github.com/inverse-inc/packetfence/go/db"
 	"github.com/inverse-inc/packetfence/go/db/sqlcomment"
 	"github.com/inverse-inc/packetfence/go/fbcollectorclient"
 	"github.com/inverse-inc/packetfence/go/panichandler"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/inverse-inc/packetfence/go/plugin/caddy2/utils"
-	"github.com/inverse-inc/packetfence/go/uiplugins"
 	"github.com/julienschmidt/httprouter"
 	"golang.org/x/sync/singleflight"
 	"gorm.io/driver/mysql"
@@ -134,11 +134,9 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	router.POST("/api/v1/fleetdm-events/cve", m.CVE)
 	router.GET("/api/v1/elasticsearch", m.handleElasticsearch)
 
-	router.GET("/api/v1/plugins", m.plugins)
-	router.GET("/api/v1/plugins/:name/bundle.js", m.pluginBundle)
-	for _, method := range uiplugins.ProxyMethods {
-		router.Handle(method, "/api/v1/plugin/:name/*path", m.pluginProxy)
-	}
+	m.pluginRoutes(router)
+	// an admin with the role ALL holds the actions of the plugins too
+	aaa.SetPluginActions(m.allPluginActions)
 
 	var DBP **gorm.DB
 	var DB *gorm.DB
@@ -214,6 +212,11 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	} else {
 		m.setSQLDB(sqlHandle)
 	}
+	// the plugin actions are computed now, in the background (a wait of 0
+	// returns at once): the first request of an admin with the role ALL does
+	// not wait for it. After the handle is set: started before, it would open
+	// a pool of its own (pluginDB), left open when the one above replaces it
+	pluginActions.get(ctx, m.pluginDB, 0)
 	NewAdminApiAuditLog(ctx, DBP).AddToRouter(router)
 	NewAuthLog(ctx, DBP).AddToRouter(router)
 	NewDnsAuditLog(ctx, DBP).AddToRouter(router)

@@ -504,6 +504,16 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 
 	defer panichandler.Http(ctx, w)
 
+	// the identity of a request is the one HandleAAA sets, never the one its
+	// client sent: a path without a login has none
+	aaa.DropIdentityHeaders(r.Header)
+	// nor in a trailer: what comes after may read the trailers of a request
+	// with its headers (the Perl API does). No trailer goes further: the
+	// ones a client sends after its body are set on its own request, not on
+	// this copy
+	r = r.WithContext(ctx)
+	r.Trailer = nil
+
 	defer func() {
 		// We default to application/json if there is no content type
 		if w.Header().Get("Content-Type") == "" {

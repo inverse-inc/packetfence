@@ -83,6 +83,10 @@ pods.
 api-aaa. What each admin sees and may call is decided by the `can` of the
 manifest, see <<_acl>>.
 
+`GET /api/v1/config/admin_roles/plugin_actions` lists the admin role actions
+the manifests name that core does not have, for the admin role editor, see
+<<_acl>>. It needs `ADMIN_ROLES_READ`, as the admin roles do.
+
 === Registering a plugin
 
 A plugin registers itself when its service serves its manifest, and is
@@ -187,7 +191,9 @@ and `Cookie` are removed). The plugin gets the admin api-aaa checked instead:
   about `syslog`)
 
 No other `X-PacketFence-*` header reaches the plugin, whatever its spelling
-(`_` for `-`, case). The plugin checks that these headers come from
+(`_` for `-`, case). api-aaa removes these headers from every request it
+receives, before it identifies the admin: on a path that needs no login they
+are absent, never the ones of the client, and a bundle plugin gets no token. The plugin checks that these headers come from
 PacketFence with the signature of the request, see <<_requests_from_packetfence_the_signature>>.
 
 *Limits.* A request body is limited to 10 MB, a call to a manifest page to
@@ -551,7 +557,40 @@ target is the rest of the action, lowercase (`CONFIGURATION_MAIN_READ` is
 They are in the role `ALL`, and can be given to any admin role. A plugin uses
 them in its `can` values like any other action. They cover every plugin: an
 admin with `PLUGIN_READ` can read all of them. A plugin that needs finer rules
-checks `X-PacketFence-Username` and `X-PacketFence-Admin-Roles` itself.
+names actions of its own, or checks `X-PacketFence-Username` and
+`X-PacketFence-Admin-Roles` itself.
+
+*Actions of a plugin.* A `can` may name an action core does not have:
+`"read widgets"` is the action `WIDGETS_READ`, which exists because the
+manifest of a registered plugin names it. There is nothing else to declare.
+
+* An admin with the role `ALL` holds every action the reachable plugins name,
+  as it holds every core action. `ALL_PF_ONLY` does not.
+* The other admin roles hold it when it is given to them: the admin role
+  editor offers these actions after the core ones, grouped by the plugins that
+  name them (`GET /api/v1/config/admin_roles/plugin_actions`). An action stays in an admin role
+  when its plugin is stopped or removed, it then gives access to nothing.
+* The name is the action as is, it is not translated. Two plugins naming the
+  same action share it. Pick a target that says whose it is, eg: the name of
+  the plugin.
+* `ALL`, `ALL_PF_ONLY` and `NONE` are admin roles: a rule that would be one
+  (`access all`) is refused.
+* The action of a rule is at most 64 characters, as an admin role accepts it:
+  a longer one is refused.
+* A plugin action is never an action of the PacketFence API. Some paths of
+  the API ask for an action no role holds, they are closed to everybody (eg:
+  `REPORTS_DELETE`, `CONFIGURATION_MAIN_DELETE`: an API method, `_READ`,
+  `_CREATE`, `_UPDATE` or `_DELETE`, on what core has other actions for). A
+  manifest naming one (`"delete reports"`) is accepted, but the action does
+  not become a plugin action: the role `ALL` does not hold it, the editor does
+  not offer it, an admin role cannot be saved with it. The `can` is then
+  satisfied by nobody.
+* Only the admin UI and the plugin proxy know these actions. The rest of
+  PacketFence does not: the Perl API never checks them, and a write action of
+  a plugin is not removed from the admin on a read-only cluster member, where
+  the proxy refuses every write to a plugin anyway.
+* The plugin still gets, in `X-PacketFence-Admin-Actions`, only the actions the
+  admin holds on the targets its manifest names.
 
 [options="header"]
 |===
@@ -828,10 +867,10 @@ refused, `help` excepted.
 . Pick a *name*: `^[a-z][a-z0-9_-]{0,62}$`, not `regular` nor `brands`. It is the `id` of the manifest,
   the URL segment `/api/v1/plugin/<name>/`, the key of the registration and
   the `<name>` of the package `packetfence-plugin-<name>`.
-. Pick the *admin role actions* the page needs, among the existing ones (a
-  plugin cannot add actions): eg `SYSLOG_READ`, `SYSLOG_UPDATE`, written
-  `read syslog`, `update syslog` in the manifest, or `PLUGIN_READ` and
-  `PLUGIN_WRITE`, see <<_acl>>.
+. Pick the *admin role actions* the page needs: existing ones, eg
+  `SYSLOG_READ`, `SYSLOG_UPDATE`, written `read syslog`, `update syslog` in
+  the manifest, `PLUGIN_READ` and `PLUGIN_WRITE`, or actions of the plugin's
+  own (`read widgets`), see <<_acl>>.
 . Write the *manifest*, and check it against the JSON Schema.
 . Write the *API*: one route per method of the manifest (a manifest page), or
   the routes of the bundle.

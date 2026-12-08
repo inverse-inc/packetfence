@@ -487,8 +487,9 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 			pr.Out.Header.Set(ActionsHeader, actions)
 			// a bundle plugin is the code of a package installed on the
 			// server: its own calls to the PacketFence API run with the token,
-			// and the rights, of the admin
-			if manifest.IsBundle() {
+			// and the rights, of the admin. Not without an admin: on a path
+			// that needs no login, Authorization is whatever the client sent
+			if manifest.IsBundle() && identity.Username != "" {
 				if token := pr.In.Header.Get("Authorization"); token != "" {
 					pr.Out.Header.Set(AdminTokenHeader, token)
 				}

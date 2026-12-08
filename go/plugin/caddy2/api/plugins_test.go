@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"strconv"
 	"sync"
 	"sync/atomic"
@@ -74,10 +75,8 @@ func withRegistrations(t *testing.T, list func(context.Context, *sql.DB) (map[st
 func testRouter() *httprouter.Router {
 	h := &APIHandler{}
 	router := httprouter.New()
-	router.GET("/api/v1/plugins", h.plugins)
-	for _, method := range uiplugins.ProxyMethods {
-		router.Handle(method, "/api/v1/plugin/:name/*path", h.pluginProxy)
-	}
+	// the routes of buildHandler: a conflict between them panics here
+	h.pluginRoutes(router)
 	return router
 }
 
@@ -268,5 +267,132 @@ func TestSQLDBAccess(t *testing.T) {
 	wg.Wait()
 	if got := h.switchIPsForMacs(context.Background(), []string{"00:11:22:33:44:55"}); got["00:11:22:33:44:55"] != "10.1.2.3" {
 		t.Errorf("unexpected switch IPs %v", got)
+	}
+}
+
+// a plugin service that only serves a manifest
+func testManifestPlugin(t *testing.T, name, manifest string) uiplugins.Registration {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == uiplugins.ManifestPath {
+			w.Write([]byte(manifest))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	t.Cleanup(server.Close)
+	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	p, _ := strconv.Atoi(port)
+	return uiplugins.Registration{Name: name, Host: host, Port: p}
+}
+
+func widgetsManifest(id, menuCan string) string {
+	return `{
+  "manifestVersion": 1,
+  "id": "` + id + `",
+  "title": {"en": "Widgets"},
+  "menu": {"area": "configuration", "can": ` + menuCan + `},
+  "template": "collection",
+  "collection": {"columns": [{"key": "id", "label": {"en": "Id"}}]},
+  "api": {
+    "list": "items",
+    "search": "items/search",
+    "item": "items/{id}",
+    "update": {"path": "items/{id}", "can": "update widgets"}
+  },
+  "form": {"fields": [{"namespace": "id", "component": "BaseFormGroupInput"}]}
+}`
+}
+
+// GET /api/v1/config/admin_roles/plugin_actions: the actions the manifests name that core does
+// not have, each with the plugins naming it
+func TestPluginActions(t *testing.T) {
+	seen := []pluginRequest{}
+	acme := testPlugin(t, &seen) // only core actions: SYSLOG_*
+	gadgets := testManifestPlugin(t, "gadgets", widgetsManifest("gadgets", `{"some": ["read widgets", "read system"]}`))
+	widgets := testManifestPlugin(t, "widgets", widgetsManifest("widgets", `"access widgets_admin"`))
+	router := testRouter()
+	savedCore := pluginCoreActions
+	pluginCoreActions = func(context.Context) map[string]bool {
+		return map[string]bool{"SYSLOG_READ": true, "SYSLOG_CREATE": true, "SYSLOG_UPDATE": true, "SYSTEM_READ": true}
+	}
+	pluginActions.reset()
+	t.Cleanup(func() {
+		pluginCoreActions = savedCore
+		pluginActions.reset()
+	})
+	get := func() []pluginAction {
+		t.Helper()
+		// what a previous step cached is over
+		pluginActions.lock.Lock()
+		pluginActions.expires = time.Time{}
+		pluginActions.lock.Unlock()
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/config/admin_roles/plugin_actions", nil))
+		var body struct {
+			Items  []pluginAction `json:"items"`
+			Status int            `json:"status"`
+		}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil {
+			t.Fatalf("invalid answer %q: %s", w.Body, err)
+		}
+		if w.Code != http.StatusOK || body.Status != http.StatusOK || body.Items == nil {
+			t.Fatalf("unexpected answer %d %q", w.Code, w.Body)
+		}
+		return body.Items
+	}
+
+	// the registrations cannot be read and there is no previous answer
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return nil, errors.New("database unavailable")
+	})
+	if got := get(); len(got) != 0 {
+		t.Errorf("without registrations: %+v", got)
+	}
+	// they stay unknown: the next request computes them again, and the one
+	// of an admin with the role ALL waits for it
+	known := func() bool {
+		pluginActions.lock.Lock()
+		defer pluginActions.lock.Unlock()
+		return pluginActions.known
+	}
+	if known() {
+		t.Error("the plugin actions are known after a failed first read")
+	}
+
+	// a plugin that only names core actions has none of its own
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return map[string]uiplugins.Registration{"acme": acme}, nil
+	})
+	if got := get(); len(got) != 0 {
+		t.Errorf("only core actions: %+v", got)
+	}
+
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return map[string]uiplugins.Registration{"acme": acme, "widgets": widgets, "gadgets": gadgets}, nil
+	})
+	want := []pluginAction{
+		{Action: "WIDGETS_ADMIN", Plugins: []string{"widgets"}},
+		{Action: "WIDGETS_READ", Plugins: []string{"gadgets"}},
+		{Action: "WIDGETS_UPDATE", Plugins: []string{"gadgets", "widgets"}},
+	}
+	if got := get(); !reflect.DeepEqual(got, want) {
+		t.Errorf("plugin actions: got %+v, want %+v", got, want)
+	}
+
+	// the registrations cannot be read anymore: the previous answer is kept
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return nil, errors.New("database unavailable")
+	})
+	if got := get(); !reflect.DeepEqual(got, want) {
+		t.Errorf("after a failed read: got %+v, want %+v", got, want)
+	}
+	if !known() {
+		t.Error("the plugin actions are no longer known after a failed read")
+	}
+
+	// an admin with the role ALL holds them, without waiting once known
+	h := &APIHandler{}
+	if got, want := h.allPluginActions(context.Background()), []string{"WIDGETS_ADMIN", "WIDGETS_READ", "WIDGETS_UPDATE"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("allPluginActions: got %v, want %v", got, want)
 	}
 }
