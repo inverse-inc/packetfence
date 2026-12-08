@@ -524,6 +524,16 @@ manifest of a registered plugin names it. There is nothing else to declare.
   the plugin.
 * `ALL`, `ALL_PF_ONLY` and `NONE` are admin roles: a rule that would be one
   (`access all`) is refused.
+* The action of a rule is at most 64 characters, as an admin role accepts it:
+  a longer one is refused.
+* A plugin action is never an action of the PacketFence API. Some paths of
+  the API ask for an action no role holds, they are closed to everybody (eg:
+  `REPORTS_DELETE`, `CONFIGURATION_MAIN_DELETE`: an API method, `_READ`,
+  `_CREATE`, `_UPDATE` or `_DELETE`, on what core has other actions for). A
+  manifest naming one (`"delete reports"`) is accepted, but the action does
+  not become a plugin action: the role `ALL` does not hold it, the editor does
+  not offer it, an admin role cannot be saved with it. The `can` is then
+  satisfied by nobody.
 * Only the admin UI and the plugin proxy know these actions. The rest of
   PacketFence does not: the Perl API never checks them, and a write action of
   a plugin is not removed from the admin on a read-only cluster member, where

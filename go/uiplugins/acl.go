@@ -22,6 +22,11 @@ const (
 // "read configuration_main")
 var canTargetRe = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
+// the most characters of an action, as the admin roles accept it
+// (pfappserver::Form::Config::AdminRoles check_action): a longer one could be
+// offered by the admin role editor and never saved
+const maxActionLength = 64
+
 // the built-in admin roles (pfconfig config::AdminRoles): a rule must not name
 // one as an action ("access all" would be ALL), an admin role holding it would
 // read as the built-in role
@@ -88,8 +93,12 @@ func (c *Can) validate(catalog *Catalog, depth int) error {
 		if !slices.Contains(catalog.ACL.Verbs, parts[0]) {
 			return fmt.Errorf("%q: unknown verb %q, one of %v", c.Rule, parts[0], catalog.ACL.Verbs)
 		}
-		if role := Role(c.Rule); reservedActions[role] {
+		role := Role(c.Rule)
+		if reservedActions[role] {
 			return fmt.Errorf("%q: %s is an admin role, not an action", c.Rule, role)
+		}
+		if len(role) > maxActionLength {
+			return fmt.Errorf("%q: the action %s is longer than %d characters", c.Rule, role, maxActionLength)
 		}
 		return nil
 	}

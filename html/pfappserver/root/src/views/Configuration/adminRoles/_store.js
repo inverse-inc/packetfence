@@ -11,22 +11,26 @@ import api from './_api'
 // The actions the admin UI plugins name in their manifests that core does not
 // have are offered after the core actions of the meta, one group for the
 // plugins that name the same actions. Without them (no plugin, an error) only
-// the core actions are.
-const withPluginActions = options => {
-  const { meta: { actions: { item: { allowed } = {} } = {} } = {} } = options
-  if (!Array.isArray(allowed))
-    return options
-  return api.pluginActions().then(items => {
-    const groups = {}
-    items.forEach(({ action, plugins = [] }) => {
-      const names = plugins.join(', ')
-      groups[names] = [ ...(groups[names] || []), { value: action, text: action } ]
-    })
-    Object.keys(groups).sort().forEach(names => {
-      allowed.push({ group: i18n.t('Plugins: {names}', { names }), options: groups[names] })
-    })
-    return options
-  }).catch(() => options)
+// the core actions are. They are asked for while the options are, not after:
+// the editor does not wait for one, then the other.
+const withPluginActions = request => {
+  const pluginActions = api.pluginActions().catch(() => [])
+  return request.then(options => {
+    const { meta: { actions: { item: { allowed } = {} } = {} } = {} } = options
+    if (!Array.isArray(allowed))
+      return options
+    return pluginActions.then(items => {
+      const groups = {}
+      items.forEach(({ action, plugins = [] }) => {
+        const names = plugins.join(', ')
+        groups[names] = [ ...(groups[names] || []), { value: action, text: action } ]
+      })
+      Object.keys(groups).sort().forEach(names => {
+        allowed.push({ group: i18n.t('Plugins: {names}', { names }), options: groups[names] })
+      })
+      return options
+    }).catch(() => options)
+  })
 }
 
 export const useStore = $store => {
@@ -73,7 +77,7 @@ const actions = {
   options: ({ commit }, id) => {
     commit('ITEM_REQUEST')
     if (id) {
-      return api.itemOptions(id).then(withPluginActions).then(response => {
+      return withPluginActions(api.itemOptions(id)).then(response => {
         commit('ITEM_SUCCESS')
         return response
       }).catch((err) => {
@@ -81,7 +85,7 @@ const actions = {
         throw err
       })
     } else {
-      return api.listOptions().then(withPluginActions).then(response => {
+      return withPluginActions(api.listOptions()).then(response => {
         commit('ITEM_SUCCESS')
         return response
       }).catch((err) => {

@@ -3,6 +3,7 @@ package aaa
 import (
 	"context"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -281,6 +282,81 @@ func TestTokenAuthorizationMiddlewareBearerRequestIsAuthorized(t *testing.T) {
 		t.Error("Unauthenticated request has succeeded instead of failing", err)
 	}
 
+}
+
+// With a token cookie and an Authorization header, the cookie is the token
+// that is checked: what comes after gets that one, not the other
+func TestBearerRequestIsAuthorizedPassesTheCheckedToken(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	backend := NewMemTokenBackend(1*time.Second, 1*time.Second, []string{})
+	m := NewTokenAuthorizationMiddleware(backend)
+	backend.StoreTokenInfo("cookie-token", &TokenInfo{Username: "bob", AdminRoles: map[string]bool{"ALL": true}})
+
+	req, _ := http.NewRequest("GET", "/api/v1/users", nil)
+	req.AddCookie(&http.Cookie{Name: "token", Value: "cookie-token"})
+	addBearerTokenToTestRequest(req, "another-token")
+	if ok, err := m.BearerRequestIsAuthorized(ctx, req); !ok {
+		t.Fatal("the request of the cookie token is refused", err)
+	}
+	if got := req.Header.Get("Authorization"); got != "Bearer cookie-token" || req.Header.Get("X-PacketFence-Username") != "bob" {
+		t.Errorf("Authorization %q for %q", got, req.Header.Get("X-PacketFence-Username"))
+	}
+
+	// without a cookie the header is the token, left as it is
+	backend.StoreTokenInfo("header-token", &TokenInfo{Username: "bob", AdminRoles: map[string]bool{"ALL": true}})
+	req, _ = http.NewRequest("GET", "/api/v1/users", nil)
+	addBearerTokenToTestRequest(req, "header-token")
+	if ok, err := m.BearerRequestIsAuthorized(ctx, req); !ok || req.Header.Get("Authorization") != "Bearer header-token" {
+		t.Errorf("header token: %v %v %q", ok, err, req.Header.Get("Authorization"))
+	}
+}
+
+// the actions of the API paths that are not core actions are held by nobody.
+// They are told from the action of a plugin by their name, as the admin role
+// form does (pfappserver::Form::Config::AdminRoles check_action): the action
+// of a method (_READ, _CREATE, _UPDATE, _DELETE) on what a core action
+// already names. A path entry with a role no core action names would not be
+// told apart: this test fails.
+func TestPathActions(t *testing.T) {
+	ctx := log.LoggerNewContext(context.Background())
+	core := CoreActions(ctx)
+	if len(core) == 0 {
+		t.Fatal("no core action")
+	}
+	suffixes := []string{"_READ", "_CREATE", "_UPDATE", "_DELETE"}
+	bases := map[string]bool{}
+	for action := range core {
+		for _, suffix := range suffixes {
+			if base, found := strings.CutSuffix(action, suffix); found {
+				bases[base] = true
+			}
+		}
+	}
+	actions := PathActions()
+	for _, action := range []string{"SYSTEM_READ", "NODES_READ", "REPORTS_DELETE", "CONFIGURATION_MAIN_DELETE", "PFCRON_DELETE", "ADMIN_API_AUDIT_LOG_CREATE"} {
+		if !actions[action] {
+			t.Errorf("%s is not a path action", action)
+		}
+	}
+	notCore := 0
+	for action := range actions {
+		if core[action] {
+			continue
+		}
+		notCore++
+		known := false
+		for _, suffix := range suffixes {
+			if base, found := strings.CutSuffix(action, suffix); found && bases[base] {
+				known = true
+			}
+		}
+		if !known {
+			t.Errorf("%s: a path asks for it, no core action names what it is on", action)
+		}
+	}
+	if notCore == 0 {
+		t.Error("every path action is a core action: REPORTS_DELETE was expected not to be")
+	}
 }
 
 func addBearerTokenToTestRequest(r *http.Request, token string) {
