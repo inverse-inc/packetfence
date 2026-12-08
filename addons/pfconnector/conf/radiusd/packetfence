@@ -98,8 +98,22 @@ server pf-remote {
 		# carrying a State attribute; counting each one would burn through
 		# rate_limit_rate (default 6) mid-handshake and 403-reject the
 		# in-flight auth. The initial request has no State.
+		#
+		# Fail open: only a 403 from connector-cache (userlock) rejects.
+		# When the cache is down, times out or answers 5xx (fail) or another
+		# 4xx (invalid), carry on as if the device were not rate-limited,
+		# instead of rejecting every device while s6 restarts the service.
+		# fail = 1 / invalid = 1 alone are not enough: the if block would
+		# still end on fail, and a block that ends on fail returns from
+		# authorize. The noop replaces that result inside the block.
 		if (!State) {
-			rest-ratelimit
+			rest-ratelimit {
+				fail = 1
+				invalid = 1
+			}
+			if (fail || invalid) {
+				noop
+			}
 		}
 		if (&control:Tmp-String-0 == "degraded") {
 			update control {
