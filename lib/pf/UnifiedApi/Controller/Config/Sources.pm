@@ -129,6 +129,9 @@ sub reprovision_connector_static {
     my ($self, $id, $source) = @_;
     $source //= $self->config_store->read($id, 'id') // {};
     return unless ($source->{type} // '') eq 'RADIUS' && pf::util::isenabled($source->{use_connector});
+    # Without a remote connector there is no tunnel to reprovision: skip the
+    # pfdns-connector lookups, which block the save until they time out.
+    return unless pf::factory::connector->has_remote_connectors;
     my %seen;
     for my $host (@{ listify($source->{host}) }) {
         # Best-effort, like reprovision_static: the source is already saved.
@@ -138,8 +141,9 @@ sub reprovision_connector_static {
             my $ip = pf::factory::connector->resolve($host);
             defined($ip) ? pf::factory::connector->for_ip($ip) : undef;
         };
-        if ($@) {
-            get_logger->warn("Unable to find the connector of RADIUS source $id host $host: $@");
+        if (my $err = $@) {
+            chomp($err);
+            get_logger->warn("Unable to find the connector of RADIUS source $id host $host: $err");
             next;
         }
         next unless defined($connector) && defined($connector->id) && $connector->id ne 'local_connector';
