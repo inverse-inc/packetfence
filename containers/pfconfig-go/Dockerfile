@@ -11,7 +11,6 @@ WORKDIR /usr/local/pf/
 
 COPY go/go.mod go/
 COPY go/go.sum go/
-COPY go/ini go/ini
 
 WORKDIR /usr/local/pf/go/
 
