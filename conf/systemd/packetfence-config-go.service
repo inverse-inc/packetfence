@@ -1,0 +1,21 @@
+# Copyright (C) Inverse inc.
+[Unit]
+Description=PacketFence Config Go Service
+After=network.target packetfence-redis-cache.service
+Wants=packetfence-redis-cache.service
+
+[Service]
+Type=notify
+NotifyAccess=all
+StartLimitBurst=3
+StartLimitInterval=10
+ExecStartPre=/usr/local/pf/containers/docker-minimal-rules.sh
+ExecStart=/usr/local/pf/sbin/pfconfig-go-docker-wrapper
+ExecStop=/bin/bash -c "docker stop pfconfig-go ; echo Stopped"
+Slice=packetfence-base.slice
+Restart=on-failure
+TimeoutStopSec=30
+PIDFile=/usr/local/pf/var/run/pfconfig-go-systemd-notify.pid
+
+[Install]
+WantedBy=packetfence-base.target
