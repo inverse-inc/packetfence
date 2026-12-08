@@ -285,11 +285,12 @@ func testManifestPlugin(t *testing.T, name, manifest string) uiplugins.Registrat
 	return uiplugins.Registration{Name: name, Host: host, Port: p}
 }
 
-func widgetsManifest(id, menuCan string) string {
+func widgetsManifest(id, actions, menuCan string) string {
 	return `{
   "manifestVersion": 1,
   "id": "` + id + `",
   "title": {"en": "Widgets"},
+  "actions": ` + actions + `,
   "menu": {"area": "configuration", "can": ` + menuCan + `},
   "template": "collection",
   "collection": {"columns": [{"key": "id", "label": {"en": "Id"}}]},
@@ -297,19 +298,19 @@ func widgetsManifest(id, menuCan string) string {
     "list": "items",
     "search": "items/search",
     "item": "items/{id}",
-    "update": {"path": "items/{id}", "can": "update widgets"}
+    "update": {"path": "items/{id}", "can": "manage"}
   },
   "form": {"fields": [{"namespace": "id", "component": "BaseFormGroupInput"}]}
 }`
 }
 
-// GET /api/v1/config/admin_roles/plugin_actions: the actions the manifests name that core does
-// not have, each with the plugins naming it
+// GET /api/v1/config/admin_roles/plugin_actions: the actions the plugins
+// ship, each with its plugin
 func TestPluginActions(t *testing.T) {
 	seen := []pluginRequest{}
 	acme := testPlugin(t, &seen) // only core actions: SYSLOG_*
-	gadgets := testManifestPlugin(t, "gadgets", widgetsManifest("gadgets", `{"some": ["read widgets", "read system"]}`))
-	widgets := testManifestPlugin(t, "widgets", widgetsManifest("widgets", `"access widgets_admin"`))
+	gadgets := testManifestPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {"grantedBy": ["read system"]}, "manage": {}}`, `{"some": ["read", "read widgets"]}`))
+	widgets := testManifestPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`))
 	router := testRouter()
 	savedCore := pluginCoreActions
 	pluginCoreActions = func(context.Context) map[string]bool {
@@ -359,7 +360,7 @@ func TestPluginActions(t *testing.T) {
 		t.Error("the plugin actions are known after a failed first read")
 	}
 
-	// a plugin that only names core actions has none of its own
+	// a plugin that ships no action has none
 	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
 		return map[string]uiplugins.Registration{"acme": acme}, nil
 	})
@@ -371,9 +372,9 @@ func TestPluginActions(t *testing.T) {
 		return map[string]uiplugins.Registration{"acme": acme, "widgets": widgets, "gadgets": gadgets}, nil
 	})
 	want := []pluginAction{
-		{Action: "WIDGETS_ADMIN", Plugins: []string{"widgets"}},
-		{Action: "WIDGETS_READ", Plugins: []string{"gadgets"}},
-		{Action: "WIDGETS_UPDATE", Plugins: []string{"gadgets", "widgets"}},
+		{Action: "PLUGIN_GADGETS_MANAGE", Plugins: []string{"gadgets"}},
+		{Action: "PLUGIN_GADGETS_READ", Plugins: []string{"gadgets"}},
+		{Action: "PLUGIN_WIDGETS_MANAGE", Plugins: []string{"widgets"}},
 	}
 	if got := get(); !reflect.DeepEqual(got, want) {
 		t.Errorf("plugin actions: got %+v, want %+v", got, want)
@@ -392,7 +393,68 @@ func TestPluginActions(t *testing.T) {
 
 	// an admin with the role ALL holds them, without waiting once known
 	h := &APIHandler{}
-	if got, want := h.allPluginActions(context.Background()), []string{"WIDGETS_ADMIN", "WIDGETS_READ", "WIDGETS_UPDATE"}; !reflect.DeepEqual(got, want) {
+	if got, want := h.allPluginActions(context.Background()), []string{"PLUGIN_GADGETS_MANAGE", "PLUGIN_GADGETS_READ", "PLUGIN_WIDGETS_MANAGE"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("allPluginActions: got %v, want %v", got, want)
+	}
+}
+
+// GET /api/v1/plugins: each plugin with the verbs of its actions the admin
+// holds, from an admin role or from a PacketFence action that grants them;
+// of two plugins whose actions would be named the same, one is served
+func TestPluginsOwnActions(t *testing.T) {
+	const actions = `{"read": {"grantedBy": ["read system"]}, "manage": {}}`
+	kitA := testManifestPlugin(t, "kit-a", widgetsManifest("kit-a", actions, `"read"`))
+	kitB := testManifestPlugin(t, "kit_a", widgetsManifest("kit_a", actions, `"read"`))
+	router := testRouter()
+	saved := pluginAdminActions
+	defer func() { pluginAdminActions = saved }()
+	pluginAdminActions = func(ctx context.Context, roles []string) map[string]bool {
+		held := map[string]bool{}
+		for _, role := range roles {
+			held[role] = true // the role of the test is the action it holds
+		}
+		return held
+	}
+	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
+		return map[string]uiplugins.Registration{"kit-a": kitA, "kit_a": kitB}, nil
+	})
+	get := func(roles string) []listedPlugin {
+		t.Helper()
+		w := httptest.NewRecorder()
+		r := httptest.NewRequest("GET", "/api/v1/plugins", nil)
+		r.Header.Set("X-PacketFence-Admin-Roles", roles)
+		router.ServeHTTP(w, r)
+		body := struct {
+			Items []listedPlugin `json:"items"`
+		}{}
+		if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body.Items == nil {
+			t.Fatalf("invalid answer %q: %v", w.Body, err)
+		}
+		return body.Items
+	}
+	for roles, want := range map[string][]string{
+		"SYSTEM_READ":                             {"read"},
+		"PLUGIN_KIT_A_READ":                       {"read"},
+		"SYSTEM_READ,PLUGIN_KIT_A_MANAGE":         {"manage", "read"},
+		"PLUGIN_KIT_A_READ,PLUGIN_GADGETS_MANAGE": {"read"},
+	} {
+		items := get(roles)
+		if len(items) != 1 || items[0].ID != "kit-a" || !reflect.DeepEqual(items[0].Actions, want) {
+			t.Errorf("%s: got %+v, want kit-a with %v", roles, items, want)
+		}
+	}
+	// without its menu.can: not listed
+	for _, roles := range []string{"NONE", "PLUGIN_KIT_A_MANAGE", "SYSTEM_UPDATE", "PLUGIN_KIT_READ"} {
+		if items := get(roles); len(items) != 0 {
+			t.Errorf("%s: got %+v, want no plugin", roles, items)
+		}
+	}
+	// kit_a is not served at all: its proxy does not exist
+	w := httptest.NewRecorder()
+	r := httptest.NewRequest("GET", "/api/v1/plugin/kit_a/items", nil)
+	r.Header.Set("X-PacketFence-Admin-Roles", "SYSTEM_READ")
+	router.ServeHTTP(w, r)
+	if w.Code != http.StatusNotFound {
+		t.Errorf("kit_a: %d %s, want 404", w.Code, w.Body)
 	}
 }

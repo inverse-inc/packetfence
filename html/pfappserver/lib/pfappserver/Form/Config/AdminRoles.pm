@@ -52,8 +52,9 @@ has_field 'actions.contains' =>
    type => 'Select',
    options_method => \&options_actions,
    widget_wrapper => 'DynamicTableRow',
-   # the options are the core actions, the admin UI plugins name actions of
-   # their own (GET /api/v1/config/admin_roles/plugin_actions): any well formed action is valid
+   # the options are the core actions, the admin UI plugins ship actions of
+   # their own (PLUGIN_<ID>_<VERB>, GET /api/v1/config/admin_roles/plugin_actions):
+   # check_action accepts both, nothing else
    no_option_validation => 1,
    apply => [
         { check => \&check_action, message => "The action is invalid" },
@@ -206,32 +207,27 @@ sub build_do_form_wrapper{ 0 }
 =head2 check_action
 
 An action is a core action (pf::constants::admin_roles) or an action an admin
-UI plugin names in its manifest ("read widgets" is WIDGETS_READ): uppercase
-letters, digits and "_". The built-in roles are not actions.
-
-Nor is the action of an API method on what core already has actions for when
-it is not a core action itself (REPORTS_DELETE, CONFIGURATION_MAIN_DELETE):
-api-aaa asks for it on a path of the API (go/api-frontend/aaa PathActions), no
-role holds it, and a role given it would open that path.
+UI plugin ships: PLUGIN_<ID>_<VERB> (the verb "read" of the plugin widgets is
+PLUGIN_WIDGETS_READ), uppercase letters, digits and "_", 128 characters at
+most (go/uiplugins OwnAction). Nothing else: api-aaa asks, on some paths of
+the API, for actions that are not core actions and that no role holds
+(REPORTS_DELETE, CONFIGURATION_MAIN_DELETE; go/api-frontend/aaa PathActions),
+a role given one would open that path. None of them is PLUGIN_...
 
 =cut
 
-our %RESERVED_ACTIONS = map { $_ => 1 } qw(ALL ALL_PF_ONLY NONE);
-
 our %CORE_ACTIONS = map { $_ => 1 } @ADMIN_ACTIONS;
 
-our $API_METHOD_ACTION_RE = qr/\A(.+)_(?:READ|CREATE|UPDATE|DELETE)\z/;
-
-# what the core actions of the API methods are on: NODES, REPORTS, ...
-our %CORE_ACTION_TARGETS = map { $_ =~ $API_METHOD_ACTION_RE ? ($1 => 1) : () } @ADMIN_ACTIONS;
+# PLUGIN_<ID>_<VERB>: the id is the one of a plugin in upper case with its "-"
+# as "_" (^[a-z][a-z0-9_-]{0,62}$, so kit--a and kit_ are ids: PLUGIN_KIT__A_READ
+# and PLUGIN_KIT__READ), the verb is letters and digits
+our $PLUGIN_ACTION_RE = qr/\APLUGIN_[A-Z][A-Z0-9_]*_[A-Z0-9]+\z/;
 
 sub check_action {
     my ($value, $field) = @_;
     return 0 if !defined $value || ref $value;
     return 1 if exists $CORE_ACTIONS{$value};
-    return 0 if $value !~ /\A[A-Z][A-Z0-9_]{0,63}\z/ || exists $RESERVED_ACTIONS{$value};
-    return 0 if $value =~ $API_METHOD_ACTION_RE && exists $CORE_ACTION_TARGETS{$1};
-    return 1;
+    return length($value) <= 128 && $value =~ $PLUGIN_ACTION_RE ? 1 : 0;
 }
 
 =head2 check_allowed_access_durations

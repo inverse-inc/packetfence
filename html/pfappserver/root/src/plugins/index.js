@@ -98,17 +98,18 @@ const ownViews = (id, views) => Object.entries(views).reduce((own, [ kind, view 
 // the routes of a plugin, the same as the _router.js of a core view
 const pluginRoutes = (plugin, shared) => {
   const { id, manifest: { template, api = {}, bundle, menu: { can } } } = plugin
+  const canHere = canOf(plugin.manifest)
   const views = ownViews(id, shared)
   const names = pluginRouteNames(plugin)
   const path = `plugins/${id}`
   // vue-browser-acl checks meta.can on every navigation (string or function)
-  const meta = { plugin: id, ...((can) ? { can: () => canAcl(can) } : {}) }
+  const meta = { plugin: id, ...((can) ? { can: () => canHere(can) } : {}) }
   if (template === 'bundle') // its own code, at the "page" mount
     return (hasMount(bundle, 'page'))
       ? [{ path, name: names.collection, component: views.bundle, props: () => ({ pluginId: id, kind: 'page' }), meta }]
       : []
   const createCan = api.create && api.create.can
-  const metaCreate = (createCan) ? { ...meta, can: () => canAcl(can) && canAcl(createCan) } : meta
+  const metaCreate = (createCan) ? { ...meta, can: () => canHere(can) && canHere(createCan) } : meta
   if (template === 'resource')
     return [{ path, name: names.collection, component: views.resource, props: () => ({ pluginId: id }), meta }]
   return [
@@ -207,6 +208,12 @@ let generation = 0
 const generations = new WeakMap()
 export const manifestGeneration = manifest => generations.get(manifest) || 0
 
+// the verbs of the actions of each plugin the admin holds (the "actions" of
+// GET /api/v1/plugins), by manifest: a can "<verb>" of the manifest is checked
+// with them
+const heldActions = new WeakMap()
+export const canOf = manifest => expression => canAcl(expression, (manifest && heldActions.get(manifest)) || [])
+
 /**
  * Load the plugins once per session token and add their routes. A failure
  * leaves the UI without plugins until a later navigation, which tries again
@@ -230,7 +237,10 @@ export const loadPlugins = ({ router, token, views }) => {
       const plugins = items.filter(usable).map(deepFreeze)
       plugins.forEach(registerIcons)
       generation += 1
-      plugins.forEach(({ manifest }) => generations.set(manifest, generation))
+      plugins.forEach(({ manifest, actions }) => {
+        generations.set(manifest, generation)
+        heldActions.set(manifest, (Array.isArray(actions)) ? actions : [])
+      })
       failedFor = null
       failures = 0
       addRoutes(router, plugins, views)
@@ -260,8 +270,8 @@ export const hasMount = (bundle, mount) => !!bundle && Array.isArray(bundle.moun
 const panels = Vue.observable({ open: null, fullscreen: false, badges: {} })
 
 // the plugins with a navbar button the admin may use
-export const navbarPlugins = () => state.plugins.filter(({ manifest: { template, bundle, menu: { can } } }) => template === 'bundle'
-  && hasMount(bundle, 'navbar-panel') && canAcl(can))
+export const navbarPlugins = () => state.plugins.filter(({ manifest }) => manifest.template === 'bundle'
+  && hasMount(manifest.bundle, 'navbar-panel') && canOf(manifest)(manifest.menu.can))
 
 // The panels under the header, one open at a time: the plugin ones (their
 // id), and the core ones (CORE_PANELS, "core:" ids no plugin can register).
@@ -296,8 +306,8 @@ export const togglePanelFullscreen = () => { panels.fullscreen = !!panels.open &
 // the API path of a plugin: /api/v1/plugin/<id>/<path>
 export const pluginApiPath = (id, path) => `plugin/${id}/${path}`
 export const apiPath = method => ((typeof method === 'string') ? method : method && method.path)
-export const allowedApi = ({ api = {} }) => Object.entries(api).reduce((allowed, [ method, value ]) => {
-  if (typeof value === 'string' || canAcl(value.can))
+export const allowedApi = manifest => Object.entries(manifest.api || {}).reduce((allowed, [ method, value ]) => {
+  if (typeof value === 'string' || canOf(manifest)(value.can))
     allowed[method] = true
   return allowed
 }, {})
@@ -340,9 +350,9 @@ const insertItem = (id, list, item, before, after) => {
 }
 
 // the plugins with a page in an area that the admin may open
-const pagePlugins = area => state.plugins.filter(({ manifest: { menu, template, bundle } }) => menu.area === area
-  && (template !== 'bundle' || hasMount(bundle, 'page')) // a bundle without a page has no sidebar item
-  && canAcl(menu.can))
+const pagePlugins = area => state.plugins.filter(({ manifest }) => manifest.menu.area === area
+  && (manifest.template !== 'bundle' || hasMount(manifest.bundle, 'page')) // a bundle without a page has no sidebar item
+  && canOf(manifest)(manifest.menu.can))
 
 // the Plugins section of Configuration: its page lists them (TheSectionPlugins)
 export const PLUGINS_SECTION_PATH = '/configuration/plugins'
@@ -469,9 +479,10 @@ export const formSchema = manifest => {
 }
 
 // is a field shown, given the form values (manifest `when`) and the ACL (`can`)
-export const isFieldVisible = (field, form) => {
+// of the admin on the plugin of the manifest
+export const isFieldVisible = (field, form, manifest) => {
   const { when, can } = field
-  if (!canAcl(can))
+  if (!canOf(manifest)(can))
     return false
   if (!when)
     return true

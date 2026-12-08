@@ -29,8 +29,7 @@ import { BaseForm, BaseFormTab } from '@/components/new/'
 import { useFormMetaSchema } from '@/composables/useMeta'
 import i18n from '@/utils/locale'
 import { components } from '../registry'
-import { escapeHtml, formSchema, isFieldVisible, translate, usePlugin } from '../'
-import { can } from '../acl'
+import { canOf, escapeHtml, formSchema, isFieldVisible, translate, usePlugin } from '../'
 
 export const props = {
   pluginId: {
@@ -69,11 +68,11 @@ export const setup = props => {
 
   const fields = computed(() => (manifest.value && manifest.value.form.fields) || [])
   // a tab whose can the admin does not have is not shown
-  const tabs = computed(() => ((manifest.value && manifest.value.form.tabs) || []).filter(tab => can(tab.can)))
+  const tabs = computed(() => ((manifest.value && manifest.value.form.tabs) || []).filter(tab => canOf(manifest.value)(tab.can)))
   // the manifest validators, merged with the meta of the API OPTIONS like the core forms
   const schema = computed(() => manifest.value && useFormMetaSchema(computed(() => props.meta || {}), computed(() => formSchema(manifest.value))))
 
-  const isVisible = field => isFieldVisible(field, props.form || {})
+  const isVisible = field => isFieldVisible(field, props.form || {}, manifest.value)
   const bind = field => ({
     ...(field.props || {}),
     namespace: field.namespace,

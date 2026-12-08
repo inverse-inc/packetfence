@@ -17,6 +17,7 @@ import (
 	"fmt"
 	"net"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -99,12 +100,67 @@ func (r Registration) Validate() error {
 	return nil
 }
 
-// RegisterDB adds or replaces the registration of a plugin in database
+// DropActionClashes removes the registrations whose actions would be named as
+// the ones of another plugin (ActionPrefix: kit-a and kit_a are both
+// PLUGIN_KIT_A_): of such names the first one, sorted, is kept. It returns
+// the names removed, sorted. A registration refuses such a name (RegisterDB,
+// pf::ui_plugins::register): this is for the rows that were not written by
+// them, or by two registrations at the same time.
+func DropActionClashes(registrations map[string]Registration) []string {
+	names := make([]string, 0, len(registrations))
+	for name := range registrations {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	owners := map[string]string{}
+	dropped := []string{}
+	for _, name := range names {
+		prefix := ActionPrefix(name)
+		if _, taken := owners[prefix]; taken {
+			delete(registrations, name)
+			dropped = append(dropped, name)
+			continue
+		}
+		owners[prefix] = name
+	}
+	return dropped
+}
+
+// ErrActionClash refuses the registration of a plugin whose actions would be
+// named as the ones of a plugin already registered (ActionPrefix: kit-a and
+// kit_a are both PLUGIN_KIT_A_)
+var ErrActionClash = errors.New("the actions of the plugin would be named as the ones of a registered plugin")
+
+// actionClashDB is the registered plugin, other than name, whose actions are
+// named as the ones of name, "" when there is none. The names differ only by
+// their "-" and "_". Keep in sync with pf::ui_plugins::_action_clash.
+func actionClashDB(ctx context.Context, database *sql.DB, name string) (string, error) {
+	var other string
+	err := database.QueryRowContext(ctx,
+		"SELECT `name` FROM ui_plugin WHERE `name` <> ? AND REPLACE(`name`, '-', '_') = REPLACE(?, '-', '_') ORDER BY `name` LIMIT 1",
+		name, name).Scan(&other)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", nil
+	}
+	return other, err
+}
+
+// RegisterDB adds or replaces the registration of a plugin in database. A
+// name whose actions would be the ones of another registered plugin is
+// refused (ErrActionClash): the plugin that is registered keeps its actions,
+// and the admin roles that hold them, until it is deregistered.
 func RegisterDB(ctx context.Context, database *sql.DB, r Registration) error {
 	if err := r.Validate(); err != nil {
 		return err
 	}
-	_, err := database.ExecContext(ctx,
+	other, err := actionClashDB(ctx, database, r.Name)
+	if err != nil {
+		return fmt.Errorf("unable to register the UI plugin %s: %w", r.Name, err)
+	}
+	if other != "" {
+		return fmt.Errorf("unable to register the UI plugin %s: %w: %s (%s)", r.Name, ErrActionClash, other, ActionPrefix(other))
+	}
+	_, err = database.ExecContext(ctx,
 		"INSERT INTO ui_plugin (`name`, `host`, `port`) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE `host` = VALUES(`host`), `port` = VALUES(`port`)",
 		r.Name, r.Host, r.Port)
 	if err != nil {

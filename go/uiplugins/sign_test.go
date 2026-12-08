@@ -74,7 +74,7 @@ func TestProxySignsRequests(t *testing.T) {
 		manifest, name, path, actions string
 		token                         bool
 	}{
-		{bundleManifest, "kit", "/api/v1/plugin/kit/files/upload?thread_id=3", "PLUGIN_READ,PLUGIN_WRITE", true},
+		{bundleManifest, "kit", "/api/v1/plugin/kit/files/upload?thread_id=3", "PLUGIN_KIT_READ,PLUGIN_KIT_WRITE", true},
 		{pluginManifest, "acme", "/api/v1/plugin/acme/items/site%2Fa", "SYSLOG_READ,SYSLOG_UPDATE", false},
 	} {
 		var got *http.Request

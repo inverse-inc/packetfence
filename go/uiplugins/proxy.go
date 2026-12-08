@@ -11,6 +11,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -32,20 +33,12 @@ func Error(w http.ResponseWriter, status int, message string) {
 // other). Allowed refuses the ones a manifest does not declare
 var ProxyMethods = []string{http.MethodGet, http.MethodOptions, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete}
 
-// the admin actions every plugin shares (lib/pf/constants/admin_roles.pm)
-const (
-	PluginReadAction  = "PLUGIN_READ"
-	PluginWriteAction = "PLUGIN_WRITE"
-)
-
-// the action a passed through request needs, by HTTP method
-var passthroughActions = map[string]string{
-	http.MethodGet:     PluginReadAction,
-	http.MethodOptions: PluginReadAction,
-	http.MethodPost:    PluginWriteAction,
-	http.MethodPut:     PluginWriteAction,
-	http.MethodPatch:   PluginWriteAction,
-	http.MethodDelete:  PluginWriteAction,
+// the methods that change something on a bundle plugin
+var writeMethods = map[string]bool{
+	http.MethodPost:   true,
+	http.MethodPut:    true,
+	http.MethodPatch:  true,
+	http.MethodDelete: true,
 }
 
 // ErrReadOnly refuses a write while the database is read-only (a cluster
@@ -57,7 +50,7 @@ var ErrReadOnly = errors.New("the database is read-only, changes are not allowed
 // search is a read)
 func IsWrite(m *Manifest, method, path string) bool {
 	if m.IsBundle() {
-		return passthroughActions[method] == PluginWriteAction
+		return writeMethods[method]
 	}
 	switch APIMethodOf(m, method, path) {
 	case "create", "update", "delete":
@@ -152,6 +145,7 @@ func APIMethodOf(m *Manifest, method, path string) string {
 // methods the manifest declares (path and verb), the admin must satisfy
 // menu.can, and the can of the method for create, update and delete.
 func Allowed(m *Manifest, method, path string, actions map[string]bool) error {
+	actions = m.Effective(actions)
 	if !m.Menu.Can.Allowed(actions) {
 		return errors.New("the admin roles do not satisfy menu.can")
 	}
@@ -165,24 +159,185 @@ func Allowed(m *Manifest, method, path string, actions map[string]bool) error {
 	return nil
 }
 
+// RouteOf is the route of a bundle a request is for: the first one whose
+// methods and path match the decoded path, nil when there is none
+func RouteOf(m *Manifest, method, decoded string) *BundleRoute {
+	return routeOf(m, method, decoded, false)
+}
+
+// the first route whose methods and path match, with the case of the path
+// ignored when fold
+func routeOf(m *Manifest, method, decoded string, fold bool) *BundleRoute {
+	if m.Bundle == nil {
+		return nil
+	}
+	if !strings.HasPrefix(decoded, "/") {
+		decoded = "/" + decoded
+	}
+	for i := range m.Bundle.Routes {
+		if m.Bundle.Routes[i].matches(method, decoded, fold) {
+			return &m.Bundle.Routes[i]
+		}
+	}
+	return nil
+}
+
+// withoutPathParameters is a decoded path without the ";parameters" of its
+// parts (/write;x/do is /write/do), which some routers ignore
+func withoutPathParameters(decoded string) string {
+	if !strings.Contains(decoded, ";") {
+		return decoded
+	}
+	parts := strings.Split(decoded, "/")
+	for i, part := range parts {
+		parts[i], _, _ = strings.Cut(part, ";")
+	}
+	return strings.Join(parts, "/")
+}
+
+// segmented is a path (URL encoded) as a router that splits it before
+// decoding reads it: decoded, but for an encoded "/" or "\", which stay
+// encoded inside their part (/public%2Fsecret is the part "public%2Fsecret",
+// not /public/secret). false when the path does not decode.
+func segmented(path string) (string, bool) {
+	parts := strings.Split(path, "/")
+	for i, part := range parts {
+		decoded, err := url.PathUnescape(part)
+		if err != nil {
+			return "", false
+		}
+		parts[i] = strings.NewReplacer("/", "%2F", "\\", "%5C").Replace(decoded)
+	}
+	return strings.Join(parts, "/"), true
+}
+
+// safeReading tells if a decoded path, as a router may read it, holds no "."
+// or ".." part, nor an empty part before its end
+func safeReading(decoded string) bool {
+	rest := strings.TrimPrefix(decoded, "/")
+	if !safeDecoded(rest, true) {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return !slices.Contains(parts[:len(parts)-1], "")
+}
+
+// RoutesOf are the routes of a bundle a request is checked with, path is the
+// one of the request, URL encoded. The first is the route of the path as it
+// is matched, decoded (RouteOf). The others are the routes the path gives
+// when it is read as the router of the plugin may read it, in any
+// combination of:
+//   - an encoded "/" (%2F) kept inside its part, not a separator
+//   - a "\" (%5C) as a separator
+//   - its case ignored
+//   - without the ";parameters" of its parts
+//   - without the "/" at its end
+//   - with a "/" added at its end
+//
+// The plugin gets the path as the admin wrote it and routes it with its own
+// router: a Go ServeMux keeps an encoded "/" in one part (GET /public%2Fsecret
+// is the file "public/secret" of /{file}, not under /public/), Express
+// ignores the case and the "/" at the end (/WRITE/do and /admin reach the
+// handlers of /write/do and /admin/), Tomcat removes the ";parameters" then
+// cleans the path (/public/..;/admin is /admin).
+//
+// The answer is a single nil, a request to refuse, when the path cannot be
+// read, when one of these readings holds a "." or ".." part or an empty one
+// before its end, and when one of them has no route: the handler such a
+// router would give it to is one no route opens. Only the reading with a "/"
+// added may be without a route, it is the same handler for such a router.
+func RoutesOf(m *Manifest, method, path string) []*BundleRoute {
+	refused := []*BundleRoute{nil}
+	decoded, err := url.PathUnescape(path)
+	if err != nil {
+		return refused
+	}
+	if !strings.HasPrefix(decoded, "/") {
+		decoded = "/" + decoded
+	}
+	first := RouteOf(m, method, decoded)
+	if first == nil {
+		return refused
+	}
+	routes := []*BundleRoute{first}
+	bases := []string{decoded}
+	if kept, ok := segmented(path); ok && kept != decoded {
+		bases = append(bases, kept)
+	}
+	if strings.Contains(decoded, "\\") {
+		bases = append(bases, strings.ReplaceAll(decoded, "\\", "/"))
+	}
+	for _, base := range bases {
+		for _, path := range []string{base, withoutPathParameters(base)} {
+			if !safeReading(path) {
+				return refused
+			}
+			// the readings that need a route, then the one that may not
+			readings := []string{path}
+			if trimmed := strings.TrimRight(path, "/"); trimmed != path && trimmed != "" {
+				readings = append(readings, trimmed)
+			}
+			required := len(readings)
+			if !strings.HasSuffix(path, "/") {
+				readings = append(readings, path+"/")
+			}
+			for i, reading := range readings {
+				for _, fold := range []bool{false, true} {
+					route := routeOf(m, method, reading, fold)
+					if route == nil {
+						if i < required {
+							return refused
+						}
+						continue
+					}
+					if !slices.Contains(routes, route) {
+						routes = append(routes, route)
+					}
+				}
+			}
+		}
+	}
+	return routes
+}
+
 // AllowedPassthrough checks a request to a bundle plugin: the admin must
-// satisfy menu.can, and have PLUGIN_READ for GET and OPTIONS, PLUGIN_WRITE
-// for POST, PUT, PATCH and DELETE. The path, once decoded, cannot hold a "."
-// or ".." part, even from an encoded "/" (x%2F..%2Fother).
+// satisfy menu.can and the can of the route of the request (RouteOf), a
+// request without a route is refused. The path, once decoded, cannot hold a
+// "." or ".." part, even from an encoded "/" (x%2F..%2Fother), nor an empty
+// part before its end (a//b): a plugin that cleans such a path would land on
+// another route than the one checked here.
+//
+// The plugin gets the path as the admin wrote it and routes it with its own
+// router, which may not read it as it is matched here. So the admin needs
+// the can of every route the path gives when it is read as such a router may
+// read it (RoutesOf), not only of the first one: a reader reaches neither
+// the handler of /write/do with /WRITE/do, nor a file of /{file} with
+// /public%2Fsecret because /public/* is open to the readers. And a request
+// one of these readings of which has no route is refused, as one without a
+// route.
 func AllowedPassthrough(m *Manifest, method, path string, actions map[string]bool) error {
+	actions = m.Effective(actions)
 	if !m.Menu.Can.Allowed(actions) {
 		return errors.New("the admin roles do not satisfy menu.can")
 	}
-	action, found := passthroughActions[method]
-	if !found {
+	if !slices.Contains(ProxyMethods, method) {
 		return fmt.Errorf("%s is not allowed", method)
 	}
 	decoded, err := url.PathUnescape(path)
 	if err != nil || !safeDecoded(strings.TrimPrefix(decoded, "/"), true) {
 		return fmt.Errorf("invalid path %s", path)
 	}
-	if !actions[action] {
-		return fmt.Errorf("%s %s needs the admin action %s", method, path, action)
+	if parts := strings.Split(strings.TrimPrefix(decoded, "/"), "/"); slices.Contains(parts[:len(parts)-1], "") {
+		return fmt.Errorf("invalid path %s", path)
+	}
+	routes := RoutesOf(m, method, path)
+	if routes[0] == nil {
+		return fmt.Errorf("%s %s is not a route of the manifest, as written or as a router may read it", method, path)
+	}
+	for _, route := range routes {
+		if !route.Can.Allowed(actions) {
+			return fmt.Errorf("the admin roles do not satisfy the can of the route %s", route.Path)
+		}
 	}
 	return nil
 }

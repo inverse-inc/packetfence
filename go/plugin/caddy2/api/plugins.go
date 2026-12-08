@@ -4,7 +4,7 @@ package api
 //
 //	GET /api/v1/plugins                the plugins whose manifest is reachable and valid
 //	GET /api/v1/plugins/<name>/bundle.js  the code of a bundle plugin, from its package (go/uiplugins BundleCode)
-//	GET /api/v1/config/admin_roles/plugin_actions  the admin role actions the manifests name that core does not have
+//	GET /api/v1/config/admin_roles/plugin_actions  the admin role actions the plugins ship (PLUGIN_<ID>_<VERB>)
 //	*   /api/v1/plugin/<name>/<path>   the declared API, proxied to <scheme>://<host>:<port>/<path> (go/uiplugins Proxy)
 //
 // The plugins register themselves in the ui_plugin table (go/uiplugins,
@@ -171,6 +171,10 @@ func (c *pluginRegistrationsCache) get(ctx context.Context, database func(contex
 			c.err = err
 			return nil, err
 		}
+		// two plugins whose actions would have the same names: one is served
+		for _, name := range uiplugins.DropActionClashes(registrations) {
+			log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q is not served: its actions (%s) are the ones of another plugin", name, uiplugins.ActionPrefix(name)))
+		}
 		c.registrations, c.err = registrations, nil
 		return registrations, nil
 	})
@@ -200,10 +204,18 @@ func (c *pluginRegistrationsCache) reset() {
 	c.expires = time.Time{}
 }
 
+// a plugin of GET /api/v1/plugins: its manifest, and the verbs of the actions
+// of the plugin the admin holds (a role gives them, or a PacketFence action of
+// their grantedBy): the admin UI checks a can "<verb>" with them
+type listedPlugin struct {
+	uiplugins.Plugin
+	Actions []string `json:"actions"`
+}
+
 // GET /api/v1/plugins: the plugins whose menu.can the admin satisfies
 func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	ctx := r.Context()
-	plugins := []uiplugins.Plugin{}
+	plugins := []listedPlugin{}
 	registrations, err := pluginRegistrations.get(ctx, h.pluginDB)
 	if err != nil {
 		// the admin UI must work without any plugin
@@ -211,20 +223,20 @@ func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httproute
 	} else {
 		actions := pluginAdminActions(ctx, uiplugins.AdminRoles(r))
 		for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
-			if plugin.Manifest.Menu.Can.Allowed(actions) {
-				plugins = append(plugins, plugin)
+			if plugin.Manifest.MenuAllowed(actions) {
+				plugins = append(plugins, listedPlugin{Plugin: plugin, Actions: plugin.Manifest.Held(actions)})
 			}
 		}
 	}
 	json.NewEncoder(w).Encode(struct {
-		Items  []uiplugins.Plugin `json:"items"`
-		Status int                `json:"status"`
+		Items  []listedPlugin `json:"items"`
+		Status int            `json:"status"`
 	}{Items: plugins, Status: http.StatusOK})
 }
 
-// pluginAction is an admin role action a plugin manifest names in a can and
-// that core does not have (eg: CONNECTORS_READ for "read connectors"), with
-// the plugins that name it
+// pluginAction is an admin role action a plugin ships (the "actions" of its
+// manifest, eg: PLUGIN_KIT_READ for the verb "read" of the plugin kit), with
+// the plugin that ships it
 type pluginAction struct {
 	Action  string   `json:"action"`
 	Plugins []string `json:"plugins"`
@@ -262,9 +274,10 @@ var pluginActions = &pluginActionsCache{}
 var pluginCoreActions = aaa.CoreActions
 
 // the actions api-aaa can ask for on a path of the API. Some are not core
-// actions and nobody holds them (eg: REPORTS_DELETE): a manifest naming one
-// ("delete reports") does not make it a plugin action, which the role ALL
-// would hold and an admin role could be given
+// actions and nobody holds them (eg: REPORTS_DELETE): none is ever a plugin
+// action, which the role ALL would hold and an admin role could be given.
+// The actions of the plugins are PLUGIN_<ID>_<VERB>, no path asks for one
+// (aaa TestPathActions)
 var pluginPathActions = aaa.PathActions()
 
 // get returns the plugin actions, computed at most every pluginActionsTTL by
@@ -320,9 +333,10 @@ func (c *pluginActionsCache) reset() {
 	c.actions, c.known, c.expires = nil, false, time.Time{}
 }
 
-// the actions the manifests of the reachable plugins name that core does not
-// have, sorted, each with the sorted plugins that name it. An action api-aaa
-// asks for on a path of the API is not one (pluginPathActions).
+// the actions the reachable plugins ship, sorted, each with its plugin. An
+// action named as a core one, or as one api-aaa asks for on a path of the API
+// (pluginPathActions), is left out: none is PLUGIN_<ID>_..., should one be
+// added.
 func computePluginActions(ctx context.Context, database func(context.Context) *sql.DB) ([]pluginAction, error) {
 	registrations, err := pluginRegistrations.get(ctx, database)
 	if err != nil {
@@ -332,7 +346,7 @@ func computePluginActions(ctx context.Context, database func(context.Context) *s
 	byAction := map[string][]string{}
 	// sorted by plugin id
 	for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
-		for _, action := range plugin.Manifest.Actions() {
+		for _, action := range plugin.Manifest.OwnActions() {
 			if !core[action] && !pluginPathActions[action] {
 				byAction[action] = append(byAction[action], plugin.ID)
 			}
@@ -366,7 +380,7 @@ func (h *APIHandler) allPluginActions(ctx context.Context) []string {
 }
 
 // GET /api/v1/config/admin_roles/plugin_actions: the admin role actions the
-// manifests of the plugins name that core does not have. The admin role
+// plugins ship (PLUGIN_<ID>_<VERB>). The admin role
 // editor offers them with the core actions. It is under the admin roles of
 // the configuration, served here and not by the Perl API: api-aaa asks for
 // ADMIN_ROLES_READ as for the rest of /api/v1/config/admin_roles. Without any
@@ -417,7 +431,7 @@ func (h *APIHandler) pluginBundle(w http.ResponseWriter, r *http.Request, p http
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No bundle for the plugin %q", name))
 		return
 	}
-	if !manifest.Menu.Can.Allowed(pluginAdminActions(ctx, uiplugins.AdminRoles(r))) {
+	if !manifest.MenuAllowed(pluginAdminActions(ctx, uiplugins.AdminRoles(r))) {
 		uiplugins.Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: the admin roles do not satisfy menu.can", name))
 		return
 	}
