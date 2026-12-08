@@ -75,8 +75,18 @@ server pf-remote {
 		update control {
 			PacketFence-Proxied-To := "%{home_server:ipaddr}"
 		}
+		# Keep the answer in connector-cache for the degraded mode
+		# (/radcache/set). If the cache is down or refuses the write, still
+		# send the Accept: a post-proxy that ends on fail turns it into a
+		# reject, and one that ends on invalid skips the filter below.
 		if (&proxy-reply:Packet-Type == Access-Accept) {
-			rest
+			rest {
+				fail = 1
+				invalid = 1
+			}
+			if (fail || invalid) {
+				noop
+			}
 		}
 		else {
 			noop
