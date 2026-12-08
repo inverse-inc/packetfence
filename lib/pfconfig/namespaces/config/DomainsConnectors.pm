@@ -27,7 +27,11 @@ sub init {
     my ($self) = @_;
     $self->{file} = $domains_connectors_config_file;
 
-    $self->{child_resources} = [];
+    # a host name picks its connector by the domain it is in
+    $self->{child_resources} = [
+        'resource::pfconnector_static_connections',
+    ];
+
 }
 
 sub build_child {

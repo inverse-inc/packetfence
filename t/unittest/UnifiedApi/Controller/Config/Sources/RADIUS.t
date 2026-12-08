@@ -21,7 +21,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 35;
+use Test::More tests => 36;
 use Test::Mojo;
 use Utils;
 use Test::MockModule;
@@ -137,20 +137,22 @@ $t->post_ok(
 );
 
 # Saving a RADIUS source reached through a connector reprovisions the static
-# tunnels of that connector (test_networks has 12.36.24.0/24). The host may be
-# a hostname: it is resolved through pfdns-connector like at authentication
-# time, and a host that cannot be resolved must not fail the save.
-my %resolved = (
-    'radius.connector.example' => '12.36.24.10',
+# tunnels of that connector, the one the pfconfig resource gives it: by network
+# for an IP (test_networks has 12.36.24.0/24), by DNS domain for a name
+# (pf::connector::dns_domain), with no DNS lookup. A host of no connector, or a
+# lookup that dies, must not fail the save.
+my %domain_connector = (
+    'radius.connector.example' => 'test_networks',
 );
 my (@reprovisioned, @resolve_calls);
-my $factory_mock = Test::MockModule->new('pf::factory::connector');
-$factory_mock->mock('resolve', sub {
-    my ($class, $host) = @_;
-    push @resolve_calls, $host;
-    die "resolver exploded\n" if $host eq 'radius.dies.example';
-    return $host =~ /^\d+\.\d+\.\d+\.\d+$/ ? $host : $resolved{$host};
+my $dns_domain_mock = Test::MockModule->new('pf::connector::dns_domain');
+$dns_domain_mock->mock('connector_of_name', sub {
+    my ($name) = @_;
+    die "domain lookup exploded\n" if $name eq 'radius.dies.example';
+    return $domain_connector{$name};
 });
+my $factory_mock = Test::MockModule->new('pf::factory::connector');
+$factory_mock->mock('resolve', sub { push @resolve_calls, $_[1]; return undef });
 my $connector_mock = Test::MockModule->new('pf::connector');
 $connector_mock->mock('reprovision_static', sub { push @reprovisioned, $_[0]->id; return });
 
@@ -164,7 +166,17 @@ $t->post_ok(
         host => 'radius.connector.example',
     }
 )->status_is(201);
-is_deeply(\@reprovisioned, ['test_networks'], 'a hostname resolved into a connector network reprovisions that connector');
+is_deeply(\@reprovisioned, ['test_networks'], 'a hostname under a connector domain reprovisions that connector');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_IP',
+        %connector_options,
+        host => '12.36.24.10',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, ['test_networks'], 'an IP in a connector network reprovisions that connector');
 
 @reprovisioned = ();
 $t->post_ok(
@@ -174,7 +186,7 @@ $t->post_ok(
         host => 'radius.unresolved.example',
     }
 )->status_is(201);
-is_deeply(\@reprovisioned, [], 'a hostname that cannot be resolved does not fail the save');
+is_deeply(\@reprovisioned, [], 'a hostname of no connector domain reprovisions nothing and does not fail the save');
 
 @reprovisioned = ();
 $t->patch_ok(
@@ -182,7 +194,7 @@ $t->patch_ok(
         description => 'still unresolved',
     }
 )->status_is(200);
-is_deeply(\@reprovisioned, [], 'updating a source whose hostname cannot be resolved does not fail the save');
+is_deeply(\@reprovisioned, [], 'updating a source with a hostname of no connector domain does not fail the save');
 
 # A lookup that dies is logged and skipped, the save still succeeds
 @reprovisioned = ();
@@ -195,24 +207,11 @@ $t->post_ok(
 )->status_is(201);
 is_deeply(\@reprovisioned, [], 'a lookup that dies does not fail the save');
 
-# Without a remote connector there is nothing to reprovision: no DNS lookup
-# (Test::MockModule->new returns the same object for an already mocked package,
-# so unmock explicitly rather than relying on scope)
-$factory_mock->mock('has_remote_connectors', sub { 0 });
-@resolve_calls = ();
-$t->post_ok(
-    $collection_base_url => json => {
-        id   => 'RADIUS_CONNECTOR_NO_REMOTE',
-        %connector_options,
-        host => 'radius.connector.example',
-    }
-)->status_is(201);
-is_deeply(\@resolve_calls, [], 'no remote connector: the host is not resolved');
-$factory_mock->unmock('has_remote_connectors');
-
 @reprovisioned = ();
 $t->delete_ok("/api/v1/config/source/RADIUS_CONNECTOR_HOSTNAME")->status_is(200);
 is_deeply(\@reprovisioned, ['test_networks'], 'removing the source closes the tunnel on its connector');
+
+is_deeply(\@resolve_calls, [], 'no save resolved a host through DNS');
 
 =head1 AUTHOR
 
