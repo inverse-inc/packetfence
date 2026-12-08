@@ -237,7 +237,7 @@
               "path": {
                 "type": "string",
                 "pattern": "^/(?:(?!\\.{1,2}/)[A-Za-z0-9._~-]+/)*(?:(?!\\.{1,2}$)[A-Za-z0-9._~-]+|\\*)?$",
-                "description": "The path on the plugin service, matched once decoded: exact (\"/config\"), or ending in \"/*\" for every path under it (\"/write/*\" is not \"/write\"; \"/*\" is every path)."
+                "description": "The path on the plugin service, matched once decoded: exact (\"/config\"), or ending in \"/*\" for every path under it (\"/write/*\" is not \"/write\"; \"/*\" is every path). A request also needs the can of the routes its path gives when it is read as a lenient router reads it: case ignored, without \";parameters\", without a \"/\" at its end, an encoded \"/\" kept in its part."
               },
               "can": {
                 "$ref": "#/$defs/can",
@@ -475,9 +475,9 @@
       }
     },
     "rule": {
-      "description": "A PacketFence admin role action as \"<verb> <target>\": \"read syslog\" is SYSLOG_READ, \"access reports\" is REPORTS.",
+      "description": "A PacketFence admin role action as \"<verb> <target>\": \"read syslog\" is SYSLOG_READ, \"access reports\" is REPORTS. Not an admin role (\"access all\", \"access all_pf_only\", \"access none\"), nor the action of a plugin (\"read plugin_kit\").",
       "type": "string",
-      "pattern": "^(create|create-overwrite|create-multiple|delete|mark-as-sponsor|probe|read|read-sponsored|set-access-level|set-access-duration|set-bandwidth-balance|set-role|set-time-balance|set-unreg-date|trigger-radius-mfa|trigger-portal-mfa|update|write|master|access) (?!plugin(_|$))[a-z][a-z0-9_]*$"
+      "pattern": "^(?!access (all|all_pf_only|none)$)(create|create-overwrite|create-multiple|delete|mark-as-sponsor|probe|read|read-sponsored|set-access-level|set-access-duration|set-bandwidth-balance|set-role|set-time-balance|set-unreg-date|trigger-radius-mfa|trigger-portal-mfa|update|write|master|access) (?!plugin(_|$))[a-z][a-z0-9_]*$"
     },
     "can": {
       "description": "The ACL an admin needs, as acl.$can, acl.$some and acl.$every: \"<verb>\" (an action the plugin ships, a key of actions: \"read\" of the plugin kit is PLUGIN_KIT_READ), \"<verb> <target>\" (a PacketFence admin role action: \"read syslog\" is SYSLOG_READ), { \"some\": [can, ...] } or { \"every\": [can, ...] }. A rule cannot be ALL, ALL_PF_ONLY or NONE (\"access all\"), nor name the action of a plugin with a target (\"read plugin_kit\").",

@@ -52,26 +52,33 @@ our @VALID_ACTIONS;
 our @INVALID_ACTIONS;
 
 BEGIN {
-    # core actions, and the actions an admin UI plugin names in its manifest
+    # core actions, and the actions an admin UI plugin ships
     @VALID_ACTIONS = (
         ['SYSTEM_READ'],
-        ['WIDGETS_READ'],
-        ['WIDGETS'],
-        ['SYSTEM_READ', 'WIDGETS_CREATE_MULTIPLE', 'A1_B2'],
+        ['PLUGIN_WIDGETS_READ'],
+        ['PLUGIN_KIT_A_RUNTESTS'],
+        ['SYSTEM_READ', 'PLUGIN_A1_B2', 'PLUGIN_' . ('A' x 63) . '_' . ('B' x 32)],
     );
     @INVALID_ACTIONS = (
         ['ALL'],
         ['ALL_PF_ONLY'],
         ['NONE'],
-        ['widgets_read'],
-        ['WIDGETS READ'],
-        ['WIDGETS_READ,SYSTEM_READ'],
-        ["WIDGETS_READ\nactions=ALL"],
-        ['1WIDGETS'],
-        ['_WIDGETS'],
-        ['WIDGETS-READ'],
+        ['plugin_widgets_read'],
+        ['PLUGIN_WIDGETS READ'],
+        ['PLUGIN_WIDGETS_READ,SYSTEM_READ'],
+        ["PLUGIN_WIDGETS_READ\nactions=ALL"],
+        ['PLUGIN-WIDGETS-READ'],
         ['SYSTEM_READ', 'ALL'],
-        ['A' x 65],
+        ['PLUGIN_' . ('A' x 130)],
+        # neither a core action nor the action of a plugin
+        ['WIDGETS_READ'],
+        ['WIDGETS'],
+        ['PLUGIN'],
+        ['PLUGIN_'],
+        ['PLUGIN_WIDGETS'],
+        ['PLUGIN_WIDGETS_'],
+        ['PLUGIN__READ'],
+        ['XPLUGIN_WIDGETS_READ'],
         # asked by api-aaa on a path of the API, held by no role
         ['REPORTS_DELETE'],
         ['CONFIGURATION_MAIN_DELETE'],

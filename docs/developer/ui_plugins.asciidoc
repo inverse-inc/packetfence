@@ -512,8 +512,12 @@ manifest names their verbs, PacketFence names the actions:
   `PLUGIN_`, the id in upper case with its `-` as `_`, the verb in upper
   case. The actions of two plugins never overlap. A verb is lowercase letters
   and digits (`^[a-z][a-z0-9]{0,31}$`, no `_`), 16 at most. A plugin whose id
-  gives the prefix of another registered one (`kit-a` and `kit_a`) is not
-  served, api-frontend logs it.
+  gives the prefix of another registered one (`kit-a` while `kit_a` is
+  registered) cannot register: `uiplugins.Register` returns
+  `ErrActionClash`, `pf::ui_plugins::register` the status 409. The plugin that
+  is registered keeps its actions, and the admin roles that hold them, until
+  it deregisters. Such rows written to the table by other means are not
+  served, but for the first one by name, and api-frontend logs it.
 * A `can` names it with the verb alone: `"read"`. It must be a key of
   `actions`. A rule with a target is a PacketFence action, and cannot name the
   action of a plugin (`read plugin_kit` is refused). A target PacketFence does
@@ -605,7 +609,8 @@ The API of a bundle is *passed through*:
 
 * `bundle.routes` says what of `/api/v1/plugin/<name>/` reaches the plugin,
   and to whom. A route is a `path`, optional `methods` (`GET`, `OPTIONS`,
-  `POST`, `PUT`, `PATCH`, `DELETE`; every one without it) and the `can` an
+  `POST`, `PUT`, `PATCH`, `DELETE`; every one without it, an empty list is
+  refused) and the `can` an
   admin needs. *The first route that matches decides*, the next ones are not
   tried: put the narrow routes first. A request no route matches is refused
   (403), whoever asks
@@ -616,6 +621,21 @@ The API of a bundle is *passed through*:
   `.` or `..` part once decoded, even behind an encoded `/` (`a%2F..%2Fb`), or
   with an empty part before its end (`a//b`), never reaches the plugin: the
   plugin must not route a request to another endpoint than the one of its path
+* the plugin gets the path as the admin wrote it and routes it with its own
+  router, which may not read it as PacketFence matched it. So the admin needs
+  the `can` of *every* route the path gives when it is read as a router may
+  read it, in any combination of: an encoded `/` (`%2F`) kept inside its part
+  (a Go `ServeMux`: `/public%2Fsecret` is the value `public/secret` of
+  `/{file}`, not under `/public/`), a `\` as a separator, the case ignored and
+  no `/` at the end (Express: `/WRITE/do` and `/admin/` reach the handlers of
+  `/write/do` and `/admin`), no `;parameters`. With the routes `/write/*` for
+  `write` then `/*` for `read`, a reader is refused `POST /WRITE/do` and
+  `POST /write;x/do`; with `/public/*` for `read` then `/*` for `write`, a
+  reader is refused `GET /public%2Fsecret` and `GET /public/` (it is `/public`
+  for a lenient router: add a route for `/public` if the readers may get it).
+  An admin who satisfies each of these routes is not refused. Whatever the
+  router, a request never reaches a handler with less than the `can` of the
+  route of that handler
 * the admin also needs `menu.can`, for every route
 * the method does not decide the action: a POST that only reads (a search, a
   question) can be given to the readers (`"methods": ["GET", "OPTIONS",

@@ -59,6 +59,21 @@ ok(is_success($status), 'register again, an update') or diag($error);
 ($status) = pf::ui_plugins::register({ name => 'other', host => '10.0.0.1', port => 80 });
 ok(is_success($status), 'register another plugin');
 
+# a name whose actions would be the ones of a registered plugin
+# (PLUGIN_KIT_A_...) is refused, the registered one stays
+($status) = pf::ui_plugins::register({ name => 'kit_a', host => '10.0.0.2', port => 80 });
+ok(is_success($status), 'register kit_a');
+($status, $error) = pf::ui_plugins::register({ name => 'kit-a', host => '10.0.0.3', port => 81 });
+is($status, $STATUS::CONFLICT, 'kit-a is refused while kit_a is registered');
+like($error, qr/kit_a/, 'the error names the registered plugin');
+is(pf::ui_plugins::get('kit-a'), undef, 'kit-a was not registered');
+($status, $error) = pf::ui_plugins::register({ name => 'kit_a', host => '10.0.0.3', port => 81 });
+ok(is_success($status), 'kit_a registers again, an update') or diag($error);
+pf::ui_plugins::deregister('kit_a');
+($status, $error) = pf::ui_plugins::register({ name => 'kit-a', host => '10.0.0.3', port => 81 });
+ok(is_success($status), 'kit-a registers once kit_a is gone') or diag($error);
+pf::ui_plugins::deregister('kit-a');
+
 is_deeply(pf::ui_plugins::get('acme'), { name => 'acme', host => 'acme', port => 8081 }, 'get');
 is(pf::ui_plugins::get('unknown'), undef, 'get an unknown plugin');
 

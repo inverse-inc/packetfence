@@ -9,8 +9,8 @@
   "query": "thread_id=3",
   "username": "admin",
   "roles": "ops,reader",
-  "actions": "PLUGIN_READ,PLUGIN_WRITE",
+  "actions": "PLUGIN_ACME_READ,PLUGIN_ACME_WRITE",
   "body": "{\"thread_id\":3}",
   "body_sha256": "817dd70c77281a075583264345bfc3cbe48589b6f74e9cce2b886ca11f49f064",
-  "signature": "4a0f38ea3c65ff5131d02774b965be6267040b59eb626da63d82f101d64ebaed"
+  "signature": "799e0b9e53095ed69c05d16d363ee9ab7bacb4994f6d2a0ebb760fbb5c0d9af5"
 }

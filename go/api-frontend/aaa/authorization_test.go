@@ -311,12 +311,12 @@ func TestBearerRequestIsAuthorizedPassesTheCheckedToken(t *testing.T) {
 	}
 }
 
-// the actions of the API paths that are not core actions are held by nobody.
-// They are told from the action of a plugin by their name, as the admin role
-// form does (pfappserver::Form::Config::AdminRoles check_action): the action
-// of a method (_READ, _CREATE, _UPDATE, _DELETE) on what a core action
-// already names. A path entry with a role no core action names would not be
-// told apart: this test fails.
+// the actions of the API paths that are not core actions are held by nobody,
+// and the admin role form refuses them (pfappserver::Form::Config::AdminRoles
+// check_action): it accepts the core actions and the ones of the plugins,
+// PLUGIN_<ID>_<VERB>. A path entry with a role named PLUGIN_... would be
+// accepted there: this test fails. They are also the action of a method
+// (_READ, _CREATE, _UPDATE, _DELETE) on what a core action already names.
 func TestPathActions(t *testing.T) {
 	ctx := log.LoggerNewContext(context.Background())
 	core := CoreActions(ctx)
@@ -340,6 +340,11 @@ func TestPathActions(t *testing.T) {
 	}
 	notCore := 0
 	for action := range actions {
+		// the actions of the plugins are PLUGIN_<ID>_<VERB>, the admin role
+		// form accepts them all: none can be the action of a path
+		if strings.HasPrefix(action, "PLUGIN_") {
+			t.Errorf("%s: a path asks for an action named as the ones of the plugins", action)
+		}
 		if core[action] {
 			continue
 		}

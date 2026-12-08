@@ -165,7 +165,7 @@ const schema = {
             required: ['path', 'can'],
             properties: {
               methods: { type: 'array', minItems: 1, uniqueItems: true, items: { enum: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE'] }, description: 'The HTTP methods of the route, every one without it.' },
-              path: { type: 'string', pattern: '^/(?:(?!\\.{1,2}/)[A-Za-z0-9._~-]+/)*(?:(?!\\.{1,2}$)[A-Za-z0-9._~-]+|\\*)?$', description: 'The path on the plugin service, matched once decoded: exact ("/config"), or ending in "/*" for every path under it ("/write/*" is not "/write"; "/*" is every path).' },
+              path: { type: 'string', pattern: '^/(?:(?!\\.{1,2}/)[A-Za-z0-9._~-]+/)*(?:(?!\\.{1,2}$)[A-Za-z0-9._~-]+|\\*)?$', description: 'The path on the plugin service, matched once decoded: exact ("/config"), or ending in "/*" for every path under it ("/write/*" is not "/write"; "/*" is every path). A request also needs the can of the routes its path gives when it is read as a lenient router reads it: case ignored, without ";parameters", without a "/" at its end, an encoded "/" kept in its part.' },
               can: { $ref: '#/$defs/can', description: 'The ACL an admin needs for the route.' }
             }
           }
@@ -231,9 +231,9 @@ const schema = {
   $defs: {
     text,
     rule: {
-      description: 'A PacketFence admin role action as "<verb> <target>": "read syslog" is SYSLOG_READ, "access reports" is REPORTS.',
+      description: 'A PacketFence admin role action as "<verb> <target>": "read syslog" is SYSLOG_READ, "access reports" is REPORTS. Not an admin role ("access all", "access all_pf_only", "access none"), nor the action of a plugin ("read plugin_kit").',
       type: 'string',
-      pattern: `^(${data.acl.verbs.join('|')}) (?!plugin(_|$))[a-z][a-z0-9_]*$`
+      pattern: `^(?!access (all|all_pf_only|none)$)(${data.acl.verbs.join('|')}) (?!plugin(_|$))[a-z][a-z0-9_]*$`
     },
     can: {
       description: 'The ACL an admin needs, as acl.$can, acl.$some and acl.$every: "<verb>" (an action the plugin ships, a key of actions: "read" of the plugin kit is PLUGIN_KIT_READ), "<verb> <target>" (a PacketFence admin role action: "read syslog" is SYSLOG_READ), { "some": [can, ...] } or { "every": [can, ...] }. A rule cannot be ALL, ALL_PF_ONLY or NONE ("access all"), nor name the action of a plugin with a target ("read plugin_kit").',

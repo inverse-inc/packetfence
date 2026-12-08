@@ -274,9 +274,10 @@ var pluginActions = &pluginActionsCache{}
 var pluginCoreActions = aaa.CoreActions
 
 // the actions api-aaa can ask for on a path of the API. Some are not core
-// actions and nobody holds them (eg: REPORTS_DELETE): a manifest naming one
-// ("delete reports") does not make it a plugin action, which the role ALL
-// would hold and an admin role could be given
+// actions and nobody holds them (eg: REPORTS_DELETE): none is ever a plugin
+// action, which the role ALL would hold and an admin role could be given.
+// The actions of the plugins are PLUGIN_<ID>_<VERB>, no path asks for one
+// (aaa TestPathActions)
 var pluginPathActions = aaa.PathActions()
 
 // get returns the plugin actions, computed at most every pluginActionsTTL by
