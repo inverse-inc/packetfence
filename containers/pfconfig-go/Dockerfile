@@ -11,24 +11,26 @@ WORKDIR /usr/local/pf/
 
 COPY go/go.mod go/
 COPY go/go.sum go/
+COPY go/ini go/ini
 
 WORKDIR /usr/local/pf/go/
 
-ENV GOPROXY=direct
 RUN go mod download
 
 WORKDIR /usr/local/pf/
+
 COPY ./go go/
 COPY ./config.mk config.mk
 COPY ./Makefile Makefile
 
-WORKDIR /usr/local/pf/go/
+WORKDIR /usr/local/pf/go
 
 ARG GO_CHECK=no
 RUN if [ "$GO_CHECK" = "yes" ]; then make check; fi
-RUN "make pfconfig-go"
+RUN make pfconfig-go
+
+WORKDIR /usr/local/pf
 
 FROM ${KNK_REGISTRY_URL}/pfdebian:${IMAGE_TAG}
-WORKDIR /usr/local/pf/
 COPY --from=0 /usr/local/pf/go/pfconfig-go ./sbin/pfconfig-go
 ENTRYPOINT ["sbin/pfconfig-go"]
