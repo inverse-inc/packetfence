@@ -1,6 +1,10 @@
 package uiplugins
 
 import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -19,7 +23,8 @@ func webSocketPlugin(t *testing.T, id string, webSockets bool, seen *[]http.Head
 		manifest = strings.Replace(manifest, `"timeout": 2,`, `"timeout": 1, "websockets": true,`, 1)
 	}
 	// a WebSocket is a GET: the route of its path says which own action it needs
-	manifest = strings.Replace(manifest, `"routes": [`, `"routes": [{"methods": ["GET"], "path": "/admin/*", "can": "write"},`, 1)
+	// and what its messages may do: /term/* takes every method, it writes
+	manifest = strings.Replace(manifest, `"routes": [`, `"routes": [{"methods": ["GET"], "path": "/admin/*", "can": "write"}, {"path": "/term/*", "can": "read"},`, 1)
 	if !strings.Contains(manifest, `"/admin/*"`) || webSockets != strings.Contains(manifest, `"websockets": true`) {
 		t.Fatalf("the manifest of the test was not changed: %s", manifest)
 	}
@@ -36,6 +41,14 @@ func webSocketPlugin(t *testing.T, id string, webSockets bool, seen *[]http.Head
 		if r.URL.Path == "/page" {
 			w.Header().Set("Content-Type", "text/html")
 			w.Write([]byte("<script>alert(1)</script>"))
+			return
+		}
+		if r.URL.Path == "/hang" {
+			// no answer to the request that opens the WebSocket
+			select {
+			case <-r.Context().Done():
+			case <-time.After(10 * time.Second):
+			}
 			return
 		}
 		conn, err := upgrader.Upgrade(w, r, http.Header{"Set-Cookie": {"token=attacker"}, "X-Plugin": {"1"}})
@@ -77,6 +90,8 @@ func TestWebSocketProxy(t *testing.T) {
 			h.Set("Origin", origin)
 		}
 		h.Set("Cookie", "token=admin-token")
+		// api-aaa passes the token of the cookie as Authorization
+		h.Set("Authorization", "Bearer admin-token")
 		h.Set("X-PacketFence-Username", "admin")
 		h.Set("X-Test-Actions", actions)
 		return websocket.DefaultDialer.Dial(wsURL+path, h)
@@ -101,7 +116,7 @@ func TestWebSocketProxy(t *testing.T) {
 	lock.Lock()
 	got := seen[len(seen)-1]
 	lock.Unlock()
-	if got.Get("Cookie") != "" || got.Get(UsernameHeader) != "admin" || got.Get(SignatureHeader) == "" || got.Get(ActionsHeader) != "PLUGIN_KIT_READ" {
+	if got.Get("Cookie") != "" || got.Get("Authorization") != "" || got.Get(AdminTokenHeader) != "" || got.Get(UsernameHeader) != "admin" || got.Get(SignatureHeader) == "" || got.Get(ActionsHeader) != "PLUGIN_KIT_READ" {
 		t.Errorf("headers the plugin got: %v", got)
 	}
 
@@ -111,6 +126,8 @@ func TestWebSocketProxy(t *testing.T) {
 	}{
 		{"no Origin", "/api/v1/plugin/kit/echo", "", "PLUGIN_KIT_READ", http.StatusForbidden},
 		{"another origin", "/api/v1/plugin/kit/echo", "https://evil.example", "PLUGIN_KIT_READ", http.StatusForbidden},
+		{"the host over another scheme", "/api/v1/plugin/kit/echo", "https" + strings.TrimPrefix(pf.URL, "http"), "PLUGIN_KIT_READ", http.StatusForbidden},
+		{"the plugin does not answer", "/api/v1/plugin/kit/hang", pf.URL, "PLUGIN_KIT_READ", http.StatusBadGateway},
 		{"no own action", "/api/v1/plugin/kit/echo", pf.URL, "", http.StatusForbidden},
 		{"a route needing another own action", "/api/v1/plugin/kit/admin/echo", pf.URL, "PLUGIN_KIT_READ", http.StatusForbidden},
 		{"no bundle.websockets", "/api/v1/plugin/kat/echo", pf.URL, "PLUGIN_KIT_READ", http.StatusBadRequest},
@@ -141,4 +158,222 @@ func TestWebSocketManifest(t *testing.T) {
 	if err := m.Validate(DefaultCatalog, "kit"); err != nil || !m.Bundle.WebSockets {
 		t.Errorf("bundle.websockets: %v %+v", err, m.Bundle)
 	}
+}
+
+// SameOrigin: the scheme and the host the admin reached PacketFence with,
+// not a host a header of the client names
+func TestSameOrigin(t *testing.T) {
+	for _, c := range []struct {
+		name, origin  string
+		header        http.Header
+		tls, expected bool
+	}{
+		{"the origin", "http://pf.example:1443", nil, false, true},
+		{"the origin, in another case", "HTTP://PF.example:1443", nil, false, true},
+		{"over TLS", "https://pf.example:1443", nil, true, true},
+		{"behind a proxy that ends TLS", "https://pf.example:1443", http.Header{"X-Forwarded-Proto": {"https"}}, false, true},
+		{"a page loaded without TLS", "http://pf.example:1443", nil, true, false},
+		{"a page loaded without TLS, behind a proxy", "http://pf.example:1443", http.Header{"X-Forwarded-Proto": {"https"}}, false, false},
+		{"TLS that was not", "https://pf.example:1443", nil, false, false},
+		{"another port", "http://pf.example", nil, false, false},
+		{"another host", "http://evil.example:1443", nil, false, false},
+		{"a host the client names", "http://evil.example", http.Header{"X-Forwarded-Host": {"evil.example"}}, false, false},
+		{"no origin", "", nil, false, false},
+		{"null", "null", nil, false, false},
+	} {
+		r := httptest.NewRequest("GET", "http://pf.example:1443/api/v1/plugin/kit/echo", nil)
+		for name, values := range c.header {
+			r.Header[name] = values
+		}
+		if c.origin != "" {
+			r.Header.Set("Origin", c.origin)
+		}
+		if c.tls {
+			r.TLS = &tls.ConnectionState{}
+		}
+		if got := SameOrigin(r); got != c.expected {
+			t.Errorf("%s: SameOrigin %v, want %v", c.name, got, c.expected)
+		}
+	}
+}
+
+// An open WebSocket does not outlive what it was opened with: the session of
+// the admin, the can of its route, a database that can be written, its
+// longest duration. And there are only so many of them.
+func TestWebSocketLimits(t *testing.T) {
+	withBundles(t, "kit")
+	withSystemInitKey(t, "test init key")
+	seen := []http.Header{}
+	var lock sync.Mutex
+	kit := webSocketPlugin(t, "kit", true, &seen, &lock)
+	defer kit.Close()
+	// what api-aaa and the database would say, changed by the test
+	var state sync.Mutex
+	session, actions, readOnly := true, "PLUGIN_KIT_READ", false
+	set := func(change func()) {
+		state.Lock()
+		defer state.Unlock()
+		change()
+	}
+	f := NewFetcher(nil)
+	recheck := 50 * time.Millisecond
+	limit := func(limits WebSocketLimits) {
+		limits.Recheck = recheck
+		f.lock.Lock()
+		f.WebSockets = limits
+		f.lock.Unlock()
+	}
+	limit(WebSocketLimits{})
+	registration := registrationOf(t, "kit", kit)
+	pf := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		path, _ := ProxyPath(r, "kit")
+		current := func(context.Context) (map[string]bool, bool) {
+			state.Lock()
+			defer state.Unlock()
+			return actionsOf(actions), session
+		}
+		held, _ := current(nil)
+		identity := Identity{Username: r.Header.Get("X-Test-Username"), Actions: held, Recheck: current}
+		f.Proxy(w, r, registration, path, identity, func(context.Context) bool {
+			state.Lock()
+			defer state.Unlock()
+			return readOnly
+		})
+	}))
+	defer pf.Close()
+	dial := func(path, username string) (*websocket.Conn, *http.Response, error) {
+		return websocket.DefaultDialer.Dial("ws"+strings.TrimPrefix(pf.URL, "http")+"/api/v1/plugin/kit"+path,
+			http.Header{"Origin": {pf.URL}, "X-Test-Username": {username}})
+	}
+	open := func(path string) *websocket.Conn {
+		t.Helper()
+		conn, resp, err := dial(path, "admin")
+		if err != nil {
+			t.Fatalf("WebSocket on %s refused: %s %v", path, err, resp)
+		}
+		t.Cleanup(func() { conn.Close() })
+		return conn
+	}
+	// is the WebSocket still open after a few checks, or closed by then
+	alive := func(conn *websocket.Conn) bool {
+		t.Helper()
+		conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+		if err := conn.WriteMessage(websocket.TextMessage, []byte("ping")); err != nil {
+			return false
+		}
+		_, message, err := conn.ReadMessage()
+		return err == nil && string(message) == "echo ping"
+	}
+	closed := func(conn *websocket.Conn) bool {
+		t.Helper()
+		conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+		_, _, err := conn.ReadMessage()
+		var timeout net.Error
+		return err != nil && !(errors.As(err, &timeout) && timeout.Timeout())
+	}
+	// every WebSocket is closed and counted out
+	none := func() {
+		t.Helper()
+		for deadline := time.Now().Add(3 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+			f.lock.Lock()
+			count, byAdmin := f.webSockets, len(f.webSocketsOf)
+			f.lock.Unlock()
+			if count == 0 && byAdmin == 0 {
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("%d WebSockets still counted (%d admins)", count, byAdmin)
+			}
+		}
+	}
+
+	// checked again and again: it stays open as long as nothing changes
+	conn := open("/echo")
+	time.Sleep(4 * recheck)
+	if !alive(conn) {
+		t.Fatal("the WebSocket was closed while its session goes on")
+	}
+	// the session is over (a logout, an expired token)
+	set(func() { session = false })
+	if !closed(conn) {
+		t.Error("the WebSocket outlives its session")
+	}
+	set(func() { session = true })
+	none()
+
+	// the admin role lost the action of the route
+	conn = open("/echo")
+	set(func() { actions = "" })
+	if !closed(conn) {
+		t.Error("the WebSocket outlives the action of its route")
+	}
+	set(func() { actions = "PLUGIN_KIT_READ" })
+	none()
+
+	// the database becomes read-only: a route that takes writes is closed,
+	// and not opened; one for GET only stays
+	reads, writes := open("/echo"), open("/term/1")
+	set(func() { readOnly = true })
+	if !closed(writes) {
+		t.Error("the WebSocket of a route that takes writes stays open on a read-only database")
+	}
+	if !alive(reads) {
+		t.Error("the WebSocket of a GET route was closed on a read-only database")
+	}
+	if conn, resp, err := dial("/term/1", "admin"); err == nil || resp == nil || resp.StatusCode != http.StatusForbidden {
+		if err == nil {
+			conn.Close()
+		}
+		t.Errorf("a WebSocket on a route that takes writes, read-only database: %v %v, want 403", resp, err)
+	}
+	set(func() { readOnly = false })
+	reads.Close()
+	none()
+
+	// its longest duration
+	limit(WebSocketLimits{Duration: 300 * time.Millisecond})
+	conn = open("/echo")
+	if !closed(conn) {
+		t.Error("the WebSocket lasts longer than its longest duration")
+	}
+	none()
+
+	// so many for an admin, so many in all
+	limit(WebSocketLimits{PerAdmin: 2, Max: 3})
+	first, second := open("/echo"), open("/echo")
+	refused := func(name, username string) {
+		t.Helper()
+		conn, resp, err := dial("/echo", username)
+		if err == nil {
+			conn.Close()
+			t.Errorf("%s: accepted", name)
+		} else if resp == nil || resp.StatusCode != http.StatusTooManyRequests {
+			t.Errorf("%s: %v %v, want 429", name, resp, err)
+		}
+	}
+	refused("a third WebSocket of the admin", "admin")
+	other, _, err := dial("/echo", "other")
+	if err != nil {
+		t.Fatalf("the WebSocket of another admin: %v", err)
+	}
+	defer other.Close()
+	refused("a fourth WebSocket in all", "another")
+	// one is closed: there is room again
+	first.Close()
+	for deadline := time.Now().Add(3 * time.Second); ; time.Sleep(20 * time.Millisecond) {
+		conn, _, err := dial("/echo", "admin")
+		if err == nil {
+			conn.Close()
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("no room after a WebSocket was closed: %v", err)
+		}
+	}
+	if !alive(second) {
+		t.Error("the other WebSocket of the admin was closed")
+	}
+	second.Close()
+	other.Close()
+	none()
 }

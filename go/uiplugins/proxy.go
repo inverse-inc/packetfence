@@ -321,6 +321,12 @@ func AdminRoles(r *http.Request) []string {
 // Identity is the admin a request to a plugin is made for, as api-aaa checked
 // it
 type Identity struct {
+	// Recheck gives the actions of the admin as api-aaa would find them now,
+	// false when the session the request was made with is over (logged out,
+	// expired). An open WebSocket is checked again with it, see Proxy. nil:
+	// the one of the Fetcher (Fetcher.Recheck), if any.
+	Recheck func(ctx context.Context) (actions map[string]bool, ok bool)
+
 	Username string
 	Roles    []string
 	Actions  map[string]bool
@@ -474,22 +480,23 @@ func headerHasToken(h http.Header, name, token string) bool {
 }
 
 // SameOrigin tells if a request was sent by a page of the origin it is sent
-// to (the Origin header the browser sets), as the host the admin reached, or
-// the one a reverse proxy in front of PacketFence forwarded
+// to (the Origin header the browser sets): the scheme, and the host with its
+// port, the admin reached PacketFence with. The host is the Host of the
+// request, nothing else: a reverse proxy in front of PacketFence must pass
+// the Host of the admin (X-Forwarded-Host is a header any client can send).
+// The scheme is https when the request came over TLS, as it does through
+// haproxy-admin, or through a proxy that says so (X-Forwarded-Proto): a page
+// loaded without TLS is not of the origin of the admin UI.
 func SameOrigin(r *http.Request) bool {
 	origin, err := url.Parse(r.Header.Get("Origin"))
 	if err != nil || origin.Host == "" {
 		return false
 	}
-	if strings.EqualFold(origin.Host, r.Host) {
-		return true
+	scheme := "http"
+	if r.TLS != nil || headerHasToken(r.Header, "X-Forwarded-Proto", "https") {
+		scheme = "https"
 	}
-	for _, host := range r.Header.Values("X-Forwarded-Host") {
-		if strings.EqualFold(origin.Host, strings.TrimSpace(host)) {
-			return true
-		}
-	}
-	return false
+	return strings.EqualFold(origin.Scheme, scheme) && strings.EqualFold(origin.Host, r.Host)
 }
 
 // the headers of the answer of a plugin accepting a WebSocket
@@ -515,6 +522,153 @@ func checkWebSocketAnswer(resp *http.Response) error {
 	return nil
 }
 
+// the limits of the WebSockets of a Fetcher, when it does not set its own
+const (
+	// DefaultMaxWebSockets is the most WebSockets open at once through a
+	// Fetcher, DefaultMaxWebSocketsPerAdmin for one admin. Each holds, as
+	// long as it lasts, one of the connections haproxy-admin allows to the
+	// API (maxconn 100 on the servers of its backend api): the rest is left
+	// to the calls of the API.
+	DefaultMaxWebSockets         = 50
+	DefaultMaxWebSocketsPerAdmin = 10
+	// DefaultMaxWebSocketDuration is how long a WebSocket lasts at most: the
+	// code of the plugin opens another one, checked as the first
+	DefaultMaxWebSocketDuration = 12 * time.Hour
+	// DefaultWebSocketRecheckInterval is how often an open WebSocket is
+	// checked again: the session, the can of its route, the read-only state
+	DefaultWebSocketRecheckInterval = 30 * time.Second
+)
+
+// WebSocketLimits are the limits of the WebSockets of a Fetcher, a zero
+// value is the default one
+type WebSocketLimits struct {
+	Max, PerAdmin     int
+	Duration, Recheck time.Duration
+}
+
+// webSocketLimits are the limits of the Fetcher, with the defaults
+func (f *Fetcher) webSocketLimits() WebSocketLimits {
+	f.lock.Lock()
+	limits := f.WebSockets
+	f.lock.Unlock()
+	if limits.Max <= 0 {
+		limits.Max = DefaultMaxWebSockets
+	}
+	if limits.PerAdmin <= 0 {
+		limits.PerAdmin = DefaultMaxWebSocketsPerAdmin
+	}
+	if limits.Duration <= 0 {
+		limits.Duration = DefaultMaxWebSocketDuration
+	}
+	if limits.Recheck <= 0 {
+		limits.Recheck = DefaultWebSocketRecheckInterval
+	}
+	return limits
+}
+
+// acquireWebSocket counts a WebSocket an admin opens, false when there are
+// too many: releaseWebSocket when it is closed
+func (f *Fetcher) acquireWebSocket(username string) bool {
+	limits := f.webSocketLimits()
+	f.lock.Lock()
+	defer f.lock.Unlock()
+	if f.webSockets >= limits.Max || f.webSocketsOf[username] >= limits.PerAdmin {
+		return false
+	}
+	if f.webSocketsOf == nil {
+		f.webSocketsOf = map[string]int{}
+	}
+	f.webSockets++
+	f.webSocketsOf[username]++
+	return true
+}
+
+func (f *Fetcher) releaseWebSocket(username string) {
+	f.lock.Lock()
+	defer f.lock.Unlock()
+	f.webSockets--
+	if f.webSocketsOf[username]--; f.webSocketsOf[username] <= 0 {
+		delete(f.webSocketsOf, username)
+	}
+}
+
+// webSocketOver tells why an open WebSocket must be closed, "" when it may
+// go on: what was checked when it was opened is checked again. The session
+// of the admin is over, the admin lost menu.can or the can of the route (the
+// manifest is the current one), or the database became read-only and the
+// route also takes writes.
+func (f *Fetcher) webSocketOver(ctx context.Context, registration Registration, manifest *Manifest, path string, identity Identity, readOnly func(context.Context) bool) string {
+	if current := f.Manifest(ctx, registration); current != nil {
+		manifest = current
+	}
+	if !manifest.IsBundle() || manifest.Bundle == nil || !manifest.Bundle.WebSockets {
+		return "the plugin has no WebSockets anymore"
+	}
+	actions := identity.Actions
+	if identity.Recheck != nil {
+		current, ok := identity.Recheck(ctx)
+		if !ok {
+			return "the session is over"
+		}
+		actions = current
+	}
+	if err := AllowedPassthrough(manifest, http.MethodGet, path, actions); err != nil {
+		return err.Error()
+	}
+	if readOnly != nil && webSocketWrites(manifest, path) && readOnly(ctx) {
+		return ErrReadOnly.Error()
+	}
+	return ""
+}
+
+// webSocketWrites tells if what a WebSocket carries may change something on
+// the plugin. The messages of a WebSocket are not requests, nothing tells a
+// read from a write but its route: one for GET and OPTIONS only is declared
+// as reading, any other (no methods, or a write method too) is taken as
+// writing.
+func webSocketWrites(m *Manifest, path string) bool {
+	decoded, err := url.PathUnescape(path)
+	if err != nil {
+		return true
+	}
+	route := RouteOf(m, http.MethodGet, decoded)
+	if route == nil || len(route.Methods) == 0 {
+		return true
+	}
+	for _, method := range route.Methods {
+		if writeMethods[method] {
+			return true
+		}
+	}
+	return false
+}
+
+// watchWebSocket closes an open WebSocket (cancel) once it is over
+// (webSocketOver), or after the longest duration of one (WebSocketLimits)
+func (f *Fetcher) watchWebSocket(ctx context.Context, cancel context.CancelFunc, registration Registration, manifest *Manifest, path string, identity Identity, readOnly func(context.Context) bool) {
+	limits := f.webSocketLimits()
+	end := time.NewTimer(limits.Duration)
+	defer end.Stop()
+	recheck := time.NewTicker(limits.Recheck)
+	defer recheck.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-end.C:
+			f.log(ctx, fmt.Sprintf("UI plugin %q: WebSocket of %q closed after %s", registration.Name, identity.Username, limits.Duration))
+			cancel()
+			return
+		case <-recheck.C:
+			if reason := f.webSocketOver(ctx, registration, manifest, path, identity, readOnly); reason != "" {
+				f.log(ctx, fmt.Sprintf("UI plugin %q: WebSocket of %q closed: %s", registration.Name, identity.Username, reason))
+				cancel()
+				return
+			}
+		}
+	}
+}
+
 // Proxy passes a request to the plugin service of a registration: path is the
 // path on the plugin service, URL encoded (ProxyPath), identity the admin
 // api-aaa checked. The request
@@ -531,8 +685,16 @@ func checkWebSocketAnswer(resp *http.Response) error {
 //
 // A bundle plugin whose manifest sets bundle.websockets also gets the
 // WebSockets its code opens (IsWebSocket, from a page of the same origin):
-// checked and signed as a GET, without the timeout of the calls, its answer
-// is the switch to the WebSocket protocol (checkWebSocketAnswer).
+// checked and signed as a GET, its answer is the switch to the WebSocket
+// protocol (checkWebSocketAnswer), which the plugin gives within the timeout
+// of the calls. Once open it has no such timeout, and what was checked to
+// open it does not hold forever: it is checked again at an interval
+// (webSocketOver: the session of the admin with identity.Recheck, the can of
+// the route, the read-only state) and closed when it fails, or after its
+// longest duration. There are only so many of them at once, in all and for
+// an admin (429 above): the WebSocketLimits of the Fetcher. While the
+// database is read-only, one is only opened, and kept, on a route that takes
+// no write (webSocketWrites).
 func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Registration, path string, identity Identity, readOnly func(context.Context) bool) {
 	name := registration.Name
 	manifest := f.Manifest(r.Context(), registration)
@@ -558,13 +720,27 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 			Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: cross-origin WebSocket refused", name))
 			return
 		}
-		answer = checkWebSocketAnswer
 	}
-	ctx, cancel := context.WithTimeout(r.Context(), timeout)
+	var ctx context.Context
+	var cancel context.CancelFunc
 	if webSocket {
-		// the connection lasts as long as the admin keeps it open: canceling
-		// the context would close it
+		// the connection lasts as long as the admin keeps it open, canceling
+		// the context closes it: no timeout, but for the answer of the
+		// plugin to the request that opens it
 		ctx, cancel = context.WithCancel(r.Context())
+		opening := time.AfterFunc(timeout, cancel)
+		defer opening.Stop()
+		answer = func(resp *http.Response) error {
+			if err := checkWebSocketAnswer(resp); err != nil {
+				return err
+			}
+			if resp.StatusCode == http.StatusSwitchingProtocols && opening.Stop() {
+				go f.watchWebSocket(ctx, cancel, registration, manifest, path, identity, readOnly)
+			}
+			return nil
+		}
+	} else {
+		ctx, cancel = context.WithTimeout(r.Context(), timeout)
 	}
 	defer cancel()
 	r = r.WithContext(ctx)
@@ -575,6 +751,22 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 	if IsWrite(manifest, r.Method, path) && readOnly != nil && readOnly(ctx) {
 		Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: %s", name, ErrReadOnly))
 		return
+	}
+	if webSocket {
+		// a GET, but its messages may write: not on a read-only member
+		// unless its route only reads
+		if readOnly != nil && webSocketWrites(manifest, path) && readOnly(ctx) {
+			Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: %s", name, ErrReadOnly))
+			return
+		}
+		if identity.Recheck == nil && f.Recheck != nil {
+			identity.Recheck = f.Recheck(r, identity)
+		}
+		if !f.acquireWebSocket(identity.Username) {
+			Error(w, http.StatusTooManyRequests, fmt.Sprintf("Plugin %q: too many WebSockets are open", name))
+			return
+		}
+		defer f.releaseWebSocket(identity.Username)
 	}
 	// Allowed and AllowedPassthrough decoded it: the whole path decodes
 	decoded, err := url.PathUnescape(path)
@@ -641,7 +833,10 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 			// server: its own calls to the PacketFence API run with the token,
 			// and the rights, of the admin. Not without an admin: on a path
 			// that needs no login, Authorization is whatever the client sent
-			if manifest.IsBundle() && identity.Username != "" {
+			// Not on a WebSocket either: api-aaa passes the token of its
+			// cookie as Authorization, and the plugin would keep it for
+			// as long as the WebSocket lasts
+			if manifest.IsBundle() && identity.Username != "" && !webSocket {
 				if token := pr.In.Header.Get("Authorization"); token != "" {
 					pr.Out.Header.Set(AdminTokenHeader, token)
 				}
