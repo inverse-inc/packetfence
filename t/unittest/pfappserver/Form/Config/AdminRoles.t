@@ -72,6 +72,13 @@ BEGIN {
         ['WIDGETS-READ'],
         ['SYSTEM_READ', 'ALL'],
         ['A' x 65],
+        # asked by api-aaa on a path of the API, held by no role
+        ['REPORTS_DELETE'],
+        ['CONFIGURATION_MAIN_DELETE'],
+        ['PFCRON_DELETE'],
+        ['PFTEST_READ'],
+        ['ADMIN_API_AUDIT_LOG_UPDATE'],
+        ['SYSTEM_READ', 'REPORTS_CREATE'],
     );
 }
 

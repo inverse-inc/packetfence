@@ -137,6 +137,9 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	m.pluginRoutes(router)
 	// an admin with the role ALL holds the actions of the plugins too
 	aaa.SetPluginActions(m.allPluginActions)
+	// computed now, in the background: the first request of an admin with
+	// the role ALL does not wait for it
+	go pluginActions.get(ctx, m.pluginDB, 0)
 
 	var DBP **gorm.DB
 	var DB *gorm.DB

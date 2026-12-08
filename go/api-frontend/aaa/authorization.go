@@ -218,9 +218,43 @@ func (tam *TokenAuthorizationMiddleware) BearerRequestIsAuthorized(ctx context.C
 	}
 	r.Header.Set("X-PacketFence-Admin-Roles", strings.Join(roles, ","))
 
+	// what comes after gets the token that was identified here: with a token
+	// cookie and an Authorization header that differ, the cookie is the one
+	// (TokenFromBearerRequest), the header was not checked
+	if _, err := r.Cookie("token"); err == nil {
+		r.Header.Set("Authorization", "Bearer "+token)
+	}
+
 	r.Header.Set("X-PacketFence-Username", tokenInfo.Username)
 
 	return tam.IsAuthorized(ctx, r.Method, r.URL.Path, tokenInfo)
+}
+
+// PathActions are the actions a request to a path of the API can need: for
+// each entry of pathAdminRolesMap, and for SYSTEM (the paths without an
+// entry), the role with its own suffix or with the one of each method. Some
+// are not core actions (CoreActions): no role holds them, not even ALL, and
+// the request is refused to everybody (eg: REPORTS_DELETE,
+// CONFIGURATION_MAIN_DELETE). An action of this list is never a plugin
+// action: a role holding it would open that path.
+func PathActions() map[string]bool {
+	actions := map[string]bool{}
+	add := func(role, suffix string) {
+		if suffix != "" {
+			actions[role+suffix] = true
+			return
+		}
+		for _, suffix := range methodSuffixMap {
+			actions[role+suffix] = true
+		}
+	}
+	add("SYSTEM", "")
+	for _, o := range pathAdminRolesMap {
+		if o.role != "" && o.role != ALLOW_ANY {
+			add(o.role, o.roleSuffix)
+		}
+	}
+	return actions
 }
 
 // Checks whether or not that request is authorized based on the path and method
