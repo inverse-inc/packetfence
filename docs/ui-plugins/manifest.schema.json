@@ -205,6 +205,10 @@
           "maximum": 300,
           "description": "Seconds a call to the plugin may take (default 60)."
         },
+        "websockets": {
+          "type": "boolean",
+          "description": "The code may open WebSockets on /api/v1/plugin/<id>/<path>: each is a GET that needs the can of its route, from a page of the PacketFence origin. Once open it has no timeout: it is checked again every 30 seconds (the session, the can), lasts 12 hours at most, and there are at most 50 at once, 10 for an admin. On a read-only database only a route for GET (and OPTIONS) keeps one."
+        },
         "routes": {
           "type": "array",
           "minItems": 1,

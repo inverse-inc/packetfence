@@ -24,6 +24,7 @@ import (
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
 	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
+	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/inverse-inc/packetfence/go/uiplugins"
 	"github.com/julienschmidt/httprouter"
 	"golang.org/x/sync/singleflight"
@@ -36,6 +37,18 @@ var pluginsFetcher = uiplugins.NewFetcher(func(ctx context.Context, msg string) 
 func init() {
 	// the key of the signature of the requests to the plugins
 	uiplugins.SystemInitKey = pfcrypt.SystemInitKey
+	// a WebSocket outlives the request that opens it: the session it was
+	// opened with is checked again while it is open, with the actions its
+	// roles give then. Not when nobody was identified.
+	pluginsFetcher.Recheck = func(r *http.Request, identity uiplugins.Identity) func(context.Context) (map[string]bool, bool) {
+		if identity.Username == "" {
+			return nil
+		}
+		token := aaa.RequestToken(r)
+		return func(ctx context.Context) (map[string]bool, bool) {
+			return pluginSessionActions(ctx, token, identity.Username)
+		}
+	}
 }
 
 // how long the read-only state of the database is reused, as pf::db
@@ -484,3 +497,23 @@ func (h *APIHandler) pluginProxy(w http.ResponseWriter, r *http.Request, p httpr
 // the actions of admin roles, as api-aaa computes them, a variable for the
 // tests
 var pluginAdminActions = aaa.ActionsForRoles
+
+// pluginSessionActions are the actions of the session of a token now, false
+// when it is over or not the one of username anymore: the roles are the ones
+// of the session, their actions the ones the admin roles give now (a role
+// that lost an action since)
+func pluginSessionActions(ctx context.Context, token, username string) (map[string]bool, bool) {
+	session := aaa.Session(token)
+	if session == nil || session.Username != username {
+		return nil, false
+	}
+	// ctx is the one of the request that opened the WebSocket: it carries
+	// the configuration as it was then (configstore), and would give the
+	// actions the roles had then. The current one is taken instead.
+	return pluginSessionRoleActions(session, pfconfigdriver.NewContext(ctx)), true
+}
+
+// the actions the roles of a session give, a variable for the tests
+var pluginSessionRoleActions = func(session *aaa.TokenInfo, ctx context.Context) map[string]bool {
+	return session.AdminActions(ctx)
+}

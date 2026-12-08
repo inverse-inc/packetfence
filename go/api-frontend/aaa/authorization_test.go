@@ -364,6 +364,43 @@ func TestPathActions(t *testing.T) {
 	}
 }
 
+// Session: the session of a token as the backend of api-aaa knows it now,
+// nil once it is over
+func TestSession(t *testing.T) {
+	saved := sessionBackend.Load()
+	defer sessionBackend.Store(saved)
+	sessionBackend.Store(nil)
+	if Session("token") != nil {
+		t.Error("a session without a backend")
+	}
+	backend := NewMemTokenBackend(200*time.Millisecond, 1*time.Second, []string{})
+	SetSessionBackend(backend)
+	backend.StoreTokenInfo("token", &TokenInfo{Username: "bob", AdminRoles: map[string]bool{"ALL": true}})
+	if session := Session("token"); session == nil || session.Username != "bob" || !session.AdminRoles["ALL"] {
+		t.Errorf("the session of the token: %+v", session)
+	}
+	if Session("another") != nil || Session("") != nil {
+		t.Error("a session for an unknown token")
+	}
+	// reading it does not extend it
+	time.Sleep(150 * time.Millisecond)
+	Session("token")
+	time.Sleep(150 * time.Millisecond)
+	if Session("token") != nil {
+		t.Error("the session is not over after its expiration")
+	}
+
+	req, _ := http.NewRequest("GET", "/api/v1/users", nil)
+	addBearerTokenToTestRequest(req, "header-token")
+	if RequestToken(req) != "header-token" {
+		t.Errorf("the token of the Authorization header: %q", RequestToken(req))
+	}
+	req.AddCookie(&http.Cookie{Name: "token", Value: "cookie-token"})
+	if RequestToken(req) != "cookie-token" {
+		t.Errorf("the token of the cookie: %q", RequestToken(req))
+	}
+}
+
 func addBearerTokenToTestRequest(r *http.Request, token string) {
 	r.Header.Set("Authorization", "Bearer "+token)
 }

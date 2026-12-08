@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/inverse-inc/go-utils/log"
@@ -190,12 +191,40 @@ func NewTokenAuthorizationMiddleware(tb TokenBackend) *TokenAuthorizationMiddlew
 }
 
 func (tam *TokenAuthorizationMiddleware) TokenFromBearerRequest(ctx context.Context, r *http.Request) string {
+	return RequestToken(r)
+}
+
+// RequestToken is the token of a request: the one of its token cookie, of
+// its Authorization header without one
+func RequestToken(r *http.Request) string {
 	authCookie, err := r.Cookie("token")
 	if err == nil {
 		return authCookie.Value
 	}
 	authHeader := r.Header.Get("Authorization")
 	return strings.TrimPrefix(authHeader, "Bearer ")
+}
+
+// the token backend of api-aaa, see SetSessionBackend
+var sessionBackend atomic.Pointer[TokenBackend]
+
+// SetSessionBackend sets the token backend api-aaa identifies the admins
+// with, for the handlers after it that keep something open for an admin
+// longer than a request (Session)
+func SetSessionBackend(tb TokenBackend) {
+	sessionBackend.Store(&tb)
+}
+
+// Session is the session of a token as api-aaa would find it now: who it is
+// and the admin roles, nil once it is over (logged out, expired) or when
+// api-aaa did not set its backend. It does not extend the session.
+func Session(token string) *TokenInfo {
+	tb := sessionBackend.Load()
+	if tb == nil || token == "" {
+		return nil
+	}
+	info, _ := (*tb).TokenInfoForToken(token)
+	return info
 }
 
 // Checks whether or not that request is authorized based on the path and method

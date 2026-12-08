@@ -65,11 +65,20 @@ type Fetcher struct {
 	TTL     time.Duration
 	// Log receives the reason a plugin is left out
 	Log func(ctx context.Context, msg string)
+	// WebSockets are the limits of the WebSockets passed by Proxy
+	WebSockets WebSocketLimits
+	// Recheck gives, for a request that opens a WebSocket, how the session
+	// of its admin is checked again while it is open (Identity.Recheck), nil
+	// when there is nothing to check again (nobody was identified)
+	Recheck func(r *http.Request, identity Identity) func(ctx context.Context) (actions map[string]bool, ok bool)
 
 	lock  sync.Mutex
 	cache map[string]cacheEntry
 	// the fetches in flight, by cacheKey
 	group singleflight.Group
+	// the WebSockets open through Proxy, and by admin (acquireWebSocket)
+	webSockets   int
+	webSocketsOf map[string]int
 }
 
 func NewFetcher(log func(ctx context.Context, msg string)) *Fetcher {

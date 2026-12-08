@@ -285,6 +285,9 @@ func (h *ApiAAAHandler) buildApiAAAHandler(ctx context.Context) error {
 	})
 
 	tokenBackend := aaa.MakeTokenBackend(ctx, h.TokenBackend)
+	// what stays open for an admin after its request (a WebSocket of a UI
+	// plugin) checks the session again with it
+	aaa.SetSessionBackend(tokenBackend)
 	h.authentication = aaa.NewTokenAuthenticationMiddleware(tokenBackend)
 
 	// Backend for the system Unified API user
