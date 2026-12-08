@@ -124,9 +124,32 @@ func TestBundleRoutes(t *testing.T) {
 		{"PATCH", "/write/settings", writer, true},
 		{"GET", "/write/pending", reader, false}, // the first route decides, not the next that would allow
 		{"GET", "/write/pending", writer, true},
-		{"GET", "/write", reader, true},              // "/write/*" is under /write/
-		{"POST", "/write%2Fsettings", reader, false}, // matched once decoded
+		{"GET", "/write", reader, true}, // "/write/*" is under /write/
+		// an encoded "/": a separator here, the inside of a part for a
+		// router that splits before decoding. The can of both routes
+		{"POST", "/write%2Fsettings", reader, false}, // /write/*, matched once decoded
+		{"POST", "/write%2Fsettings", writer, true},
 		{"POST", "/%77rite/settings", reader, false},
+		{"GET", "/files/site%2Fa", reader, true}, // the same route either way
+		{"GET", "/files/a%20b", reader, true},
+		// a "\\": a separator for some
+		{"POST", "/write%5Csettings", reader, false},
+		{"POST", "/write%5csettings", writer, true},
+		{"GET", "/files%5C..%5Cwrite", writer, false},
+		// as a lenient router reads the path: the can of each route it gives
+		{"POST", "/WRITE/settings", reader, false}, // /write/* for a router that ignores the case
+		{"POST", "/Write/Settings", reader, false},
+		{"POST", "/WRITE/settings", writer, true},
+		{"POST", "/write;x/settings", reader, false}, // ";parameters" some routers ignore
+		{"POST", "/write;x/settings", writer, true},
+		{"POST", "/WRITE;x/settings/", reader, false},
+		{"GET", "/AUDIT", reader, false}, // /audit needs audit too
+		{"GET", "/audit/", reader, false},
+		{"GET", "/Audit/", auditor, true},
+		{"GET", "/audit;v=1", reader, false},
+		{"GET", "/auditx", reader, true}, // not /audit, however it is read
+		{"GET", "/write/", reader, false},
+		{"GET", "/write/", writer, true},
 		{"POST", "//write/settings", writer, false}, // an empty part: refused
 		{"POST", "/a//b", reader, false},
 		{"GET", "/threads/", reader, true}, // a trailing "/" is fine
@@ -150,6 +173,71 @@ func TestBundleRoutes(t *testing.T) {
 	for method, write := range map[string]bool{"GET": false, "OPTIONS": false, "POST": true, "PUT": true, "PATCH": true, "DELETE": true} {
 		if got := IsWrite(m, method, "/chat"); got != write {
 			t.Errorf("IsWrite(%s) = %v, want %v", method, got, write)
+		}
+	}
+}
+
+// RoutesOf: the route of the path as written first, then the ones of its
+// lenient readings
+func TestRoutesOf(t *testing.T) {
+	m := ownTestManifest(t, ownManifest)
+	paths := func(routes []*BundleRoute) string {
+		list := []string{}
+		for _, route := range routes {
+			if route == nil {
+				list = append(list, "none")
+				continue
+			}
+			list = append(list, route.Path)
+		}
+		return strings.Join(list, " ")
+	}
+	for _, c := range []struct{ method, path, want string }{
+		{"GET", "/config", "/*"},
+		{"GET", "/write/x", "/write/*"},
+		{"GET", "/WRITE/x", "/* /write/*"},
+		{"GET", "/write;a=b/x", "/* /write/*"},
+		{"GET", "/audit/", "/* /audit"},
+		{"GET", "/AUDIT", "/* /audit"},
+		{"POST", "/AUDIT", "/*"}, // the route of /audit is GET only
+		{"GET", "/write/", "/write/* /*"},
+		{"PUT", "/config", "none"},
+		{"PUT", "/WRITE/x", "none /write/*"}, // refused: no route as written
+		{"GET", "/", "/*"},
+		{"GET", "/write%2Fx", "/write/* /*"},
+		{"GET", "/WRITE%2fx", "/* /write/*"},
+		{"GET", "/write%5Cx", "/* /write/*"},
+		{"GET", "/files/site%2Fa", "/*"},
+		{"GET", "/a%5C..%5Cb", "none"},
+		{"GET", "/a%zz", "none"},
+	} {
+		if got := paths(RoutesOf(m, c.method, c.path)); got != c.want {
+			t.Errorf("RoutesOf(%s %s) = %s, want %s", c.method, c.path, got, c.want)
+		}
+	}
+
+	// a narrow route open to the readers before the rest: what a router
+	// would not read as under it needs the can of the rest
+	open := ownTestManifest(t, strings.Replace(ownManifest,
+		`{"path": "/write/*", "can": "write"},`, `{"methods": ["GET"], "path": "/public/*", "can": "read"}, {"methods": ["GET"], "path": "/*", "can": "write"},`, 1))
+	const reader, writer = "SYSTEM_READ", "SYSTEM_READ,SYSTEM_UPDATE"
+	for _, c := range []struct {
+		path, actions string
+		allowed       bool
+	}{
+		{"/public/secret", reader, true},
+		{"/public/a;b", reader, true},
+		{"/public/", reader, false}, // /public for a router that ignores the "/" at the end: the rest
+		{"/public/", writer, true},
+		{"/public%2Fsecret", reader, false}, // the file "public/secret" of /{file}
+		{"/public%2fsecret", reader, false},
+		{"/public%2Fsecret", writer, true},
+		{"/secret", reader, false},
+		{"/PUBLIC/secret", reader, false},
+	} {
+		err := AllowedPassthrough(open, "GET", c.path, actionsOf(c.actions))
+		if (err == nil) != c.allowed {
+			t.Errorf("GET %s with %q: allowed %v, want %v (%v)", c.path, c.actions, err == nil, c.allowed, err)
 		}
 	}
 }
@@ -182,6 +270,7 @@ func TestOwnActionsValidation(t *testing.T) {
 		"an unknown method":        replace(`["GET"]`, `["TRACE"]`),
 		"a method in lower case":   replace(`["GET"]`, `["get"]`),
 		"a method twice":           replace(`["GET"]`, `["GET", "GET"]`),
+		"no method at all":         replace(`["GET"]`, `[]`),
 		"an unknown route key":     replace(`{"path": "/write/*", "can": "write"}`, `{"path": "/write/*", "can": "write", "public": true}`),
 		"an unknown action key":    replace(`"audit": {}`, `"audit": {"label": "x"}`),
 	} {

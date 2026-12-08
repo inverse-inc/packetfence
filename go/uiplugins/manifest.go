@@ -123,7 +123,8 @@ type Bundle struct {
 //
 // The path is the one on the plugin service, decoded: exact ("/config"), or
 // ending in "/*" for everything under it ("/write/*" is not "/write"; "/*" is
-// every path). No methods: every method of ProxyMethods.
+// every path). No methods: every method of ProxyMethods (an empty list is
+// refused).
 type BundleRoute struct {
 	Methods []string `json:"methods,omitempty"`
 	Path    string   `json:"path"`
@@ -139,13 +140,22 @@ var routePathRe = regexp.MustCompile(`^/(?:[A-Za-z0-9._~-]+/)*(?:[A-Za-z0-9._~-]
 
 // Matches tells if the route is for a method and a decoded path
 func (r *BundleRoute) Matches(method, decoded string) bool {
+	return r.matches(method, decoded, false)
+}
+
+// matches is Matches, with the case of the path ignored when fold
+func (r *BundleRoute) matches(method, decoded string, fold bool) bool {
 	if len(r.Methods) > 0 && !slices.Contains(r.Methods, method) {
 		return false
 	}
-	if prefix, found := strings.CutSuffix(r.Path, "*"); found {
+	path := r.Path
+	if fold {
+		path, decoded = strings.ToLower(path), strings.ToLower(decoded)
+	}
+	if prefix, found := strings.CutSuffix(path, "*"); found {
 		return strings.HasPrefix(decoded, prefix)
 	}
-	return decoded == r.Path
+	return decoded == path
 }
 
 // IconData is an icon a plugin ships (the format of vue-awesome): the admin UI
@@ -303,6 +313,10 @@ func (m *Manifest) validateRoutes(c *Catalog) error {
 			if part == "." || part == ".." {
 				return fmt.Errorf("bundle.routes[%d].path %q: no \".\" or \"..\" part", i, route.Path)
 			}
+		}
+		// no methods is every method, an empty list is a mistake
+		if route.Methods != nil && len(route.Methods) == 0 {
+			return fmt.Errorf("bundle.routes[%d].methods is empty: name the methods, or leave methods out for every method", i)
 		}
 		seen := map[string]bool{}
 		for _, method := range route.Methods {

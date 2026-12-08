@@ -35,7 +35,7 @@ is(pf::ui_plugins::proxy_signature($key, @{$v}{qw(timestamp method path query us
 my %request = (%$v{qw(method path query username roles actions body timestamp signature)});
 my ($ok, $error) = pf::ui_plugins::check_signature($key, \%request, $v->{timestamp} + 10);
 ok($ok, 'a signed request') or diag($error);
-($ok) = pf::ui_plugins::check_signature($key, { %request, actions => 'PLUGIN_READ,PLUGIN_WRITE,ALL' }, $v->{timestamp});
+($ok) = pf::ui_plugins::check_signature($key, { %request, actions => 'PLUGIN_ACME_READ,PLUGIN_ACME_WRITE,ALL' }, $v->{timestamp});
 ok(!$ok, 'changed actions');
 ($ok) = pf::ui_plugins::check_signature($key, { %request, username => 'other' }, $v->{timestamp});
 ok(!$ok, 'another admin');

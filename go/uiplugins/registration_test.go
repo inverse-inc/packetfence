@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"os"
 	"testing"
 
@@ -87,6 +88,34 @@ func TestRegistry(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := RegisterDB(ctx, database, Registration{Name: "other", Host: "10.0.0.1", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+
+	// a name whose actions would be the ones of a registered plugin
+	// (PLUGIN_KIT_A_...) is refused, the registered one stays
+	if err := RegisterDB(ctx, database, Registration{Name: "kit_a", Host: "10.0.0.2", Port: 80}); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"kit-a", "kit_a"} {
+		err := RegisterDB(ctx, database, Registration{Name: name, Host: "10.0.0.3", Port: 81})
+		if clash := name != "kit_a"; errors.Is(err, ErrActionClash) != clash || (err != nil) != clash {
+			t.Errorf("register %s while kit_a is: %v", name, err)
+		}
+	}
+	if got, err := GetDB(ctx, database, "kit-a"); got != nil || err != nil {
+		t.Errorf("kit-a was registered: %+v %v", got, err)
+	}
+	// its own registration is replaced, and once it is gone the name is free
+	if got, _ := GetDB(ctx, database, "kit_a"); got == nil || got.Host != "10.0.0.3" {
+		t.Errorf("kit_a: %+v", got)
+	}
+	if err := DeregisterDB(ctx, database, "kit_a"); err != nil {
+		t.Fatal(err)
+	}
+	if err := RegisterDB(ctx, database, Registration{Name: "kit-a", Host: "10.0.0.3", Port: 81}); err != nil {
+		t.Errorf("register kit-a once kit_a is gone: %v", err)
+	}
+	if err := DeregisterDB(ctx, database, "kit-a"); err != nil {
 		t.Fatal(err)
 	}
 

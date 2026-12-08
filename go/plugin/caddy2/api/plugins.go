@@ -253,6 +253,11 @@ const pluginActionsTimeout = 10 * time.Second
 // until they are known a first time
 const pluginActionsFirstWait = 2 * time.Second
 
+// how long GET .../plugin_actions waits for a computation: the admin role
+// editor is not held longer by a plugin that is slow to answer, it gets the
+// previous answer
+const pluginActionsListWait = 3 * time.Second
+
 type pluginActionsCache struct {
 	lock    sync.Mutex
 	actions []pluginAction
@@ -267,6 +272,13 @@ var pluginActions = &pluginActionsCache{}
 // the admin role actions of core: a plugin action is one that is not among
 // them. A variable for the tests
 var pluginCoreActions = aaa.CoreActions
+
+// the actions api-aaa can ask for on a path of the API. Some are not core
+// actions and nobody holds them (eg: REPORTS_DELETE): none is ever a plugin
+// action, which the role ALL would hold and an admin role could be given.
+// The actions of the plugins are PLUGIN_<ID>_<VERB>, no path asks for one
+// (aaa TestPathActions)
+var pluginPathActions = aaa.PathActions()
 
 // get returns the plugin actions, computed at most every pluginActionsTTL by
 // a single computation that does not depend on the request that started it.
@@ -315,8 +327,9 @@ func (c *pluginActionsCache) reset() {
 }
 
 // the actions the reachable plugins ship, sorted, each with its plugin. An
-// action named as a core one is left out (no core action is PLUGIN_<ID>_...,
-// should one be added).
+// action named as a core one, or as one api-aaa asks for on a path of the API
+// (pluginPathActions), is left out: none is PLUGIN_<ID>_..., should one be
+// added.
 func computePluginActions(ctx context.Context, database func(context.Context) *sql.DB) ([]pluginAction, error) {
 	registrations, err := pluginRegistrations.get(ctx, database)
 	if err != nil {
@@ -327,7 +340,7 @@ func computePluginActions(ctx context.Context, database func(context.Context) *s
 	// sorted by plugin id
 	for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
 		for _, action := range plugin.Manifest.OwnActions() {
-			if !core[action] {
+			if !core[action] && !pluginPathActions[action] {
 				byAction[action] = append(byAction[action], plugin.ID)
 			}
 		}
@@ -367,7 +380,7 @@ func (h *APIHandler) allPluginActions(ctx context.Context) []string {
 // plugin, or when the plugins cannot be loaded, the list is empty: the admin
 // UI must work without any plugin.
 func (h *APIHandler) pluginActionsList(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
-	actions := pluginActions.get(r.Context(), h.pluginDB, pluginActionsTimeout)
+	actions := pluginActions.get(r.Context(), h.pluginDB, pluginActionsListWait)
 	if actions == nil {
 		actions = []pluginAction{}
 	}

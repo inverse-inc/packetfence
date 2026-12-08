@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -65,5 +67,41 @@ func TestApiAAADropsIdentityHeaders(t *testing.T) {
 	if got.Get("X-PacketFence-Username") != webservices.User || got.Get("X-PacketFence-Admin-Roles") == "" ||
 		got.Get("X-PacketFence-Admin-Token") != "" || got.Get("X-PacketFence-Admin-Actions") != "" || got["x_packetfence_admin_roles"] != nil {
 		t.Errorf("authenticated request: %s", identity())
+	}
+}
+
+// A trailer is not a way around: what comes after api-aaa gets no trailer,
+// announced or not, whatever the client sends after its body
+func TestApiAAADropsTrailers(t *testing.T) {
+	h := *apiAAA
+	h.NoAuthPaths = map[string]bool{"/api/v1/pki/acme/*": true}
+	var body string
+	var trailer http.Header
+	next := caddyhttp.HandlerFunc(func(w http.ResponseWriter, r *http.Request) error {
+		data, _ := io.ReadAll(r.Body)
+		body, trailer = string(data), r.Trailer.Clone()
+		return nil
+	})
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		h.ServeHTTP(w, r, next)
+	}))
+	defer server.Close()
+
+	for _, announce := range []string{"Trailer: X-PacketFence-Username, X-PacketFence-Admin-Roles\r\n", ""} {
+		body, trailer = "", nil
+		conn, err := net.Dial("tcp", server.Listener.Addr().String())
+		if err != nil {
+			t.Fatal(err)
+		}
+		fmt.Fprintf(conn, "POST /api/v1/pki/acme/new-order HTTP/1.1\r\nHost: pf\r\nTransfer-Encoding: chunked\r\n%sConnection: close\r\n\r\n"+
+			"5\r\nhello\r\n0\r\nX-PacketFence-Username: forged\r\nX-PacketFence-Admin-Roles: ALL\r\n\r\n", announce)
+		io.Copy(io.Discard, conn)
+		conn.Close()
+		if body != "hello" {
+			t.Fatalf("announced %q: the request did not reach the next handler (body %q)", announce, body)
+		}
+		if len(trailer) != 0 {
+			t.Errorf("announced %q: trailers passed: %v", announce, trailer)
+		}
 	}
 }

@@ -102,7 +102,9 @@ sub _valid_host {
 
 Adds or replaces the registration of a plugin: call it once the plugin serves
 its manifest. Returns $STATUS::OK, $STATUS::CREATED, or an error status and
-its reason ($STATUS::UNPROCESSABLE_ENTITY for an invalid registration).
+its reason ($STATUS::UNPROCESSABLE_ENTITY for an invalid registration,
+$STATUS::CONFLICT for a name whose actions would be the ones of a plugin that
+is already registered: kit-a while kit_a is).
 
 =cut
 
@@ -110,6 +112,13 @@ sub register {
     my ($registration) = @_;
     my ($ok, $error) = validate($registration);
     return ($STATUS::UNPROCESSABLE_ENTITY, $error) if !$ok;
+    my ($clash_status, $other) = _action_clash("$registration->{name}");
+    if (is_error($clash_status)) {
+        return ($clash_status, "unable to register the UI plugin $registration->{name}");
+    }
+    if (defined $other) {
+        return ($STATUS::CONFLICT, "unable to register the UI plugin $registration->{name}: its actions would be named as the ones of the registered plugin $other");
+    }
     my %data = (
         name => "$registration->{name}",
         host => "$registration->{host}",
@@ -120,6 +129,35 @@ sub register {
         return ($status, "unable to register the UI plugin $data{name}");
     }
     return ($status, undef);
+}
+
+=head2 _action_clash
+
+    my ($status, $other) = _action_clash('kit-a');
+
+The registered plugin, other than the name, whose actions are named as the
+ones of the name (PLUGIN_<ID>_<VERB>, the "-" of the id as "_": kit-a and
+kit_a are both PLUGIN_KIT_A_), undef when there is none. Keep in sync with
+actionClashDB in go/uiplugins/registration.go.
+
+=cut
+
+sub _action_clash {
+    my ($name) = @_;
+    my ($status, $iter) = pf::dal::ui_plugin->search(
+        -where => { name => { '!=' => $name } },
+        -columns => ['name'],
+        -order_by => 'name',
+        -no_default_join => 1,
+        -with_class => undef,
+    );
+    return ($status, undef) if is_error($status);
+    (my $prefix = $name) =~ tr/-/_/;
+    for my $row (@{ $iter->all(undef) // [] }) {
+        (my $other = $row->{name}) =~ tr/-/_/;
+        return ($STATUS::OK, $row->{name}) if $other eq $prefix;
+    }
+    return ($STATUS::OK, undef);
 }
 
 =head2 deregister
