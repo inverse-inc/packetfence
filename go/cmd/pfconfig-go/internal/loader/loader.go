@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	ini "unknwon.dev/ini/v2"
+	ini "go/ini"
 )
 
 const (

@@ -2,9 +2,7 @@ module github.com/inverse-inc/packetfence/go
 
 go 1.26.4
 
-replace unknwon.dev/ini/v2 => ./ini
-
-require unknwon.dev/ini/v2 v2.0.0-beta.7
+replace go/ini => github.com/codedude/ini v1.0.0-beta
 
 require (
 	github.com/Azure/azure-sdk-for-go v68.0.0+incompatible // indirect
@@ -215,6 +213,7 @@ require (
 	github.com/segmentio/kafka-go v0.4.47
 	github.com/smallstep/nosql v0.8.0
 	go.uber.org/zap v1.28.0
+	go/ini v0.0.0-00010101000000-000000000000
 	gorm.io/driver/mysql v1.5.2
 	gorm.io/driver/sqlite v1.5.4
 	gorm.io/gorm v1.25.5
