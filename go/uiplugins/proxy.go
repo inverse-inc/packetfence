@@ -661,19 +661,18 @@ func (f *Fetcher) webSocketOver(ctx context.Context, registration Registration, 
 // the plugin. The messages of a WebSocket are not requests, nothing tells a
 // read from a write but its route: one for GET and OPTIONS only is declared
 // as reading, any other (no methods, or a write method too) is taken as
-// writing.
+// writing. Every route the path gives is looked at (RoutesOf), as when the
+// request is allowed: the router of the plugin may give /TERM to the handler
+// of a writing /term while /* only reads.
 func webSocketWrites(m *Manifest, path string) bool {
-	decoded, err := url.PathUnescape(path)
-	if err != nil {
-		return true
-	}
-	route := RouteOf(m, http.MethodGet, decoded)
-	if route == nil || len(route.Methods) == 0 {
-		return true
-	}
-	for _, method := range route.Methods {
-		if writeMethods[method] {
+	for _, route := range RoutesOf(m, http.MethodGet, path) {
+		if route == nil || len(route.Methods) == 0 {
 			return true
+		}
+		for _, method := range route.Methods {
+			if writeMethods[method] {
+				return true
+			}
 		}
 	}
 	return false
@@ -789,6 +788,14 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		return
 	}
 	if webSocket {
+		// only for an identified admin: what keeps a WebSocket open is the
+		// session of its admin, checked again while it is open, and the
+		// number an admin may open. A request nobody is identified on (a
+		// path open without a login) has neither.
+		if identity.Username == "" {
+			Error(w, http.StatusForbidden, fmt.Sprintf("Plugin %q: a WebSocket needs an identified admin", name))
+			return
+		}
 		// a GET, but its messages may write: not on a read-only member
 		// unless its route only reads
 		if readOnly != nil && webSocketWrites(manifest, path) && readOnly(ctx) {

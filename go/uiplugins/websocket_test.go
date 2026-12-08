@@ -326,8 +326,28 @@ func TestWebSocketLimits(t *testing.T) {
 		}
 		t.Errorf("a WebSocket on a route that takes writes, read-only database: %v %v, want 403", resp, err)
 	}
+	// the same route by another reading of its path: the router of the
+	// plugin may give it to the handler of /term/*
+	for _, path := range []string{"/TERM/1", "/term;x/1", "/term%5C1", "/term"} {
+		if conn, resp, err := dial(path, "admin"); err == nil || resp == nil || resp.StatusCode != http.StatusForbidden {
+			if err == nil {
+				conn.Close()
+			}
+			t.Errorf("a WebSocket on %s, read-only database: %v %v, want 403", path, resp, err)
+		}
+	}
 	set(func() { readOnly = false })
 	reads.Close()
+	none()
+
+	// nobody is identified (a path open without a login): no session to
+	// check again, no admin to count it for
+	if conn, resp, err := dial("/echo", ""); err == nil || resp == nil || resp.StatusCode != http.StatusForbidden {
+		if err == nil {
+			conn.Close()
+		}
+		t.Errorf("a WebSocket without an admin: %v %v, want 403", resp, err)
+	}
 	none()
 
 	// its longest duration

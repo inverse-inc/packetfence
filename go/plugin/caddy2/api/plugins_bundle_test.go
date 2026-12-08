@@ -14,6 +14,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
+	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/inverse-inc/packetfence/go/uiplugins"
 )
 
@@ -139,5 +141,42 @@ func TestPluginReadOnlyCache(t *testing.T) {
 	// no database handle: not read-only (the call fails on its own)
 	if saved(context.Background(), nil) {
 		t.Error("no database is read-only")
+	}
+}
+
+// The session of an open WebSocket is checked again with the actions its
+// roles give now: with the current configuration, not the one the request
+// that opened it carries
+func TestPluginSessionActions(t *testing.T) {
+	backend := aaa.NewMemTokenBackend(time.Minute, time.Minute, []string{})
+	backend.StoreTokenInfo("token", &aaa.TokenInfo{Username: "bob", AdminRoles: map[string]bool{"Kit readers": true}})
+	aaa.SetSessionBackend(backend)
+	saved := pluginSessionRoleActions
+	defer func() { pluginSessionRoleActions = saved }()
+	var seen context.Context
+	pluginSessionRoleActions = func(session *aaa.TokenInfo, ctx context.Context) map[string]bool {
+		seen = ctx
+		return map[string]bool{"PLUGIN_KIT_READ": session.AdminRoles["Kit readers"]}
+	}
+	// what configstore sets on a request: the configuration at that time
+	opened := pfconfigdriver.NewContext(context.Background())
+	// the configuration changes while the WebSocket is open
+	type changed struct{}
+	pfconfigdriver.AddStruct(context.Background(), "TestPluginSessionActions", &changed{})
+	if pfconfigdriver.GetConfigFromContext(opened, "TestPluginSessionActions") != nil {
+		t.Fatal("the context of the request sees the configuration change")
+	}
+	actions, ok := pluginSessionActions(opened, "token", "bob")
+	if !ok || !actions["PLUGIN_KIT_READ"] {
+		t.Errorf("the actions of the session: %v %v", actions, ok)
+	}
+	if seen == nil || pfconfigdriver.GetConfigFromContext(seen, "TestPluginSessionActions") == nil {
+		t.Error("the actions are computed with the configuration of the request that opened the WebSocket")
+	}
+	if _, ok := pluginSessionActions(opened, "token", "alice"); ok {
+		t.Error("the session of another admin")
+	}
+	if _, ok := pluginSessionActions(opened, "another", "bob"); ok {
+		t.Error("a session that is over")
 	}
 }

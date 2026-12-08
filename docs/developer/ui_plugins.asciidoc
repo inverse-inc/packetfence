@@ -689,9 +689,13 @@ WebSockets on `/api/v1/plugin/<name>/<path>`
   is *checked again every 30 seconds*, and the WebSocket is closed when: the
   session of the admin is over (a logout, an expired token: it is not
   extended by the messages, only by the admin using the admin UI), the admin
-  roles no longer give `menu.can` or the `can` of the route, the manifest no
-  longer has `websockets`. As for the API calls, an account that is disabled
+  roles no longer give `menu.can` or the `can` of the route (the roles of the
+  session, with the actions they have now: an admin role that was edited
+  since), the manifest no longer has `websockets`. As for the API calls, an account that is disabled
   keeps its session until it expires
+* it is only opened for an identified admin: a request nobody is identified
+  on is refused (403), there is no session to check again nor an admin to
+  count it for. A path open without a login never takes a WebSocket
 * it lasts *12 hours at most*, then it is closed: the code opens another one,
   checked as the first. It must reconnect anyway (a restart of api-frontend,
   the network)
@@ -704,7 +708,10 @@ WebSockets on `/api/v1/plugin/<name>/<path>`
   member that lost the quorum) a WebSocket is only opened, and kept open, on
   a route for `GET` or `GET` and `OPTIONS` only
   (`{"methods": ["GET"], "path": "/events", "can": "read"}`). On a route with
-  no `methods`, or with a write method, it is refused (403) and closed. A
+  no `methods`, or with a write method, it is refused (403) and closed. Every
+  route the path gives counts, as for the `can` (the readings of the path
+  above): with `/term` taking writes and `/*` for `GET`, `/TERM` is refused
+  too. A
   plugin whose WebSocket writes to the PacketFence database declares its
   route so; one that only reads gives it a `GET` route
 * haproxy-admin closes it after 50 seconds without any message (`timeout

@@ -24,6 +24,7 @@ import (
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
 	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
+	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/inverse-inc/packetfence/go/uiplugins"
 	"github.com/julienschmidt/httprouter"
 	"golang.org/x/sync/singleflight"
@@ -501,5 +502,13 @@ func pluginSessionActions(ctx context.Context, token, username string) (map[stri
 	if session == nil || session.Username != username {
 		return nil, false
 	}
-	return session.AdminActions(ctx), true
+	// ctx is the one of the request that opened the WebSocket: it carries
+	// the configuration as it was then (configstore), and would give the
+	// actions the roles had then. The current one is taken instead.
+	return pluginSessionRoleActions(session, pfconfigdriver.NewContext(ctx)), true
+}
+
+// the actions the roles of a session give, a variable for the tests
+var pluginSessionRoleActions = func(session *aaa.TokenInfo, ctx context.Context) map[string]bool {
+	return session.AdminActions(ctx)
 }
