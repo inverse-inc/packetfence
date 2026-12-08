@@ -417,9 +417,7 @@ binary-arch: build install
 	dh_makeshlibs
 	dh_installdeb
 	dh_shlibdeps
-ifeq ($(DIST),trixie)
-	dh_gencontrol -- '-Vpacketfence:dist=libclass-xsaccessor-perl,acl,python3.13-venv'
-endif
+	dh_gencontrol
 	dh_md5sums
 	dh_builddeb
 

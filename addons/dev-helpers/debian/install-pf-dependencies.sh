@@ -19,6 +19,46 @@ apt-install-depends() {
         | xargs apt-get -qq --no-install-recommends install -y
 }
 
+# Resolve the runtime dependencies from the source tree before a release exists.
+apt-install-control-depends() {
+    local dependencies
+    dependencies=$(awk -v exclude="$PKGS_TO_EXCLUDE" '
+        NF == 0 { package = ""; field = 0; next }
+        /^Package: / { package = $2 }
+        package != "packetfence" || /^#/ { next }
+        /^(Pre-)?Depends:/ {
+            field = 1
+            sub(/^[^:]+:[[:blank:]]*/, "")
+            dependencies = dependencies " " $0
+            next
+        }
+        /^[^[:blank:]]/ { field = 0 }
+        field { dependencies = dependencies " " $0 }
+        END {
+            count = split(dependencies, groups, ",")
+            for (i = 1; i <= count; i++) {
+                alternatives = split(groups[i], candidates, /[|]/)
+                group = ""
+                for (j = 1; j <= alternatives; j++) {
+                    candidate = candidates[j]
+                    gsub(/^[[:space:]]+|[[:space:]]+$/, "", candidate)
+                    if (match(candidate, /^[a-z0-9][a-z0-9+.-]*/) && substr(candidate, 1, RLENGTH) !~ exclude)
+                        group = group (group ? " | " : "") candidate
+                }
+                if (group)
+                    result = result (result ? ", " : "") group
+            }
+            if (!result) exit 1
+            print result
+        }
+    ' "$1")
+    apt-get --no-install-recommends satisfy -y "$dependencies"
+}
+
 declare -p PKGS_TO_EXCLUDE
 apt-get -qq update
-apt-install-depends packetfence
+if [[ $# -gt 0 ]]; then
+    apt-install-control-depends "$1"
+else
+    apt-install-depends packetfence
+fi
