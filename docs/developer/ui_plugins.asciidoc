@@ -221,6 +221,57 @@ plugin as text (escaped). It ignores the `pattern` values of an `OPTIONS` meta
 (regular expressions the browser would run): use a `matches` validator of the
 manifest instead.
 
+==== Public paths
+
+A plugin package can open paths of its plugin to requests with no admin login
+(a health probe, an install script, a webhook): a file
+`conf/caddy-services/api-no-auth.conf.d/<name>.conf`, one line per path under
+`/api/v1/plugin/<name>/`, read when `api-frontend` starts:
+
+----
+# GET
+/api/v1/plugin/<name>/health
+# another method: METHOD /path
+POST /api/v1/plugin/<name>/hook
+----
+
+The path is exact, and public for the method of its line only (GET, OPTIONS,
+POST, PUT, PATCH or DELETE): any other method on it needs a login, with the
+`can` of the manifest. It is a path of a plugin, under
+`/api/v1/plugin/<name>/`: a package cannot open a path of core. It is written
+in its clean form, with letters, digits, `/`, `-`, `.`, `_` and `~` only: no
+pattern (`*`), no query, nothing encoded. A request is compared with it as
+the client wrote it, so `/api/v1/plugin/<name>/items%2Fpublic` is not the
+public `/api/v1/plugin/<name>/items/public` and needs a login.
+
+A comment is a line of its own; a line that is anything else is refused and
+`api-frontend` does not load its configuration: until it is fixed, the API
+and the admin UI are down. `api-frontend` logs the file and the line
+(`journalctl -u packetfence-api-frontend`). To recover, fix the file or
+remove it, then restart the service:
+
+----
+rm /usr/local/pf/conf/caddy-services/api-no-auth.conf.d/<name>.conf
+/usr/local/pf/bin/pfcmd service api-frontend restart
+----
+
+Nobody is identified on such a path, even when the request carries a token:
+the plugin receives `X-PacketFence-Username`, `X-PacketFence-Admin-Roles` and
+`X-PacketFence-Admin-Actions` empty, never a token, and the request is signed
+like any other (the signature covers the empty identity). `menu.can` and the
+`can` of the API methods are not checked, there is no admin to check them
+against. The rest holds: a manifest page answers only the API methods of its
+manifest, a bundle plugin no path with a `.` or `..` part, the size limits, no
+write while the database is read-only. What a public path answers is the
+decision of the plugin: an empty `X-PacketFence-Username` with a valid
+signature is anybody.
+
+WARNING: Once a plugin has a public path, a valid signature no longer means
+"an admin is logged in": it means "PacketFence sent this request". The
+service of the plugin must read `X-PacketFence-Username` on every endpoint,
+and answer an empty one only on the endpoints it means to be public. A
+request to any other path of the plugin never reaches it without a login.
+
 === Requests from PacketFence: the signature
 
 A plugin service is reachable by more than PacketFence: on a systemd host it

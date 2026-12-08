@@ -281,7 +281,12 @@ func (h *APIHandler) pluginProxy(w http.ResponseWriter, r *http.Request, p httpr
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No plugin %q", name))
 		return
 	}
-	identity := uiplugins.IdentityOf(r, pluginAdminActions(ctx, uiplugins.AdminRoles(r)))
+	// a public path of the plugin (no_auth in api-aaa): nobody was
+	// identified, whatever the headers of the request say
+	identity := uiplugins.Identity{Anonymous: true}
+	if !aaa.IsNoAuth(r) {
+		identity = uiplugins.IdentityOf(r, pluginAdminActions(ctx, uiplugins.AdminRoles(r)))
+	}
 	pluginsFetcher.Proxy(w, r, registration, path, identity, func(ctx context.Context) bool {
 		return pluginReadOnly.get(ctx, h.pluginDB)
 	})

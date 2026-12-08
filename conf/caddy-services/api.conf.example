@@ -58,6 +58,33 @@
 			# EST (RFC 7030) is device-facing too: enrollments use HTTP
 			# Basic against the profile's EST credentials, checked in pfpki.
 			no_auth /api/v1/pki/est/*
+			# Extension points for UI-plugin packages. Two drop-in
+			# directories, deliberately split by auth posture so the
+			# folder name declares the decision and the plugin snippet
+			# does not spell `no_auth` on its own:
+			#
+			#   api-no-auth.conf.d/*.conf — one line per path: the path
+			#     alone skips authentication for GET, `METHOD /path` for
+			#     another method (eg `POST /api/v1/plugin/x/hook`). The
+			#     path is exact and under `/api/v1/plugin/<id>/`: a file
+			#     cannot open a path of core. Operator-facing endpoints
+			#     (install scripts, health probes, device-facing
+			#     enrollment) land here. Comments with `#`, on lines of
+			#     their own. The directory is relative to this file. A
+			#     line that is refused stops api-frontend from loading
+			#     its configuration: remove the file and restart it.
+			#
+			#   api-aaa.conf.d/*.conf — raw `no_auth` lines that need
+			#     the full syntax (a `/*` suffix). Imported inline, and
+			#     not checked: `no_auth` lines only. The
+			#     `session_backend` is the one below, which replaces any
+			#     set in these files.
+			#
+			# Both ship empty; each plugin package drops a file scoped
+			# to its own `/api/v1/plugin/<id>/` prefix, keeping core
+			# PacketFence configuration free of per-plugin references.
+			no_auth_from_dir api-no-auth.conf.d
+			import api-aaa.conf.d/*.conf
 			session_backend {$PF_SESSION_BACKEND:db} mem
 		}
 
