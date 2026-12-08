@@ -158,8 +158,9 @@ var noAuthMethods = map[string]bool{
 // ("POST /api/v1/plugin/x/hook"). The path is exact, there is no pattern.
 // Blank lines and lines starting with # are skipped. Anything else is an
 // error that names the file and the line: more words, a method that is not
-// GET, OPTIONS, POST, PUT, PATCH or DELETE (upper case), a path that does
-// not start with "/". There is no comment at the end of a line.
+// GET, OPTIONS, POST, PUT, PATCH or DELETE (upper case), a path that is not
+// one of a plugin (noAuthPathError). There is no comment at the end of a
+// line.
 func readBarePathsFromDir(dir string) ([]noAuthEntry, error) {
 	files, err := filepath.Glob(filepath.Join(dir, "*.conf"))
 	if err != nil {
@@ -188,13 +189,44 @@ func readBarePathsFromDir(dir string) ([]noAuthEntry, error) {
 			if !noAuthMethods[entry.Method] {
 				return nil, fmt.Errorf("%s:%d: %q is not a method (GET, OPTIONS, POST, PUT, PATCH, DELETE)", file, i+1, entry.Method)
 			}
-			if !strings.HasPrefix(entry.Path, "/") {
-				return nil, fmt.Errorf("%s:%d: a path starts with \"/\" (got %q)", file, i+1, entry.Path)
+			if reason := noAuthPathError(entry.Path); reason != "" {
+				return nil, fmt.Errorf("%s:%d: %s (got %q)", file, i+1, reason, entry.Path)
 			}
 			entries = append(entries, entry)
 		}
 	}
 	return entries, nil
+}
+
+// the only paths a no_auth_from_dir file can open: the ones of a plugin
+const noAuthPathPrefix = "/api/v1/plugin/"
+
+// noAuthPathError tells why a path of a no_auth_from_dir file is refused, ""
+// when it is accepted. A package opens paths of its own plugin, never one of
+// core: the path is under /api/v1/plugin/<name>/. It is written as a request
+// is matched (isNoAuthPath), in its clean form and with unreserved characters
+// only: no pattern ("*"), no query ("?"), no fragment ("#"), nothing encoded
+// ("%").
+func noAuthPathError(p string) string {
+	rest, found := strings.CutPrefix(p, noAuthPathPrefix)
+	if !found {
+		return "a path is under " + noAuthPathPrefix + "<name>/"
+	}
+	if name, sub, _ := strings.Cut(rest, "/"); name == "" || sub == "" {
+		return "a path is under " + noAuthPathPrefix + "<name>/"
+	}
+	for _, c := range p {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+		case strings.ContainsRune("/-._~", c):
+		default:
+			return fmt.Sprintf("a path is exact, of letters, digits, \"/\", \"-\", \".\", \"_\" and \"~\" only (not %q)", string(c))
+		}
+	}
+	if path.Clean(p) != p {
+		return "a path has no empty, \".\" or \"..\" part and no \"/\" at its end"
+	}
+	return ""
 }
 
 func (m *ApiAAAHandler) Provision(_ caddy.Context) error {
@@ -487,7 +519,7 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 	} else {
 		// a no_auth path: marked, so that the handlers after this one know
 		// that nobody was identified
-		if h.isNoAuthPath(r.Method, r.URL.Path) {
+		if h.isNoAuthPath(r.Method, r.URL) {
 			return next.ServeHTTP(w, aaa.WithNoAuth(r))
 		}
 		if h.HandleAAA(w, r) {
@@ -500,9 +532,14 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 // isNoAuthPath tells whether the request skips authentication. A no_auth
 // entry covers every method; one ending in "/*" covers every path below it,
 // and the path must then be in its clean form, so that dot segments can't
-// step out of it. A path of no_auth_from_dir is exact, for its methods only.
-func (h *ApiAAAHandler) isNoAuthPath(method, p string) bool {
-	if h.NoAuthPaths[p] || h.NoAuthMethodPaths[p][method] {
+// step out of it. A path of no_auth_from_dir is exact, for its methods only,
+// and it is compared with the path as the client wrote it, still encoded:
+// what comes after api-aaa may route on that form (an encoded "/" is not a
+// separator there), and would land on another endpoint than the one made
+// public. /api/v1/plugin/x/items%2Fpublic is not /api/v1/plugin/x/items/public.
+func (h *ApiAAAHandler) isNoAuthPath(method string, u *url.URL) bool {
+	p := u.Path
+	if h.NoAuthPaths[p] || h.NoAuthMethodPaths[u.EscapedPath()][method] {
 		return true
 	}
 	clean := path.Clean(p)

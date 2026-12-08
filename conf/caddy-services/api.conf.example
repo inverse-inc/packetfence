@@ -66,14 +66,19 @@
 			#   api-no-auth.conf.d/*.conf — one line per path: the path
 			#     alone skips authentication for GET, `METHOD /path` for
 			#     another method (eg `POST /api/v1/plugin/x/hook`). The
-			#     path is exact. Operator-facing endpoints (install
-			#     scripts, health probes, device-facing enrollment) land
-			#     here. Comments with `#`, on lines of their own. The
-			#     directory is relative to this file.
+			#     path is exact and under `/api/v1/plugin/<id>/`: a file
+			#     cannot open a path of core. Operator-facing endpoints
+			#     (install scripts, health probes, device-facing
+			#     enrollment) land here. Comments with `#`, on lines of
+			#     their own. The directory is relative to this file. A
+			#     line that is refused stops api-frontend from loading
+			#     its configuration: remove the file and restart it.
 			#
-			#   api-aaa.conf.d/*.conf — raw api-aaa directives
-			#     (additional `no_auth` lines that need full syntax, or
-			#     rare `session_backend` overrides). Imported inline.
+			#   api-aaa.conf.d/*.conf — raw `no_auth` lines that need
+			#     the full syntax (a `/*` suffix). Imported inline, and
+			#     not checked: `no_auth` lines only. The
+			#     `session_backend` is the one below, which replaces any
+			#     set in these files.
 			#
 			# Both ship empty; each plugin package drops a file scoped
 			# to its own `/api/v1/plugin/<id>/` prefix, keeping core

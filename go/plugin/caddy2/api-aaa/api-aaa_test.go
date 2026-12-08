@@ -8,6 +8,7 @@ import (
 	"io/ioutil"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -177,6 +178,16 @@ func TestRespond(t *testing.T) {
 
 }
 
+// the URL of a request, parsed as the server parses the one of a client
+func requestURL(t *testing.T, target string) *url.URL {
+	t.Helper()
+	u, err := url.ParseRequestURI(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
+}
+
 func TestIsNoAuthPath(t *testing.T) {
 	h := &ApiAAAHandler{NoAuthPaths: map[string]bool{
 		"/api/v1/pfconnector/tunnel": true,
@@ -196,7 +207,7 @@ func TestIsNoAuthPath(t *testing.T) {
 	} {
 		// a no_auth entry covers every method
 		for _, method := range []string{"GET", "POST"} {
-			if got := h.isNoAuthPath(method, p); got != want {
+			if got := h.isNoAuthPath(method, requestURL(t, p)); got != want {
 				t.Errorf("isNoAuthPath(%s, %q) = %v, want %v", method, p, got, want)
 			}
 		}
@@ -209,33 +220,35 @@ func TestIsNoAuthPathByMethod(t *testing.T) {
 	h := &ApiAAAHandler{
 		NoAuthPaths: map[string]bool{"/api/v1/pki/acme/*": true},
 		NoAuthMethodPaths: map[string]map[string]bool{
-			"/api/v1/reports/health": {"GET": true},
-			"/api/v1/reports/hook":   {"POST": true, "PUT": true},
-			"/api/v1/reports/all/*":  {"GET": true},
+			"/api/v1/plugin/reports/health": {"GET": true},
+			"/api/v1/plugin/reports/hook":   {"POST": true, "PUT": true},
 		},
 	}
 	for _, c := range []struct {
 		method, path string
 		want         bool
 	}{
-		{"GET", "/api/v1/reports/health", true},
-		{"POST", "/api/v1/reports/health", false},
-		{"DELETE", "/api/v1/reports/health", false},
-		{"OPTIONS", "/api/v1/reports/health", false},
-		{"get", "/api/v1/reports/health", false},
-		{"GET", "/api/v1/reports/health/", false},
-		{"GET", "/api/v1/reports/health/x", false},
-		{"GET", "/api/v1/reports/x/../health", false},
-		{"POST", "/api/v1/reports/hook", true},
-		{"PUT", "/api/v1/reports/hook", true},
-		{"GET", "/api/v1/reports/hook", false},
-		// no pattern in a path of no_auth_from_dir
-		{"GET", "/api/v1/reports/all/x", false},
-		{"GET", "/api/v1/reports/other", false},
+		{"GET", "/api/v1/plugin/reports/health", true},
+		{"POST", "/api/v1/plugin/reports/health", false},
+		{"DELETE", "/api/v1/plugin/reports/health", false},
+		{"OPTIONS", "/api/v1/plugin/reports/health", false},
+		{"get", "/api/v1/plugin/reports/health", false},
+		{"GET", "/api/v1/plugin/reports/health/", false},
+		{"GET", "/api/v1/plugin/reports/health/x", false},
+		{"GET", "/api/v1/plugin/reports/x/../health", false},
+		{"POST", "/api/v1/plugin/reports/hook", true},
+		{"PUT", "/api/v1/plugin/reports/hook", true},
+		{"GET", "/api/v1/plugin/reports/hook", false},
+		// compared as the client wrote it: an encoded path is another one
+		{"GET", "/api/v1/plugin/reports%2Fhealth", false},
+		{"GET", "/api/v1/plugin/reports/%68ealth", false},
+		{"POST", "/api/v1/plugin/reports/hook%2F", false},
+		{"GET", "/api/v1/plugin/reports/health?x=1", true},
+		{"GET", "/api/v1/plugin/reports/other", false},
 		// the no_auth entries are not narrowed
 		{"POST", "/api/v1/pki/acme/new-order", true},
 	} {
-		if got := h.isNoAuthPath(c.method, c.path); got != c.want {
+		if got := h.isNoAuthPath(c.method, requestURL(t, c.path)); got != c.want {
 			t.Errorf("isNoAuthPath(%s, %q) = %v, want %v", c.method, c.path, got, c.want)
 		}
 	}
@@ -250,19 +263,19 @@ func writeNoAuthFile(t *testing.T, dir, name, content string) {
 
 func TestReadBarePathsFromDir_HappyPath(t *testing.T) {
 	dir := t.TempDir()
-	writeNoAuthFile(t, dir, "a.conf", "# a path alone: GET\n/api/v1/reports/health\n")
-	writeNoAuthFile(t, dir, "b.conf", "  POST /api/v1/reports/hook  \n\n# trailing blank + comment OK\nOPTIONS\t/api/v1/reports/hook\r\n")
+	writeNoAuthFile(t, dir, "a.conf", "# a path alone: GET\n/api/v1/plugin/reports/health\n")
+	writeNoAuthFile(t, dir, "b.conf", "  POST /api/v1/plugin/reports/hook  \n\n# trailing blank + comment OK\nOPTIONS\t/api/v1/plugin/reports/hook\r\n")
 	// Non-.conf file: ignored.
-	writeNoAuthFile(t, dir, "README", "/api/v1/ignore/me\n")
+	writeNoAuthFile(t, dir, "README", "/api/v1/plugin/ignore/me\n")
 
 	got, err := readBarePathsFromDir(dir)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	want := map[noAuthEntry]bool{
-		{"GET", "/api/v1/reports/health"}:   true,
-		{"POST", "/api/v1/reports/hook"}:    true,
-		{"OPTIONS", "/api/v1/reports/hook"}: true,
+		{"GET", "/api/v1/plugin/reports/health"}:   true,
+		{"POST", "/api/v1/plugin/reports/hook"}:    true,
+		{"OPTIONS", "/api/v1/plugin/reports/hook"}: true,
 	}
 	if len(got) != len(want) {
 		t.Fatalf("got %d entries, want %d; got=%v", len(got), len(want), got)
@@ -286,16 +299,33 @@ func TestReadBarePathsFromDir_MissingDirIsNotError(t *testing.T) {
 
 func TestReadBarePathsFromDir_BadLineRefused(t *testing.T) {
 	for _, line := range []string{
-		"/api/v1/foo bar",             // not a method
-		"GET /api/v1/foo # a comment", // more words
-		"post /api/v1/foo",            // a method is upper case
-		"HEAD /api/v1/foo",            // not a method of a no_auth path
-		"POST api/v1/foo",             // not a path
-		"api/v1/foo",                  // not a path
-		"GET,POST /api/v1/foo",        // one method a line
+		"/api/v1/plugin/x/foo bar",             // not a method
+		"GET /api/v1/plugin/x/foo # a comment", // more words
+		"post /api/v1/plugin/x/foo",            // a method is upper case
+		"HEAD /api/v1/plugin/x/foo",            // not a method of a no_auth path
+		"POST api/v1/plugin/x/foo",             // not a path
+		"api/v1/plugin/x/foo",                  // not a path
+		"GET,POST /api/v1/plugin/x/foo",        // one method a line
+		// only a path of a plugin, never one of core
+		"POST /api/v1/users",
+		"/api/v1/config/base/general",
+		"/api/v1/plugins/x/bundle.js",
+		"/api/v1/plugin/x",
+		"/api/v1/plugin/x/",
+		"/api/v1/plugin//health",
+		"/api/v1/plugin/x/../../users",
+		"/api/v1/plugin/x/./health",
+		"/api/v1/plugin/x//health",
+		"/api/v1/plugin/x/health/",
+		// exact: no pattern, no query, nothing encoded
+		"/api/v1/plugin/x/*",
+		"/api/v1/plugin/x/health?probe",
+		"/api/v1/plugin/x/health#top",
+		"/api/v1/plugin/x/items%2Fpublic",
+		"/api/v1/plugin/x/a\\b",
 	} {
 		dir := t.TempDir()
-		writeNoAuthFile(t, dir, "bad.conf", "# valid\n/api/v1/ok\n"+line+"\n")
+		writeNoAuthFile(t, dir, "bad.conf", "# valid\n/api/v1/plugin/x/ok\n"+line+"\n")
 		_, err := readBarePathsFromDir(dir)
 		if err == nil {
 			t.Errorf("%q: expected an error", line)
@@ -314,12 +344,12 @@ func TestNoAuthFromDirCaddyfile(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(conf, "no-auth.d"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeNoAuthFile(t, filepath.Join(conf, "no-auth.d"), "a.conf", "/api/v1/reports/health\nPOST /api/v1/reports/hook\n")
+	writeNoAuthFile(t, filepath.Join(conf, "no-auth.d"), "a.conf", "/api/v1/plugin/reports/health\nPOST /api/v1/plugin/reports/hook\n")
 	other := t.TempDir()
 	if err := os.Mkdir(filepath.Join(other, "abs.d"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	writeNoAuthFile(t, filepath.Join(other, "abs.d"), "b.conf", "DELETE /api/v1/reports/old\n")
+	writeNoAuthFile(t, filepath.Join(other, "abs.d"), "b.conf", "DELETE /api/v1/plugin/reports/old\n")
 
 	caddyfilePath := filepath.Join(conf, "api.conf")
 	input := "api-aaa {\n\tno_auth /api/v1/pki/acme/*\n\tno_auth_from_dir no-auth.d\n\tno_auth_from_dir " +
@@ -339,13 +369,13 @@ func TestNoAuthFromDirCaddyfile(t *testing.T) {
 		method, path string
 		want         bool
 	}{
-		{"GET", "/api/v1/reports/health", true},
-		{"POST", "/api/v1/reports/health", false},
-		{"POST", "/api/v1/reports/hook", true},
-		{"GET", "/api/v1/reports/hook", false},
-		{"DELETE", "/api/v1/reports/old", true},
+		{"GET", "/api/v1/plugin/reports/health", true},
+		{"POST", "/api/v1/plugin/reports/health", false},
+		{"POST", "/api/v1/plugin/reports/hook", true},
+		{"GET", "/api/v1/plugin/reports/hook", false},
+		{"DELETE", "/api/v1/plugin/reports/old", true},
 	} {
-		if got := h.isNoAuthPath(c.method, c.path); got != c.want {
+		if got := h.isNoAuthPath(c.method, requestURL(t, c.path)); got != c.want {
 			t.Errorf("isNoAuthPath(%s, %q) = %v, want %v (%v)", c.method, c.path, got, c.want, h.NoAuthMethodPaths)
 		}
 	}
@@ -371,6 +401,23 @@ func TestApiAAAMarksNoAuth(t *testing.T) {
 	}
 	if aaa.IsNoAuth(req) {
 		t.Error("no_auth path: the request of the client itself is marked")
+	}
+
+	// a path of no_auth_from_dir, for its method, as it is written
+	h.NoAuthMethodPaths = map[string]map[string]bool{"/api/v1/plugin/x/items/public": {"GET": true}}
+	called, marked = false, false
+	req, _ = http.NewRequest("GET", "/api/v1/plugin/x/items/public", nil)
+	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called || !marked {
+		t.Fatalf("no_auth_from_dir path not passed and marked: called %v, marked %v (%v)", called, marked, err)
+	}
+	// the same path once decoded, not as it is written: a login is asked
+	for _, target := range []string{"/api/v1/plugin/x/items%2Fpublic", "/api/v1/plugin/x/items/%70ublic"} {
+		called, marked = false, false
+		req, _ = http.NewRequest("GET", target, nil)
+		recorder := httptest.NewRecorder()
+		if err := h.ServeHTTP(recorder, req, next); err != nil || called || recorder.Code != http.StatusUnauthorized {
+			t.Errorf("%s: passed without a login (called %v, status %d, %v)", target, called, recorder.Code, err)
+		}
 	}
 
 	// no login, not a no_auth path: refused

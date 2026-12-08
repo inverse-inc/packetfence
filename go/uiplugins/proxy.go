@@ -192,8 +192,14 @@ func AllowedPassthrough(m *Manifest, method, path string, actions map[string]boo
 // satisfy. What does not depend on the admin still holds: a manifest page
 // answers only the API methods it declares (path and verb), a bundle plugin
 // only the methods of the proxy (ProxyMethods), on a path with no "." or ".."
-// part.
+// part. A public path is written with nothing encoded and api-aaa compares it
+// with the path as the client wrote it: a path with a "%" is not one, and the
+// plugin, which gets the path still encoded, could route it elsewhere than
+// the path made public (items%2Fpublic is one segment for a router).
 func AllowedPublic(m *Manifest, method, path string) error {
+	if strings.Contains(path, "%") {
+		return fmt.Errorf("invalid path %s", path)
+	}
 	if !m.IsBundle() {
 		if APIMethodOf(m, method, path) == "" {
 			return fmt.Errorf("%s %s is not an API method of the manifest", method, path)
