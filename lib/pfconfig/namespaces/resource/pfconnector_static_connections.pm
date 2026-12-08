@@ -14,7 +14,9 @@ use strict;
 use warnings;
 use base 'pfconfig::namespaces::resource';
 use NetAddr::IP;
+use Net::IP;
 use pf::util qw(listify isenabled);
+use pf::connector::dns_domain ();
 
 # Port offset added when using a connector for NTLM auth
 use constant CONNECTOR_PORT_OFFSET => 100;
@@ -31,15 +33,29 @@ sub init {
       $self->{cache}->get_cache('config::DnsConnectors');
     $self->{_domain_config} =
       $self->{cache}->get_cache('config::Domain');
+    $self->{_domains_connectors_config} =
+      $self->{cache}->get_cache('config::DomainsConnectors');
 }
 
+# find_connector gives the connector a static tunnel to a host goes through.
+# An IPv4 address is matched against the networks of the connectors. A name
+# can't be resolved here (a pfconfig build must not wait on DNS, and the
+# answer would be kept until the next build): it goes through the connector
+# of its DNS domain (see pf::connector::dns_domain). Anything else is the
+# local connector, and nothing here may die: a bad host would fail the whole
+# build.
 sub find_connector {
-    my ( $self, $ip ) = @_;
-    $ip = NetAddr::IP->new($ip);
+    my ( $self, $host ) = @_;
+    return 'local_connector' unless defined $host && length $host;
+    if ( !Net::IP::ip_is_ipv4($host) ) {
+        return $self->connector_of_name($host) // 'local_connector';
+    }
+    my $ip = NetAddr::IP->new($host) or return 'local_connector';
     my $config = $self->{_connector_config};
     for my $connector_id ( @{ $self->{_connectors_ordered} // [] } ) {
-        for my $net ( @{ $config->{$connector_id}{networks} } ) {
-            $net = NetAddr::IP->new($net);
+        # a copy: the loop variable must not alias the cached config
+        for my $network ( @{ $config->{$connector_id}{networks} // [] } ) {
+            my $net = NetAddr::IP->new($network) or next;
             if ( $net->contains($ip) ) {
                 return $connector_id;
             }
@@ -47,6 +63,16 @@ sub find_connector {
     }
 
     return 'local_connector';
+}
+
+sub connector_of_name {
+    my ( $self, $name ) = @_;
+    return pf::connector::dns_domain::connector_of_name(
+        $name,
+        $self->{_domains_connectors_config},
+        $self->{_dns_connectors_config},
+        $self->{_connector_config},
+    );
 }
 
 sub build {
