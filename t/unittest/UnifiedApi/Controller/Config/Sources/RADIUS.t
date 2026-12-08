@@ -21,7 +21,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 28;
+use Test::More tests => 35;
 use Test::Mojo;
 use Utils;
 use Test::MockModule;
@@ -143,9 +143,14 @@ $t->post_ok(
 my %resolved = (
     'radius.connector.example' => '12.36.24.10',
 );
-my @reprovisioned;
+my (@reprovisioned, @resolve_calls);
 my $factory_mock = Test::MockModule->new('pf::factory::connector');
-$factory_mock->mock('resolve', sub { my ($class, $host) = @_; return $host =~ /^\d+\.\d+\.\d+\.\d+$/ ? $host : $resolved{$host} });
+$factory_mock->mock('resolve', sub {
+    my ($class, $host) = @_;
+    push @resolve_calls, $host;
+    die "resolver exploded\n" if $host eq 'radius.dies.example';
+    return $host =~ /^\d+\.\d+\.\d+\.\d+$/ ? $host : $resolved{$host};
+});
 my $connector_mock = Test::MockModule->new('pf::connector');
 $connector_mock->mock('reprovision_static', sub { push @reprovisioned, $_[0]->id; return });
 
@@ -177,6 +182,33 @@ $t->patch_ok(
         description => 'still unresolved',
     }
 )->status_is(200);
+is_deeply(\@reprovisioned, [], 'updating a source whose hostname cannot be resolved does not fail the save');
+
+# A lookup that dies is logged and skipped, the save still succeeds
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_DIES',
+        %connector_options,
+        host => 'radius.dies.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, [], 'a lookup that dies does not fail the save');
+
+# Without a remote connector there is nothing to reprovision: no DNS lookup
+# (Test::MockModule->new returns the same object for an already mocked package,
+# so unmock explicitly rather than relying on scope)
+$factory_mock->mock('has_remote_connectors', sub { 0 });
+@resolve_calls = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_NO_REMOTE',
+        %connector_options,
+        host => 'radius.connector.example',
+    }
+)->status_is(201);
+is_deeply(\@resolve_calls, [], 'no remote connector: the host is not resolved');
+$factory_mock->unmock('has_remote_connectors');
 
 @reprovisioned = ();
 $t->delete_ok("/api/v1/config/source/RADIUS_CONNECTOR_HOSTNAME")->status_is(200);
