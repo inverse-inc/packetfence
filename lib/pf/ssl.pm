@@ -497,6 +497,8 @@ Basic information of a Crypt::OpenSSL::X509 object as a hash value
 
 sub x509_info {
     my ($x509) = @_;
+    # extensions_by_name croaks on a certificate without extensions (e.g. v1)
+    my $exts = eval { $x509->extensions_by_name() } || {};
     return {
         subject => $x509->subject(),
         common_name => cn_from_dn($x509->subject()),
@@ -504,7 +506,7 @@ sub x509_info {
         not_before => $x509->notBefore(),
         not_after => $x509->notAfter(),
         serial => $x509->serial(),
-        subject_alt_name => ($x509->extensions_by_name()->{'subjectAltName'} ? [split(/\s*,\s*/, $x509->extensions_by_name()->{'subjectAltName'}->to_string)] : []),
+        subject_alt_name => ($exts->{subjectAltName} ? [split(/\s*,\s*/, $exts->{subjectAltName}->to_string)] : []),
     };
 }
 
