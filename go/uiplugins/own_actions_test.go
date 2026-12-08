@@ -124,7 +124,9 @@ func TestBundleRoutes(t *testing.T) {
 		{"PATCH", "/write/settings", writer, true},
 		{"GET", "/write/pending", reader, false}, // the first route decides, not the next that would allow
 		{"GET", "/write/pending", writer, true},
-		{"GET", "/write", reader, true}, // "/write/*" is under /write/
+		{"GET", "/write", reader, false}, // /write/ for a router that adds the "/" at the end: under "/write/*"
+		{"GET", "/write", writer, true},
+		{"GET", "/writes", reader, true}, // "/write/*" is under /write/
 		// an encoded "/": a separator here, the inside of a part for a
 		// router that splits before decoding. The can of both routes
 		{"POST", "/write%2Fsettings", reader, false}, // /write/*, matched once decoded
@@ -202,7 +204,12 @@ func TestRoutesOf(t *testing.T) {
 		{"POST", "/AUDIT", "/*"}, // the route of /audit is GET only
 		{"GET", "/write/", "/write/* /*"},
 		{"PUT", "/config", "none"},
-		{"PUT", "/WRITE/x", "none /write/*"}, // refused: no route as written
+		{"PUT", "/WRITE/x", "none"},            // no route as written
+		{"GET", "/write", "/* /write/*"},       // /write/ for a router that adds the "/" at the end
+		{"GET", "/config/..;/write/x", "none"}, // /write/x once the parameters are removed, then cleaned
+		{"GET", "/.;/write/x", "none"},
+		{"GET", "/config/;a/x", "none"}, // an empty part without its parameters
+		{"GET", "/a//b", "none"},
 		{"GET", "/", "/*"},
 		{"GET", "/write%2Fx", "/write/* /*"},
 		{"GET", "/WRITE%2fx", "/* /write/*"},
@@ -236,6 +243,39 @@ func TestRoutesOf(t *testing.T) {
 		{"/PUBLIC/secret", reader, false},
 	} {
 		err := AllowedPassthrough(open, "GET", c.path, actionsOf(c.actions))
+		if (err == nil) != c.allowed {
+			t.Errorf("GET %s with %q: allowed %v, want %v (%v)", c.path, c.actions, err == nil, c.allowed, err)
+		}
+	}
+
+	// a reading without a route is refused: the handler a router would give
+	// it to (GET /{file} for /public%2Fsecret) is one no route opens
+	lone := ownTestManifest(t, strings.Replace(ownManifest,
+		`{"methods": ["GET", "OPTIONS", "POST", "DELETE"], "path": "/*", "can": "read"}`, `{"methods": ["GET"], "path": "/public/*", "can": "read"}, {"methods": ["GET"], "path": "/status", "can": "read"}`, 1))
+	// the "/" at the end goes both ways: /admin is /admin/ for some routers
+	slash := ownTestManifest(t, strings.Replace(ownManifest,
+		`{"path": "/write/*", "can": "write"},`, `{"path": "/admin/", "can": "write"},`, 1))
+	for _, c := range []struct {
+		m             *Manifest
+		path, actions string
+		allowed       bool
+	}{
+		{lone, "/public/secret", reader, true},
+		{lone, "/public/a%2Fb", reader, true},
+		{lone, "/public%2Fsecret", reader, false},
+		{lone, "/public%2Fsecret", writer, false},
+		{lone, "/public%5Csecret", reader, false},
+		{lone, "/public/", reader, false}, // /public has no route
+		{lone, "/status", reader, true},   // /status/ may have none
+		{lone, "/status/", reader, false},
+		{slash, "/admin/", reader, false},
+		{slash, "/admin", reader, false},
+		{slash, "/ADMIN", reader, false},
+		{slash, "/admin", writer, true},
+		{slash, "/admins", reader, true},
+		{slash, "/config/..;/admin/", writer, false},
+	} {
+		err := AllowedPassthrough(c.m, "GET", c.path, actionsOf(c.actions))
 		if (err == nil) != c.allowed {
 			t.Errorf("GET %s with %q: allowed %v, want %v (%v)", c.path, c.actions, err == nil, c.allowed, err)
 		}

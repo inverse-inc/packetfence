@@ -211,52 +211,86 @@ func segmented(path string) (string, bool) {
 	return strings.Join(parts, "/"), true
 }
 
+// safeReading tells if a decoded path, as a router may read it, holds no "."
+// or ".." part, nor an empty part before its end
+func safeReading(decoded string) bool {
+	rest := strings.TrimPrefix(decoded, "/")
+	if !safeDecoded(rest, true) {
+		return false
+	}
+	parts := strings.Split(rest, "/")
+	return !slices.Contains(parts[:len(parts)-1], "")
+}
+
 // RoutesOf are the routes of a bundle a request is checked with, path is the
 // one of the request, URL encoded. The first is the route of the path as it
-// is matched, decoded (RouteOf), nil when there is none or when the path
-// cannot be read. The others are the routes the path gives when it is read
-// as the router of the plugin may read it, in any combination of:
+// is matched, decoded (RouteOf). The others are the routes the path gives
+// when it is read as the router of the plugin may read it, in any
+// combination of:
 //   - an encoded "/" (%2F) kept inside its part, not a separator
 //   - a "\" (%5C) as a separator
 //   - its case ignored
 //   - without the ";parameters" of its parts
 //   - without the "/" at its end
+//   - with a "/" added at its end
 //
 // The plugin gets the path as the admin wrote it and routes it with its own
 // router: a Go ServeMux keeps an encoded "/" in one part (GET /public%2Fsecret
 // is the file "public/secret" of /{file}, not under /public/), Express
-// ignores the case and the "/" at the end (/WRITE/do and /admin/ reach the
-// handlers of /write/do and /admin).
+// ignores the case and the "/" at the end (/WRITE/do and /admin reach the
+// handlers of /write/do and /admin/), Tomcat removes the ";parameters" then
+// cleans the path (/public/..;/admin is /admin).
+//
+// The answer is a single nil, a request to refuse, when the path cannot be
+// read, when one of these readings holds a "." or ".." part or an empty one
+// before its end, and when one of them has no route: the handler such a
+// router would give it to is one no route opens. Only the reading with a "/"
+// added may be without a route, it is the same handler for such a router.
 func RoutesOf(m *Manifest, method, path string) []*BundleRoute {
+	refused := []*BundleRoute{nil}
 	decoded, err := url.PathUnescape(path)
 	if err != nil {
-		return []*BundleRoute{nil}
+		return refused
 	}
 	if !strings.HasPrefix(decoded, "/") {
 		decoded = "/" + decoded
 	}
-	routes := []*BundleRoute{RouteOf(m, method, decoded)}
+	first := RouteOf(m, method, decoded)
+	if first == nil {
+		return refused
+	}
+	routes := []*BundleRoute{first}
 	bases := []string{decoded}
 	if kept, ok := segmented(path); ok && kept != decoded {
 		bases = append(bases, kept)
 	}
 	if strings.Contains(decoded, "\\") {
-		separated := strings.ReplaceAll(decoded, "\\", "/")
-		if !safeDecoded(strings.TrimPrefix(separated, "/"), true) {
-			// a "." or ".." part for such a router
-			return []*BundleRoute{nil}
-		}
-		bases = append(bases, separated)
+		bases = append(bases, strings.ReplaceAll(decoded, "\\", "/"))
 	}
 	for _, base := range bases {
 		for _, path := range []string{base, withoutPathParameters(base)} {
+			if !safeReading(path) {
+				return refused
+			}
+			// the readings that need a route, then the one that may not
 			readings := []string{path}
 			if trimmed := strings.TrimRight(path, "/"); trimmed != path && trimmed != "" {
 				readings = append(readings, trimmed)
 			}
-			for _, reading := range readings {
+			required := len(readings)
+			if !strings.HasSuffix(path, "/") {
+				readings = append(readings, path+"/")
+			}
+			for i, reading := range readings {
 				for _, fold := range []bool{false, true} {
-					if route := routeOf(m, method, reading, fold); route != nil && !slices.Contains(routes, route) {
+					route := routeOf(m, method, reading, fold)
+					if route == nil {
+						if i < required {
+							return refused
+						}
+						continue
+					}
+					if !slices.Contains(routes, route) {
 						routes = append(routes, route)
 					}
 				}
@@ -278,7 +312,9 @@ func RoutesOf(m *Manifest, method, path string) []*BundleRoute {
 // the can of every route the path gives when it is read as such a router may
 // read it (RoutesOf), not only of the first one: a reader reaches neither
 // the handler of /write/do with /WRITE/do, nor a file of /{file} with
-// /public%2Fsecret because /public/* is open to the readers.
+// /public%2Fsecret because /public/* is open to the readers. And a request
+// one of these readings of which has no route is refused, as one without a
+// route.
 func AllowedPassthrough(m *Manifest, method, path string, actions map[string]bool) error {
 	actions = m.Effective(actions)
 	if !m.Menu.Can.Allowed(actions) {
@@ -296,7 +332,7 @@ func AllowedPassthrough(m *Manifest, method, path string, actions map[string]boo
 	}
 	routes := RoutesOf(m, method, path)
 	if routes[0] == nil {
-		return fmt.Errorf("%s %s is not a route of the manifest", method, path)
+		return fmt.Errorf("%s %s is not a route of the manifest, as written or as a router may read it", method, path)
 	}
 	for _, route := range routes {
 		if !route.Can.Allowed(actions) {

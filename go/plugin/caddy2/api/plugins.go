@@ -297,7 +297,7 @@ var pluginPathActions = aaa.PathActions()
 // A fresh answer is returned at once. Otherwise the computation is awaited
 // for wait at most (and the request), then the previous answer is returned,
 // nil when there is none yet. When the registrations cannot be read the
-// previous answer is kept.
+// previous answer is kept, and without one the actions stay unknown.
 func (c *pluginActionsCache) get(ctx context.Context, database func(context.Context) *sql.DB, wait time.Duration) []pluginAction {
 	c.lock.Lock()
 	actions, fresh := c.actions, c.known && time.Now().Before(c.expires)
@@ -313,7 +313,14 @@ func (c *pluginActionsCache) get(ctx context.Context, database func(context.Cont
 		defer c.lock.Unlock()
 		if err != nil {
 			log.LoggerWContext(ctx).Warn("Unable to load the UI plugins registrations, the plugin actions are not refreshed: " + err.Error())
-			actions = c.actions
+			// the previous answer is kept. Without one the actions stay
+			// unknown: the next request computes them again, and the one
+			// of an admin with the role ALL waits for it (eg: the database
+			// was not reachable yet when the service started)
+			if c.known {
+				c.expires = time.Now().Add(pluginActionsTTL)
+			}
+			return c.actions, nil
 		}
 		c.actions, c.known, c.expires = actions, true, time.Now().Add(pluginActionsTTL)
 		return actions, nil

@@ -349,6 +349,16 @@ func TestPluginActions(t *testing.T) {
 	if got := get(); len(got) != 0 {
 		t.Errorf("without registrations: %+v", got)
 	}
+	// they stay unknown: the next request computes them again, and the one
+	// of an admin with the role ALL waits for it
+	known := func() bool {
+		pluginActions.lock.Lock()
+		defer pluginActions.lock.Unlock()
+		return pluginActions.known
+	}
+	if known() {
+		t.Error("the plugin actions are known after a failed first read")
+	}
 
 	// a plugin that ships no action has none
 	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
@@ -376,6 +386,9 @@ func TestPluginActions(t *testing.T) {
 	})
 	if got := get(); !reflect.DeepEqual(got, want) {
 		t.Errorf("after a failed read: got %+v, want %+v", got, want)
+	}
+	if !known() {
+		t.Error("the plugin actions are no longer known after a failed read")
 	}
 
 	// an admin with the role ALL holds them, without waiting once known

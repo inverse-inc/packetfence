@@ -57,6 +57,10 @@ BEGIN {
         ['SYSTEM_READ'],
         ['PLUGIN_WIDGETS_READ'],
         ['PLUGIN_KIT_A_RUNTESTS'],
+        # the ids kit--a, kit_ and a-_b
+        ['PLUGIN_KIT__A_READ'],
+        ['PLUGIN_KIT__READ'],
+        ['PLUGIN_A__B_READ'],
         ['SYSTEM_READ', 'PLUGIN_A1_B2', 'PLUGIN_' . ('A' x 63) . '_' . ('B' x 32)],
     );
     @INVALID_ACTIONS = (
@@ -78,6 +82,8 @@ BEGIN {
         ['PLUGIN_WIDGETS'],
         ['PLUGIN_WIDGETS_'],
         ['PLUGIN__READ'],
+        ['PLUGIN_1KIT_READ'],
+        ['PLUGIN_KIT_READ_'],
         ['XPLUGIN_WIDGETS_READ'],
         # asked by api-aaa on a path of the API, held by no role
         ['REPORTS_DELETE'],
