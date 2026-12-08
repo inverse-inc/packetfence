@@ -198,7 +198,14 @@ sub resolve_dns {
         nameservers => \@dns_hosts,
         port        => $dns_port,
         recurse     => 1,
-        timeout     => 5, # Timeout of 5 seconds
+        # Net::DNS has no "timeout": it was ignored, and an unreachable server
+        # took 75s (retrans 5s, doubled, over 4 tries) before failing, inside
+        # a RADIUS authentication or the save of a source. Two tries (2s then
+        # 4s) give up after about 6s.
+        retrans     => 2,
+        retry       => 2,
+        udp_timeout => 5,
+        tcp_timeout => 5,
     );
 
     my $packet = $resolver->query($fqdn, 'A'); # A record research (IPv4)
