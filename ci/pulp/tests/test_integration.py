@@ -345,9 +345,9 @@ class ConfigurationTest(unittest.TestCase):
     def test_service_images_build_from_the_builder_branch_tag(self):
         # Service images get a pipeline tag (IMAGE_TAG); pfbuild-* builders only have their branch tag.
         wrong = sorted(str(p.relative_to(ROOT)) for p in (ROOT/'containers').glob('*/Dockerfile')
-                       if any(l.startswith('FROM') and '/pfbuild-' in l and '${IMAGE_TAG}' in l
-                              for l in p.read_text().splitlines()))
-        self.assertEqual(wrong, [], 'use FROM .../pfbuild-*:${BUILDER_TAG} (with ARG BUILDER_TAG)')
+                       if any(line.startswith(('FROM ', 'ARG ')) and '/pfbuild-' in line and '${IMAGE_TAG}' in line
+                              for line in p.read_text().splitlines()))
+        self.assertEqual(wrong, [], 'use ${BUILDER_TAG} for pfbuild-* image references')
         # kanikobuild passes only the DOCKFILE_VARS as build arguments: without it, BUILDER_TAG is empty.
         passed = re.search(r"^DOCKFILE_VARS='([^']*)'", (ROOT/'containers/kaniko_vars').read_text(), re.M).group(1).split()
         self.assertIn('BUILDER_TAG', passed)

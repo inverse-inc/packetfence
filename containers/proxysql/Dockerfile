@@ -1,6 +1,7 @@
 ARG KNK_REGISTRY_URL
 ARG IMAGE_TAG
-ARG from=${KNK_REGISTRY_URL}/pfbuild-debian-trixie:${IMAGE_TAG}
+ARG BUILDER_TAG
+ARG from=${KNK_REGISTRY_URL}/pfbuild-debian-trixie:${BUILDER_TAG}
 
 FROM ${from} AS build
 
