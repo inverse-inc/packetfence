@@ -320,10 +320,16 @@ func TestSkippedSSOLogLimiter(t *testing.T) {
 	if !skippedSSOLogged("fw1", "role", start.Add(time.Minute)) {
 		t.Error("another reason of the same firewall is logged")
 	}
+	if !skippedSSOLogged("fw1", "start-network", start.Add(time.Minute)) {
+		t.Error("a Start skipped for its network is logged")
+	}
+	if !skippedSSOLogged("fw1", "stop-network", start.Add(time.Minute)) {
+		t.Error("a Stop skipped for its network is logged, even right after a Start")
+	}
 	if !skippedSSOLogged("fw2", "status", start.Add(time.Minute)) {
 		t.Error("the same reason of another firewall is logged")
 	}
-	if !skippedSSOLogged("fw1", "status", start.Add(noRoleWarningInterval)) {
+	if !skippedSSOLogged("fw1", "status", start.Add(ssoLogInterval)) {
 		t.Error("the reason is logged again once the interval is over")
 	}
 }
@@ -342,7 +348,7 @@ func TestNoRoleWarningLimiter(t *testing.T) {
 	if !l.shouldWarn("fw2", start.Add(time.Minute)) {
 		t.Error("another firewall gets its own warning")
 	}
-	if !l.shouldWarn("fw1", start.Add(noRoleWarningInterval)) {
+	if !l.shouldWarn("fw1", start.Add(ssoLogInterval)) {
 		t.Error("the warning is logged again once the interval is over")
 	}
 }
