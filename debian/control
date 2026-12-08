@@ -246,6 +246,11 @@ Architecture: all
 Depends: ${misc:Depends}, libcache-bdb-perl, liblog-fast-perl, libfile-flock-perl, lsb-release
 Description: Service use to manage PacketFence configuration.
 
+Package: packetfence-config-go
+Architecture: all
+Depends: ${misc:Depends}
+Description: Service use to manage PacketFence Go configuration.
+
 Package: packetfence-redis-cache
 Architecture: all
 Depends: ${misc:Depends}, redis-server, redis-tools, lsb-release

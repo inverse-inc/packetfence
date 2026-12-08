@@ -671,6 +671,7 @@ variables:
 # consumers can pull any image, so trimming by context is incorrect.
 .service_images_full: &service_images_full
   - pfconfig
+  - pfconfig-go
   - httpd.dispatcher
   - httpd.portal
   - api-frontend
