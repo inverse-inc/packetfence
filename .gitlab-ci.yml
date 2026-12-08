@@ -755,7 +755,7 @@ pre_ci_test_cleanup:
   needs:
     - job: run_pipeline_if_necessary
       optional: true
-  image: ${PFBUILD_DEB_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
+  image: debian:13-slim
   rules:
     - when: always
   script:
