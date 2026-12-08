@@ -218,7 +218,10 @@ a role given one would open that path. None of them is PLUGIN_...
 
 our %CORE_ACTIONS = map { $_ => 1 } @ADMIN_ACTIONS;
 
-our $PLUGIN_ACTION_RE = qr/\APLUGIN_[A-Z0-9]+(?:_[A-Z0-9]+)+\z/;
+# PLUGIN_<ID>_<VERB>: the id is the one of a plugin in upper case with its "-"
+# as "_" (^[a-z][a-z0-9_-]{0,62}$, so kit--a and kit_ are ids: PLUGIN_KIT__A_READ
+# and PLUGIN_KIT__READ), the verb is letters and digits
+our $PLUGIN_ACTION_RE = qr/\APLUGIN_[A-Z][A-Z0-9_]*_[A-Z0-9]+\z/;
 
 sub check_action {
     my ($value, $field) = @_;

@@ -626,16 +626,25 @@ The API of a bundle is *passed through*:
   the `can` of *every* route the path gives when it is read as a router may
   read it, in any combination of: an encoded `/` (`%2F`) kept inside its part
   (a Go `ServeMux`: `/public%2Fsecret` is the value `public/secret` of
-  `/{file}`, not under `/public/`), a `\` as a separator, the case ignored and
-  no `/` at the end (Express: `/WRITE/do` and `/admin/` reach the handlers of
-  `/write/do` and `/admin`), no `;parameters`. With the routes `/write/*` for
-  `write` then `/*` for `read`, a reader is refused `POST /WRITE/do` and
-  `POST /write;x/do`; with `/public/*` for `read` then `/*` for `write`, a
-  reader is refused `GET /public%2Fsecret` and `GET /public/` (it is `/public`
-  for a lenient router: add a route for `/public` if the readers may get it).
-  An admin who satisfies each of these routes is not refused. Whatever the
-  router, a request never reaches a handler with less than the `can` of the
-  route of that handler
+  `/{file}`, not under `/public/`), a `\` as a separator, the case ignored,
+  no `/` at the end or one added (Express: `/WRITE/do`, `/admin/` and `/admin`
+  reach the handlers of `/write/do`, `/admin` and `/admin/`), no `;parameters`
+  (Tomcat removes them, then cleans the path: `/public/..;/admin` is `/admin`).
+  With the routes `/write/*` for `write` then `/*` for `read`, a reader is
+  refused `POST /WRITE/do`, `POST /write;x/do` and `GET /write` (it is `/write/`
+  with a `/` added, under `/write/*`); with `/public/*` for `read` then `/*`
+  for `write`, a reader is refused `GET /public%2Fsecret` and `GET /public/`
+  (it is `/public` for a lenient router). An admin who satisfies each of these
+  routes is not refused
+* a request one of these readings of which has no route is refused (403),
+  whoever asks, as a request without a route: the handler such a router gives
+  it to is one no route opens. With `/public/*` as the only route,
+  `GET /public%2Fsecret` and `GET /public/` are refused (add a route for
+  `/public` if `/public/` must answer). The same for a reading with a `.` or
+  `..` part or an empty one (`/public/..;/admin`). Only the reading with a `/`
+  added may have no route: `/status` alone is enough for `GET /status`.
+  Whatever the router, a request never reaches a handler with less than the
+  `can` of the route of that handler, nor a handler without a route
 * the admin also needs `menu.can`, for every route
 * the method does not decide the action: a POST that only reads (a search, a
   question) can be given to the readers (`"methods": ["GET", "OPTIONS",
