@@ -60,8 +60,7 @@ Depends: ${misc:Depends}, vlan,
  tdb-tools,
  python3-impacket (>= 0.9.23),
  python-is-python3,
-# The interpreter-versioned venv package (python3.13-venv on trixie) comes
-# from ${packetfence:dist} below.
+ python3.13-venv,
  krb5-user,
  iproute2,
  ipset,
@@ -176,8 +175,7 @@ Depends: ${misc:Depends}, vlan,
  monit, uuid-runtime,
 # Docker runtime
  docker-ce, docker-ce-cli, containerd.io,
-# Distribution specific
- ${packetfence:dist}
+ acl
 Description: PacketFence network registration / worm mitigation system
  PacketFence is an open source network access control (NAC) system.
  It can be used to effectively secure networks, from small to very large

@@ -16,7 +16,6 @@ ARG PF_VERSION
 ARG PF_PACKAGE_ORIGIN=https://packages.packetfence.com
 ARG PKGS_TO_EXCLUDE
 
-# This is to ensure a cache miss when there is a change in the dependencies
 COPY debian/control /tmp/
 COPY addons/dev-helpers/debian/install-pf-dependencies.sh /usr/local/pf/addons/dev-helpers/debian/install-pf-dependencies.sh
 COPY addons/dev-helpers/create-python-venv.sh /usr/local/pf/addons/dev-helpers/create-python-venv.sh
@@ -29,7 +28,7 @@ RUN curl -fsSL ${PF_PACKAGE_ORIGIN}/downloads/GPG_PUBLIC_KEY | gpg --dearmor -o 
     apt-get -qq update
 
 # Install Deps
-RUN /usr/local/pf/addons/dev-helpers/debian/install-pf-dependencies.sh && \
+RUN /usr/local/pf/addons/dev-helpers/debian/install-pf-dependencies.sh /tmp/control && \
     rm -f /usr/local/fingerbank/db/fingerbank_*.db && \
     apt-get -qq --no-install-recommends install -y freeradius-common python3-venv git-crypt
 
