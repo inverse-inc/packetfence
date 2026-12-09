@@ -166,6 +166,7 @@ func runServer(ctx context.Context, logger *slog.Logger, l net.Listener, m *mana
 			if errors.Is(err, net.ErrClosed) {
 				return err
 			}
+			continue
 		}
 		//logger.InfoContext(ctx, "new connection")
 		wg.Go(func() {
