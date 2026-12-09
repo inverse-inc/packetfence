@@ -3,6 +3,7 @@ package utils
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"reflect"
 	"slices"
@@ -58,6 +59,7 @@ func NewValueFromType[T any]() T {
 func LastFileUpdate(path string) (time.Time, error) {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
+		// any error, considered updated
 		if errors.Is(err, os.ErrNotExist) {
 			return time.Now().UTC(), nil
 		}
@@ -67,11 +69,8 @@ func LastFileUpdate(path string) (time.Time, error) {
 }
 
 func TouchFile(path string) error {
-	file, err := os.OpenFile(path, os.O_RDONLY|os.O_CREATE, 0o644)
-	if err != nil {
-		return err
-	}
-	return file.Close()
+	tn := time.Now()
+	return os.Chtimes(path, tn, tn)
 }
 
 // RemoveIfExists remove an element of a slice if it exists
@@ -83,5 +82,5 @@ func RemoveIfExists[S ~[]E, E comparable](s S, v E) S {
 }
 
 func NewErrWithHeader(s string, err error) error {
-	return errors.Join(errors.New(s), err)
+	return fmt.Errorf("%s: %w", s, err)
 }

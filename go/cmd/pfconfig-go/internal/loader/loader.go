@@ -24,6 +24,10 @@ type (
 	}
 )
 
+func init() {
+	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
+}
+
 var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(.+),\s*(.+)\)\s*%\]`)
 
 func perlExpand(value string) string {
@@ -52,7 +56,6 @@ func LoadConf(path string) (*Conf, error) {
 	var err error
 	var confFile *ini.File
 	defaultsFilePath := path + ".defaults"
-	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
 	var sources []any
 	if _, err = os.Stat(defaultsFilePath); err == nil {
 		sources = append(sources, defaultsFilePath)

@@ -11,7 +11,6 @@ import (
 	"regexp"
 	"slices"
 	"sync"
-	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
@@ -25,8 +24,8 @@ type Request struct {
 	Encoding         string `json:"encoding,omitempty"` // "sereal" or "json"
 	LastKey          string `json:"last_key,omitempty"`
 	Namespace        string `json:"namespace,omitempty"`
-	NoLastTouchCache string `json:"no_last_touch_cache,omitempty"`
 	Search           string `json:"search,omitempty"`
+	NoLastTouchCache int    `json:"no_last_touch_cache,omitempty"`
 	Light            int    `json:"light,omitempty"`
 	Index            int    `json:"index,omitempty"`
 }
@@ -55,7 +54,7 @@ func ExtractQuery(s string) (Query, error) {
 		return Query{}, fmt.Errorf("bad request key format '%s'", s)
 	}
 	// the namespace is the PK
-	// namespace([overlay]) with optionnal overlay is the cache key (empty parenthesis if no overlay)
+	// namespace([overlay]) with optional overlay is the cache key (empty parenthesis if no overlay)
 	cacheKey := data[1]
 	if len(data[2]) > 0 {
 		cacheKey += "(" + data[2] + ")"
@@ -75,12 +74,12 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 		cache:      cache,
 		logger:     logger,
 	}
-	for _, ns := range ns.NamespaceDefinitions {
-		if ns.ConfFile != nil {
-			ns.ConfFile = new(filepath.Clean(filepath.Join(pfFolder, loader.ConfFilesDir, *ns.ConfFile)))
+	for _, tmpNs := range ns.NamespaceDefinitions {
+		if tmpNs.ConfFile != nil {
+			tmpNs.ConfFile = new(filepath.Clean(filepath.Join(pfFolder, loader.ConfFilesDir, *tmpNs.ConfFile)))
 		}
-		ns.ControlFile = filepath.Clean(filepath.Join(pfFolder, loader.ControlFilesDir, ns.Name+"()-control"))
-		m.namespaces[ns.Name] = &ns
+		tmpNs.ControlFile = filepath.Clean(filepath.Join(pfFolder, loader.ControlFilesDir, tmpNs.Name+"()-control"))
+		m.namespaces[tmpNs.Name] = &tmpNs
 	}
 	return &m
 }
@@ -99,7 +98,7 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		m.logger.ErrorContext(ctx, "cannot get modified time", "file", nsInfos.ControlFile, "err", err.Error())
 		// treat it as expired
 	}
-	if err != nil || lastConfigUpdate.After(time.Unix(nsCache.InsertedAt, 0)) {
+	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
 		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace) // TODO:remove it
 		nodes := m.nsGraph.GetNodesFrom(query.Namespace)
 		if err = m.reloadConfs(ctx, nodes); err != nil {
