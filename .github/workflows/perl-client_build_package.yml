@@ -18,6 +18,8 @@ on:
 jobs:
   git_checkout:
     runs-on: package-build
+    outputs:
+      pfbuild_tag: ${{ steps.pfbuild_tag.outputs.tag }}
     steps:
       # This runner's workspace can still hold root-owned files from a container
       # job that ran before ci/runner-hooks was installed on it (see
@@ -41,14 +43,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # GitLab's build_toolchain_images tags pfbuild-debian-trixie "latest" on devel
+      # only and with the branch slug elsewhere (CI_COMMIT_REF_SLUG), so a branch
+      # that devel's image can't build yet (feature/debian13) has no "latest".
+      - name: Pick the pfbuild-debian-trixie tag
+        id: pfbuild_tag
+        env:
+          BRANCH_NAME: ${{ inputs._BRANCH_NAME }}
+        run: |
+          tag=latest
+          if [ "$BRANCH_NAME" != devel ]; then
+            slug=$(printf '%s' "$BRANCH_NAME" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' '-' | sed 's/-\+/-/g; s/^-//; s/-$//' | cut -c1-63 | sed 's/-$//')
+            if docker manifest inspect "ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie:$slug" >/dev/null 2>&1; then
+              tag=$slug
+            else
+              echo "No pfbuild-debian-trixie:$slug, using latest"
+            fi
+          fi
+          echo "Using pfbuild-debian-trixie:$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   build_package:
     runs-on: package-build
     needs: git_checkout
     container:
       # The build image the GitLab pipeline builds packages with
-      # (PFBUILD_DEB_IMG in .gitlab-ci.yml), tagged with PFBUILD_DEFAULT_DEV_TAG.
+      # (PFBUILD_DEB_IMG in .gitlab-ci.yml), with the tag git_checkout picked.
       # signing-packages carries signing tooling only.
-      image: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie:latest
+      image: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie:${{ needs.git_checkout.outputs.pfbuild_tag }}
       credentials:
         username: ${{ vars.USER_GITHUB }}
         password: ${{ secrets.TOKEN_GITHUB }}
