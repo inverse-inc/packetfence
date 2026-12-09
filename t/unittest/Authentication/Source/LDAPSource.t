@@ -112,7 +112,7 @@ BEGIN {
 
 }
 
-use Test::More tests => 27 + 2 * ( scalar @CACHEABLE_RULES + scalar @NON_CACHEABLE_RULES);
+use Test::More tests => 46 + 2 * ( scalar @CACHEABLE_RULES + scalar @NON_CACHEABLE_RULES);
 
 #This test will running last
 use Test::NoWarnings;
@@ -247,6 +247,30 @@ ok(!$source->is_rule_cacheable(undef), "undef is always uncacheable");
 }
 
 {
+    # Through a connector the TLS session goes to the connector's endpoint: the
+    # certificate is verified against the configured server for Optional and
+    # Required (both make IO::Socket::SSL check the name on a client), and is
+    # passed for none too: Net::LDAP ignores it there, but pf::LDAP sends it as SNI
+    my $source = getAuthenticationSource('SSL_ARGS');
+    ok($source, "Got source id SSL_ARGS for the connector TLS arguments");
+    my %args = (port => 636, verify => 'none');
+    my $server = 'ldap.example.com';
+
+    for my $verify (qw(none optional require)) {
+        local $source->{verify} = $verify;
+        local $source->{encryption} = 'ssl';
+        is_deeply({ $source->_connectorTLSArgs($server, %args) }, { %args, sslserver => $server }, "verify $verify, ssl: the configured server is the certificate name");
+        local $source->{encryption} = 'starttls';
+        is_deeply(
+            { $source->_connectorTLSArgs($server, %args, start_tls_options => { verify => $verify }) },
+            { %args, start_tls_options => { verify => $verify, sslserver => $server } },
+            "verify $verify, starttls: the configured server goes in the start_tls options"
+        );
+        is_deeply({ $source->_connectorTLSArgs($server, %args) }, { %args, start_tls_options => { sslserver => $server } }, "verify $verify, starttls without options");
+    }
+}
+
+{
     my $source_id = 'SSL_ARGS2';
     my $source = getAuthenticationSource($source_id);
     ok($source, "Got source id $source_id");
@@ -333,6 +357,54 @@ ok(!$source->is_rule_cacheable(undef), "undef is always uncacheable");
     $source->_connect();
     is($resolves, 1, "the next bind only resolves it in the pass that ignores the dead servers");
     $source->cache->remove($dead_key);
+}
+
+# Through a connector the TLS session goes to the dynreverse endpoint: the
+# configured server is passed as the certificate name for every verify mode
+# (verified for optional/require, only sent as SNI for none)
+{
+    require pf::factory::connector;
+    my @calls;
+    no warnings qw(redefine once);
+    local *pf::factory::connector::resolve = sub { '192.0.2.10' };
+    local *pf::factory::connector::for_ip = sub { bless {}, 'LDAPSourceTest::Connector' };
+    local *LDAPSourceTest::Connector::dynreverse = sub { { host => 'containers-gateway.internal', port => 40389 } };
+    local *pf::LDAP::new = sub { my ($class, $server, %args) = @_; push @calls, [$server, \%args]; undef };
+    my $connect = sub {
+        my (%attrs) = @_;
+        @calls = ();
+        my $source = pf::Authentication::Source::LDAPSource->new(
+            id => 'ldap_connector_tls', host => ['ldap.example.com'], port => 636,
+            use_connector => 1, dead_duration => 0, basedn => 'dc=example,dc=com',
+            binddn => '', password => '', scope => 'sub', usernameattribute => 'uid',
+            %attrs,
+        );
+        $source->_connect();
+        return $calls[0];
+    };
+
+    my $call = $connect->(encryption => 'ssl', verify => 'require');
+    is($call->[0], 'containers-gateway.internal', "ssl/require connects to the connector endpoint");
+    is($call->[1]{sslserver}, 'ldap.example.com', "ssl/require verifies the configured server");
+
+    $call = $connect->(encryption => 'ssl', verify => 'optional');
+    is($call->[1]{sslserver}, 'ldap.example.com', "ssl/optional verifies the configured server");
+
+    $call = $connect->(encryption => 'starttls', verify => 'require');
+    is($call->[1]{start_tls_options}{sslserver}, 'ldap.example.com', "starttls/require verifies the configured server");
+    is($call->[1]{start_tls_options}{verify}, 'require', "starttls/require keeps the other start_tls options");
+
+    $call = $connect->(encryption => 'starttls', verify => 'optional');
+    is($call->[1]{start_tls_options}{sslserver}, 'ldap.example.com', "starttls/optional verifies the configured server");
+
+    $call = $connect->(encryption => 'ssl', verify => 'none');
+    is($call->[1]{sslserver}, 'ldap.example.com', "ssl/none passes the configured server for SNI");
+
+    $call = $connect->(encryption => 'starttls', verify => 'none');
+    is($call->[1]{start_tls_options}{sslserver}, 'ldap.example.com', "starttls/none passes the configured server for SNI");
+
+    $call = $connect->(encryption => 'none', verify => 'require');
+    ok(!exists $call->[1]{sslserver} && !exists $call->[1]{start_tls_options}, "no encryption adds no server name");
 }
 
 =head1 AUTHOR
