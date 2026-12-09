@@ -167,7 +167,11 @@ func watchConnectorScopes(ctx context.Context, MyDB *sql.DB) {
 		connectors, err := fetchConnectors(ctx)
 		if err != nil {
 			log.LoggerWContext(ctx).Warn("Unable to fetch connectors config from pfconfig: " + err.Error())
-			connectorServes.Store(serves)
+			// A takeover that could not reload its pools is not done: this
+			// member stays out until a fetch succeeds, the next tick retries.
+			if !takeover {
+				connectorServes.Store(serves)
+			}
 			continue
 		}
 		if !takeover && connectorScopesFingerprint(connectors) == connectorScopesKey {
