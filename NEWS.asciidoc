@@ -117,6 +117,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Users API — the nodes of a user (`/api/v1/user/{id}/node`) and the role bulk actions require the nodes permissions and apply the node role restrictions of the admin role (#9798)
   - Container images: the pfdebian base image upgrades its Debian packages at build time, so the images carry the current Debian security revisions (#9585)
   - SNMP port bounce: a failed ifAdminStatus SET is logged with the SNMP error and `bouncePortSNMP` returns false instead of always true (#9605)
+  - Ubiquiti UniFi: the RADIUS Disconnect-Request of a client that roamed to another access point without re-authenticating is sent again to the access point and BSSID the controller reports, since the access point of the locationlog ignores it (#9834)
   - Password Of The Day: the pfcron task only rotates the password of the person it created for the source, not of a local user that shares the source's id (#9549)
   - Captive portal — the browser session ID is renewed after a login on the status page, and RelayState is only used on the SSO callbacks (the Akamai MFA callback URL must end in `/mfa`) (#9800)
   - pfstats no longer logs "Unhandled type: tail_file" and "Could not parse duration" for the log tailing metrics (#7104)
