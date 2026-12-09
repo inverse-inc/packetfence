@@ -20,9 +20,13 @@ apt-install-depends() {
 }
 
 # Resolve the runtime dependencies from the source tree before a release exists.
+# Skipped: the packages built from this control file (not released yet) and the
+# names matching PKGS_TO_EXCLUDE as a whole (anchored), so that "packetfence"
+# leaves packetfence-perl and its version constraint in place.
 apt-install-control-depends() {
     local dependencies
-    dependencies=$(awk -v exclude="$PKGS_TO_EXCLUDE" '
+    dependencies=$(awk -v exclude="^($PKGS_TO_EXCLUDE)\$" '
+        FNR == NR { if (/^Package: /) built[$2] = 1; next }
         NF == 0 { package = ""; field = 0; next }
         /^Package: / { package = $2 }
         package != "packetfence" || /^#/ { next }
@@ -42,7 +46,10 @@ apt-install-control-depends() {
                 for (j = 1; j <= alternatives; j++) {
                     candidate = candidates[j]
                     gsub(/^[[:space:]]+|[[:space:]]+$/, "", candidate)
-                    if (match(candidate, /^[a-z0-9][a-z0-9+.-]*/) && substr(candidate, 1, RLENGTH) !~ exclude)
+                    if (!match(candidate, /^[a-z0-9][a-z0-9+.-]*/))
+                        continue
+                    name = substr(candidate, 1, RLENGTH)
+                    if (!(name in built) && name !~ exclude)
                         group = group (group ? " | " : "") candidate
                 }
                 if (group)
@@ -51,7 +58,7 @@ apt-install-control-depends() {
             if (!result) exit 1
             print result
         }
-    ' "$1")
+    ' "$1" "$1")
     apt-get --no-install-recommends satisfy -y "$dependencies"
 }
 
