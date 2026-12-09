@@ -196,6 +196,17 @@ COLLECTOR_KAFKA_PASS=
 EOT
 ----
 
+In a cluster, the switches export their flows to the virtual IP address, where
+pfudpproxy relays them to the FingerBank collector of one of the servers. With
+NetFlow and IPFIX, pfudpproxy adds to each datagram the address of the switch
+that exported it, so the flows are attributed to the switch rather than to the
+PacketFence server that relayed them. The collector accepts that address only
+from the management IP addresses of the cluster, which PacketFence gives it when
+it starts. Both sides agree on it by themselves: a collector that does not
+support it keeps receiving the datagrams unchanged. To change the list of
+addresses the collector trusts, set `COLLECTOR_FLOW_PROXY_SOURCES` (addresses or
+networks, separated by commas) in `additional_env`.
+
 ==== pfflow configuration
 
 pfflow cron task can be configured to talk to kafka in order to compile the

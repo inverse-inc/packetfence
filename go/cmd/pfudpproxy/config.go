@@ -40,6 +40,10 @@ type Backend struct {
 	ManagementIP string
 	Healthy      bool
 	LastCheck    time.Time
+	// ExporterHeader is true when the collector of this backend said, in its
+	// last health check answer, that it accepts the exporter address header
+	// from this server (see exporterheader.go).
+	ExporterHeader bool
 }
 
 // getHealthCheckPort returns the health check port from FingerbankSettingsCollector or default
