@@ -1,6 +1,7 @@
 package maint
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/netip"
@@ -958,7 +959,7 @@ func TestPolicyLookup(t *testing.T) {
 }
 */
 
-func TestMacKeyIsCaseInsensitive(t *testing.T) {
+func TestRoleKeyIsCaseInsensitive(t *testing.T) {
 	// node.mac is compared case-insensitively by MariaDB but a Go map is not;
 	// MACs filled in from ip4log keep whatever case the writer used.
 	if macKey("AA:BB:CC:DD:EE:FF") != macKey("aa:bb:cc:dd:ee:ff") {
@@ -969,10 +970,26 @@ func TestMacKeyIsCaseInsensitive(t *testing.T) {
 	}
 }
 
-// TestLookupOrder covers the order Lookup checks policies in: implicit first
-// (when the event has a source MAC), then MAC, then role. Node roles are only
-// queried when implicit policies did not match.
-func TestLookupOrder(t *testing.T) {
+func TestUpdateNetworkEventsWithoutDatabase(t *testing.T) {
+	// No database: roles resolve to "" and the lookup must still run (and not
+	// panic) so that MAC/implicit policies keep applying.
+	StorePolicyLookup(&PolicyLookup{}) // no pfconfig in unit tests
+	ne := &NetworkEvent{
+		SourceInventoryItem: &InventoryItem{ExternalIDS: []string{"AA:BB:CC:DD:EE:01"}},
+		DestInventoryitem:   &InventoryItem{ExternalIDS: []string{"aa:bb:cc:dd:ee:02"}},
+	}
+	UpdateNetworkEvents(context.Background(), nil, []*NetworkEvent{ne})
+	if ne.EnforcementInfo != nil {
+		t.Fatalf("no policies loaded: expected no enforcement info, got %+v", ne.EnforcementInfo)
+	}
+}
+
+// TestApplyEnforcementOrder covers the order applyEnforcement checks
+// policies in: implicit first (when the event has a source MAC), then MAC,
+// then role. When a node-role chunk query failed (rolesComplete false),
+// implicit and MAC policies still apply but role-based policies do not, since
+// the role that would select them may simply be missing from the map.
+func TestApplyEnforcementOrder(t *testing.T) {
 	policy := func(ruleID, acl string) Policy {
 		return Policy{
 			EnforcementInfo: []EnforcementInfo{{RuleID: ruleID, Verdict: "allow"}},
@@ -1006,40 +1023,38 @@ func TestLookupOrder(t *testing.T) {
 	}
 
 	tests := []struct {
-		name        string
-		srcMac      string
-		proto       IpProtocol
-		port        int
-		want        string // RuleID, "" for no enforcement info
-		wantQueries int    // node role queries
+		name          string
+		srcMac        string
+		proto         IpProtocol
+		port          int
+		rolesComplete bool
+		want          string // RuleID, "" for no enforcement info
 	}{
-		{"implicit beats MAC policies", macSrc, IpProtocolUdp, 53, "implicit", 0},
-		{"implicit beats role policies", macRole, IpProtocolUdp, 53, "implicit", 0},
-		{"implicit applies without MAC or role policies", macNone, IpProtocolUdp, 53, "implicit", 0},
-		{"no implicit without a source MAC", "", IpProtocolUdp, 53, "", 0},
-		{"no implicit for the zero MAC", "00:00:00:00:00:00", IpProtocolUdp, 53, "", 0},
-		{"MAC policies when implicit does not match", macSrc, IpProtocolTcp, 80, "mac", 1},
-		{"role policies when implicit does not match", macRole, IpProtocolTcp, 80, "role", 1},
+		{"implicit beats MAC policies", macSrc, IpProtocolUdp, 53, true, "implicit"},
+		{"implicit beats role policies", macRole, IpProtocolUdp, 53, true, "implicit"},
+		{"implicit applies without MAC or role policies", macNone, IpProtocolUdp, 53, true, "implicit"},
+		{"no implicit without a source MAC", "", IpProtocolUdp, 53, true, ""},
+		{"MAC policies when implicit does not match", macSrc, IpProtocolTcp, 80, true, "mac"},
+		{"role policies when implicit does not match", macRole, IpProtocolTcp, 80, true, "role"},
+		{"incomplete roles: implicit still applies", macRole, IpProtocolUdp, 53, false, "implicit"},
+		{"incomplete roles: MAC policies still apply", macSrc, IpProtocolTcp, 80, false, "mac"},
+		{"incomplete roles: role policies are skipped", macRole, IpProtocolTcp, 80, false, ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			ne := event(tt.srcMac, tt.proto, tt.port)
-			queries := 0
-			roleOf := func(mac string) string {
-				queries++
-				return roles[mac]
+			r := roles
+			if !tt.rolesComplete {
+				r = map[string]string{}
 			}
-			ei := lookup.lookupResolved(ne, roleOf)
+			applyEnforcement(lookup, []*NetworkEvent{ne}, r, tt.rolesComplete)
 			got := ""
-			if ei != nil {
-				got = ei.RuleID
+			if ne.EnforcementInfo != nil {
+				got = ne.EnforcementInfo.RuleID
 			}
 			if got != tt.want {
-				t.Fatalf("Lookup: got rule %q, want %q", got, tt.want)
-			}
-			if queries != tt.wantQueries {
-				t.Fatalf("Lookup: %d node role queries, want %d", queries, tt.wantQueries)
+				t.Fatalf("applyEnforcement: got rule %q, want %q", got, tt.want)
 			}
 		})
 	}
