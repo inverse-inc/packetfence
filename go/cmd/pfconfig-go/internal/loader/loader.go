@@ -36,8 +36,14 @@ func perlExpand(value string) string {
 		return strings.TrimSpace(value)
 	}
 	for _, match := range data {
-		envVar := strings.TrimSpace(match[1])
-		defaultVar := strings.TrimSpace(match[2])
+		envVar := match[1]
+		if len(envVar) == 0 {
+			envVar = match[2]
+		}
+		defaultVar := match[3]
+		if len(defaultVar) == 0 {
+			defaultVar = match[4]
+		}
 		newVar, ok := os.LookupEnv(envVar)
 		if !ok {
 			newVar = defaultVar
