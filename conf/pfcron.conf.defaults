@@ -1334,7 +1334,7 @@ group_id=network_group
 # submit_batch
 #
 # How many batch entries to clean up in one run
-submit_batch=100
+submit_batch=1000
 #
 # uuid
 #
