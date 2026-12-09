@@ -99,15 +99,22 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		// treat it as expired
 	}
 	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
+		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
 		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace) // TODO:remove it
-		nodes := m.nsGraph.GetNodesFrom(query.Namespace)
-		if err = m.reloadConfs(ctx, nodes); err != nil {
-			// critical error
-			return nil, err
+		m.lockReload.Lock()
+		// conf could have beend updated in between
+		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
+		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {
+			nodes := m.nsGraph.GetNodesFrom(query.Namespace)
+			if err = m.reloadConfs(ctx, nodes); err != nil {
+				m.lockReload.Unlock()
+				// critical error
+				return nil, err
+			}
 		}
-		m.lockReload.RLock()
 		nsCache, _ = m.cache.Get(query.CacheKey)
-		m.lockReload.RUnlock()
+		m.lockReload.Unlock()
+
 	}
 	return nsCache.Value, nil
 }
@@ -174,9 +181,6 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 }
 
 func (m *Manager) reloadConfs(ctx context.Context, namespaces []string) error {
-	// TODO: improve lock perf, right now it lock everything, but it's 100% safe
-	m.lockReload.Lock()
-	defer m.lockReload.Unlock()
 	// sequential order is important
 	for _, key := range namespaces {
 		if err := m.loadNamespace(ctx, key); err != nil {
@@ -193,6 +197,8 @@ func (m *Manager) expire(ctx context.Context, request Request) (any, error) {
 	} else {
 		nodes = m.nsGraph.GetNodesFrom(request.Namespace)
 	}
+	m.lockReload.Lock()
+	defer m.lockReload.Unlock()
 	if err := m.reloadConfs(ctx, nodes); err != nil {
 		return nil, err
 	}
