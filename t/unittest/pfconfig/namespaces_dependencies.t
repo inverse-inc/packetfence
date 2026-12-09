@@ -19,10 +19,11 @@ BEGIN {
     use test_paths;
 }
 
-use Test::More tests => 7;
+use Test::More tests => 8;
 use Test::NoWarnings;
 
 use pfconfig::namespaces::config::Connector;
+use pfconfig::namespaces::config::DomainsConnectors;
 use pfconfig::namespaces::config::Switch;
 use pfconfig::namespaces::interfaces::management_network;
 
@@ -42,6 +43,11 @@ my $connector = children('pfconfig::namespaces::config::Connector');
 for my $child (qw(resource::connectors_ordered resource::pfconnector_static_connections)) {
     ok((grep { $_ eq $child } @$connector), "$child is rebuilt after config::Connector");
 }
+
+ok(
+    (grep { $_ eq 'resource::pfconnector_static_connections' } @{ children('pfconfig::namespaces::config::DomainsConnectors') }),
+    'resource::pfconnector_static_connections is rebuilt after config::DomainsConnectors, which gives the connector of a host name',
+);
 
 ok(
     (grep { $_ eq 'config::Switch' } @{ children('pfconfig::namespaces::interfaces::management_network') }),

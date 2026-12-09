@@ -21,9 +21,10 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 17;
+use Test::More tests => 36;
 use Test::Mojo;
 use Utils;
+use Test::MockModule;
 
 #This test will running last
 use Test::NoWarnings;
@@ -134,6 +135,83 @@ $t->post_ok(
         message => 'Unable to validate',
     }
 );
+
+# Saving a RADIUS source reached through a connector reprovisions the static
+# tunnels of that connector, the one the pfconfig resource gives it: by network
+# for an IP (test_networks has 12.36.24.0/24), by DNS domain for a name
+# (pf::connector::dns_domain), with no DNS lookup. A host of no connector, or a
+# lookup that dies, must not fail the save.
+my %domain_connector = (
+    'radius.connector.example' => 'test_networks',
+);
+my (@reprovisioned, @resolve_calls);
+my $dns_domain_mock = Test::MockModule->new('pf::connector::dns_domain');
+$dns_domain_mock->mock('connector_of_name', sub {
+    my ($name) = @_;
+    die "domain lookup exploded\n" if $name eq 'radius.dies.example';
+    return $domain_connector{$name};
+});
+my $factory_mock = Test::MockModule->new('pf::factory::connector');
+$factory_mock->mock('resolve', sub { push @resolve_calls, $_[1]; return undef });
+my $connector_mock = Test::MockModule->new('pf::connector');
+$connector_mock->mock('reprovision_static', sub { push @reprovisioned, $_[0]->id; return });
+
+my %connector_options = (%options, use_connector => '1');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_HOSTNAME',
+        %connector_options,
+        host => 'radius.connector.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, ['test_networks'], 'a hostname under a connector domain reprovisions that connector');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_IP',
+        %connector_options,
+        host => '12.36.24.10',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, ['test_networks'], 'an IP in a connector network reprovisions that connector');
+
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_UNRESOLVED',
+        %connector_options,
+        host => 'radius.unresolved.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, [], 'a hostname of no connector domain reprovisions nothing and does not fail the save');
+
+@reprovisioned = ();
+$t->patch_ok(
+    "/api/v1/config/source/RADIUS_CONNECTOR_UNRESOLVED" => json => {
+        description => 'still unresolved',
+    }
+)->status_is(200);
+is_deeply(\@reprovisioned, [], 'updating a source with a hostname of no connector domain does not fail the save');
+
+# A lookup that dies is logged and skipped, the save still succeeds
+@reprovisioned = ();
+$t->post_ok(
+    $collection_base_url => json => {
+        id   => 'RADIUS_CONNECTOR_DIES',
+        %connector_options,
+        host => 'radius.dies.example',
+    }
+)->status_is(201);
+is_deeply(\@reprovisioned, [], 'a lookup that dies does not fail the save');
+
+@reprovisioned = ();
+$t->delete_ok("/api/v1/config/source/RADIUS_CONNECTOR_HOSTNAME")->status_is(200);
+is_deeply(\@reprovisioned, ['test_networks'], 'removing the source closes the tunnel on its connector');
+
+is_deeply(\@resolve_calls, [], 'no save resolved a host through DNS');
 
 =head1 AUTHOR
 

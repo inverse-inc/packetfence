@@ -25,7 +25,85 @@ use pf::ConfigStore::Connector;
 use pfappserver::Form::Config::Connector;
 use Mojo::UserAgent;
 use pf::config qw(%Config);
+use pf::factory::connector;
 use pf::log;
+
+=head2 post_create / post_update / post_remove
+
+Bind the static tunnels added by the change (a new DNS server's tunnel
+port, a RADIUS source now routed through this connector...) on the live
+tunnels, as they are otherwise only bound when a connector next connects,
+and close the ones a connector no longer has. Only the differences are
+applied. Every connected connector is asked, not only the saved one: the
+networks of a connector decide which connector a static tunnel belongs to,
+so a tunnel this one lost (narrower networks, connector removed) is bound by
+another, and a tunnel it gained is closed by the one that had it.
+The networks of a connector also decide which switches are its RADIUS
+clients: the connector-remote reloads them.
+
+=cut
+
+sub post_create {
+    my ($self, $id) = @_;
+    $self->reprovision_all_static();
+    $self->refresh_radius_nas($id);
+}
+
+sub post_update {
+    my ($self, $id) = @_;
+    $self->reprovision_all_static();
+    $self->refresh_radius_nas($id);
+}
+
+sub post_remove {
+    my ($self, $id) = @_;
+    $self->reprovision_all_static();
+}
+
+=head2 reprovision_all_static
+
+reprovision_static for every remote connector a pfconnector server holds a
+tunnel of (the others bind their static tunnels when they connect).
+
+=cut
+
+sub reprovision_all_static {
+    my ($self) = @_;
+    for my $id (@{ $self->config_store->readAllIds // [] }) {
+        next if $id eq 'local_connector';
+        my $connector = pf::factory::connector->new($id) or next;
+        $connector->reprovision_static() if $connector->has_tunnel;
+    }
+    return;
+}
+
+=head2 reprovision_static
+
+Have the pfconnector server holding the tunnel of the connector bind and
+close its static tunnels (pf::connector::reprovision_static).
+
+=cut
+
+sub reprovision_static {
+    my ($self, $id) = @_;
+    my $connector = pf::factory::connector->new($id);
+    $connector->reprovision_static() if $connector;
+    return;
+}
+
+=head2 refresh_radius_nas
+
+Make the connector-remote reload its RADIUS clients
+(pf::connector::refresh_radius_nas).
+
+=cut
+
+sub refresh_radius_nas {
+    my ($self, $id) = @_;
+    my $connector = pf::factory::connector->new($id);
+    $connector->refresh_radius_nas() if $connector;
+    return;
+}
 
 sub status {
     my ($self) = @_;

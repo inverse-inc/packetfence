@@ -62,6 +62,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - pfflow — no consumer throughput ceiling, recovery from a stranded Kafka group offset, and `network_events` carry the switch id (#9272, #9328)
   - LDAP sources run the username lookup once per authentication instead of once per rule (#9351)
   - Fingerbank lookups go only to the collector next to the device's pfconnector (#9106)
+  - Connectors (with the connector plugin): saving a connector, a switch or a RADIUS source reached through a connector applies to the live tunnels and to the RADIUS clients of the remote connectors, without waiting for the next connection; the captive portal sees the device behind a connector through PROXY protocol listeners of haproxy-portal (`captive_portal.connector_proxy_protocol`, enabled by default); pfdhcp serves the DHCP scopes of the connector VLAN interfaces over HTTP. A host name reached through a connector is matched to its connector by DNS domain instead of a DNS lookup, see the Upgrade Guide (#9906)
   - Fingerbank local entries and combinations are removed — endpoints are profiled by the Fingerbank collector only and the Fingerbank lists are read-only; the upgrade deletes the local Fingerbank database (see the Upgrade Guide) (#9337)
   - Intune provisioner finds devices by Azure AD / Intune device ID or name, not only by MAC (#9517)
   - OpenID attributes from the provider response are passed to rule matching (#9426)

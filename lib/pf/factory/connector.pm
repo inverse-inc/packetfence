@@ -15,6 +15,7 @@ pf::factory::connector
 use strict;
 use warnings;
 use pf::connector;
+use pf::connector::dns_domain ();
 use NetAddr::IP;
 use pf::config qw($management_network %ConfigConnector %Config);
 use NetAddr::IP;
@@ -26,6 +27,8 @@ use pf::constants qw($FALSE $TRUE);
 
 tie my @connectors_ordered, 'pfconfig::cached_array',
   'resource::connectors_ordered';
+tie my %DomainsConnectors, 'pfconfig::cached_hash', 'config::DomainsConnectors';
+tie my %DnsConnectors, 'pfconfig::cached_hash', 'config::DnsConnectors';
 
 sub factory_for { 'pf::connector' }
 
@@ -70,6 +73,28 @@ sub for_ip {
         }
     }
     return $class->local_connector();
+}
+
+=head2 for_host
+
+The connector a static tunnel to a host goes through, without a DNS lookup:
+an IPv4 address by the networks of the connectors (for_ip), a name by its
+DNS domain (pf::connector::dns_domain), the local connector otherwise. The
+same rule as the pfconfig resource that builds the static tunnels
+(pfconfig::namespaces::resource::pfconnector_static_connections).
+
+=cut
+
+sub for_host {
+    my ( $class, $host ) = @_;
+    return $class->local_connector() unless defined $host && length $host;
+    return $class->for_ip($host) if Net::IP::ip_is_ipv4($host);
+    my $connector_id = pf::connector::dns_domain::connector_of_name(
+        $host, \%DomainsConnectors, \%DnsConnectors, \%ConfigConnector
+    );
+    return defined($connector_id)
+      ? ( $class->new($connector_id) // $class->local_connector() )
+      : $class->local_connector();
 }
 
 =head2 has_remote_connectors
@@ -198,7 +223,14 @@ sub resolve_dns {
         nameservers => \@dns_hosts,
         port        => $dns_port,
         recurse     => 1,
-        timeout     => 5, # Timeout of 5 seconds
+        # Net::DNS has no "timeout": it was ignored, and an unreachable server
+        # took 75s (retrans 5s, doubled, over 4 tries) before failing, inside
+        # a RADIUS authentication or the save of a source. Two tries (2s then
+        # 4s) give up after about 6s.
+        retrans     => 2,
+        retry       => 2,
+        udp_timeout => 5,
+        tcp_timeout => 5,
     );
 
     my $packet = $resolver->query($fqdn, 'A'); # A record research (IPv4)
