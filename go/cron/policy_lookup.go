@@ -284,47 +284,14 @@ type PolicyLookup struct {
 	ImplictPolices []Policy
 }
 
-// Lookup resolves the enforcement info of an event. Implicit policies are
-// checked first for any event with a source MAC, then the MAC and role
-// policies (see LookupWithRoles). The node roles are only queried when
-// implicit policies did not match.
-func (l PolicyLookup) Lookup(ctx context.Context, db *sql.DB, ne *NetworkEvent) *EnforcementInfo {
-	return l.lookupResolved(ne, func(mac string) string {
-		return nodeRole(ctx, db, mac)
-	})
-}
-
-// lookupResolved is Lookup with the node role query passed in as roleOf:
-// implicit policies first when the event has a source MAC, then the node
-// roles are resolved and LookupWithRoles is called.
-func (l PolicyLookup) lookupResolved(ne *NetworkEvent, roleOf func(mac string) string) *EnforcementInfo {
-	srcMac := inventoryMac(ne.SourceInventoryItem)
-	dstMac := inventoryMac(ne.DestInventoryitem)
-	if srcMac != "" {
-		if ei := l.LookupImplict(ne); ei != nil {
-			return ei
-		}
-	}
-
-	var srcRole, dstRole string
-	if srcMac != "" {
-		srcRole = roleOf(srcMac)
-	}
-
-	if dstMac != "" {
-		dstRole = roleOf(dstMac)
-	}
-
-	return l.LookupWithRoles(ne, srcMac, srcRole, dstMac, dstRole)
-}
-
 // LookupWithRoles resolves the MAC and role enforcement info of an event whose
-// node roles were already looked up. The MAC policies of the source then
+// node roles were already looked up, so callers can batch the role queries for
+// many events (see UpdateNetworkEvents). The MAC policies of the source then
 // destination are checked first, then the role policies of the source then
 // destination. MAC policies are authoritative per side: when a node's MAC has
 // policies but none match, that node's role policies are not checked, while
-// the other node's still are. Implicit policies are not checked here: Lookup
-// checks them before calling it.
+// the other node's still are. Implicit policies are not checked here:
+// applyEnforcement checks them before calling it.
 func (l PolicyLookup) LookupWithRoles(ne *NetworkEvent, srcMac, srcRole, dstMac, dstRole string) *EnforcementInfo {
 	var srcFound, dstFound bool
 	var ei *EnforcementInfo
@@ -437,13 +404,6 @@ func (l *PolicyLookup) normalizeNodesPolicies() {
 	l.NodesPolicies = normalized
 }
 
-// macKey normalizes a MAC for the NodesPolicies map. node.mac is compared
-// case-insensitively by MariaDB (utf8mb4_general_ci) but a Go map is not, and
-// MACs filled in from ip4log keep whatever case the writer used.
-func macKey(mac string) string {
-	return strings.ToLower(mac)
-}
-
 var storePolicyLookup atomic.Value
 
 func GetPolicyLookup() *PolicyLookup {
@@ -454,12 +414,90 @@ func StorePolicyLookup(p *PolicyLookup) {
 	storePolicyLookup.Store(p)
 }
 
-func UpdateNetworkEvent(ctx context.Context, db *sql.DB, ne *NetworkEvent) {
-	lookup := GetPolicyLookup()
-	ei := lookup.Lookup(ctx, db, ne)
-	if ei != nil {
-		ne.EnforcementInfo = ei
+const nodeRolesLookupChunk = 1000
+
+// macKey normalizes a MAC for the nodeRoles and NodesPolicies maps. node.mac
+// is compared case-insensitively by MariaDB (utf8mb4_general_ci) but a Go map
+// is not, and MACs filled in from ip4log keep whatever case the writer used.
+func macKey(mac string) string {
+	return strings.ToLower(mac)
+}
+
+// UpdateNetworkEvents sets the enforcement info of every event, resolving the
+// node roles with one query per chunk of distinct MACs instead of two queries
+// per event.
+func UpdateNetworkEvents(ctx context.Context, db *sql.DB, events []*NetworkEvent) {
+	macSet := make(map[string]struct{}, len(events))
+	for _, ne := range events {
+		if mac := inventoryMac(ne.SourceInventoryItem); mac != "" {
+			macSet[macKey(mac)] = struct{}{}
+		}
+
+		if mac := inventoryMac(ne.DestInventoryitem); mac != "" {
+			macSet[macKey(mac)] = struct{}{}
+		}
 	}
+
+	macs := make([]string, 0, len(macSet))
+	for mac := range macSet {
+		macs = append(macs, mac)
+	}
+
+	roles, complete := nodeRoles(ctx, db, macs)
+	if !complete {
+		log.LogErrorf(ctx, "pfflow: node role lookup failed for part of this window; role-based policies are not applied to its %d network events, implicit and MAC policies still are", len(events))
+	}
+
+	applyEnforcement(GetPolicyLookup(), events, roles, complete)
+}
+
+// applyEnforcement sets the enforcement info of every event from the
+// pre-resolved roles. Implicit policies are checked first for any event with a
+// source MAC, then the MAC and role policies (see LookupWithRoles). When
+// rolesComplete is false a role query failed for some chunk of MACs and an
+// absent role can no longer be told from "no role": after the implicit
+// policies, only the MAC policies, which do not depend on the lookup, are
+// applied, and the role-based policies are skipped rather than evaluated with
+// a role that may be wrong. Events then go out without enforcement info for
+// this window, as they do when no policy matches.
+func applyEnforcement(lookup *PolicyLookup, events []*NetworkEvent, roles map[string]string, rolesComplete bool) {
+	for _, ne := range events {
+		srcMac := inventoryMac(ne.SourceInventoryItem)
+		dstMac := inventoryMac(ne.DestInventoryitem)
+		if srcMac != "" {
+			if ei := lookup.LookupImplict(ne); ei != nil {
+				ne.EnforcementInfo = ei
+				continue
+			}
+		}
+
+		var ei *EnforcementInfo
+		if rolesComplete {
+			ei = lookup.LookupWithRoles(ne, srcMac, roles[macKey(srcMac)], dstMac, roles[macKey(dstMac)])
+		} else if ei, _ = lookup.LookupByMac(srcMac, ne); ei == nil {
+			ei, _ = lookup.LookupByMac(dstMac, ne)
+		}
+
+		if ei != nil {
+			ne.EnforcementInfo = ei
+		}
+	}
+}
+
+// nodeRoles maps each known MAC (lower-cased, see macKey) to its role name
+// ("" when the node has no role). MACs absent from the node table are absent
+// from the result, which also yields "" on lookup, the same as the per-event
+// query did. macs must already be macKey-normalized. The boolean is false
+// when a chunk query failed, in which case up to nodeRolesLookupChunk MACs
+// are missing from the map for a reason other than "unknown node".
+func nodeRoles(ctx context.Context, db *sql.DB, macs []string) (map[string]string, bool) {
+	if db == nil {
+		return map[string]string{}, true
+	}
+
+	return queryStringPairs(ctx, db, "nodeRoles",
+		`SELECT LOWER(node.mac), COALESCE(node_category.name, '') FROM node LEFT JOIN node_category ON node_category.category_id = node.category_id WHERE node.mac IN (`,
+		macs, nodeRolesLookupChunk)
 }
 
 func init() {
