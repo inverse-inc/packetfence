@@ -155,6 +155,20 @@ func (c *ShardedCache[K, V]) Get(key K) (CacheItem[V], bool) {
 	return item, true
 }
 
+func (c *ShardedCache[K, V]) Reset() {
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	for _, s := range c.shards {
+		wg.Go(func() {
+			s.Lock()
+			defer s.Unlock()
+			for k := range s.items {
+				delete(s.items, k)
+			}
+		})
+	}
+}
+
 func (c *ShardedCache[K, V]) worker(s *shard[K, V]) {
 	defer c.wg.Done()
 	for req := range s.writeCh {

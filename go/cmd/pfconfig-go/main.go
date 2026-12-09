@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/Sereal/Sereal/Go/sereal"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
@@ -45,10 +46,9 @@ func processArgs() (*CmdArgs, error) {
 	return &CmdArgs{Proto: *proto, Port: *port, Host: *host}, nil
 }
 
-func usageAndExit(err error) {
+func usage(err error) {
 	fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
 	flag.Usage()
-	os.Exit(1)
 }
 
 func processPfconfigConf(args *CmdArgs) error {
@@ -73,34 +73,35 @@ func processPfconfigConf(args *CmdArgs) error {
 	return nil
 }
 
-func main() {
+func run() error {
 	var err error
 	ctx := context.Background()
 	logger := slog.Default()
 	slog.SetLogLoggerLevel(slog.LevelDebug)
 	cmdArgs, err := processArgs()
 	if err != nil {
-		usageAndExit(err)
+		usage(err)
+		return err
 	}
 	// Manage graceful shutdown
 	stopSig := make(chan os.Signal, 1)
 	stopGoSig := make(chan bool, 1)
-	signal.Notify(stopSig, os.Interrupt,
-		syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT, syscall.SIGINT)
+	signal.Notify(stopSig, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
+	memCache := cache.NewShardedCache[string, any](32, 64, cache.HashString)
+	defer memCache.Close()
 	{
 		logger.InfoContext(ctx, "Loading pfconfig.conf...")
 		if err = processPfconfigConf(cmdArgs); err != nil {
 			logger.ErrorContext(ctx, err.Error())
-			os.Exit(1)
+			return err
 		}
 		logger.InfoContext(ctx, "... done!")
 		logger.InfoContext(ctx, "Preloading all configuration files...")
-		cache := cache.NewShardedCache[string, any](32, 64, cache.HashString)
-		defer cache.Close()
-		manager := manager.NewManager(logger, pfFolder, cache)
-		if err = manager.LoadConfigs(ctx); err != nil {
+		memCache.Reset()
+		pfManager := manager.NewManager(logger, pfFolder, memCache)
+		if err = pfManager.LoadConfigs(ctx); err != nil {
 			logger.ErrorContext(ctx, err.Error())
-			os.Exit(1)
+			return err
 		}
 		logger.InfoContext(ctx, "... done!")
 		logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", cmdArgs.Proto))
@@ -114,7 +115,7 @@ func main() {
 		}
 		if err != nil {
 			logger.ErrorContext(ctx, err.Error())
-			os.Exit(1)
+			return err
 		}
 		logger.InfoContext(ctx, "... now listenning on "+l.Addr().Network()+" socket "+l.Addr().String())
 		var wg sync.WaitGroup
@@ -131,14 +132,17 @@ func main() {
 			}
 		})
 		wg.Go(func() {
-			if err := runServer(ctx, logger, l, manager); err != nil {
-				logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+			if err := runServer(ctx, logger, l, pfManager); err != nil {
+				if !errors.Is(err, net.ErrClosed) {
+					logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+				}
 			}
 			stopGoSig <- true
 		})
 		wg.Wait()
 		logger.InfoContext(ctx, "Server stopped!")
 	}
+	return nil
 }
 
 func runServer(ctx context.Context, logger *slog.Logger, l net.Listener, m *manager.Manager) error {
@@ -162,15 +166,17 @@ func runServer(ctx context.Context, logger *slog.Logger, l net.Listener, m *mana
 
 func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *manager.Manager) error {
 	// read the request
-	data, err := readRequest(c)
+	_ = c.SetReadDeadline(time.Now().Add(5 * time.Second))
+	data, err := ReadRequest(c)
 	if err != nil {
-		return err
+		logger.ErrorContext(ctx, "process", "err", err.Error())
+		return sendError(c, "")
 	}
 	// parse the request
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		logger.ErrorContext(ctx, err.Error())
-		return err
+		return sendError(c, request.Encoding)
 	}
 	// logger.InfoContext(ctx, "new request", "req", request)
 	// Treat the request in the new pfconfig
@@ -182,9 +188,19 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 			return proxyRequest(ctx, logger, c, data)
 		}
 		logger.ErrorContext(ctx, "process", "err", err.Error())
-		return err
+		return sendError(c, request.Encoding)
 	}
 	return sendResponse(c, request.Encoding, response)
+}
+
+func sendError(c net.Conn, encoding string) error {
+	var err error
+	if encoding == "json" {
+		_, err = c.Write([]byte{'{', '}'})
+	} else {
+		_, err = c.Write([]byte{'\n'})
+	}
+	return err
 }
 
 func sendResponse(c net.Conn, encoding string, response any) error {
@@ -193,10 +209,8 @@ func sendResponse(c net.Conn, encoding string, response any) error {
 		if err != nil {
 			return err
 		}
-		if n, err := c.Write(data); err != nil {
+		if _, err := c.Write(data); err != nil {
 			return err
-		} else if n != len(data) {
-			return errors.New("sent less bytes than expected (json)")
 		}
 	} else {
 		enc := sereal.NewEncoderV5()
@@ -207,38 +221,32 @@ func sendResponse(c net.Conn, encoding string, response any) error {
 		}
 		var header [4]byte
 		binary.LittleEndian.PutUint32(header[:], uint32(len(jr)))
-		if n, err := c.Write(header[:]); err != nil {
+		if _, err := c.Write(header[:]); err != nil {
 			return err
-		} else if n != len(header) {
-			return errors.New("sent less bytes than expected (sereal header)")
 		}
-		if n, err := c.Write(jr); err != nil {
+		if _, err := c.Write(jr); err != nil {
 			return err
-		} else if n != len(jr) {
-			return errors.New("sent less bytes than expected (sereal)")
 		}
 	}
 	return nil
 }
 
-func readRequest(c net.Conn) ([]byte, error) {
-	const bufSize = 1024
-	data := make([]byte, 0, bufSize)
-	buf := make([]byte, bufSize)
-	for {
-		n, err := c.Read(buf[:])
-		if err != nil {
-			if err == io.EOF {
-				break
-			}
-			return nil, err
+const maxRequestSize = 1 << 20 // 1 MiB
+
+// ReadRequest reads exactly one JSON value (the request) from c and returns its raw bytes.
+// It returns as soon as the value is complete, so it does not depend on the
+// client closing or half-closing the connection. Set a deadline on c beforehand
+// if a stalled client must not block forever.
+func ReadRequest(c net.Conn) ([]byte, error) {
+	dec := json.NewDecoder(io.LimitReader(c, maxRequestSize))
+	var raw json.RawMessage
+	if err := dec.Decode(&raw); err != nil {
+		if errors.Is(err, io.EOF) {
+			return nil, io.ErrUnexpectedEOF // closed before a full request
 		}
-		data = append(data, buf[:n]...)
-		if n < bufSize {
-			break
-		}
+		return nil, err
 	}
-	return data, nil
+	return raw, nil
 }
 
 func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, data []byte) error {
@@ -249,13 +257,10 @@ func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, da
 		return err
 	}
 	defer c.Close() //nolint:errcheck
-	n, err := c.Write(data)
+	c.SetDeadline(time.Now().Add(time.Second * 10))
+	_, err = c.Write(data)
 	if err != nil {
 		logger.ErrorContext(ctx, "proxy request to perl pfconfig", "err", err.Error())
-		return err
-	}
-	if n != len(data) {
-		logger.ErrorContext(ctx, "proxy request to perl pfconfig", "err", "sent less bytes than expected")
 		return err
 	}
 	// fast proxy
@@ -265,4 +270,11 @@ func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, da
 		return err
 	}
 	return nil
+}
+
+func main() {
+	if err := run(); err != nil {
+		os.Exit(1)
+	}
+	os.Exit(0)
 }

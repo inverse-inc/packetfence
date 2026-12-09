@@ -1,3 +1,0 @@
-[submodule "go/ini"]
-	path = go/ini
-	url = git@github.com:codedude/ini.git
