@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strings"
 	"sync"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
@@ -46,10 +47,10 @@ type Query struct {
 	CacheKey  string // Namespace + (Overlay)
 }
 
-var queryRegex = regexp.MustCompile(`(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;(.+))?`)
+var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;(.+))?$`)
 
 func ExtractQuery(s string) (Query, error) {
-	data := queryRegex.FindStringSubmatch(s)
+	data := queryRegex.FindStringSubmatch(strings.TrimSpace(s))
 	if data == nil {
 		return Query{}, fmt.Errorf("bad request key format '%s'", s)
 	}
@@ -168,11 +169,6 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 		if err != nil {
 			return err
 		}
-	}
-	// touch file first, so the modTime is BEFORE cache insertion
-	if err = utils.TouchFile(nsInfos.ControlFile); err != nil {
-		m.logger.ErrorContext(ctx, "utils.TouchFile", "err", err.Error())
-		// ignore error
 	}
 	if err := m.cache.Set(ctx, namespace, data); err != nil {
 		return err

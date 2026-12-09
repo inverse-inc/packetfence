@@ -35,6 +35,18 @@ type CmdArgs struct {
 	Host  string // for tcp
 }
 
+var serealEnc *sereal.Encoder
+
+func isFlagPassed(name string) bool {
+	found := false
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == name {
+			found = true
+		}
+	})
+	return found
+}
+
 func processArgs(cmdArgs *CmdArgs) error {
 	proto := flag.String("proto", "unix", "Protocol for the socket")
 	port := flag.String("port", "44444", "Port for TCP server")
@@ -43,13 +55,13 @@ func processArgs(cmdArgs *CmdArgs) error {
 	if *proto != "unix" && *proto != "tcp" {
 		return fmt.Errorf("invalid proto %s", *proto)
 	}
-	if len(cmdArgs.Host) == 0 {
+	if isFlagPassed("host") {
 		cmdArgs.Host = *host
 	}
-	if len(cmdArgs.Port) == 0 {
+	if isFlagPassed("port") {
 		cmdArgs.Port = *port
 	}
-	if len(cmdArgs.Proto) == 0 {
+	if isFlagPassed("proto") {
 		cmdArgs.Proto = *proto
 	}
 	return nil
@@ -87,77 +99,61 @@ func run() error {
 	ctx := context.Background()
 	logger := slog.Default()
 	slog.SetLogLoggerLevel(slog.LevelDebug)
-	// Manage graceful shutdown
-	stopSig := make(chan os.Signal, 1)
-	defer close(stopSig)
-	stopGoSig := make(chan bool, 1)
-	defer close(stopGoSig)
-	signal.Notify(stopSig, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
+	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
+	defer cancel()
 	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
+	serealEnc = sereal.NewEncoderV5()
+	serealEnc.PerlCompat = true
 	defer memCache.Close()
-	{
-		logger.InfoContext(ctx, "Loading pfconfig.conf...")
-		var cmdArgs CmdArgs
-		if err = processPfconfigConf(&cmdArgs); err != nil {
-			logger.ErrorContext(ctx, err.Error())
-			return err
-		}
-		if err = processArgs(&cmdArgs); err != nil {
-			usage(err)
-			return err
-		}
-		logger.InfoContext(ctx, "... done!")
-		logger.InfoContext(ctx, "Preloading all configuration files...")
-		memCache.Reset()
-		pfManager := manager.NewManager(logger, pfFolder, memCache)
-		if err = pfManager.LoadConfigs(ctx); err != nil {
-			logger.ErrorContext(ctx, err.Error())
-			return err
-		}
-		logger.InfoContext(ctx, "... done!")
-		logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", cmdArgs.Proto))
-		var l net.Listener
-		if cmdArgs.Proto == "tcp" {
-			l, err = net.Listen("tcp", cmdArgs.Host+":"+cmdArgs.Port)
-		} else {
-			socketPath := filepath.Clean(filepath.Join(pfFolder, goPfconfigSocketPath))
-			_ = os.Remove(socketPath)
-			l, err = net.Listen("unix", socketPath)
-			if err != nil {
-				_ = os.Chmod(socketPath, 0o660)
-			}
-		}
-		if err != nil {
-			logger.ErrorContext(ctx, err.Error())
-			return err
-		}
-		logger.InfoContext(ctx, "... now listening on "+l.Addr().Network()+" socket "+l.Addr().String())
-		var wg sync.WaitGroup
-		wg.Go(func() {
-			defer l.Close() //nolint:errcheck
-			for {
-				select {
-				case <-stopSig:
-					logger.InfoContext(ctx, "interrupted")
-					return
-				case <-stopGoSig:
-					return
-				}
-			}
-		})
-		wg.Go(func() {
-			if err := runServer(ctx, logger, l, pfManager); err != nil {
-				if !errors.Is(err, net.ErrClosed) {
-					logger.ErrorContext(ctx, "server stopped", "err", err.Error())
-				}
-			}
-			stopGoSig <- true
-		})
-		wg.Wait()
-		close(stopGoSig)
-		close(stopSig)
-		logger.InfoContext(ctx, "Server stopped!")
+	logger.InfoContext(ctx, "Loading pfconfig.conf...")
+	var cmdArgs CmdArgs
+	if err = processPfconfigConf(&cmdArgs); err != nil {
+		logger.ErrorContext(ctx, err.Error())
+		return err
 	}
+	if err = processArgs(&cmdArgs); err != nil {
+		usage(err)
+		return err
+	}
+	logger.InfoContext(ctx, "... done!")
+	logger.InfoContext(ctx, "Preloading all configuration files...")
+	memCache.Reset()
+	pfManager := manager.NewManager(logger, pfFolder, memCache)
+	if err = pfManager.LoadConfigs(ctx); err != nil {
+		logger.ErrorContext(ctx, err.Error())
+		return err
+	}
+	logger.InfoContext(ctx, "... done!")
+	logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", cmdArgs.Proto))
+	var l net.Listener
+	if cmdArgs.Proto == "tcp" {
+		l, err = net.Listen("tcp", cmdArgs.Host+":"+cmdArgs.Port)
+	} else {
+		socketPath := filepath.Clean(filepath.Join(pfFolder, goPfconfigSocketPath))
+		l, err = net.Listen("unix", socketPath)
+		if err != nil {
+			_ = os.Remove(socketPath)
+			logger.ErrorContext(ctx, "cannot listen on unix socket", "err", err.Error())
+			return err
+		}
+		_ = os.Chmod(socketPath, 0o660)
+	}
+	if err != nil {
+		logger.ErrorContext(ctx, err.Error())
+		return err
+	}
+	go func() { <-ctx.Done(); l.Close() }()
+	var wg sync.WaitGroup
+	wg.Go(func() {
+		if err := runServer(ctx, logger, l, pfManager); err != nil {
+			if !errors.Is(err, net.ErrClosed) {
+				logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+			}
+		}
+	})
+	logger.InfoContext(ctx, "... now listening on "+l.Addr().Network()+" socket "+l.Addr().String())
+	wg.Wait()
+	logger.InfoContext(ctx, "Server stopped!")
 	return nil
 }
 
@@ -167,7 +163,9 @@ func runServer(ctx context.Context, logger *slog.Logger, l net.Listener, m *mana
 	for {
 		reqConn, err := l.Accept()
 		if err != nil {
-			return err
+			if errors.Is(err, net.ErrClosed) {
+				return err
+			}
 		}
 		//logger.InfoContext(ctx, "new connection")
 		wg.Go(func() {
@@ -210,6 +208,7 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 
 func sendError(c net.Conn, encoding string) error {
 	var err error
+	c.SetWriteDeadline(time.Now().Add(time.Second * 5))
 	if encoding == "json" {
 		_, err = c.Write([]byte{'{', '}'})
 	} else {
@@ -224,21 +223,22 @@ func sendResponse(c net.Conn, encoding string, response any) error {
 		if err != nil {
 			return err
 		}
+		c.SetWriteDeadline(time.Now().Add(time.Second * 5))
 		if _, err := c.Write(data); err != nil {
 			return err
 		}
 	} else {
-		enc := sereal.NewEncoderV5()
-		enc.PerlCompat = true
-		jr, err := enc.Marshal(response)
+		jr, err := serealEnc.Marshal(response)
 		if err != nil {
 			return err
 		}
 		var header [4]byte
 		binary.LittleEndian.PutUint32(header[:], uint32(len(jr)))
+		c.SetWriteDeadline(time.Now().Add(time.Second * 5))
 		if _, err := c.Write(header[:]); err != nil {
 			return err
 		}
+		c.SetWriteDeadline(time.Now().Add(time.Second * 5))
 		if _, err := c.Write(jr); err != nil {
 			return err
 		}
@@ -253,6 +253,7 @@ const maxRequestSize = 1 << 20 // 1 MiB
 // client closing or half-closing the connection. Set a deadline on c beforehand
 // if a stalled client must not block forever.
 func ReadRequest(c net.Conn) ([]byte, error) {
+	c.SetReadDeadline(time.Now().Add(time.Second * 5))
 	dec := json.NewDecoder(io.LimitReader(c, maxRequestSize))
 	var raw json.RawMessage
 	if err := dec.Decode(&raw); err != nil {
@@ -272,7 +273,7 @@ func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, da
 		return err
 	}
 	defer c.Close() //nolint:errcheck
-	c.SetDeadline(time.Now().Add(time.Second * 6))
+	c.SetWriteDeadline(time.Now().Add(time.Second * 5))
 	_, err = c.Write(data)
 	if err != nil {
 		logger.ErrorContext(ctx, "proxy request to perl pfconfig", "err", err.Error())

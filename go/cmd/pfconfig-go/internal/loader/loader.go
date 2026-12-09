@@ -24,10 +24,6 @@ type (
 	}
 )
 
-func init() {
-	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
-}
-
 var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*\)\s*%\]`)
 
 func perlExpand(value string) string {
@@ -36,8 +32,6 @@ func perlExpand(value string) string {
 		return strings.TrimSpace(value)
 	}
 	for _, match := range data {
-		// TODO: improve regex to skip this part?
-		// strip spaces around then quotes ["']
 		envVar := strings.TrimSpace(match[1])
 		defaultVar := strings.TrimSpace(match[2])
 		newVar, ok := os.LookupEnv(envVar)
@@ -73,10 +67,6 @@ func LoadConf(path string) (*Conf, error) {
 	sectionsOrdered := make([]string, 0, len(iniSections)-1)
 	for _, section := range iniSections {
 		sectionName := section.Name()
-		if sectionName == ini.DefaultSection {
-			// TODO: log if default not empty
-			continue // ignore default, should be empty
-		}
 		keys := section.Keys()
 		tmp := make(map[string]string, len(keys))
 		sectionsOrdered = append(sectionsOrdered, sectionName)

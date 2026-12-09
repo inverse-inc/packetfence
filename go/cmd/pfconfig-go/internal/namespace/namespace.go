@@ -116,17 +116,7 @@ func NewScalarData(value string) *ScalarData {
 }
 
 func DefaultBuildFromConf(data *BuildData) (any, error) {
-	tmp, ok := data.Data.(*HashData)
-	if !ok {
-		return nil, ErrExpectedHashData
-	}
-	if tmp == nil {
-		return nil, ErrExpectedNonNilData
-	}
-	return &HashData{
-		SectionsOrdered: tmp.SectionsOrdered,
-		Sections:        tmp.Sections,
-	}, nil
+	return GetHashDataFrom(data.Data)
 }
 
 // NamespaceDefinitions contains definitions of all managed namespaces
