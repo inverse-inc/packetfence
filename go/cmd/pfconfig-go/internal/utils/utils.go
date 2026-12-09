@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strings"
 	"time"
 	"unsafe"
 )
@@ -31,7 +32,7 @@ var trueFalseValues = map[string]bool{
 
 // IsEnabled retur true if [s] is an "enabled/true" value in PF
 func IsEnabled(s string) bool {
-	if v, ok := trueFalseValues[s]; ok {
+	if v, ok := trueFalseValues[strings.ToLower(strings.TrimSpace(s))]; ok {
 		return v
 	}
 	return false
@@ -59,9 +60,9 @@ func NewValueFromType[T any]() T {
 func LastFileUpdate(path string) (time.Time, error) {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
-		// any error, considered updated
 		if errors.Is(err, os.ErrNotExist) {
-			return time.Now().UTC(), nil
+			// TODO: if not exists, no need to update
+			return time.Now().Add(time.Hour * -24), nil
 		}
 		return time.Now().UTC(), err
 	}
@@ -69,6 +70,11 @@ func LastFileUpdate(path string) (time.Time, error) {
 }
 
 func TouchFile(path string) error {
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o660)
+	defer f.Close()
+	if err != nil {
+		return err
+	}
 	tn := time.Now()
 	return os.Chtimes(path, tn, tn)
 }

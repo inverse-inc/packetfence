@@ -1,4 +1,4 @@
-// Package cache implement a simple but very efficient async sharded cache in memory.
+// Package cache implement a simple but very efficient sharded cache in memory.
 // It is a general purpose cache that delivers great performance on both read and write at scale.
 package cache
 
@@ -6,7 +6,6 @@ import (
 	"context"
 	"math/bits"
 	"sync"
-	"sync/atomic"
 	"time"
 )
 
@@ -26,8 +25,6 @@ type (
 		stopCh    chan struct{}
 		hashFunc  HashFunc[K]
 		shards    []*shard[K, V]
-		Hits      uint64
-		Misses    uint64
 		stopOnce  sync.Once
 		numShards uint32
 	}
@@ -98,10 +95,8 @@ func (c *ShardedCache[K, V]) Get(key K) (CacheItem[V], bool) {
 	var zero CacheItem[V]
 	item, exists := s.items[key]
 	if !exists {
-		atomic.AddUint64(&c.Misses, 1)
 		return zero, false
 	}
-	atomic.AddUint64(&c.Hits, 1)
 	return item, true
 }
 
