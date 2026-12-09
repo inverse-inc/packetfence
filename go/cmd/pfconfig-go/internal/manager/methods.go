@@ -84,6 +84,9 @@ func nextKey(request Request, data any) (any, error) {
 	}
 	var nextKey any
 	if len(request.LastKey) == 0 {
+		if len(conf.SectionsOrdered) == 0 {
+			return nil, ns.ErrEmptyHash
+		}
 		nextKey = conf.SectionsOrdered[0]
 	} else {
 		i := slices.Index(conf.SectionsOrdered, request.LastKey)

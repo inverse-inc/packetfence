@@ -35,15 +35,24 @@ type CmdArgs struct {
 	Host  string // for tcp
 }
 
-func processArgs() (*CmdArgs, error) {
+func processArgs(cmdArgs *CmdArgs) error {
 	proto := flag.String("proto", "unix", "Protocol for the socket")
 	port := flag.String("port", "44445", "Port for TCP server")
 	host := flag.String("host", "127.0.0.1", "Host for TCP server")
 	flag.Parse()
 	if *proto != "unix" && *proto != "tcp" {
-		return nil, fmt.Errorf("invalid proto %s", *proto)
+		return fmt.Errorf("invalid proto %s", *proto)
 	}
-	return &CmdArgs{Proto: *proto, Port: *port, Host: *host}, nil
+	if len(cmdArgs.Host) == 0 {
+		cmdArgs.Host = *host
+	}
+	if len(cmdArgs.Port) == 0 {
+		cmdArgs.Port = *port
+	}
+	if len(cmdArgs.Proto) == 0 {
+		cmdArgs.Proto = *proto
+	}
+	return nil
 }
 
 func usage(err error) {
@@ -78,21 +87,21 @@ func run() error {
 	ctx := context.Background()
 	logger := slog.Default()
 	slog.SetLogLoggerLevel(slog.LevelDebug)
-	cmdArgs, err := processArgs()
-	if err != nil {
-		usage(err)
-		return err
-	}
 	// Manage graceful shutdown
 	stopSig := make(chan os.Signal, 1)
 	stopGoSig := make(chan bool, 1)
 	signal.Notify(stopSig, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
-	memCache := cache.NewShardedCache[string, any](32, 64, cache.HashString)
+	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
 	defer memCache.Close()
 	{
 		logger.InfoContext(ctx, "Loading pfconfig.conf...")
-		if err = processPfconfigConf(cmdArgs); err != nil {
+		var cmdArgs CmdArgs
+		if err = processPfconfigConf(&cmdArgs); err != nil {
 			logger.ErrorContext(ctx, err.Error())
+			return err
+		}
+		if err = processArgs(&cmdArgs); err != nil {
+			usage(err)
 			return err
 		}
 		logger.InfoContext(ctx, "... done!")
@@ -112,12 +121,15 @@ func run() error {
 			socketPath := filepath.Clean(filepath.Join(pfFolder, goPfconfigSocketPath))
 			_ = os.Remove(socketPath)
 			l, err = net.Listen("unix", socketPath)
+			if err != nil {
+				_ = os.Chmod(socketPath, 0o660)
+			}
 		}
 		if err != nil {
 			logger.ErrorContext(ctx, err.Error())
 			return err
 		}
-		logger.InfoContext(ctx, "... now listenning on "+l.Addr().Network()+" socket "+l.Addr().String())
+		logger.InfoContext(ctx, "... now listening on "+l.Addr().Network()+" socket "+l.Addr().String())
 		var wg sync.WaitGroup
 		wg.Go(func() {
 			defer l.Close() //nolint:errcheck
@@ -176,9 +188,8 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		logger.ErrorContext(ctx, err.Error())
-		return sendError(c, request.Encoding)
+		return sendError(c, "")
 	}
-	// logger.InfoContext(ctx, "new request", "req", request)
 	// Treat the request in the new pfconfig
 	response, err := m.Process(ctx, request)
 	if err != nil {
@@ -257,13 +268,14 @@ func proxyRequest(ctx context.Context, logger *slog.Logger, reqConn net.Conn, da
 		return err
 	}
 	defer c.Close() //nolint:errcheck
-	c.SetDeadline(time.Now().Add(time.Second * 10))
+	c.SetDeadline(time.Now().Add(time.Second * 6))
 	_, err = c.Write(data)
 	if err != nil {
 		logger.ErrorContext(ctx, "proxy request to perl pfconfig", "err", err.Error())
 		return err
 	}
 	// fast proxy
+	reqConn.SetDeadline(time.Now().Add(time.Second * 6))
 	_, err = io.Copy(reqConn, c)
 	if err != nil {
 		logger.ErrorContext(ctx, "proxy request from perl pfconfig to service", "err", err.Error())

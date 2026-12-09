@@ -1,4 +1,4 @@
-// Package namespace contains optionnal function to parse/alter/translate/munge data
+// Package namespace contains optional function to parse/alter/translate/munge data
 // from ini files to memory
 package namespace
 
@@ -13,6 +13,7 @@ var (
 	ErrExpectedArrayData  = errors.New("expected ArrayData")
 	ErrExpectedHashData   = errors.New("expected HashData")
 	ErrExpectedNonNilData = errors.New("expected non-nil data")
+	ErrEmptyHash          = errors.New("empty hash")
 )
 
 type (
@@ -31,7 +32,7 @@ type (
 
 	// BuildData contains all data to build a namespace
 	BuildData struct {
-		Data any            // optionnal initial data (actually data from conf file, else empty)
+		Data any            // optional initial data (actually data from conf file, else empty)
 		Deps map[string]any // any other used namespaces (from cache) to build the current namespace, read-only, DO NOT EDIT HERE
 		Args []string       // overlay params
 	}
@@ -65,13 +66,13 @@ func NewErrMissingDep(s string) error {
 }
 
 func (n *NamespaceInfos) Type() NamespaceType {
-	if strings.HasPrefix(n.Name, "config") {
+	if strings.HasPrefix(n.Name, "config::") {
 		return NamespaceConfig
-	} else if strings.HasPrefix(n.Name, "resource") {
+	} else if strings.HasPrefix(n.Name, "resource::") {
 		return NamespaceResource
-	} else if strings.HasPrefix(n.Name, "interfaces") {
+	} else if strings.HasPrefix(n.Name, "interfaces::") {
 		return NamespaceInterfaces
-	} else if strings.HasPrefix(n.Name, "FilterEngine") { // TODO: check on that
+	} else if strings.HasPrefix(n.Name, "FilterEngine::") { // TODO: check on that
 		return NamespaceFilterEngine
 	} else {
 		return NamespaceUnknown // should never happens, but check anyway

@@ -34,21 +34,22 @@ func (g *Graph) GetNodesKeys() []string {
 
 func (g *Graph) GetNodesFrom(key string) []string {
 	tmp, ok := g.ValueToID[key]
-	if !ok { // should not happends
+	if !ok { // should not happen
 		return nil
 	}
 	nodes := make([]*Node, 0, 8)
 	seen := make([]bool, len(g.Nodes))
 	toVisit := make([]*Node, 0, 8)
 	toVisit = append(toVisit, tmp)
+	seen[tmp.ID] = true
 	var tmpNode *Node
 	for len(toVisit) > 0 {
 		tmpNode, toVisit = toVisit[len(toVisit)-1], toVisit[:len(toVisit)-1] // pop
-		seen[tmpNode.ID] = true
 		nodes = append(nodes, tmpNode)
 		for _, parent := range tmpNode.Parents {
 			if !seen[parent.ID] {
 				toVisit = append(toVisit, parent)
+				seen[parent.ID] = true
 			}
 		}
 	}
@@ -62,14 +63,14 @@ func (g *Graph) GetNodesFrom(key string) []string {
 	return nodesKeys
 }
 
-// TopologicalOrder execute the topoloical order in place
+// TopologicalOrder execute the topological order in place
 // The output graph will have the same nodes, but in a different order.
 // Iterating over the nodes in the new graph ensure dependencies.
-// The implementation uses a greedy algorithm in linear time O(|V|)
+// The implementation uses a greedy algorithm in linear time O(|V| + |E|)
 // The algorithm also detects cycles
 func (g *Graph) TopologicalOrder() error {
 	order := make([]*Node, 0, len(g.Nodes))
-	// 0 initialized incomming degree of Nodes, 0 = no parent, id = node id in the original graph
+	// 0 initialized incoming degree of Nodes, 0 = no parent, id = node id in the original graph
 	indeg := make([]int, len(g.Nodes))
 	// compute degrees of each Node, meaning how many parents they have
 	for _, node := range g.Nodes {
