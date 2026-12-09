@@ -89,7 +89,9 @@ func run() error {
 	slog.SetLogLoggerLevel(slog.LevelDebug)
 	// Manage graceful shutdown
 	stopSig := make(chan os.Signal, 1)
+	defer close(stopSig)
 	stopGoSig := make(chan bool, 1)
+	defer close(stopGoSig)
 	signal.Notify(stopSig, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
 	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
 	defer memCache.Close()
@@ -152,6 +154,8 @@ func run() error {
 			stopGoSig <- true
 		})
 		wg.Wait()
+		close(stopGoSig)
+		close(stopSig)
 		logger.InfoContext(ctx, "Server stopped!")
 	}
 	return nil

@@ -28,7 +28,7 @@ func init() {
 	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
 }
 
-var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(.+),\s*(.+)\)\s*%\]`)
+var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,\s*("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*\)\s*%\]`)
 
 func perlExpand(value string) string {
 	data := perlExpandRegex.FindAllStringSubmatch(value, -1)
@@ -40,8 +40,6 @@ func perlExpand(value string) string {
 		// strip spaces around then quotes ["']
 		envVar := strings.TrimSpace(match[1])
 		defaultVar := strings.TrimSpace(match[2])
-		envVar = envVar[1 : len(envVar)-1]
-		defaultVar = defaultVar[1 : len(defaultVar)-1]
 		newVar, ok := os.LookupEnv(envVar)
 		if !ok {
 			newVar = defaultVar
