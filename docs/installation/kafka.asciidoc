@@ -236,6 +236,32 @@ kafka_pass=
 #filter_events=1
 ----
 
+===== pfflow in a cluster
+
+In a cluster, every server runs the pfflow task. The servers share one Kafka
+consumer group (`group_id`), and Kafka divides the partitions of `read_topic`
+among them, so each server processes its share of the flows. When a server
+stops, Kafka gives its partitions to the remaining servers.
+
+For this to work the topic needs several partitions. When Kafka starts on a
+cluster member, PacketFence creates `read_topic` with 6 partitions, or extends
+an existing topic that has fewer. No flow is lost when a topic is extended.
+
+The partition count can be raised by setting `KAFKA_PFFLOW_TOPIC_PARTITIONS` in
+the environment of the `packetfence-kafka` service, for example with a systemd
+drop-in, then restarting the service. Kafka cannot remove partitions, so a
+lower value than the current count is ignored.
+
+To see which server reads which partition, and how far behind each one is:
+
+----
+docker exec kafka kafka-consumer-groups --bootstrap-server localhost:9095 --describe --group network_group
+----
+
+The `LAG` column is the number of flow messages not yet processed. A lag that
+keeps growing means the servers do not keep up with the flows the switches
+export.
+
 ==== Restarting Services
 
 ----
