@@ -28,12 +28,16 @@ use pf::config qw(%Config);
 use pf::factory::connector;
 use pf::log;
 
-=head2 post_create / post_update
+=head2 post_create / post_update / post_remove
 
 Bind the static tunnels added by the change (a new DNS server's tunnel
 port, a RADIUS source now routed through this connector...) on the live
-tunnel, as they are otherwise only bound when the connector next connects,
-and close the ones it no longer has. Only the differences are applied.
+tunnels, as they are otherwise only bound when a connector next connects,
+and close the ones a connector no longer has. Only the differences are
+applied. Every connected connector is asked, not only the saved one: the
+networks of a connector decide which connector a static tunnel belongs to,
+so a tunnel this one lost (narrower networks, connector removed) is bound by
+another, and a tunnel it gained is closed by the one that had it.
 The networks of a connector also decide which switches are its RADIUS
 clients: the connector-remote reloads them.
 
@@ -41,14 +45,36 @@ clients: the connector-remote reloads them.
 
 sub post_create {
     my ($self, $id) = @_;
-    $self->reprovision_static($id);
+    $self->reprovision_all_static();
     $self->refresh_radius_nas($id);
 }
 
 sub post_update {
     my ($self, $id) = @_;
-    $self->reprovision_static($id);
+    $self->reprovision_all_static();
     $self->refresh_radius_nas($id);
+}
+
+sub post_remove {
+    my ($self, $id) = @_;
+    $self->reprovision_all_static();
+}
+
+=head2 reprovision_all_static
+
+reprovision_static for every remote connector a pfconnector server holds a
+tunnel of (the others bind their static tunnels when they connect).
+
+=cut
+
+sub reprovision_all_static {
+    my ($self) = @_;
+    for my $id (@{ $self->config_store->readAllIds // [] }) {
+        next if $id eq 'local_connector';
+        my $connector = pf::factory::connector->new($id) or next;
+        $connector->reprovision_static() if $connector->has_tunnel;
+    }
+    return;
 }
 
 =head2 reprovision_static

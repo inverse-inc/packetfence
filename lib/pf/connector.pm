@@ -183,7 +183,7 @@ errors (a disconnected connector will pick everything up on its next connect).
 sub reprovision_static {
     my ($self) = @_;
     eval {
-        $self->connectorServerApiClient->call("POST", "/api/v1/pfconnector/reprovision-static-connections", {
+        $self->best_effort_call("POST", "/api/v1/pfconnector/reprovision-static-connections", {
             connector_id => $self->id,
         });
     };
@@ -201,21 +201,74 @@ switches behind the connector): the remote re-runs its sync scripts and
 restarts its RADIUS server only when the list changed. Called after a switch
 or a connector is saved. Best-effort: logs and swallows errors (a connector
 without a tunnel syncs when it connects, and an HA standby follows its master
-within a minute anyway).
+within a minute anyway). Nothing is sent for a connector no pfconnector
+server holds a tunnel of, which is every connector of a server without the
+connector plugin; a server that does not know the request (404) is not an
+error either.
 
 =cut
 
 sub refresh_radius_nas {
     my ($self) = @_;
+    my $logger = get_logger;
+    unless ($self->has_tunnel) {
+        $logger->debug("Connector '".$self->id."' has no tunnel: it reads its RADIUS clients when it connects");
+        return;
+    }
     eval {
-        $self->connectorServerApiClient->call("POST", "/api/v1/pfconnector/refresh-radius-nas", {
+        $self->best_effort_call("POST", "/api/v1/pfconnector/refresh-radius-nas", {
             connector_id => $self->id,
         });
     };
-    if ($@) {
-        get_logger->warn("Failed to ask connector '".$self->id."' to refresh its RADIUS clients: $@");
+    if (my $err = $@) {
+        if ($err =~ /^404\b/) {
+            $logger->debug("The pfconnector server of connector '".$self->id."' cannot refresh the RADIUS clients on request: $err");
+        }
+        else {
+            $logger->warn("Failed to ask connector '".$self->id."' to refresh its RADIUS clients: $err");
+        }
     }
     return;
+}
+
+=head2 has_tunnel
+
+Whether a pfconnector server holds a tunnel of this connector (it registers
+its address in Redis when the connector connects).
+
+=cut
+
+sub has_tunnel {
+    my ($self) = @_;
+    my (undef, $owns_tunnel) = eval { $self->connectorServerApiClientWithOwnership };
+    return $owns_tunnel ? 1 : 0;
+}
+
+=head2 best_effort_call
+
+A call to the pfconnector server of this connector that the caller does not
+wait long for: the requests sent after a save, while the admin waits for the
+answer. The clients of connectorServerApiClient have no timeout, as they also
+carry the long calls; this one is bounded (the client retries once, so twice
+these timeouts at most).
+
+=cut
+
+our $BEST_EFFORT_CONNECT_TIMEOUT_MS = 2000;
+our $BEST_EFFORT_TIMEOUT_MS = 5000;
+
+sub best_effort_call {
+    my ($self, $method, $path, $args) = @_;
+    my $client = $self->connectorServerApiClient;
+    my $bounded = pf::api::unifiedapiclient->new(
+        (map { $_ => $client->$_ } qw(proto host port username password token)),
+        connect_timeout_ms => $BEST_EFFORT_CONNECT_TIMEOUT_MS,
+        timeout_ms => $BEST_EFFORT_TIMEOUT_MS,
+    );
+    my $res = $bounded->call($method, $path, $args);
+    # a login made here serves the next calls
+    $client->token($bounded->token) if defined $bounded->token;
+    return $res;
 }
 
 1;
