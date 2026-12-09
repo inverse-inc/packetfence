@@ -44,8 +44,14 @@ func perlExpand(value string) string {
 		if len(defaultVar) == 0 {
 			defaultVar = match[4]
 		}
-		newVar, ok := os.LookupEnv(envVar)
-		if !ok {
+		var newVar string
+		if len(envVar) != 0 {
+			var ok bool
+			newVar, ok = os.LookupEnv(envVar)
+			if !ok {
+				newVar = defaultVar
+			}
+		} else {
 			newVar = defaultVar
 		}
 		value = strings.Replace(value, match[0], newVar, 1)
