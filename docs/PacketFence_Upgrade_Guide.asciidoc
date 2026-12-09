@@ -955,6 +955,34 @@ after the upgrade. To keep the previous behavior (the connectors tunnel ports
 80 and 443 of the management address), set it to `disabled` in
 _Configuration -> System Configuration -> Captive Portal_.
 
+=== Host names reached through a connector are matched by DNS domain
+
+This only concerns servers with remote connectors. The static tunnel of a
+RADIUS source with `Use Connector`, or of an Active Directory domain joined
+through a connector, belongs to one connector. For an IP address nothing
+changes: it is the connector whose networks contain the address. A host name
+was resolved with the DNS of the PacketFence server when the configuration
+was built, and the resulting address was matched against the networks. It is
+no longer resolved: the name goes through the connector of its DNS domain,
+that is, the longest domain assigned to a connector (`domains_connectors.conf`)
+the name is in, when a DNS server of the connectors (`dns_connectors.conf`)
+serves that domain. Any other name goes through the local connector, without
+a message.
+
+A source or a domain whose server is a host name that the PacketFence server
+itself resolved to an address of a connector's networks therefore moves to
+the local connector after the upgrade. Before upgrading, list the servers
+given by name:
+
+[source,bash]
+----
+grep -E '^(host|ad_server)=.*[a-zA-Z]' /usr/local/pf/conf/authentication.conf /usr/local/pf/conf/domain.conf
+----
+
+For each of these used through a connector, either use the IP address of the
+server, or make sure its DNS domain is assigned to the connector and served
+by one of the connector's DNS servers.
+
 === Person fields of the captive portal modules
 
 The `psk`, `potd`, `otp` and `sponsored_date` person fields can no longer be
