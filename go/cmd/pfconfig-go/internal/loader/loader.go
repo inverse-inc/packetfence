@@ -11,9 +11,10 @@ import (
 )
 
 const (
-	ConfFilesDir     = "conf"
-	ControlFilesDir  = "var/control"
-	PfconfigFilePath = "pfconfig.conf"
+	ConfFilesDir          = "conf"
+	ControlFilesDir       = "var/control"
+	PfconfigFilePath      = "pfconfig.conf"
+	defaultIniSectionName = "__DEFAULT__"
 )
 
 type (
@@ -23,12 +24,6 @@ type (
 		SectionsOrdered []string                     // keep original order of sections in file
 	}
 )
-
-const defaultSectionName = "__DEFAULT__"
-
-func init() {
-	ini.DefaultSectionName(defaultSectionName) // some conf have [DEFAULT] sections, so use an other one
-}
 
 var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(?:"(?P<g1>(?:[^"\\]|\\.)*)"|'(?P<g2>(?:[^'\\]|\\.)*)')\s*,\s*(?:"(?P<g3>(?:[^"\\]|\\.)*)"|'(?P<g4>(?:[^'\\]|\\.)*)')\s*\)\s*%\]`)
 
@@ -77,6 +72,7 @@ func LoadConf(path string) (*Conf, error) {
 		ini.ValueMapping(perlExpand), // values
 		ini.NameMapping(perlExpand),  // section names
 		ini.AllowHeredocMultilineValues(true),
+		ini.DefaultSectionName(defaultIniSectionName), // some conf have [DEFAULT] sections, so use an other one
 	)
 	if err != nil {
 		return nil, err
@@ -86,7 +82,7 @@ func LoadConf(path string) (*Conf, error) {
 	sectionsOrdered := make([]string, 0, len(iniSections)-1)
 	for _, section := range iniSections {
 		sectionName := section.Name()
-		if sectionName == defaultSectionName {
+		if sectionName == defaultIniSectionName {
 			// TODO: log if default not empty
 			continue // ignore default, should be empty
 		}
