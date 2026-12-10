@@ -123,6 +123,22 @@ func (hc *HealthChecker) checkBackend(ctx context.Context, backend Backend) {
 	}
 	defer resp.Body.Close()
 
+	// A collector that accepts the exporter address header from this server
+	// says so on every answer. Nothing is assumed from an answer without it:
+	// an older collector would discard the datagrams that carry the header.
+	exporterHeader := resp.Header.Get(exporterHeaderCapability) == exporterHeaderCapabilityValue
+	if exporterHeader != backend.ExporterHeader {
+		if exporterHeader {
+			log.LoggerWContext(ctx).Info(fmt.Sprintf("Backend %s (%s) accepts the exporter address of relayed NetFlow/IPFIX datagrams",
+				backend.Host, backend.ManagementIP))
+		} else {
+			log.LoggerWContext(ctx).Warn(fmt.Sprintf("Backend %s (%s) no longer accepts the exporter address of relayed NetFlow/IPFIX datagrams, its flows will be attributed to this server",
+				backend.Host, backend.ManagementIP))
+		}
+	}
+
+	hc.lb.SetExporterHeader(backend.Host, exporterHeader)
+
 	// fingerbank-collector returns 404 on "/" when healthy
 	healthy := resp.StatusCode == hc.config.ExpectedStatusCode
 
