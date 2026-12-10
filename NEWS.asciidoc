@@ -202,6 +202,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - httpd.portal no longer logs the MAC/IP of another client (#9433)
   - Captive portal and httpd.dispatcher: the client IP is taken from `X-Forwarded-For` only when the request comes from a trusted proxy (haproxy-portal, the cluster servers or `captive_portal.loadbalancers_ip`), and haproxy-portal drops the forwarding headers sent by the clients, which could make the portal act on another client's address — load balancers and HTTP proxies in front of the portal must be listed in `captive_portal.loadbalancers_ip`, which accepts networks (CIDR) and is completed by the `PF_CAPTIVE_PORTAL_LOADBALANCERS_IP` environment variable, see the Upgrade Guide (#9796)
   - Kickbox source: the API key is no longer written to packetfence.log (#9518)
+  - ntlm-auth-api: the database password is no longer written to auth.log/journald, where `sudo` logged the `echo` that generated `var/conf/ntlm-auth-api.d/db.ini`, and db.ini is no longer world-readable (0640, pf:pf; 0600 on a remote ntlm-auth-api, where `conf/domain.conf`, which holds the machine account passwords, is now 0600 too). Purge the sudo entries holding `DB_PASS=` from auth.log/journald and from any log forwarder, and change the database password if those logs were exposed (#9900)
   - `pf_decrypt_with_key` returns a NUL-terminated copy (#9263)
   - `fixpermissions` restricts fingerbank.conf to 0660 (#9421)
   - EL8: the unused slapd shipped with openldap-ltb is disabled (#9412)
