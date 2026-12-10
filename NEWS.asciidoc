@@ -191,6 +191,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Connectors: saving an existing DNS server with a pfconnector port no longer fails with "Port should be unique" (#9584)
   - pfconfig: the JSON replies to the Go services are encoded as UTF-8. A configuration value with a character above U+00FF (an em dash, a curly quote) made the whole namespace unreadable for them, and an accented character arrived corrupted
   - Admin API audit log: the `cliEnablePwd`, `SNMPCommunityRead`, `SNMPCommunityWrite`, `SNMPCommunityTrap`, `SNMPAuthPasswordRead`, `SNMPAuthPasswordWrite`, `SNMPAuthPasswordTrap`, `SNMPPrivPasswordRead`, `SNMPPrivPasswordWrite` and `SNMPPrivPasswordTrap` fields of switches and switch groups are masked, also in the existing entries
+  - Admin API audit log: more fields are masked, also in the existing entries: `key` and `private_key_password` of SSL certificates, `identity_token`, `secret_key` and `auth_token` of sources, `machine_account_password` of domains, `api_password`, `api_token`, `tenant_code` and `service_account` of provisioners, `password` and `token` of the general settings, `secret` of connectors, `client_secret` of clouds, `signing_key` and `verify_key` of MFAs, `kakfa_pass` of maintenance tasks, `pac_opaque_key` of FAST profiles, `default_psk_key` of connection profiles, `psk` of users, `WEP_Key` of WRIX locations, and the uploaded files (`*_upload` fields)
 
 === Security Fixes
 
