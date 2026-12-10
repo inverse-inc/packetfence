@@ -2,6 +2,7 @@
 package loader
 
 import (
+	"fmt"
 	"os"
 	"regexp"
 	"strings"
@@ -83,8 +84,11 @@ func LoadConf(path string) (*Conf, error) {
 	for _, section := range iniSections {
 		sectionName := section.Name()
 		if sectionName == defaultIniSectionName {
-			// TODO: log if default not empty
-			continue // ignore default, should be empty
+			// ignore default section when params are not in any section, should be empty
+			if len(section.Keys()) != 0 {
+				return nil, fmt.Errorf("file %s contains field outside of a section", path)
+			}
+			continue
 		}
 		keys := section.Keys()
 		tmp := make(map[string]string, len(keys))
