@@ -18,14 +18,16 @@ const (
 
 type (
 	Conf struct {
-		LastRead        time.Time                    // LastRead time of File
+		ReadAt          time.Time                    // LastRead time of File
 		Sections        map[string]map[string]string // {section: {param: value, ...}, ...}
 		SectionsOrdered []string                     // keep original order of sections in file
 	}
 )
 
+const defaultSectionName = "__DEFAULT__"
+
 func init() {
-	ini.DefaultSectionName("__DEFAULT__") // some conf have [DEFAULT] sections, so use an other one
+	ini.DefaultSectionName(defaultSectionName) // some conf have [DEFAULT] sections, so use an other one
 }
 
 var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(?:"(?P<g1>(?:[^"\\]|\\.)*)"|'(?P<g2>(?:[^'\\]|\\.)*)')\s*,\s*(?:"(?P<g3>(?:[^"\\]|\\.)*)"|'(?P<g4>(?:[^'\\]|\\.)*)')\s*\)\s*%\]`)
@@ -69,6 +71,7 @@ func LoadConf(path string) (*Conf, error) {
 		sources = append(sources, defaultsFilePath)
 	}
 	sources = append(sources, path)
+	timeRead := time.Now()
 	confFile, err = ini.LoadSources(
 		sources,
 		ini.ValueMapping(perlExpand), // values
@@ -83,7 +86,7 @@ func LoadConf(path string) (*Conf, error) {
 	sectionsOrdered := make([]string, 0, len(iniSections)-1)
 	for _, section := range iniSections {
 		sectionName := section.Name()
-		if sectionName == ini.DefaultSection {
+		if sectionName == defaultSectionName {
 			// TODO: log if default not empty
 			continue // ignore default, should be empty
 		}
@@ -95,7 +98,7 @@ func LoadConf(path string) (*Conf, error) {
 		}
 		sections[sectionName] = tmp
 	}
-	return &Conf{LastRead: time.Now().UTC(), Sections: sections, SectionsOrdered: sectionsOrdered}, nil
+	return &Conf{ReadAt: timeRead, Sections: sections, SectionsOrdered: sectionsOrdered}, nil
 }
 
 // HasSection check if a section exists

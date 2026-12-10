@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
@@ -132,24 +133,23 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 	return m.reloadConfs(ctx, m.nsGraph.GetNodesKeys())
 }
 
-func loadBaseConf(nsInfos *ns.NamespaceInfos) (any, error) {
-	if nsInfos.Type() == ns.NamespaceConfig && nsInfos.ConfFile != nil {
-		conf, err := loader.LoadConf(*nsInfos.ConfFile)
-		if err != nil {
-			return nil, err
-		}
-		return ns.NewHashData(conf.Sections, conf.SectionsOrdered), nil
-	}
-	return nil, nil
-}
-
 func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 	nsInfos := m.namespaces[namespace] // key exists at this point (else fatal)
-	conf, err := loadBaseConf(nsInfos)
-	if err != nil {
-		return err
+	var conf any
+	var readAt time.Time
+	if nsInfos.Type() == ns.NamespaceConfig && nsInfos.ConfFile != nil {
+		confFile, err := loader.LoadConf(*nsInfos.ConfFile)
+		if err != nil {
+			return err
+		}
+		conf = ns.NewHashData(confFile.Sections, confFile.SectionsOrdered)
+		readAt = confFile.ReadAt
+	} else {
+		conf = nil
+		readAt = time.Now()
 	}
 	var data any
+	var err error
 	if nsInfos.Build != nil {
 		bd := ns.BuildData{
 			Data: conf,
@@ -170,7 +170,7 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 			return err
 		}
 	}
-	if err := m.cache.Set(ctx, namespace, data); err != nil {
+	if err := m.cache.SetWithTime(ctx, namespace, data, readAt); err != nil {
 		return err
 	}
 	return nil
@@ -223,7 +223,10 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	}
 	data, err := m.dispatchMethod(request, nsCache)
 	if err != nil {
-		return nil, utils.NewErrWithHeader("Process", err)
+		if data == nil { // critical error, fix your program
+			m.logger.ErrorContext(ctx, "Process() -> critical error in methods.go", "err", err)
+		}
+		return data, err
 	}
 	return data, nil
 }

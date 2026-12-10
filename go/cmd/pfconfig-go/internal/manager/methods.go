@@ -29,7 +29,7 @@ func (m *Manager) dispatchMethod(request Request, namespace any) (any, error) {
 	}
 	data, err := fun(request, namespace)
 	if err != nil {
-		return nil, errors.Join(fmt.Errorf("method '%s'", request.Method), err)
+		return data, errors.Join(fmt.Errorf("method '%s'", request.Method), err)
 	}
 	return data, nil
 }
@@ -43,7 +43,7 @@ func arrayElement(request Request, data any) (any, error) {
 		return nil, ns.ErrExpectedNonNilData
 	}
 	if request.Index < 0 || request.Index >= len(conf.Values) {
-		return nil, fmt.Errorf("out of bound index '%d'", request.Index)
+		return map[string]any{"element": nil}, fmt.Errorf("out of bound index '%d'", request.Index)
 	}
 	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
@@ -85,7 +85,7 @@ func nextKey(request Request, data any) (any, error) {
 	var nextKey any
 	if len(request.LastKey) == 0 {
 		if len(conf.SectionsOrdered) == 0 {
-			return nil, ns.ErrEmptyHash
+			return map[string]any{"next_key": nil}, ns.ErrEmptyHash
 		}
 		nextKey = conf.SectionsOrdered[0]
 	} else {
@@ -155,14 +155,13 @@ func hashElement(request Request, data any) (any, error) {
 	if len(query.Key) == 0 { // whole conf
 		sections := make(map[string]map[string]string, len(conf.SectionsOrdered))
 		for _, section := range conf.SectionsOrdered {
-			v := conf.Sections[section]
-			sections[section] = v
+			sections[section] = conf.Sections[section]
 		}
 		tmp["element"] = sections
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {
-			return nil, fmt.Errorf("section '%s' does not exist", query.Key)
+			section = nil
 		}
 		tmp["element"] = section
 	}
