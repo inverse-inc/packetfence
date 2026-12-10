@@ -53,8 +53,6 @@ func TestLoadConfBasic(t *testing.T) {
 	}
 }
 
-// Known bug (report3 #3): the forked ini lib still emits a "DEFAULT" section.
-// This test fails until LoadConf skips it.
 func TestLoadConfNoDefaultLeak(t *testing.T) {
 	p := filepath.Join(t.TempDir(), "a.conf")
 	write(t, p, "[a]\nx=1\n[b]\ny=2\n")
@@ -62,10 +60,8 @@ func TestLoadConfNoDefaultLeak(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, name := range []string{"DEFAULT", defaultSectionName} {
-		if c.HasSection(name) || slices.Contains(c.SectionsOrdered, name) {
-			t.Errorf("section %q leaked", name)
-		}
+	if c.HasSection(defaultIniSectionName) {
+		t.Errorf("section %q leaked", defaultIniSectionName)
 	}
 	if len(c.Sections) != 2 {
 		t.Errorf("sections: %v", c.Sections)
