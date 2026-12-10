@@ -65,7 +65,7 @@ LOCAL_REGISTRY = packetfence
 #
 # Golang
 #
-GOVERSION = go1.26.4
+GOVERSION = go1.26.12
 PF_BINARIES = pfhttpd pfqueue-go pfdhcp pfdns pfstats pfdetect galera-autofix pfacct pfcron mysql-probe sdnotify-proxy pfudpproxy
 PF_GO_CMDS = pfcrypt pfkafka
 

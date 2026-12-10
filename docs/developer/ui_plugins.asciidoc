@@ -998,7 +998,7 @@ with a `replace` (or a `go.work`):
 ----
 module example.com/notes
 
-go 1.26.4
+go 1.26.12
 
 require github.com/inverse-inc/packetfence/go v0.0.0
 replace github.com/inverse-inc/packetfence/go => /path/to/packetfence/go
