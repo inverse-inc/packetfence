@@ -80,6 +80,14 @@ func (c *ShardedCache[K, V]) Set(ctx context.Context, key K, value V) error {
 	return nil
 }
 
+func (c *ShardedCache[K, V]) SetWithTime(ctx context.Context, key K, value V, insertedAt time.Time) error {
+	s := c.shards[c.getShardIndex(key)]
+	s.Lock()
+	defer s.Unlock()
+	s.items[key] = CacheItem[V]{Value: value, InsertedAt: insertedAt}
+	return nil
+}
+
 func (c *ShardedCache[K, V]) Delete(ctx context.Context, key K) error {
 	s := c.shards[c.getShardIndex(key)]
 	s.Lock()

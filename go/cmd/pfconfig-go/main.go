@@ -37,6 +37,11 @@ type CmdArgs struct {
 
 var serealEnc *sereal.Encoder
 
+func usage(err error) {
+	fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
+	flag.Usage()
+}
+
 func isFlagPassed(name string) bool {
 	found := false
 	flag.Visit(func(f *flag.Flag) {
@@ -55,21 +60,16 @@ func processArgs(cmdArgs *CmdArgs) error {
 	if *proto != "unix" && *proto != "tcp" {
 		return fmt.Errorf("invalid proto %s", *proto)
 	}
-	if isFlagPassed("host") {
+	if isFlagPassed("host") || len(cmdArgs.Host) == 0 {
 		cmdArgs.Host = *host
 	}
-	if isFlagPassed("port") {
+	if isFlagPassed("port") || len(cmdArgs.Port) == 0 {
 		cmdArgs.Port = *port
 	}
-	if isFlagPassed("proto") {
+	if isFlagPassed("proto") || len(cmdArgs.Proto) == 0 {
 		cmdArgs.Proto = *proto
 	}
 	return nil
-}
-
-func usage(err error) {
-	fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
-	flag.Usage()
 }
 
 func processPfconfigConf(args *CmdArgs) error {
@@ -80,7 +80,7 @@ func processPfconfigConf(args *CmdArgs) error {
 	}
 	pfconfigValues, ok := pfconfig.GetSection("general")
 	if !ok {
-		return errors.New("pfconfig.conf has not [general] section")
+		return errors.New("pfconfig.conf has no [general] section")
 	}
 	if v, ok := pfconfigValues["tcp_port"]; ok {
 		args.Port = v
@@ -101,10 +101,6 @@ func run() error {
 	slog.SetLogLoggerLevel(slog.LevelDebug)
 	ctx, cancel := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM, syscall.SIGQUIT, syscall.SIGABRT)
 	defer cancel()
-	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
-	serealEnc = sereal.NewEncoderV5()
-	serealEnc.PerlCompat = true
-	defer memCache.Close()
 	logger.InfoContext(ctx, "Loading pfconfig.conf...")
 	var cmdArgs CmdArgs
 	if err = processPfconfigConf(&cmdArgs); err != nil {
@@ -117,7 +113,10 @@ func run() error {
 	}
 	logger.InfoContext(ctx, "... done!")
 	logger.InfoContext(ctx, "Preloading all configuration files...")
-	memCache.Reset()
+	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
+	serealEnc = sereal.NewEncoderV5()
+	serealEnc.PerlCompat = true
+	defer memCache.Close()
 	pfManager := manager.NewManager(logger, pfFolder, memCache)
 	if err = pfManager.LoadConfigs(ctx); err != nil {
 		logger.ErrorContext(ctx, err.Error())
@@ -143,16 +142,12 @@ func run() error {
 		return err
 	}
 	go func() { <-ctx.Done(); l.Close() }()
-	var wg sync.WaitGroup
-	wg.Go(func() {
-		if err := runServer(ctx, logger, l, pfManager); err != nil {
-			if !errors.Is(err, net.ErrClosed) {
-				logger.ErrorContext(ctx, "server stopped", "err", err.Error())
-			}
-		}
-	})
 	logger.InfoContext(ctx, "... now listening on "+l.Addr().Network()+" socket "+l.Addr().String())
-	wg.Wait()
+	if err := runServer(ctx, logger, l, pfManager); err != nil {
+		if !errors.Is(err, net.ErrClosed) {
+			logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+		}
+	}
 	logger.InfoContext(ctx, "Server stopped!")
 	return nil
 }
@@ -160,14 +155,21 @@ func run() error {
 func runServer(ctx context.Context, logger *slog.Logger, l net.Listener, m *manager.Manager) error {
 	var wg sync.WaitGroup
 	defer wg.Wait()
+	retry := 5
 	for {
 		reqConn, err := l.Accept()
 		if err != nil {
 			if errors.Is(err, net.ErrClosed) {
 				return err
 			}
+			time.Sleep(time.Microsecond * 3)
+			retry -= 1
+			if retry == 0 {
+				return errors.New("5 failed Accept()")
+			}
 			continue
 		}
+		retry = 5
 		//logger.InfoContext(ctx, "new connection")
 		wg.Go(func() {
 			defer reqConn.Close() //nolint:errcheck
@@ -185,13 +187,13 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 	data, err := ReadRequest(c)
 	if err != nil {
 		logger.ErrorContext(ctx, "process", "err", err.Error())
-		return sendError(c, "")
+		return sendError(c)
 	}
 	// parse the request
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		logger.ErrorContext(ctx, err.Error())
-		return sendError(c, "")
+		return sendError(c)
 	}
 	// Treat the request in the new pfconfig
 	response, err := m.Process(ctx, request)
@@ -201,21 +203,18 @@ func manageRequest(ctx context.Context, logger *slog.Logger, c net.Conn, m *mana
 			logger.InfoContext(ctx, "proxy", "req", request.Key)
 			return proxyRequest(ctx, logger, c, data)
 		}
-		logger.ErrorContext(ctx, "process", "err", err.Error())
-		return sendError(c, request.Encoding)
+		// legacy perl still returns values on errors lie {"element": nil}
+		// but now we "panic" if we have an other on or side, not related to caller misusage
+		if response == nil {
+			logger.ErrorContext(ctx, "process", "err", err.Error())
+			return sendError(c)
+		}
 	}
 	return sendResponse(c, request.Encoding, response)
 }
 
-func sendError(c net.Conn, encoding string) error {
-	var err error
-	c.SetWriteDeadline(time.Now().Add(time.Second * 5))
-	if encoding == "json" {
-		_, err = c.Write([]byte{'{', '}'})
-	} else {
-		_, err = c.Write([]byte{'\n'})
-	}
-	return err
+func sendError(c net.Conn) error {
+	return c.Close()
 }
 
 func sendResponse(c net.Conn, encoding string, response any) error {
