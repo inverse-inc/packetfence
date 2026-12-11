@@ -153,11 +153,7 @@ func hashElement(request Request, data any) (any, error) {
 		"element": nil,
 	}
 	if len(query.Key) == 0 { // whole conf
-		sections := make(map[string]map[string]string, len(conf.SectionsOrdered))
-		for _, section := range conf.SectionsOrdered {
-			sections[section] = conf.Sections[section]
-		}
-		tmp["element"] = sections
+		tmp["element"] = conf.Sections
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {

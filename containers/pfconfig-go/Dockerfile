@@ -28,8 +28,8 @@ ARG GO_CHECK=no
 RUN if [ "$GO_CHECK" = "yes" ]; then make check; fi
 RUN make pfconfig-go
 
-WORKDIR /usr/local/pf
 
 FROM ${KNK_REGISTRY_URL}/pfdebian:${IMAGE_TAG}
+WORKDIR /usr/local/pf
 COPY --from=0 /usr/local/pf/go/pfconfig-go ./sbin/pfconfig-go
 ENTRYPOINT ["sbin/pfconfig-go"]
