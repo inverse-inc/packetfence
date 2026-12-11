@@ -1619,8 +1619,9 @@ build_pf_img_vagrant_release_debian_trixie:
     - .build_pf_img_vagrant_release_job
   variables:
     BOX_NAME: pfdeb13stable
-  needs:
-    - job: vagrant_build
+  # No needs: on vagrant_build. needs would let this job start before the release
+  # packages are deployed (the stable box installs packetfence); stage order
+  # (build_pf_img comes last) already puts it after vagrant_build.
   # workaround for https://forum.gitlab.com/t/specify-when-at-job-level-with-a-job-that-has-rules/4769
   rules:
     - if: '$CI_COMMIT_TAG'
