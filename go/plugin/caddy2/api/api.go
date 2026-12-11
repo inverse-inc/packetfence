@@ -14,6 +14,7 @@ import (
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/api-frontend/aaa"
+	"github.com/inverse-inc/packetfence/go/configapi"
 	"github.com/inverse-inc/packetfence/go/db"
 	"github.com/inverse-inc/packetfence/go/db/sqlcomment"
 	"github.com/inverse-inc/packetfence/go/fbcollectorclient"
@@ -224,6 +225,8 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	NewRadiusAuditLog(ctx, DBP).AddToRouter(router)
 	NewWrix(ctx, DBP).AddToRouter(router)
 	NewDynamicReport(ctx, DBP).AddToRouter(router)
+	// config files served in Go, their other routes go to the Perl API
+	configapi.NewFloatingDevices(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

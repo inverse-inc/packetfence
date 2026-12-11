@@ -58,6 +58,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - FreeRADIUS scaling — thread pool size configurable as `radiusd_max_servers` (default raised from 64 to 128), and dynamic clients cached for 300 seconds instead of looked up on every packet (#9285, #9287)
   - pfacct and pfdhcp performance — `node.last_seen` and ip4log handled natively by pfacct, balance accounting skipped when no node carries a balance, fewer per-packet database round trips, and a jittered pfdhcplistener rate-limit window to break synchronized renew waves (#9250, #9255, #9256, #9253)
   - Cluster: JSON-RPC calls between members and pfconfig's database calls now time out, so an unhealthy member no longer hangs the others (#9496)
+  - The floating devices configuration API (`/api/v1/config/floating_devices`) is served by the Go API frontend instead of the Perl API, with the same requests and responses; `bulk_import` is still served by the Perl API
   - Meraki MS switches detect Cisco IP phones through CDP — enable SNMP on the switch or disable "VoIP CDP Detect", see the Upgrade Guide (#9383)
   - pfflow — no consumer throughput ceiling, recovery from a stranded Kafka group offset, and `network_events` carry the switch id (#9272, #9328)
   - LDAP sources run the username lookup once per authentication instead of once per rule (#9351)
