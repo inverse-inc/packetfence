@@ -185,6 +185,7 @@ require (
 	github.com/Azure/go-autorest/autorest/to v0.2.0 // indirect
 	github.com/DataDog/zstd v1.5.7 // indirect
 	github.com/golang/snappy v1.0.0 // indirect
+	github.com/inverse-inc/go-config-inifiles v1.3.0 // indirect
 	github.com/miekg/pkcs11 v1.1.2 // indirect
 	github.com/philhofer/fwd v1.2.0 // indirect
 	github.com/thales-e-security/pool v0.0.2 // indirect
