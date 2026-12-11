@@ -79,7 +79,7 @@ is($source->principal(undef), undef, 'an undefined username is refused');
     my $errcode;
     local *Authen::Krb5::Simple::authenticate = sub { return 0 };
     local *Authen::Krb5::Simple::errcode = sub { return $errcode };
-    local *Authen::Krb5::Simple::errstr = sub { return "error $errcode" };
+    local *Authen::Krb5::Simple::errstr = sub { return "error " . ($errcode // "undef") };
 
     my %expected = (
         -1765328360 => [$AUTH_FAIL_MSG, 'pre-authentication failed (bad password)'],
