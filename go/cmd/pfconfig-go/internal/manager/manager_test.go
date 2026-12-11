@@ -253,7 +253,7 @@ func newTestManager(t *testing.T, floating string) (*Manager, string) {
 	}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	m := NewManager(logger, dir, cache.NewShardedCache[string, any](8, cache.HashString))
-	if err := m.LoadConfigs(context.Background()); err != nil {
+	if err := m.LoadConfigs(); err != nil {
 		t.Fatal(err)
 	}
 	return m, dir

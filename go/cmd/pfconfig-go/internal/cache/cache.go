@@ -3,7 +3,6 @@
 package cache
 
 import (
-	"context"
 	"math/bits"
 	"sync"
 	"time"
@@ -22,7 +21,6 @@ type shard[K comparable, V any] struct {
 type (
 	HashFunc[K comparable]            func(key K) uint64
 	ShardedCache[K comparable, V any] struct {
-		stopCh    chan struct{}
 		hashFunc  HashFunc[K]
 		shards    []*shard[K, V]
 		stopOnce  sync.Once
@@ -56,7 +54,6 @@ func NewShardedCache[K comparable, V any](numShards int, hashFunc HashFunc[K]) *
 	cache := &ShardedCache[K, V]{
 		shards:    make([]*shard[K, V], numShards),
 		numShards: uint32(numShards),
-		stopCh:    make(chan struct{}),
 		hashFunc:  hashFunc,
 	}
 	for i := 0; i < numShards; i++ {
@@ -72,28 +69,25 @@ func (c *ShardedCache[K, V]) getShardIndex(key K) uint64 {
 	return c.hashFunc(key) & uint64(c.numShards-1)
 }
 
-func (c *ShardedCache[K, V]) Set(ctx context.Context, key K, value V) error {
+func (c *ShardedCache[K, V]) Set(key K, value V) {
 	s := c.shards[c.getShardIndex(key)]
 	s.Lock()
 	defer s.Unlock()
 	s.items[key] = CacheItem[V]{Value: value, InsertedAt: time.Now()}
-	return nil
 }
 
-func (c *ShardedCache[K, V]) SetWithTime(ctx context.Context, key K, value V, insertedAt time.Time) error {
+func (c *ShardedCache[K, V]) SetWithTime(key K, value V, insertedAt time.Time) {
 	s := c.shards[c.getShardIndex(key)]
 	s.Lock()
 	defer s.Unlock()
 	s.items[key] = CacheItem[V]{Value: value, InsertedAt: insertedAt}
-	return nil
 }
 
-func (c *ShardedCache[K, V]) Delete(ctx context.Context, key K) error {
+func (c *ShardedCache[K, V]) Delete(key K) {
 	s := c.shards[c.getShardIndex(key)]
 	s.Lock()
 	defer s.Unlock()
 	delete(s.items, key)
-	return nil
 }
 
 func (c *ShardedCache[K, V]) Get(key K) (CacheItem[V], bool) {
@@ -118,10 +112,4 @@ func (c *ShardedCache[K, V]) Reset() {
 			clear(s.items)
 		})
 	}
-}
-
-func (c *ShardedCache[K, V]) Close() {
-	c.stopOnce.Do(func() {
-		close(c.stopCh)
-	})
 }
