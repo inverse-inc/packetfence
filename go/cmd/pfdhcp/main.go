@@ -276,6 +276,20 @@ func (I *Interface) runUnicast(ctx context.Context, jobs chan job) {
 	ListenAndServeIfUnicast(ctx, I, I, jobs)
 }
 
+// routedNetworkContains returns true if ip is in one of the routed (not layer 2)
+// networks of the interface.
+func (I *Interface) routedNetworkContains(ip net.IP) bool {
+	if ip == nil || ip.Equal(net.IPv4zero) {
+		return false
+	}
+	for _, v := range I.network {
+		if !v.dhcpHandler.layer2 && v.network.Contains(ip) {
+			return true
+		}
+	}
+	return false
+}
+
 // ServeDHCP function is the main function that will deal with the dhcp packet
 func (I *Interface) ServeDHCP(ctx context.Context, p dhcp.Packet, msgType dhcp.MessageType, srcIP net.Addr, srvIP net.IP) (answer Answer) {
 
@@ -294,8 +308,12 @@ func (I *Interface) ServeDHCP(ctx context.Context, p dhcp.Packet, msgType dhcp.M
 	var node NodeInfo
 	for _, v := range I.network {
 
-		// Case of a l2 dhcp request
-		if v.dhcpHandler.layer2 && (p.GIAddr().Equal(net.IPv4zero) || v.network.Contains(p.CIAddr())) {
+		// Case of a l2 dhcp request.
+		// A packet that did not go through a relay (giaddr 0.0.0.0) is caught by
+		// the layer 2 network, unless the client already has an address in a
+		// routed network of this interface: a client behind a relay renews its
+		// lease by unicast straight to the server, without a relay address.
+		if v.dhcpHandler.layer2 && ((p.GIAddr().Equal(net.IPv4zero) && !I.routedNetworkContains(p.CIAddr())) || v.network.Contains(p.CIAddr())) {
 
 			// Ip per role ?
 			if v.splittednet == true {
