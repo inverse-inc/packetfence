@@ -14,8 +14,8 @@ import (
 // HTML::FormHandler: the errors add up.
 type Action func(value string) (string, string)
 
-// Field is a form field, a port of the HTML::FormHandler field attributes
-// used by the config forms
+// Field is a field of a Schema, a port of the HTML::FormHandler field
+// attributes used by the Perl config forms
 type Field struct {
 	Name  string
 	Label string
@@ -55,21 +55,23 @@ type FieldError struct {
 	Message string `json:"message"`
 }
 
-// Form is a config form: the fields and the form level validation
-type Form struct {
+// Schema describes the items of a config resource: how a request is
+// validated (Validate), how a stored item is returned (Format) and the OPTIONS
+// meta (Meta). It is the port of the pfappserver config form of the resource.
+type Schema struct {
 	Fields []Field
-	// Validate is the form validate method, run after the fields on the
-	// values of the valid fields
-	Validate func(value configstore.Item, addError func(field, message string))
+	// CrossValidate checks the fields together, the validate method of the
+	// Perl form, run after the fields on their values
+	CrossValidate func(value configstore.Item, addError func(field, message string))
 }
 
-// formErrors collects the errors by field, in the order of the fields
-type formErrors struct {
+// errorList collects the errors by field, in the order of the fields
+type errorList struct {
 	order    []string
 	messages map[string][]string
 }
 
-func (e *formErrors) add(field, message string) {
+func (e *errorList) add(field, message string) {
 	if e.messages == nil {
 		e.messages = map[string][]string{}
 	}
@@ -83,7 +85,7 @@ func (e *formErrors) add(field, message string) {
 
 // list is pfappserver::Base::Form::field_errors: the messages of a field
 // joined with a space
-func (e *formErrors) list() []FieldError {
+func (e *errorList) list() []FieldError {
 	out := make([]FieldError, 0, len(e.order))
 	for _, f := range e.order {
 		out = append(out, FieldError{Field: f, Message: strings.Join(e.messages[f], " ")})
@@ -134,15 +136,16 @@ func toInput(v any) (string, inputKind) {
 	}
 }
 
-// Process validates posted params, HTML::FormHandler process with posted => 1.
+// Validate validates the params of a request, HTML::FormHandler process with
+// posted => 1.
 // The value holds the fields with an input: nil for an empty one, so the
 // parameter is deleted. A field missing from params is not in the value,
 // except a checkbox.
-func (form *Form) Process(params map[string]any) (configstore.Item, []FieldError) {
+func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError) {
 	value := configstore.Item{}
-	var errs formErrors
-	for i := range form.Fields {
-		f := &form.Fields[i]
+	var errs errorList
+	for i := range s.Fields {
+		f := &s.Fields[i]
 		raw, exists := params[f.Name]
 		if !exists && f.Checkbox {
 			raw, exists = "0", true
@@ -191,8 +194,8 @@ func (form *Form) Process(params map[string]any) (configstore.Item, []FieldError
 		value[f.Name] = v
 	}
 
-	if form.Validate != nil {
-		form.Validate(value, errs.add)
+	if s.CrossValidate != nil {
+		s.CrossValidate(value, errs.add)
 	}
 
 	if len(errs.order) > 0 {
@@ -204,13 +207,13 @@ func (form *Form) Process(params map[string]any) (configstore.Item, []FieldError
 
 var looksLikeNumberRe = regexp.MustCompile(`^\s*[-+]?(\d+\.?\d*([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?)\s*$`)
 
-// Cleanup is cleanup_item: the form value of a stored item (process with
+// Format is cleanup_item: the form value of a stored item (process with
 // init_object), every field is present, null when not set. The integer
 // fields are numbers.
-func (form *Form) Cleanup(item configstore.Item) map[string]any {
-	out := make(map[string]any, len(form.Fields)+3)
-	for i := range form.Fields {
-		f := &form.Fields[i]
+func (s *Schema) Format(item configstore.Item) map[string]any {
+	out := make(map[string]any, len(s.Fields)+3)
+	for i := range s.Fields {
+		f := &s.Fields[i]
 		v, ok := item[f.Name]
 		if !ok {
 			out[f.Name] = nil
@@ -232,10 +235,10 @@ func (form *Form) Cleanup(item configstore.Item) map[string]any {
 
 // Meta is the OPTIONS meta of the fields, placeholders are the inherited
 // values
-func (form *Form) Meta(placeholders map[string]any, skipID bool) map[string]any {
-	meta := make(map[string]any, len(form.Fields))
-	for i := range form.Fields {
-		f := &form.Fields[i]
+func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
+	meta := make(map[string]any, len(s.Fields))
+	for i := range s.Fields {
+		f := &s.Fields[i]
 		if skipID && f.Name == "id" {
 			continue
 		}

@@ -38,9 +38,9 @@ type Resource struct {
 	// Collection is the collection path, /api/v1/config/<things>
 	Collection string
 	// Item is the item path without the id, /api/v1/config/<thing>
-	Item  string
-	Store *configstore.Store
-	Form  *Form
+	Item   string
+	Store  *configstore.Store
+	Schema *Schema
 	// Audit records the successful writes, nothing when nil
 	Audit AuditFunc
 }
@@ -254,11 +254,11 @@ func (res *Resource) audit(r *http.Request, status int, action, objectID string,
 
 // Items
 
-// cleanupItem is cleanup_item: the form value with not_deletable,
+// cleanupItem is cleanup_item: the formatted item with not_deletable,
 // not_sortable and the id
 func (res *Resource) cleanupItem(ss *configstore.Session, item configstore.Item) map[string]any {
 	id, _ := item["id"].(string)
-	out := res.Form.Cleanup(item)
+	out := res.Schema.Format(item)
 	out["not_deletable"] = ss.InImport(id)
 	out["not_sortable"] = ss.IsDefault(id) || ss.InImport(id)
 	out["id"] = id
@@ -467,13 +467,13 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 	}
 	defer ss.Close()
 
-	value, errs := res.Form.Process(item)
+	value, errs := res.Schema.Validate(item)
 	if errs != nil {
 		renderValidationErrors(w, errs)
 		return
 	}
 
-	// the cleaned id, the MAC address format of the form
+	// the cleaned id, the MAC address format of the schema
 	id, _ := value["id"].(string)
 	delete(value, "id")
 	if ss.Exists(id) {
@@ -517,7 +517,7 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 
 	merged["id"] = id
 	delete(merged, "not_deletable")
-	value, errs := res.Form.Process(merged)
+	value, errs := res.Schema.Validate(merged)
 	if errs != nil {
 		renderValidationErrors(w, errs)
 		return
@@ -553,7 +553,7 @@ func (res *Resource) replace(w http.ResponseWriter, r *http.Request, ps httprout
 	}
 
 	item["id"] = id
-	value, errs := res.Form.Process(item)
+	value, errs := res.Schema.Validate(item)
 	if errs != nil {
 		renderValidationErrors(w, errs)
 		return
@@ -703,7 +703,7 @@ func (res *Resource) bulkUpdate(w http.ResponseWriter, r *http.Request, _ httpro
 		}
 
 		merged["id"] = id
-		value, errs := res.Form.Process(merged)
+		value, errs := res.Schema.Validate(merged)
 		if errs != nil {
 			result["message"] = "Unable to validate"
 			result["errors"] = errs
@@ -753,7 +753,7 @@ func (res *Resource) options(w http.ResponseWriter, r *http.Request, _ httproute
 	}
 	defer ss.Close()
 
-	render(w, http.StatusOK, map[string]any{"meta": res.Form.Meta(res.placeholders(ss), false)})
+	render(w, http.StatusOK, map[string]any{"meta": res.Schema.Meta(res.placeholders(ss), false)})
 }
 
 // resourceOptions is OPTIONS on an item, without the id
@@ -771,5 +771,5 @@ func (res *Resource) resourceOptions(w http.ResponseWriter, r *http.Request, ps 
 		placeholders = res.placeholders(ss)
 	}
 
-	render(w, http.StatusOK, map[string]any{"meta": res.Form.Meta(placeholders, true)})
+	render(w, http.StatusOK, map[string]any{"meta": res.Schema.Meta(placeholders, true)})
 }
