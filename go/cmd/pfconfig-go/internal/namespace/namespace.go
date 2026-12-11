@@ -101,10 +101,7 @@ func GetHashDataFrom(data any) (*HashData, error) {
 	if tmp == nil {
 		return nil, ErrExpectedNonNilData
 	}
-	return &HashData{
-		SectionsOrdered: tmp.SectionsOrdered,
-		Sections:        tmp.Sections,
-	}, nil
+	return tmp, nil
 }
 
 func NewArrayData(value []string) *ArrayData {
