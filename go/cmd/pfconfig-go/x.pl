@@ -52,7 +52,14 @@ my $payload = {
         namespace => 'config::FloatingDevices',
         light => 1,
     };
-    #pfconfig::util::fetch_decode_socket(encode_json($payload));
+    pfconfig::util::fetch_decode_socket(encode_json($payload));
 
 print $config{"test"}{"pvid"}, "\n";
     #print $test, "\n";
+    # test json
+    my $payload = {
+        method => "hash_element",
+        encoding => "json",
+        key => 'config::FloatingDevices;test',
+    };
+    pfconfig::util::fetch_decode_socket(encode_json($payload));

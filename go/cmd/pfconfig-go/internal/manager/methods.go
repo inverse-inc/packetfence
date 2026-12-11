@@ -22,16 +22,14 @@ var methodsFuncs = map[string]MethodFunc{
 	//"expire" and "pull_expire" treated before since it requires a lock
 }
 
+var ErrMethodNotSupported = errors.New("method not supported")
+
 func (m *Manager) dispatchMethod(request Request, namespace any) (any, error) {
 	fun, ok := methodsFuncs[request.Method]
 	if !ok {
-		return nil, fmt.Errorf("method '%s' not supported", request.Method)
+		return nil, ErrMethodNotSupported
 	}
-	data, err := fun(request, namespace)
-	if err != nil {
-		return data, errors.Join(fmt.Errorf("method '%s'", request.Method), err)
-	}
-	return data, nil
+	return fun(request, namespace)
 }
 
 func arrayElement(request Request, data any) (any, error) {
@@ -43,7 +41,7 @@ func arrayElement(request Request, data any) (any, error) {
 		return nil, ns.ErrExpectedNonNilData
 	}
 	if request.Index < 0 || request.Index >= len(conf.Values) {
-		return map[string]any{"element": nil}, fmt.Errorf("out of bound index '%d'", request.Index)
+		return nil, fmt.Errorf("index '%d' out ouf bound", request.Index)
 	}
 	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
@@ -157,7 +155,7 @@ func hashElement(request Request, data any) (any, error) {
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {
-			return nil, nil
+			return nil, fmt.Errorf("hash key '%s' does not exist", query.Key)
 		}
 		tmp["element"] = section
 	}

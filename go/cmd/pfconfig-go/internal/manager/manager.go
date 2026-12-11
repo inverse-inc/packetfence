@@ -48,7 +48,10 @@ type Query struct {
 	Key       string // ;KEY, can be empty
 }
 
-var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(((?:[^;]|.)*)\))?(?:;(.+))?$`)
+var (
+	ErrInvalidQuery = errors.New("invalid query")
+	queryRegex      = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]*)\))?(?:;(.+))?$`)
+)
 
 func ExtractQuery(s string) (Query, error) {
 	data := queryRegex.FindStringSubmatch(strings.TrimSpace(s))
@@ -204,7 +207,7 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	}
 	query, err := ExtractQuery(request.Key)
 	if err != nil {
-		return nil, utils.NewErrWithHeader("Process", err)
+		return nil, ErrInvalidQuery
 	}
 	if _, supported := m.namespaces[query.Namespace]; !supported {
 		// if namespace not supported, proxy to Perl pfconfig
@@ -215,11 +218,9 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 		return nil, utils.NewErrWithHeader("Process", err)
 	}
 	data, err := m.dispatchMethod(request, nsCache)
-	if err != nil {
-		if data == nil { // critical error, fix your program
-			m.logger.ErrorContext(ctx, "Process() -> critical error in methods.go", "err", err)
-		}
-		return data, err
+	if err != nil && errors.Is(err, ErrMethodNotSupported) {
+		m.logger.ErrorContext(ctx, fmt.Sprintf("method %s not supported", request.Method))
+		return nil, err
 	}
-	return data, nil
+	return data, err
 }
