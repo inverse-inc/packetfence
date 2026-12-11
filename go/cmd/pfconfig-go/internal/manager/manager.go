@@ -48,7 +48,7 @@ type Query struct {
 	Key       string // ;KEY, can be empty
 }
 
-var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]|.*)\))?(?:;(.+))?$`)
+var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(((?:[^;]|.)*)\))?(?:;(.+))?$`)
 
 func ExtractQuery(s string) (Query, error) {
 	data := queryRegex.FindStringSubmatch(strings.TrimSpace(s))

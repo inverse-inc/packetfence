@@ -157,7 +157,7 @@ func hashElement(request Request, data any) (any, error) {
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {
-			section = nil
+			return nil, nil
 		}
 		tmp["element"] = section
 	}

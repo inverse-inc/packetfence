@@ -80,8 +80,8 @@ func TestMethodHashElement(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if sec, _ := out.(map[string]any)["element"].(map[string]string); sec != nil {
-		t.Errorf("missing section must be nil: %v", sec)
+	if out != nil {
+		t.Errorf("missing section must be nil: %v", out)
 	}
 	// empty data
 	out, err = hashElement(Request{Key: "config::X"}, ns.NewEmptyHashData())
