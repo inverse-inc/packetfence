@@ -54,7 +54,7 @@ sub reached_retry_limit {
     my ( $self, $c, $retry_key, $max ) = @_;
     return 0 unless $max;
     my $cache = $c->user_cache;
-    my $retries = $cache->get($retry_key) || 1;
+    my $retries = $cache->get($retry_key) || 0;
     $retries++;
     $cache->set($retry_key,$retries,$c->profile->{_block_interval});
     return $retries > $max;
