@@ -38,11 +38,11 @@ type (
 	}
 
 	Pfconfig struct {
-		Logger     *slog.Logger
-		SerealEnc  *sereal.Encoder // Seareal encoder
-		ServerConn net.Listener    // Listenner of the current server
-		PerlConn   net.Conn        // Connection to Perl pfconfig
-		Args       CmdArgs         // CLI args
+		Logger         *slog.Logger
+		SerealEnc      *sereal.Encoder // Seareal encoder
+		ServerListener net.Listener    // Listenner of the current server
+		PerlConn       net.Conn        // Connection to Perl pfconfig
+		Args           CmdArgs         // CLI args
 	}
 )
 
@@ -67,11 +67,10 @@ func run() error {
 	logger.InfoContext(ctx, "... done!")
 	logger.InfoContext(ctx, "Preloading all configuration files...")
 	memCache := cache.NewShardedCache[string, any](64, cache.HashString)
-	defer memCache.Close()
 	pfconfig.SerealEnc = sereal.NewEncoderV5()
 	pfconfig.SerealEnc.PerlCompat = true
 	pfManager := manager.NewManager(logger, pfFolder, memCache)
-	if err = pfManager.LoadConfigs(ctx); err != nil {
+	if err = pfManager.LoadConfigs(); err != nil {
 		logger.ErrorContext(ctx, err.Error())
 		return err
 	}
@@ -91,10 +90,10 @@ func run() error {
 	logger.InfoContext(ctx, "... done!")
 	logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", pfconfig.Args.Proto))
 	if pfconfig.Args.Proto == "tcp" {
-		pfconfig.ServerConn, err = net.Listen("tcp", pfconfig.Args.Host+":"+pfconfig.Args.Port)
+		pfconfig.ServerListener, err = net.Listen("tcp", pfconfig.Args.Host+":"+pfconfig.Args.Port)
 	} else {
 		socketPath := filepath.Clean(filepath.Join(pfFolder, goPfconfigSocketPath))
-		pfconfig.ServerConn, err = net.Listen("unix", socketPath)
+		pfconfig.ServerListener, err = net.Listen("unix", socketPath)
 		if err != nil {
 			_ = os.Remove(socketPath)
 			logger.ErrorContext(ctx, "cannot listen on unix socket", "err", err.Error())
@@ -106,8 +105,8 @@ func run() error {
 		logger.ErrorContext(ctx, err.Error())
 		return err
 	}
-	go func() { <-ctx.Done(); pfconfig.ServerConn.Close() }()
-	logger.InfoContext(ctx, "... now listening on "+pfconfig.ServerConn.Addr().Network()+" socket "+pfconfig.ServerConn.Addr().String())
+	go func() { <-ctx.Done(); pfconfig.ServerListener.Close() }()
+	logger.InfoContext(ctx, "... now listening on "+pfconfig.ServerListener.Addr().Network()+" socket "+pfconfig.ServerListener.Addr().String())
 	if err := runServer(ctx, &pfconfig, pfManager); err != nil {
 		if !errors.Is(err, net.ErrClosed) {
 			logger.ErrorContext(ctx, "server stopped", "err", err.Error())
@@ -122,20 +121,24 @@ func runServer(ctx context.Context, pfconfig *Pfconfig, m *manager.Manager) erro
 	defer wg.Wait()
 	retry := 5
 	for {
-		reqConn, err := pfconfig.ServerConn.Accept()
+		reqConn, err := pfconfig.ServerListener.Accept()
 		if err != nil {
 			if errors.Is(err, net.ErrClosed) {
 				return err
 			}
-			time.Sleep(time.Microsecond * 3)
-			retry -= 1
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			default:
+				retry -= 1
+				time.Sleep(time.Millisecond * 3)
+			}
 			if retry == 0 {
 				return errors.New("5 failed Accept()")
 			}
 			continue
 		}
 		retry = 5
-		//logger.InfoContext(ctx, "new connection")
 		wg.Go(func() {
 			defer reqConn.Close() //nolint:errcheck
 			if err := manageRequest(ctx, pfconfig, m, reqConn); err != nil {
@@ -226,15 +229,13 @@ func SendJSONData(c net.Conn, data any) error {
 }
 
 func SendSerealData(pfconfig *Pfconfig, c net.Conn, data any) error {
-	tmp, err := pfconfig.SerealEnc.Marshal(data)
+	content, err := pfconfig.SerealEnc.Marshal(data)
 	if err != nil {
 		return err
 	}
-	var header [4]byte
-	binary.LittleEndian.PutUint32(header[:], uint32(len(tmp)))
-	if err = SendData(c, header[:]); err != nil {
-		return err
-	}
+	tmp := make([]byte, len(content)+4)
+	binary.LittleEndian.PutUint32(tmp[:4], uint32(len(tmp)))
+	copy(tmp[4:], content)
 	return SendData(c, tmp)
 }
 

@@ -17,7 +17,6 @@ var trueFalseValues = map[string]bool{
 	"enable":   true,
 	"yes":      true,
 	"y":        true,
-	"Y":        true,
 	"true":     true,
 	"1":        true,
 	"disabled": false,
@@ -25,7 +24,6 @@ var trueFalseValues = map[string]bool{
 	"false":    false,
 	"no":       false,
 	"n":        false,
-	"N":        false,
 	"0":        false,
 	"":         false,
 }
@@ -71,10 +69,10 @@ func LastFileUpdate(path string) (time.Time, error) {
 
 func TouchFile(path string) error {
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o660)
-	defer f.Close()
 	if err != nil {
 		return err
 	}
+	defer f.Close() //nolint:errcheck
 	tn := time.Now()
 	return os.Chtimes(path, tn, tn)
 }
@@ -82,7 +80,7 @@ func TouchFile(path string) error {
 // RemoveIfExists remove an element of a slice if it exists
 func RemoveIfExists[S ~[]E, E comparable](s S, v E) S {
 	if i := slices.Index(s, v); i != -1 {
-		s = append(s[:i], s[i+1:]...)
+		s = slices.Delete(s, i, i+1)
 	}
 	return s
 }

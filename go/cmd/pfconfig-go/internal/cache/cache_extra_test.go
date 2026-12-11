@@ -1,7 +1,6 @@
 package cache
 
 import (
-	"context"
 	"fmt"
 	"sync"
 	"testing"
@@ -38,15 +37,12 @@ func TestHashStringDeterministic(t *testing.T) {
 }
 
 func TestSetGetDelete(t *testing.T) {
-	ctx := context.Background()
 	c := NewShardedCache[string, string](8, HashString)
 	if _, ok := c.Get("k"); ok {
 		t.Fatal("empty cache returned an item")
 	}
 	before := time.Now()
-	if err := c.Set(ctx, "k", "v"); err != nil {
-		t.Fatal(err)
-	}
+	c.Set("k", "v")
 	it, ok := c.Get("k")
 	if !ok || it.Value != "v" {
 		t.Fatalf("got %v %v", it, ok)
@@ -54,23 +50,21 @@ func TestSetGetDelete(t *testing.T) {
 	if it.InsertedAt.Before(before) {
 		t.Error("InsertedAt not set to now")
 	}
-	_ = c.Set(ctx, "k", "v2")
+	c.Set("k", "v2")
 	if it, _ := c.Get("k"); it.Value != "v2" {
 		t.Error("overwrite failed")
 	}
-	_ = c.Delete(ctx, "k")
+	c.Delete("k")
 	if _, ok := c.Get("k"); ok {
 		t.Error("delete failed")
 	}
-	if err := c.Delete(ctx, "missing"); err != nil {
-		t.Error("deleting a missing key must not fail")
-	}
+	c.Delete("missing")
 }
 
 func TestSetWithTime(t *testing.T) {
 	c := NewShardedCache[string, int](4, HashString)
 	ts := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
-	_ = c.SetWithTime(context.Background(), "a", 1, ts)
+	c.SetWithTime("a", 1, ts)
 	it, ok := c.Get("a")
 	if !ok || !it.InsertedAt.Equal(ts) {
 		t.Fatalf("got %v", it)
@@ -78,10 +72,9 @@ func TestSetWithTime(t *testing.T) {
 }
 
 func TestResetAndClose(t *testing.T) {
-	ctx := context.Background()
 	c := NewShardedCache[string, int](16, HashString)
 	for i := 0; i < 200; i++ {
-		_ = c.Set(ctx, fmt.Sprint(i), i)
+		c.Set(fmt.Sprint(i), i)
 	}
 	c.Reset()
 	for i := 0; i < 200; i++ {
@@ -89,20 +82,17 @@ func TestResetAndClose(t *testing.T) {
 			t.Fatalf("key %d survived Reset", i)
 		}
 	}
-	c.Close()
-	c.Close() // idempotent
 }
 
 func TestIntKeyCustomHash(t *testing.T) {
 	c := NewShardedCache[int, string](4, func(k int) uint64 { return uint64(k) })
-	_ = c.Set(context.Background(), 7, "x")
+	c.Set(7, "x")
 	if it, ok := c.Get(7); !ok || it.Value != "x" {
 		t.Fatal("int key failed")
 	}
 }
 
 func TestConcurrent(t *testing.T) {
-	ctx := context.Background()
 	c := NewShardedCache[string, int](32, HashString)
 	var wg sync.WaitGroup
 	for g := 0; g < 8; g++ {
@@ -111,10 +101,10 @@ func TestConcurrent(t *testing.T) {
 			defer wg.Done()
 			for i := 0; i < 500; i++ {
 				k := fmt.Sprint(i % 50)
-				_ = c.Set(ctx, k, i)
+				c.Set(k, i)
 				c.Get(k)
 				if i%10 == 0 {
-					_ = c.Delete(ctx, k)
+					c.Delete(k)
 				}
 			}
 		}()

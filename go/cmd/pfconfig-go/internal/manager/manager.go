@@ -48,7 +48,7 @@ type Query struct {
 	CacheKey  string // Namespace + (Overlay)
 }
 
-var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\((.*)\))?(?:;(.+))?$`)
+var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]|.*)\))?(?:;(.+))?$`)
 
 func ExtractQuery(s string) (Query, error) {
 	data := queryRegex.FindStringSubmatch(strings.TrimSpace(s))
@@ -108,7 +108,7 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
 		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {
 			nodes := m.nsGraph.GetNodesFrom(query.Namespace)
-			if err = m.reloadConfs(ctx, nodes); err != nil {
+			if err = m.reloadConfs(nodes); err != nil {
 				m.lockReload.Unlock()
 				// critical error
 				return nil, err
@@ -121,7 +121,7 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	return nsCache.Value, nil
 }
 
-func (m *Manager) LoadConfigs(ctx context.Context) error {
+func (m *Manager) LoadConfigs() error {
 	graph, err := NamespacesToGraph(slices.Collect(maps.Values(m.namespaces)))
 	if err != nil {
 		return err
@@ -130,10 +130,10 @@ func (m *Manager) LoadConfigs(ctx context.Context) error {
 		return err
 	}
 	m.nsGraph = graph
-	return m.reloadConfs(ctx, m.nsGraph.GetNodesKeys())
+	return m.reloadConfs(m.nsGraph.GetNodesKeys())
 }
 
-func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
+func (m *Manager) loadNamespace(namespace string) error {
 	nsInfos := m.namespaces[namespace] // key exists at this point (else fatal)
 	var conf any
 	var readAt time.Time
@@ -170,23 +170,21 @@ func (m *Manager) loadNamespace(ctx context.Context, namespace string) error {
 			return err
 		}
 	}
-	if err := m.cache.SetWithTime(ctx, namespace, data, readAt); err != nil {
-		return err
-	}
+	m.cache.SetWithTime(namespace, data, readAt)
 	return nil
 }
 
-func (m *Manager) reloadConfs(ctx context.Context, namespaces []string) error {
+func (m *Manager) reloadConfs(namespaces []string) error {
 	// sequential order is important
 	for _, key := range namespaces {
-		if err := m.loadNamespace(ctx, key); err != nil {
+		if err := m.loadNamespace(key); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (m *Manager) expire(ctx context.Context, request Request) (any, error) {
+func (m *Manager) expire(request Request) (any, error) {
 	var nodes []string
 	if request.Namespace == "__all__" {
 		nodes = m.nsGraph.GetNodesKeys()
@@ -195,7 +193,7 @@ func (m *Manager) expire(ctx context.Context, request Request) (any, error) {
 	}
 	m.lockReload.Lock()
 	defer m.lockReload.Unlock()
-	if err := m.reloadConfs(ctx, nodes); err != nil {
+	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
 	return map[string]string{"status": "OK."}, nil
@@ -205,7 +203,7 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	// special treatment for expire and pull_expire
 	switch request.Method {
 	case "expire":
-		return m.expire(ctx, request)
+		return m.expire(request)
 	case "pull_expire":
 		return nil, errors.ErrUnsupported
 	}
