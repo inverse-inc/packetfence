@@ -51,7 +51,7 @@ func sendSerealData(enc *sereal.Encoder, c net.Conn, data any) error {
 		return err
 	}
 	tmp := make([]byte, len(content)+4)
-	binary.LittleEndian.PutUint32(tmp[:4], uint32(len(tmp)))
+	binary.LittleEndian.PutUint32(tmp[:4], uint32(len(content)))
 	copy(tmp[4:], content) // better copy than 2 syscall?
 	return sendData(c, tmp)
 }
