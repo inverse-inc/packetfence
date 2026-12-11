@@ -6,7 +6,7 @@ global
 	daemon
 	pidfile %%var_dir%%/run/haproxy-db.pid
 	log /dev/log local0 notice
-	stats socket %%var_dir%%/run/haproxy-db.stats level admin process 1
+	stats socket %%var_dir%%/run/haproxy-db.stats level admin
 	maxconn 4000
 
 listen stats
@@ -47,7 +47,6 @@ frontend  main
 
 backend mysql
     mode tcp
-    option tcplog
 %%mysql_probe%%
     timeout connect 3s
 %%mysql_backend%%

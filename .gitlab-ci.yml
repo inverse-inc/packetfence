@@ -51,8 +51,7 @@ variables:
   BUILD_PFAPPSERVER_VUE: "yes"
   # Opt in to Go analysis and full builds on both build images.
   GO_CHECK: "no"
-  PFBUILD_RHEL_IMG: ghcr.io/inverse-inc/packetfence/pfbuild-centos-8
-  PFBUILD_DEB_IMG: ghcr.io/inverse-inc/packetfence/pfbuild-debian-bookworm
+  PFBUILD_DEB_IMG: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie
   KANIKO_DEBUG_IMG: ghcr.io/inverse-inc/packetfence/kaniko-executor:debug
   KANIKOBUILD_IMG: ghcr.io/inverse-inc/packetfence/kaniko-build
   KNK_REGISTRY: ghcr.io
@@ -80,7 +79,7 @@ variables:
   VAGRANT_FORCE_COLOR: "true"
   # Selective test execution
   # Run only tests matching this pattern (grep -E regex). Empty = all tests.
-  # Examples: configurator, mac_auth, configurator|pfappserver, .*_el8
+  # Examples: configurator, mac_auth, configurator|pfappserver, .*_deb13
   # KEEP_VMS=yes preserves test VMs only when TEST_ONLY selects the job.
   TEST_ONLY: ""
   # Heavy 3-VM cluster tests. Also run on TEST=yes (after the test stage passes);
@@ -114,8 +113,6 @@ variables:
         CONTEXT: release
         IMAGE_TAG: $CI_COMMIT_TAG
         # Release pfbuild-base builds switch to stable Ansible groups.
-        ANSIBLE_CENTOS_GROUP: common_centos
-        ANSIBLE_CENTOS8_GROUP: stable_centos8
         ANSIBLE_DEBIAN_GROUP: common_debian
         ANSIBLE_RUBYGEMS_GROUP: stable_rubygems
         DEPLOY_ENV_NAME: pf-stable
@@ -234,11 +231,11 @@ variables:
       when: never
 
 # === SHARED CONTAINER-BUILD RULES ===
-# Container-build jobs (kaniko, pfdebian, pfdebian_related, radiusd,
-# radiusd_related) share the same per-context filter + IMAGE_TAGS override
-# pattern. pfdebian_related uses a parallel-matrix anchor and reuses this
-# same rule set (release context included — all service images are built in
-# every context).
+# Container-build jobs (kaniko, pfdebian_trixie, pfdebian_related,
+# radiusd, radiusd_related) share the same per-context filter + IMAGE_TAGS
+# override pattern. pfdebian_related uses a parallel-matrix anchor and
+# reuses this same rule set (release context included — all service images
+# are built in every context).
 .build_img_container_rules:
   rules:
     - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
@@ -258,7 +255,7 @@ variables:
         IMAGE_TAG: latest
         IMAGE_TAGS: "${CI_COMMIT_REF_SLUG},latest"
 
-# Service images (pfdebian, radiusd and their *_related matrices). Every branch pushes them only
+# Service images (pfdebian-trixie, radiusd and their *_related matrices). Every branch pushes them only
 # as <slug>-p<pipeline>: devel and maintenance/X.Y get their branch tags from deploy_containers
 # after the tests, a feature branch keeps the pipeline tag (its packages name it, see
 # ci/lib/common/image-tag.sh). IMAGE_TAG stays the branch tag (kaniko-build job image) and
@@ -441,17 +438,23 @@ variables:
 
 .build_img_vagrant_devel_and_branches_job:
   stage: build_images
+  dependencies: []
   variables:
     RESULT_DIR: /var/local/gitlab-runner/vagrant_img
     BOX_DESC: ${CI_PIPELINE_URL}
+    # Built by the vagrant_build job of the same pipeline; IMAGE_TAG comes from
+    # the concrete job's rules.
+    VAGRANT_BUILD_IMAGE: ${KNK_REGISTRY_URL}/vagrant-build:${IMAGE_TAG}
+    # Publish the box: the tests prefetch it from the bucket (metadata.json).
+    UPLOAD_BOX: "yes"
   script:
     - timeout ${PIPELINE_TIMEOUT_SCRIPT} make -e -C ${VAGRANT_IMG_DIR} ${BOX_NAME}
   # implicit timeout = 5 minutes, see https://gitlab.com/gitlab-org/gitlab-runner/-/issues/2716
   after_script:
     - make -e -C ${VAGRANT_IMG_DIR} clean
+  # The tag pair "shell-v7" + "inverse.ca" matched no runner (stuck_pending_no_matching_runners).
   tags:
     - shell-v7
-    - inverse.ca
 
 # Bake the per-pipeline vagrant box (PF VM provisioned + configurator wizard
 # pre-run). Consumed by all baked-box-opted test jobs in the same pipeline so
@@ -491,13 +494,11 @@ variables:
     - job: check_pulp_release
       optional: true
     - job: pre_ci_lint_yaml
-    - job: pre_ci_go_check_debian_bookworm
-      optional: true
-    - job: pre_ci_go_check_centos_8
+    - job: pre_ci_go_check_debian_trixie
       optional: true
     - job: kaniko
       optional: true
-    - job: pfdebian
+    - job: pfdebian_trixie
       optional: true
     - job: radiusd
       optional: true
@@ -505,7 +506,7 @@ variables:
       optional: true
     - job: zen_builder
       optional: true
-    - job: build_img_vagrant_devel_and_branches_debian_bookworm
+    - job: build_img_vagrant_devel_and_branches_debian_trixie
       optional: true
 
 .build_artifacts_pkg_job:
@@ -601,19 +602,19 @@ variables:
   variables:
     RESULT_DIR: /var/local/gitlab-runner/vagrant_img
     BOX_DESC: ${CI_PIPELINE_URL}
+    # Built by vagrant_build in the same tag pipeline (IMAGE_TAG is the tag).
+    VAGRANT_BUILD_IMAGE: ${KNK_REGISTRY_URL}/vagrant-build:${IMAGE_TAG}
+    # A release box that is not uploaded is thrown away by the clean step.
+    UPLOAD_BOX: "yes"
   script:
     - timeout ${PIPELINE_TIMEOUT_SCRIPT} make -e -C ${VAGRANT_IMG_DIR} ${BOX_NAME}
   # implicit timeout = 5 minutes, see https://gitlab.com/gitlab-org/gitlab-runner/-/issues/2716
   after_script:
     - make -e -C ${VAGRANT_IMG_DIR} clean
   dependencies: []
+  # "inverse.ca" + "shell-v7" matched no runner.
   tags:
-    - inverse.ca
     - shell-v7
-
-.rpm_script_job:
-  script:
-    - make -e build_rpm
 
 .deb_script_job:
   script:
@@ -627,23 +628,14 @@ variables:
 # pfappserver_* and *_pristine jobs intentionally don't extend these — they
 # exercise the full provisioning + configurator path. No standalone
 # configurator_<arch> test remains: the bake already runs the configurator suite.
-.test_job_vagrant_el8:
+.test_job_vagrant_deb13:
   needs:
-    - bake_img_vagrant_el8
+    - bake_img_vagrant_deb13
   variables:
     USE_VAGRANT_BOX: "yes"
     VAGRANT_BOX_VERSION: "0.0.${CI_PIPELINE_ID}"
     SKIP_CONFIGURATOR_BAKED: "yes"
-    BOX_NAME: pfel8dev
-
-.test_job_vagrant_deb12:
-  needs:
-    - bake_img_vagrant_deb12
-  variables:
-    USE_VAGRANT_BOX: "yes"
-    VAGRANT_BOX_VERSION: "0.0.${CI_PIPELINE_ID}"
-    SKIP_CONFIGURATOR_BAKED: "yes"
-    BOX_NAME: pfdeb12dev
+    BOX_NAME: pfdeb13dev
 
 .test_script_job:
   variables:
@@ -773,7 +765,7 @@ pre_ci_test_cleanup:
   needs:
     - job: run_pipeline_if_necessary
       optional: true
-  image: ${PFBUILD_DEB_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
+  image: debian:13-slim
   rules:
     - when: always
   script:
@@ -795,18 +787,14 @@ pre_ci_test_cleanup:
     - make -C go check-build
   allow_failure: false
 
-pre_ci_go_check_debian_bookworm:
+pre_ci_go_check_debian_trixie:
   extends:
     - .go_check_job
   image: ${PFBUILD_DEB_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
 
-pre_ci_go_check_centos_8:
-  extends:
-    - .go_check_job
-  image: ${PFBUILD_RHEL_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
-
 ########################################
-# BUILD_IMG_CONTAINER JOBS (kaniko / pfdebian / pfdebian_related / radiusd / radiusd_related)
+# BUILD_IMG_CONTAINER JOBS (kaniko / pfdebian_trixie /
+# pfdebian_related / radiusd / radiusd_related)
 ########################################
 kaniko:
   # NOTE: Not gated by BUILD_IMG_CONTAINER - kaniko is pipeline infrastructure
@@ -823,12 +811,13 @@ kaniko:
   rules:
     - !reference [.build_img_container_rules, rules]
 
-pfdebian:
+# The runtime base for the service images.
+pfdebian_trixie:
   extends:
     - .build_img_container_job
   needs: ["kaniko"]
   variables:
-    IMAGE_NAME: "pfdebian"
+    IMAGE_NAME: "pfdebian-trixie"
     IMAGE_TAGS: ${CI_COMMIT_REF_SLUG}
   rules:
     - !reference [.gated_by_build_img_container_unless_tested, rules]
@@ -839,7 +828,7 @@ pfdebian_related:
     - .build_img_container_job
   stage: build_images_pfdebian_related
   needs:
-    - pfdebian
+    - pfdebian_trixie
     - job: build_toolchain_images
       optional: true
   variables:
@@ -856,7 +845,7 @@ pfdebian_related:
 radiusd:
   extends:
     - .build_img_container_job
-  needs: ["pfdebian"]
+  needs: ["pfdebian_trixie"]
   variables:
     IMAGE_NAME: "radiusd"
     IMAGE_TAGS: ${CI_COMMIT_REF_SLUG}
@@ -886,7 +875,7 @@ radiusd_related:
 
 ########################################
 # build_toolchain_images: package build toolchain images (pfbuild-*, signing, publish-ppa, material)
-# (pfbuild, signing-packages, publish-ppa, pfconfig-material-builder, vagrant-build, zen-builder)
+# (pfbuild, signing-packages, publish-ppa, pfconfig-material-builder; vagrant-build and zen-builder have their own jobs)
 ########################################
 build_toolchain_images:
   extends:
@@ -898,12 +887,11 @@ build_toolchain_images:
   parallel:
     matrix:
       - IMAGE_NAME:
-          - "pfbuild-centos-8"
           - "signing-packages"
           - "publish-ppa"
           - "pfconfig-material-builder"
-      - IMAGE_NAME: "pfbuild-debian-bookworm"
-        DOCKFILE_PATH: "${CI_PROJECT_DIR}/containers/pfbuild-bookworm/Dockerfile"
+      - IMAGE_NAME: "pfbuild-debian-trixie"
+        DOCKFILE_PATH: "${CI_PROJECT_DIR}/containers/pfbuild-trixie/Dockerfile"
   rules:
     - if: '$CI_COMMIT_REF_NAME == "devel" && ($BUILD_IMG_DOCKER == "yes" || $CI_COMMIT_MESSAGE =~ /build_img_docker=yes/)'
       variables:
@@ -919,8 +907,7 @@ build_toolchain_images:
     # Their own sources changed (a merge, for example): the later jobs of this pipeline already use the new tools.
     - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE == "push"'
       changes:
-        - containers/pfbuild-bookworm/**/*
-        - containers/pfbuild-centos-8/**/*
+        - containers/pfbuild-trixie/**/*
         - containers/signing-packages/**/*
         - containers/publish-ppa/**/*
         - containers/pfconfig-material-builder/**/*
@@ -950,16 +937,49 @@ zen_builder:
       when: never
     - !reference [.build_img_container_rules, rules]
 
+# Image the vagrant box jobs run packer in (vagrant-in-docker.sh). Own job (not in the
+# build_toolchain_images matrix) so it is built only when a box is: BUILD_IMG_VAGRANT on
+# devel / branches, and always on release tags (the release box job is manual).
+# Tagged like the box jobs' VAGRANT_BUILD_IMAGE: latest on devel, the slug on branches,
+# the tag on releases.
+vagrant_build:
+  extends:
+    - .build_img_container_job
+  needs: ["kaniko"]
+  variables:
+    IMAGE_NAME: "vagrant-build"
+  rules:
+    - if: '$CI_COMMIT_TAG'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_TAG}
+        IMAGE_TAGS: ${CI_COMMIT_TAG}
+    - !reference [.gated_by_build_img_vagrant, rules]
+    - if: '$CI_COMMIT_REF_NAME == "devel"'
+      variables:
+        IMAGE_TAG: latest
+        IMAGE_TAGS: "latest"
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
+        IMAGE_TAGS: ${CI_COMMIT_REF_SLUG}
+
 ### build_img_vagrant jobs
-build_img_vagrant_devel_and_branches_debian_bookworm:
+build_img_vagrant_devel_and_branches_debian_trixie:
   extends:
     - .build_img_vagrant_devel_and_branches_job
   variables:
-    BOX_NAME: pfdeb12dev
+    BOX_NAME: pfdeb13dev
+  # Same rules as vagrant_build: the image must be pushed before the box build pulls it.
+  needs:
+    - job: vagrant_build
   rules:
     - !reference [.gated_by_build_img_vagrant, rules]
     - if: '$CI_COMMIT_REF_NAME == "devel"'
+      variables:
+        IMAGE_TAG: latest
     - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api")'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
 
 ########################################
 # BAKE_IMG JOBS
@@ -967,7 +987,7 @@ build_img_vagrant_devel_and_branches_debian_bookworm:
 # One bake job per arch. Produces the per-pipeline baked vagrant box that
 # test jobs (which extend .test_job_vagrant_<arch>) consume to skip site.yml
 # and the configurator wizard. Disabled for cluster/stable variants; only
-# the pfel8dev / pfdeb12dev standalones are baked. Bake fires whenever any
+# the pfdeb13dev standalone is baked. Bake fires whenever any
 # baked-box-opted test job would run — reusing .test_rules.
 #
 # Bake jobs have no needs: they start only when every job of the earlier stages
@@ -980,42 +1000,19 @@ build_img_vagrant_devel_and_branches_debian_bookworm:
     - !reference [.test_rules, rules]
     - !reference [.cluster_test_rules, rules]
 
-bake_img_vagrant_el8:
+bake_img_vagrant_deb13:
   extends:
     - .bake_img_vagrant_job
     - .bake_img_rules
   variables:
-    BAKE_ARCH: el8
-    PF_VM_NAME: pfel8dev
-
-bake_img_vagrant_deb12:
-  extends:
-    - .bake_img_vagrant_job
-    - .bake_img_rules
-  variables:
-    BAKE_ARCH: deb12
-    PF_VM_NAME: pfdeb12dev
+    BAKE_ARCH: deb13
+    PF_VM_NAME: pfdeb13dev
 
 ########################################
 #  BUILD_ARTIFACTS JOBS
 ########################################
 # Consolidated per-OS pkg-build jobs.
-build_artifacts_pkg_centos_8:
-  image: ${PFBUILD_RHEL_IMG}:${IMAGE_TAG}
-  extends:
-    - .build_artifacts_pkg_job
-    - .rpm_script_job
-  rules:
-    - !reference [.gated_by_build_artifacts_pkg, rules]
-    # Override: maintenance/branches need web/api/schedule, default branch rule
-    # in .context_rules matches all branches — we narrow here:
-    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && ($CI_PIPELINE_SOURCE != "web" && $CI_PIPELINE_SOURCE != "api" && $CI_PIPELINE_SOURCE != "schedule")'
-      when: never
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE != "web" && $CI_PIPELINE_SOURCE != "api" && $CI_PIPELINE_SOURCE != "schedule")'
-      when: never
-    - !reference [.context_rules, rules]
-
-build_artifacts_pkg_debian_bookworm:
+build_artifacts_pkg_debian_trixie:
   image: ${PFBUILD_DEB_IMG}:${IMAGE_TAG}
   extends:
     - .build_artifacts_pkg_job
@@ -1027,6 +1024,7 @@ build_artifacts_pkg_debian_bookworm:
     - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE != "web" && $CI_PIPELINE_SOURCE != "api" && $CI_PIPELINE_SOURCE != "schedule")'
       when: never
     - !reference [.context_rules, rules]
+
 
 # build_artifacts_material (devel/branches/release; no maintenance)
 build_artifacts_material:
@@ -1076,63 +1074,14 @@ sign_packages:
   needs:
     - job: build_toolchain_images
       optional: true
-    - job: build_artifacts_pkg_centos_8
-    - job: build_artifacts_pkg_debian_bookworm
+    - job: build_artifacts_pkg_debian_trixie
   variables:
     # GPG_KEY_FINGERPRINT, GPG_USER_ID, PSONO_CI_API_KEY_ID,
     # PSONO_CI_API_SECRET_KEY_HEX, PSONO_GPG_PRIVATE_KEY_SECRET_ID:
     # set via GitLab CI/CD variables.
     RESULT_DIR: result
   script:
-    - |
-      set -euo pipefail
-
-      echo "=== Import GPG private key from Psono ==="
-      PSONO_API_KEY_ID="$PSONO_CI_API_KEY_ID" PSONO_API_KEY_SECRET_KEY="$PSONO_CI_API_SECRET_KEY_HEX" python3 addons/packetfence-perl/psono.py \
-        --secret_id="$PSONO_GPG_PRIVATE_KEY_SECRET_ID" \
-        --return_value=password_notes \
-      | gpg --batch --pinentry-mode loopback --import
-      echo "GPG key imported successfully"
-      gpg --list-keys
-
-      echo "=== Sign Debian packages ==="
-      deb_count=0
-      for deb in $(find "$RESULT_DIR" -type f -name '*.deb'); do
-        echo "Signing: $deb"
-        dpkg-sig -k "$GPG_KEY_FINGERPRINT" --sign builder "$deb"
-        dpkg-sig --list "$deb"
-        deb_count=$((deb_count + 1))
-      done
-      echo "Signed $deb_count Debian package(s)"
-      if [ "$deb_count" -eq 0 ]; then
-        echo "ERROR: no .deb files found in $RESULT_DIR" >&2
-        exit 1
-      fi
-
-      echo "=== Regenerate .changes file checksums after signing ==="
-      for changes_file in $(find "$RESULT_DIR" -type f -name '*.changes'); do
-        echo "Updating checksums in: $changes_file"
-        python3 ci/lib/update-changes-checksums.py "$changes_file"
-      done
-
-      echo "=== Sign RPM packages ==="
-      rpm_count=0
-      # Import the public key into RPM's keyring for verification
-      gpg --batch --yes --output /tmp/pubkey.pub --armor --export "$GPG_USER_ID"
-      rpm --import /tmp/pubkey.pub
-      for rpm_file in $(find "$RESULT_DIR" -type f -name '*.rpm' ! -name '*.src.rpm'); do
-        echo "Signing: $rpm_file"
-        rpm --define "_gpg_name $GPG_USER_ID" --define '_signature gpg' --addsign "$rpm_file"
-        rpm --checksig "$rpm_file"
-        rpm_count=$((rpm_count + 1))
-      done
-      echo "Signed $rpm_count RPM package(s)"
-      if [ "$rpm_count" -eq 0 ]; then
-        echo "ERROR: no .rpm files found in $RESULT_DIR" >&2
-        exit 1
-      fi
-
-      echo "=== Signing complete: $deb_count DEB + $rpm_count RPM ==="
+    - ci/lib/sign/sign-packages.sh
   artifacts:
     expire_in: 1 day
     paths:
@@ -1212,10 +1161,10 @@ publish_ppa:
 ### development and maintenance
 # Job definition order below = runner dispatch order (GitLab assigns pending jobs
 # FIFO to free runners). It is optimized to minimize total pipeline wall-clock on
-# 10 runners, robust to ±10% duration variation, with deb12/el8 pairs kept
-# adjacent for readability. Long jobs are front-loaded and staggered; the tail is
-# short jobs only, so runners finish together. Re-balance if durations shift a lot.
-pfappserver_deb12:
+# 10 runners, robust to ±10% duration variation. Long jobs are front-loaded and
+# staggered; the tail is short jobs only, so runners finish together. Re-balance
+# if durations shift a lot.
+pfappserver_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
@@ -1223,280 +1172,155 @@ pfappserver_deb12:
     - .test_script_job
     - .test_rules
 
-pfappserver_el8:
+inline_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
+    - .test_job_vagrant_deb13
 
-inline_deb12:
+mac_auth_virtualswitch_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-inline_el8:
+security_event_virtualswitch_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-mac_auth_virtualswitch_deb12:
+unit_tests_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-mac_auth_virtualswitch_el8:
+cli_login_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-security_event_virtualswitch_deb12:
+dot1x_eap_peap_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-security_event_virtualswitch_el8:
+dot1x_eap_tls_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-unit_tests_deb12:
+fingerbank_invalid_db_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-unit_tests_el8:
+mac_auth_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-cli_login_deb12:
+device_profiling_virtualswitch_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-cli_login_el8:
+pfacct_bandwidth_virtualswitch_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-dot1x_eap_peap_deb12:
+dot1x_wired_computer_auth_virtualswitch_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-dot1x_eap_peap_el8:
+security_events_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
-dot1x_eap_tls_deb12:
+captive_portal_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
-dot1x_eap_tls_el8:
+external_integrations_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_job
     - .test_script_job
     - .test_rules
-    - .test_job_vagrant_el8
-
-fingerbank_invalid_db_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-mac_auth_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-mac_auth_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_el8
-
-device_profiling_virtualswitch_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-device_profiling_virtualswitch_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_el8
-
-pfacct_bandwidth_virtualswitch_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-pfacct_bandwidth_virtualswitch_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_el8
-
-dot1x_wired_computer_auth_virtualswitch_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-dot1x_wired_computer_auth_virtualswitch_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_el8
-
-security_events_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-captive_portal_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
-
-captive_portal_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_el8
-
-external_integrations_deb12:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .test_rules
-    - .test_job_vagrant_deb12
+    - .test_job_vagrant_deb13
 
 # Cluster test family (heavy 3-VM jobs) — test_cluster stage, opt-in via TEST_CLUSTER.
 # cluster_configurator = the cluster analog of the configurator setup; more to follow.
-cluster_configurator_deb12:
+cluster_configurator_deb13:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
   extends:
     - .test_cluster_job
     - .test_script_job
     - .cluster_test_rules
-    - .test_job_vagrant_deb12
-
-cluster_configurator_el8:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_cluster_job
-    - .test_script_job
-    - .cluster_test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
 # Recovery family (A-F): builds the cluster then runs cluster_recovery in the
 # same job/VMs. Slow (~1h+); same TEST_CLUSTER gate as the configurator jobs.
-cluster_recovery_deb12:
+cluster_recovery_deb13:
   timeout: 5h
   variables:
     CLUSTER_SETUP_TIMEOUT: 120m
@@ -1507,31 +1331,10 @@ cluster_recovery_deb12:
     - .test_cluster_job
     - .test_script_job
     - .cluster_test_rules
-    - .test_job_vagrant_deb12
-
-cluster_recovery_el8:
-  timeout: 5h
-  variables:
-    CLUSTER_SETUP_TIMEOUT: 120m
-    CLUSTER_RECOVERY_TIMEOUT: 150m
-    PIPELINE_TIMEOUT_SCRIPT: 280m
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_JOB_NAME}-${CI_JOB_ID}
-  extends:
-    - .test_cluster_job
-    - .test_script_job
-    - .cluster_test_rules
-    - .test_job_vagrant_el8
+    - .test_job_vagrant_deb13
 
 ### release
-configurator_el8_pristine:
-  variables:
-    VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_COMMIT_TAG}-${CI_JOB_ID}
-  extends:
-    - .test_job
-    - .test_script_job
-    - .release_only_rules
-
-configurator_deb12_pristine:
+configurator_deb13_pristine:
   variables:
     VAGRANT_PF_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-${CI_COMMIT_TAG}-${CI_JOB_ID}
   extends:
@@ -1744,7 +1547,7 @@ build_pf_img_zen:
     url: ${RCLONE_LINODE_URL}/packetfence-zen/${CI_COMMIT_REF_SLUG}
   variables:
     BUILD_DIR: ci/zen
-    BUILD_TARGET: zen-deb12
+    BUILD_TARGET: zen-deb13
     CLEAN_TARGET: clean_all
     # zen_builder pushes the slug tag in every context; tag pipelines
     # override IMAGE_TAG below (release tags are pushed unslugified).
@@ -1811,13 +1614,18 @@ build_pf_img_dvd_usb_iso:
         PF_BRANCHES_PIPELINE: $CI_PIPELINE_ID
 
 ### build_pf_img_vagrant jobs
-build_pf_img_vagrant_release_debian_bookworm:
+build_pf_img_vagrant_release_debian_trixie:
   extends:
     - .build_pf_img_vagrant_release_job
   variables:
-    BOX_NAME: pfdeb12stable
+    BOX_NAME: pfdeb13stable
+  # No needs: on vagrant_build. needs would let this job start before the release
+  # packages are deployed (the stable box installs packetfence); stage order
+  # (build_pf_img comes last) already puts it after vagrant_build.
   # workaround for https://forum.gitlab.com/t/specify-when-at-job-level-with-a-job-that-has-rules/4769
   rules:
     - if: '$CI_COMMIT_TAG'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_TAG}
       when: manual
       allow_failure: true

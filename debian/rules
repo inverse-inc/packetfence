@@ -12,7 +12,7 @@ NAME		= pf
 PREFIX		= /usr/local
 INSTALL		= /usr/bin/install -c -D -m0644
 
-# DIST = jessie or stretch or ..
+# DIST = trixie
 DIST = $(shell lsb_release -c -s)
 
 configure: configure-stamp
@@ -154,7 +154,9 @@ install: build
 	install -m0600 $(CURDIR)/containers/daemon.json  $(CURDIR)/debian/packetfence/etc/docker/daemon.json
 	install -m0600 $(CURDIR)/packetfence.docker-drop-in.service  $(CURDIR)/debian/packetfence/etc/systemd/system/docker.service
 	install -d -m0755 $(CURDIR)/debian/packetfence/usr/lib/systemd/journald.conf.d/
-	install -m0644 -D $(CURDIR)/packetfence.journald $(CURDIR)/debian/packetfence/usr/lib/systemd/journald.conf.d/01-packetfence.conf
+	# drop-ins apply in file name order: sort after systemd's syslog.conf
+	# (ForwardToSyslog=yes), or rsyslog gets every message twice
+	install -m0644 -D $(CURDIR)/packetfence.journald $(CURDIR)/debian/packetfence/usr/lib/systemd/journald.conf.d/zz-packetfence.conf
 	install -d -m0755 $(CURDIR)/debian/packetfence/etc/systemd/system/logrotate.service.d/
 	install -m0600 $(CURDIR)/packetfence.logrotate-drop-in.service  $(CURDIR)/debian/packetfence/etc/systemd/system/logrotate.service.d/override.conf
 	#Sudoer
@@ -415,18 +417,7 @@ binary-arch: build install
 	dh_makeshlibs
 	dh_installdeb
 	dh_shlibdeps
-ifeq ($(DIST),jessie)
-	dh_gencontrol -- '-Vpacketfence:dist=openssl-blacklist,openssl-blacklist-extra,libapache2-mod-proxy-html,apache2-mpm-prefork'
-endif
-ifeq ($(DIST),stretch)
-	dh_gencontrol -- '-Vpacketfence:dist=libclass-xsaccessor-perl,acl'
-endif
-ifeq ($(DIST),bullseye)
-	dh_gencontrol -- '-Vpacketfence:dist=libclass-xsaccessor-perl,acl'
-endif
-ifeq ($(DIST),bookworm)
-	dh_gencontrol -- '-Vpacketfence:dist=libclass-xsaccessor-perl,acl'
-endif
+	dh_gencontrol
 	dh_md5sums
 	dh_builddeb
 
