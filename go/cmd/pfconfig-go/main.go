@@ -281,7 +281,7 @@ func isFlagPassed(name string) bool {
 func processArgs(cmdArgs *CmdArgs) error {
 	proto := flag.String("proto", "unix", "Protocol for the socket")
 	port := flag.String("port", "44444", "Port for TCP server")
-	perlPort := flag.String("perl-port", "44445", "Port to Perl pfconfig service")
+	perlPort := flag.String("perl-port", "44441", "Port to Perl pfconfig service")
 	host := flag.String("host", "127.0.0.1", "Host for TCP server")
 	flag.Parse()
 	if *proto != "unix" && *proto != "tcp" {
