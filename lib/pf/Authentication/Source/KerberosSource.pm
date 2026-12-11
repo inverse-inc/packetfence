@@ -63,11 +63,42 @@ sub authenticate {
 
   if ($kerberos->authenticate($principal, $password)) {
     return ($TRUE, $AUTH_SUCCESS_MSG);
-  } else {
+  }
+
+  my $code = $kerberos->errcode // 0;
+  my $error = $kerberos->errstr // '';
+  if (is_credential_error($code)) {
+    get_logger->info("Kerberos authentication of '$principal' refused by the realm '$self->{'authenticate_realm'}' of the source " . $self->id . ": $error ($code)");
     return ($FALSE, $AUTH_FAIL_MSG);
   }
 
+  get_logger->error("Kerberos authentication of '$principal' failed for the realm '$self->{'authenticate_realm'}' of the source " . $self->id . ": $error ($code)");
   return ($FALSE, $COMMUNICATION_ERROR_MSG);
+}
+
+=head2 is_credential_error
+
+Whether a Kerberos error code means the KDC refused the credentials or the
+account (unknown, bad password, expired, disabled or locked) rather than a
+failure to reach or use the KDC (no route, unknown realm, clock skew...)
+
+=cut
+
+# The MIT krb5 error table starts at -1765328384 (ERROR_TABLE_BASE_krb5)
+our %CREDENTIAL_ERRORS = map { (-1765328384 + $_) => 1 } (
+    1,  # KRB5KDC_ERR_NAME_EXP: the client entry in the database has expired
+    6,  # KRB5KDC_ERR_C_PRINCIPAL_UNKNOWN: the client is not found in the database
+    12, # KRB5KDC_ERR_POLICY: the KDC policy rejects the request (account restrictions)
+    18, # KRB5KDC_ERR_CLIENT_REVOKED: the client's credentials have been revoked (disabled, locked)
+    21, # KRB5KDC_ERR_CLIENT_NOTYET: the client is not yet valid
+    23, # KRB5KDC_ERR_KEY_EXP: the password has expired
+    24, # KRB5KDC_ERR_PREAUTH_FAILED: pre-authentication failed (bad password)
+    31, # KRB5KRB_AP_ERR_BAD_INTEGRITY: decrypt integrity check failed (bad password)
+);
+
+sub is_credential_error {
+    my ($code) = @_;
+    return defined($code) && exists $CREDENTIAL_ERRORS{$code} ? $TRUE : $FALSE;
 }
 
 =head2 principal
