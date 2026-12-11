@@ -29,7 +29,7 @@
         name: pf-test-resource-sampler.service
         state: stopped
         enabled: false
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     - name: Remove recovery resource sampler installation
       ansible.builtin.file:
@@ -38,12 +38,12 @@
       loop:
         - /etc/systemd/system/pf-test-resource-sampler.service
         - /usr/local/sbin/pf-test-resource-sampler.py
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     - name: Reload systemd after sampler removal
       ansible.builtin.systemd:
         daemon_reload: true
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     # Written inside the Venom results dir so sanitization and archiving pick
     # them up; also makes that dir exist when the run failed before Venom, so
@@ -77,7 +77,7 @@
         flat: True
       failed_when: false
       # a failed sanitization may leave an older archive (e.g. from the box bake)
-      when: venom_zip_file_stat.stat.exists and sanitize_logs.rc | d(1) == 0
+      when: venom_zip_file_stat.stat is defined and venom_zip_file_stat.stat.exists and sanitize_logs.rc | d(1) == 0
 
     # sanitize-venom-logs.sh runs under no_log, so its own log is the only way
     # to see why an archive is missing
