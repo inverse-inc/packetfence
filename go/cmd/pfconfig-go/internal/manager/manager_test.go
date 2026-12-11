@@ -21,16 +21,16 @@ func TestExtractQuery(t *testing.T) {
 		want    Query
 		wantErr bool
 	}{
-		{in: "config::Cloud", want: Query{Namespace: "config::Cloud", CacheKey: "config::Cloud"}},
-		{in: "  config::Cloud  ", want: Query{Namespace: "config::Cloud", CacheKey: "config::Cloud"}},
-		{in: "config::Cloud;sect", want: Query{Namespace: "config::Cloud", Key: "sect", CacheKey: "config::Cloud"}},
+		{in: "config::Cloud", want: Query{Namespace: "config::Cloud", CacheKey: "config::Cloud()"}},
+		{in: "  config::Cloud  ", want: Query{Namespace: "config::Cloud", CacheKey: "config::Cloud()"}},
+		{in: "config::Cloud;sect", want: Query{Namespace: "config::Cloud", Key: "sect", CacheKey: "config::Cloud()"}},
 		{in: "config::Cloud(ov)", want: Query{Namespace: "config::Cloud", Overlay: "ov", CacheKey: "config::Cloud(ov)"}},
 		{in: "config::Cloud(ov);k", want: Query{Namespace: "config::Cloud", Overlay: "ov", Key: "k", CacheKey: "config::Cloud(ov)"}},
-		{in: "config::Cloud();k", want: Query{Namespace: "config::Cloud", Key: "k", CacheKey: "config::Cloud"}},
-		{in: "config::Cloud;a:b:c", want: Query{Namespace: "config::Cloud", Key: "a:b:c", CacheKey: "config::Cloud"}},
-		{in: "config::Cloud;00:11:22:33:44:55", want: Query{Namespace: "config::Cloud", Key: "00:11:22:33:44:55", CacheKey: "config::Cloud"}},
-		{in: "Simple", want: Query{Namespace: "Simple", CacheKey: "Simple"}},
-		{in: "a::b::c", want: Query{Namespace: "a::b::c", CacheKey: "a::b::c"}},
+		{in: "config::Cloud();k", want: Query{Namespace: "config::Cloud", Key: "k", CacheKey: "config::Cloud()"}},
+		{in: "config::Cloud;a:b:c", want: Query{Namespace: "config::Cloud", Key: "a:b:c", CacheKey: "config::Cloud()"}},
+		{in: "config::Cloud;00:11:22:33:44:55", want: Query{Namespace: "config::Cloud", Key: "00:11:22:33:44:55", CacheKey: "config::Cloud()"}},
+		{in: "Simple", want: Query{Namespace: "Simple", CacheKey: "Simple()"}},
+		{in: "a::b::c", want: Query{Namespace: "a::b::c", CacheKey: "a::b::c()"}},
 		{in: "", wantErr: true},
 		{in: "   ", wantErr: true},
 		{in: ";key", wantErr: true},
@@ -52,11 +52,6 @@ func TestExtractQuery(t *testing.T) {
 			t.Errorf("ExtractQuery(%q)=%+v want %+v", tt.in, got, tt.want)
 		}
 	}
-}
-
-// noDefault drops the phantom DEFAULT section (known loader bug, report3 #3)
-func noDefault(in []string) []string {
-	return slices.DeleteFunc(slices.Clone(in), func(s string) bool { return s == "DEFAULT" })
 }
 
 func hashData() *ns.HashData {
@@ -264,7 +259,7 @@ func TestProcessEndToEnd(t *testing.T) {
 	m, _ := newTestManager(t, "[11:22:33:44:55:66]\nip=10.0.0.1\ntrunkPort=yes\n[aa:bb]\nip=2\n")
 
 	out, err := m.Process(ctx, Request{Method: "keys", Key: "config::FloatingDevices"})
-	if err != nil || !slices.Equal(noDefault(out.(map[string][]string)["keys"]), []string{"11:22:33:44:55:66", "aa:bb"}) {
+	if err != nil || !slices.Equal(out.(map[string][]string)["keys"], []string{"11:22:33:44:55:66", "aa:bb"}) {
 		t.Fatalf("keys: %v %v", out, err)
 	}
 	out, err = m.Process(ctx, Request{Method: "hash_element", Key: "config::FloatingDevices;aa:bb"})
@@ -310,7 +305,7 @@ func TestProcessReloadOnControlTouch(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return noDefault(out.(map[string][]string)["keys"])
+		return out.(map[string][]string)["keys"]
 	}
 	if !slices.Equal(get(), []string{"a"}) {
 		t.Fatal("initial")
@@ -347,7 +342,7 @@ func TestExpire(t *testing.T) {
 		t.Fatalf("%v %v", out, err)
 	}
 	k, _ := m.Process(ctx, Request{Method: "keys", Key: "config::FloatingDevices"})
-	if len(noDefault(k.(map[string][]string)["keys"])) != 3 {
+	if len(k.(map[string][]string)["keys"]) != 3 {
 		t.Error("expire must reload")
 	}
 	if _, err = m.Process(ctx, Request{Method: "expire", Namespace: "__all__"}); err != nil {

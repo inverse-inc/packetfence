@@ -77,8 +77,8 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 	if err := s.listenAndServe(ctx, manager); err != nil {
 		if !errors.Is(err, net.ErrClosed) {
 			s.logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+			return err
 		}
-		return err
 	}
 	return nil
 }
@@ -138,9 +138,10 @@ func (s *Server) processRequests(ctx context.Context, m *manager.Manager, client
 			// Proxy the request to pfconfig Perl
 			perlC, err2 := s.getPerlPfConfigConn()
 			if err2 != nil {
-				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
+				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
 				return errors.Join(err, err2)
 			}
+			defer perlC.Close() //nolint:errcheck
 			return proxyRequest(client.c, perlC, data)
 		}
 		// legacy perl still returns values on errors like {"element": nil}, and does not return the error
@@ -154,22 +155,29 @@ func (s *Server) processRequests(ctx context.Context, m *manager.Manager, client
 	// also proxy the 'expire' method to Perl pfconfig
 	if request.Method == "expire" {
 		s.logger.InfoContext(ctx, "proxy 'expire' after pfconfig-go has treated it")
-		perlC, err := s.getPerlPfConfigConn()
-		if err != nil {
-			s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
-			return err
-		}
-		if err = sendData(perlC, data); err != nil {
-			s.logger.ErrorContext(ctx, "proxy expire", "err", err)
-			// continue to return the response to the caller, even if their is an issue in perl-pfconfig
-		} else {
-			if err = drainReadData(perlC); err != nil {
-				s.logger.ErrorContext(ctx, "cannot drain 'expire' response from Perl pfconfig", "err", err)
-				// ignore
-			}
-		}
+		// log but ignore errors here, we still need to send the response to client
+		go func() { _ = s.processExpire(ctx, data) }()
 	}
 	return sendResponse(client, request.Encoding, response)
+}
+
+func (s *Server) processExpire(ctx context.Context, data []byte) error {
+	perlC, err := s.getPerlPfConfigConn()
+	if err != nil {
+		s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
+		return err
+	}
+	defer perlC.Close() //nolint:errcheck
+	if err = sendData(perlC, data); err != nil {
+		s.logger.ErrorContext(ctx, "proxy expire", "err", err)
+		// continue to return the response to the caller, even if their is an issue in perl-pfconfig
+	} else {
+		if err = drainReadData(perlC); err != nil {
+			s.logger.ErrorContext(ctx, "cannot drain 'expire' response from Perl pfconfig", "err", err)
+			// ignore
+		}
+	}
+	return nil
 }
 
 func sendResponse(client *Client, encoding string, response any) error {

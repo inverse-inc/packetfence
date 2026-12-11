@@ -42,10 +42,10 @@ type Manager struct {
 }
 
 type Query struct {
-	Namespace string // NAME::SPACE, never empty
+	CacheKey  string // NAME::SPACE(OVERLAY), never empty, normalized with overlay, even empty
+	Namespace string // NAME::SPACE, never empty, no overlay, not normalized
 	Overlay   string //(OVERLAY), can be empty
 	Key       string // ;KEY, can be empty
-	CacheKey  string // Namespace + (Overlay)
 }
 
 var queryRegex = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]|.*)\))?(?:;(.+))?$`)
@@ -55,17 +55,12 @@ func ExtractQuery(s string) (Query, error) {
 	if data == nil {
 		return Query{}, fmt.Errorf("bad request key format '%s'", s)
 	}
-	// the namespace is the PK
-	// namespace([overlay]) with optional overlay is the cache key (empty parenthesis if no overlay)
-	cacheKey := data[1]
-	if len(data[2]) > 0 {
-		cacheKey += "(" + data[2] + ")"
-	}
+	// the normalized namespace is the PK
 	return Query{
+		CacheKey:  data[1] + "(" + data[2] + ")",
 		Namespace: data[1],
 		Overlay:   data[2],
 		Key:       data[3],
-		CacheKey:  cacheKey,
 	}, nil
 }
 
@@ -102,7 +97,6 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	}
 	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
 		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
-		m.logger.InfoContext(ctx, "outdated namespace, reloading", "ns", query.Namespace) // TODO:remove it
 		m.lockReload.Lock()
 		// conf could have beend updated in between
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
@@ -157,7 +151,8 @@ func (m *Manager) loadNamespace(namespace string) error {
 		if len(nsInfos.DepResources) > 0 {
 			bd.Deps = make(map[string]any, len(nsInfos.DepResources))
 			for _, dep := range nsInfos.DepResources {
-				c, ok := m.cache.Get(dep)
+				c, ok := m.cache.Get(dep + "()")
+
 				if !ok { // topological order ensure we have the dependencies
 					// (fatal) error here means bad namespace definition or cyclic dep, already checked before
 					return fmt.Errorf("no dependency %s in cache", dep)
@@ -170,7 +165,7 @@ func (m *Manager) loadNamespace(namespace string) error {
 			return err
 		}
 	}
-	m.cache.SetWithTime(namespace, data, readAt)
+	m.cache.SetWithTime(namespace+"()", data, readAt)
 	return nil
 }
 
