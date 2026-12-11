@@ -16,6 +16,19 @@ var (
 	ErrEmptyHash          = errors.New("empty hash")
 )
 
+var allErrors []error = []error{
+	ErrExpectedScalarData, ErrExpectedArrayData, ErrExpectedNonNilData, ErrExpectedHashData, ErrEmptyHash,
+}
+
+func IsErrorFromNamespace(err error) bool {
+	for _, e := range allErrors {
+		if errors.Is(err, e) {
+			return true
+		}
+	}
+	return false
+}
+
 type (
 	HashData struct {
 		Sections        map[string]map[string]string // {section: {param: value, ...}, ...}

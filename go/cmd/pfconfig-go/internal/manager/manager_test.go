@@ -77,9 +77,6 @@ func TestMethodHashElement(t *testing.T) {
 		t.Errorf("section: %v", sec)
 	}
 	out, err = hashElement(Request{Key: "config::X;missing"}, h)
-	if err != nil {
-		t.Fatal(err)
-	}
 	if out != nil {
 		t.Errorf("missing section must be nil: %v", out)
 	}

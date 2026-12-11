@@ -8,12 +8,14 @@ import (
 	"log/slog"
 	"net"
 	"os"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
 
 	"github.com/Sereal/Sereal/Go/sereal"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/manager"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
 
 const (
@@ -111,7 +113,7 @@ func (s *Server) listenAndServe(ctx context.Context, m *manager.Manager) error {
 			serealEnc := sereal.NewEncoderV5()
 			serealEnc.PerlCompat = true
 			client := Client{c: c, serealEnc: serealEnc}
-			if err := s.processRequests(ctx, m, &client); err != nil {
+			if err := s.processRequest(ctx, m, &client); err != nil {
 				s.logger.ErrorContext(ctx, "request", "addr", c.RemoteAddr(), "err", err.Error())
 				return
 			}
@@ -119,18 +121,17 @@ func (s *Server) listenAndServe(ctx context.Context, m *manager.Manager) error {
 	}
 }
 
-func (s *Server) processRequests(ctx context.Context, m *manager.Manager, client *Client) error {
+func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client *Client) error {
 	// read the request
 	data, err := readJSON(client.c)
 	if err != nil {
-		s.logger.ErrorContext(ctx, "process", "err", err.Error())
 		return err
 	}
 	// parse the request
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
-		s.logger.ErrorContext(ctx, err.Error())
-		return err
+		s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
+		return sendEmptyResponse(client, request)
 	}
 	response, err := m.Process(ctx, request)
 	if err != nil {
@@ -138,19 +139,22 @@ func (s *Server) processRequests(ctx context.Context, m *manager.Manager, client
 			// Proxy the request to pfconfig Perl
 			perlC, err2 := s.getPerlPfConfigConn()
 			if err2 != nil {
+				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
-				return errors.Join(err, err2)
+				return sendEmptyResponse(client, request)
 			}
 			defer perlC.Close() //nolint:errcheck
 			return proxyRequest(client.c, perlC, data)
 		}
-		// legacy perl still returns values on errors like {"element": nil}, and does not return the error
-		// here, when the error comes from us, we close the connection to specify an unrecoverable error
-		// => check the code and namespace definition
-		if response == nil {
-			s.logger.ErrorContext(ctx, "process", "err", err.Error())
-			return err
+		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) {
+			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
+			return sendEmptyResponse(client, request)
 		}
+		if errors.Is(err, manager.ErrMethodNotSupported) { // perl compat
+			response = nil
+		}
+		// log any other error and continue with the reply
+		s.logger.InfoContext(ctx, "non fatal error during query process", "err", err.Error())
 	}
 	// also proxy the 'expire' method to Perl pfconfig
 	if request.Method == "expire" {
@@ -158,7 +162,7 @@ func (s *Server) processRequests(ctx context.Context, m *manager.Manager, client
 		// log but ignore errors here, we still need to send the response to client
 		go func() { _ = s.processExpire(ctx, data) }()
 	}
-	return sendResponse(client, request.Encoding, response)
+	return sendResponse(client, request, response)
 }
 
 func (s *Server) processExpire(ctx context.Context, data []byte) error {
@@ -180,11 +184,49 @@ func (s *Server) processExpire(ctx context.Context, data []byte) error {
 	return nil
 }
 
-func sendResponse(client *Client, encoding string, response any) error {
-	if encoding == "json" {
-		return sendJSONData(client.c, response)
+func sendResponse(client *Client, request manager.Request, response any) error {
+	if request.Encoding == "json" {
+		if response == nil {
+			tmp := make(map[string]string, 1)
+			tmp["error"] = "No valid element was found for query"
+			response = tmp
+		}
+		if request.NoLastTouchCache != 0 {
+			tmp := response.(map[string]string)
+			tmp["last_touch_cache"] = strconv.FormatInt(time.Now().Unix(), 10) // TODO: update on touch cache
+			response = tmp
+		}
+		if err := sendJSONData(client.c, response); err != nil {
+			if errors.Is(err, errJSONMarshal) {
+				errs := err.(interface{ Unwrap() []error }).Unwrap()
+				data := make(map[string]string, 1)
+				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
+				return sendJSONData(client.c, data)
+			} else {
+				return err
+			}
+		}
 	} else {
 		return sendSerealData(client.serealEnc, client.c, response)
+	}
+	return nil
+}
+
+func sendEmptyResponse(client *Client, request manager.Request) error {
+	if request.Encoding == "json" {
+		if err := sendJSONData(client.c, nil); err != nil {
+			if errors.Is(err, errJSONMarshal) {
+				errs := err.(interface{ Unwrap() []error }).Unwrap()
+				data := make(map[string]string, 1)
+				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
+				return sendJSONData(client.c, data)
+			} else {
+				return err
+			}
+		}
+		return nil
+	} else {
+		return sendSerealData(client.serealEnc, client.c, nil)
 	}
 }
 

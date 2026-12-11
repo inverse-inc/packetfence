@@ -12,6 +12,8 @@ import (
 
 const maxRequestSize = 1 << 20 // 1 MiB
 
+var errJSONMarshal = errors.New("json marshall")
+
 // ReadJSON reads exactly one JSON value (the request) from c and returns its raw bytes.
 // It returns as soon as the value is complete, so it does not depend on the
 // client closing or half-closing the connection.
@@ -38,10 +40,13 @@ func sendData(c net.Conn, data []byte) error {
 }
 
 func sendJSONData(c net.Conn, data any) error {
-	tmp, err := json.Marshal(data)
+	content, err := json.Marshal(data)
 	if err != nil {
-		return err
+		return errors.Join(errJSONMarshal, err)
 	}
+	tmp := make([]byte, len(content)+4)
+	copy(tmp[:4], []byte{'V', '/', 'a', '*'})
+	copy(tmp[4:], content) // better copy than 2 syscall?
 	return sendData(c, tmp)
 }
 
