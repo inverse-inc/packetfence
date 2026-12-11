@@ -1,0 +1,241 @@
+package network
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log/slog"
+	"net"
+	"os"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/Sereal/Sereal/Go/sereal"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/manager"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
+)
+
+const (
+	retryOnAcceptFailure = 5
+	waitOnAcceptFailure  = time.Millisecond * 5
+)
+
+type (
+	NetConfig struct {
+		Proto      string // tcp or unix
+		Port       string // for tcp
+		PerlPort   string // for tcp
+		Host       string // for tcp
+		Socket     string // for unix
+		PerlSocket string // for unix
+	}
+
+	Server struct {
+		logger   *slog.Logger
+		Listener net.Listener
+		NetConf  NetConfig
+	}
+
+	Client struct {
+		serealEnc *sereal.Encoder
+		c         net.Conn
+	}
+)
+
+func NewServer(logger *slog.Logger, netconf NetConfig) *Server {
+	var server Server
+	server.logger = logger
+	server.NetConf = netconf
+	return &server
+}
+
+func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
+	var err error
+	s.logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", s.NetConf.Proto))
+	if s.NetConf.Proto == "tcp" {
+		s.Listener, err = net.Listen("tcp", s.NetConf.Host+":"+s.NetConf.Port)
+		if err != nil {
+			s.logger.ErrorContext(ctx, err.Error())
+			return err
+		}
+	} else {
+		_ = os.Remove(s.NetConf.Socket)
+		old := syscall.Umask(0o117)
+		s.Listener, err = net.Listen("unix", s.NetConf.Socket)
+		syscall.Umask(old)
+		if err != nil {
+			return err
+		}
+		if err := os.Chmod(s.NetConf.Socket, 0o660); err != nil {
+			s.Listener.Close() //nolint:errcheck
+			return err
+		}
+	}
+	go func() { <-ctx.Done(); s.Listener.Close() }()
+	s.logger.InfoContext(ctx, "... now listening on "+s.Listener.Addr().Network()+" socket "+s.Listener.Addr().String())
+	if err := s.listenAndServe(ctx, manager); err != nil {
+		if !errors.Is(err, net.ErrClosed) {
+			s.logger.ErrorContext(ctx, "server stopped", "err", err.Error())
+			return err
+		}
+	}
+	return nil
+}
+
+func (s *Server) listenAndServe(ctx context.Context, m *manager.Manager) error {
+	var wg sync.WaitGroup
+	defer wg.Wait()
+	retry := retryOnAcceptFailure
+	for {
+		c, err := s.Listener.Accept()
+		if err != nil {
+			if errors.Is(err, net.ErrClosed) {
+				return err
+			}
+			select {
+			case <-ctx.Done():
+				return ctx.Err()
+			default:
+				retry -= 1
+				time.Sleep(waitOnAcceptFailure)
+			}
+			if retry == 0 {
+				return fmt.Errorf("%d failed Accept()", retryOnAcceptFailure)
+			}
+			continue
+		}
+		retry = retryOnAcceptFailure
+		wg.Go(func() {
+			defer c.Close() //nolint:errcheck
+			serealEnc := sereal.NewEncoderV5()
+			serealEnc.PerlCompat = true
+			client := Client{c: c, serealEnc: serealEnc}
+			if err := s.processRequest(ctx, m, &client); err != nil {
+				s.logger.ErrorContext(ctx, "request", "addr", c.RemoteAddr(), "err", err.Error())
+				return
+			}
+		})
+	}
+}
+
+func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client *Client) error {
+	// read the request
+	data, err := readJSON(client.c)
+	if err != nil {
+		return err
+	}
+	// parse the request
+	var request manager.Request
+	if err = json.Unmarshal(data, &request); err != nil {
+		s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
+		return sendEmptyResponse(client, request)
+	}
+	response, err := m.Process(ctx, request)
+	if err != nil {
+		if errors.Is(err, errors.ErrUnsupported) {
+			// Proxy the request to pfconfig Perl
+			perlC, err2 := s.getPerlPfConfigConn()
+			if err2 != nil {
+				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
+				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
+				return sendEmptyResponse(client, request)
+			}
+			defer perlC.Close() //nolint:errcheck
+			return proxyRequest(client.c, perlC, data)
+		}
+		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) {
+			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
+			return sendEmptyResponse(client, request)
+		}
+		if errors.Is(err, manager.ErrMethodNotSupported) { // perl compat
+			response = nil
+		}
+		// log any other error and continue with the reply
+		s.logger.InfoContext(ctx, "non fatal error during query process", "err", err.Error())
+	}
+	// also proxy the 'expire' method to Perl pfconfig
+	if request.Method == "expire" {
+		s.logger.InfoContext(ctx, "proxy 'expire' after pfconfig-go has treated it")
+		// log but ignore errors here, we still need to send the response to client
+		go func() { _ = s.processExpire(ctx, data) }()
+	}
+	return sendResponse(client, request, response)
+}
+
+func (s *Server) processExpire(ctx context.Context, data []byte) error {
+	perlC, err := s.getPerlPfConfigConn()
+	if err != nil {
+		s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
+		return err
+	}
+	defer perlC.Close() //nolint:errcheck
+	if err = sendData(perlC, data); err != nil {
+		s.logger.ErrorContext(ctx, "proxy expire", "err", err)
+		// continue to return the response to the caller, even if their is an issue in perl-pfconfig
+	} else {
+		if err = drainReadData(perlC); err != nil {
+			s.logger.ErrorContext(ctx, "cannot drain 'expire' response from Perl pfconfig", "err", err)
+			// ignore
+		}
+	}
+	return nil
+}
+
+func sendResponse(client *Client, request manager.Request, response any) error {
+	if request.Encoding == "json" {
+		if response == nil {
+			tmp := make(map[string]string, 1)
+			tmp["error"] = "No valid element was found for query"
+			response = tmp
+		}
+		if !request.NoLastTouchCache {
+			tmp := response.(map[string]any)
+			tmp["last_touch_cache"] = time.Now().Unix() // TODO: update on touch cache
+			response = tmp
+		}
+		if err := sendJSONData(client.c, response); err != nil {
+			if errors.Is(err, errJSONMarshal) {
+				errs := err.(interface{ Unwrap() []error }).Unwrap()
+				data := make(map[string]string, 1)
+				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
+				return sendJSONData(client.c, data)
+			} else {
+				return err
+			}
+		}
+	} else {
+		return sendSerealData(client.serealEnc, client.c, response)
+	}
+	return nil
+}
+
+func sendEmptyResponse(client *Client, request manager.Request) error {
+	if request.Encoding == "json" {
+		if err := sendJSONData(client.c, nil); err != nil {
+			if errors.Is(err, errJSONMarshal) {
+				errs := err.(interface{ Unwrap() []error }).Unwrap()
+				data := make(map[string]string, 1)
+				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
+				return sendJSONData(client.c, data)
+			} else {
+				return err
+			}
+		}
+		return nil
+	} else {
+		return sendSerealData(client.serealEnc, client.c, nil)
+	}
+}
+
+func (s *Server) getPerlPfConfigConn() (net.Conn, error) {
+	switch s.NetConf.Proto {
+	case "unix":
+		return net.Dial("unix", s.NetConf.PerlSocket)
+	case "tcp":
+		return net.Dial("tcp", s.NetConf.Host+":"+s.NetConf.PerlPort)
+	default:
+		return nil, errors.ErrUnsupported
+	}
+}
