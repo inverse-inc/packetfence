@@ -1,0 +1,352 @@
+= Serving Config API Endpoints in Go
+
+How to serve the `/api/v1/config/*` endpoints of an INI configuration file in Go instead of the Perl unified API, with the `configstore` and `configapi` packages.
+
+== Overview
+
+Most `/api/v1/config/*` endpoints are served by the Perl unified API (`pfperl-api`): `pf::UnifiedApi::Controller::Config` validates the requests with a pfappserver form, and `pf::ConfigStore` reads and writes the file with `pf::IniFiles`.
+
+The Go replacement has two packages:
+
+`go/configstore`:: Reads and writes a config file with https://github.com/inverse-inc/go-config-inifiles[go-config-inifiles], a port of `pf::ConfigStore`. It locks the file, handles the default section and the `.defaults` import file, commits, and expires pfconfig.
+`go/configapi`:: Serves the REST endpoints of a resource, a port of `pf::UnifiedApi::Controller::Config`. A `Schema`, the port of the pfappserver form, validates the requests and formats the items.
+
+The routes are registered in the `api` Caddy plugin (`go/plugin/caddy2/api/api.go`), so they take over from the Perl API with no Caddyfile change:
+
+* A request matching a route registered in the plugin's `httprouter` is served by Go.
+* Any other request, including a route the resource does not register (`bulk_import`), goes on to `pfperl-api`.
+* Authentication and admin role authorization happen before the plugin, in `api-aaa`.
+
+The responses, status codes, validation messages and audit log records are the ones of the Perl API.
+
+Floating devices (`go/configapi/floating_devices.go`) are the first resource served this way; use that file as the reference.
+
+=== Request flow
+
+A `PATCH /api/v1/config/floating_device/11:22:33:44:55:66` goes through these steps:
+
+. `api-aaa` checks the token and the `FLOATING_DEVICES_UPDATE` admin role.
+. The `api` plugin finds the route and calls the `Resource` handler.
+. The handler opens the store for writing, which takes the file lock. It answers 404 if the section does not exist.
+. It reads the stored item and formats it with `Schema.Format`, then merges the request body over it.
+. `Schema.Validate` validates the merged item. On errors the handler answers 422 `Unable to validate`.
+. `Session.Update` applies the values to the file in memory.
+. `Session.Commit` writes the file, bumps `var/conf/config_version` and expires pfconfig, or calls `expire_cluster` in a cluster.
+. The handler answers 200 and records an `admin_api_audit_log` entry.
+
+=== Endpoints
+
+`Resource.AddToRouter` registers the standard config routes of `setup_api_v1_std_config_routes`:
+
+[options="header"]
+|===
+| Method | Path | Action
+| GET | `<collection>` | list (`limit`, `cursor`, `sort`, `fields`, `raw`)
+| POST | `<collection>` | create
+| OPTIONS | `<collection>` | meta of the fields
+| POST | `<collection>/search` | search (`query`, `sort`, `fields`, `limit`, `cursor`, `raw`)
+| PATCH | `<collection>/sort_items` | reorder the sections
+| PATCH | `<collection>/bulk_update` | update several items
+| POST | `<collection>/bulk_delete` | delete several items
+| GET | `<item>/:id` | get
+| PATCH | `<item>/:id` | update, merged in the stored item
+| PUT | `<item>/:id` | replace
+| DELETE | `<item>/:id` | remove
+| OPTIONS | `<item>/:id` | meta of the fields, without `id`
+|===
+
+`POST <collection>/bulk_import` is not ported and is still served by Perl.
+
+== Moving a Resource to Go
+
+Take the Perl resource apart first. These three Perl files are what has to be ported:
+
+* the controller, `lib/pf/UnifiedApi/Controller/Config/<Things>.pm`: its form class, any overridden hooks;
+* the store, `lib/pf/ConfigStore/<Thing>.pm`: `configFile`, `importConfigFile`, `default_section`, `pfconfigNamespace`, `cleanupAfterRead`, `cleanupBeforeCommit`;
+* the form, `html/pfappserver/lib/pfappserver/Form/Config/<Thing>.pm`: the fields, their types, and its `validate` method.
+
+The Go side of a resource has three parts: the `Schema` (the port of the form), the `Store` (the port of the store attributes) and the routes. Using floating devices as the example:
+
+=== 1. Define the Schema
+
+[source,go]
+----
+// FloatingDeviceSchema is pfappserver::Form::Config::FloatingDevice
+var FloatingDeviceSchema = &Schema{
+	Fields: []Field{
+		{
+			Name:            "id",
+			Label:           "MAC Address",
+			Type:            "string",
+			Required:        true,
+			RequiredMessage: "Please specify the MAC address of the floating device.",
+			Pattern: map[string]string{
+				"message": "Mac Address",
+				"regex":   "[0-9A-Fa-f][0-9A-Fa-f](:[0-9A-Fa-f][0-9A-Fa-f]){5}",
+			},
+			Actions: MACAddressActions(),
+		},
+		{Name: "ip", Label: "IP Address", Type: "string", Actions: IPAddressActions()},
+		{
+			Name: "pvid", Label: "Native VLAN", Type: "integer", Required: true,
+			Integer: true, MinValue: intPtr(0), Actions: PosIntegerActions(),
+		},
+		{Name: "trunkPort", Label: "Trunk Port", Type: "string", Checkbox: true},
+		{Name: "taggedVlan", Label: "Tagged VLANs", Type: "string"},
+	},
+	// the validate method of the Perl form
+	CrossValidate: func(value configstore.Item, addError func(field, message string)) {
+		if value["trunkPort"] != "yes" {
+			return
+		}
+
+		if v, _ := value["taggedVlan"].(string); !taggedVlanRe.MatchString(v) {
+			addError("taggedVlan", "Please specify the VLANs to be tagged on the port.")
+		}
+	},
+}
+----
+
+Declare the fields in the order of the Perl form: the order is used for the errors.
+
+=== 2. Define the Resource
+
+[source,go]
+----
+// NewFloatingDevices is pf::UnifiedApi::Controller::Config::FloatingDevices
+// and pf::ConfigStore::FloatingDevice
+func NewFloatingDevices(db **gorm.DB) *Resource {
+	res := &Resource{
+		Name:       "FloatingDevices",                  // api.v1.Config.<Name>.<action> in the audit log
+		Collection: "/api/v1/config/floating_devices",
+		Item:       "/api/v1/config/floating_device",
+		Store: &configstore.Store{
+			File:              file_paths.FLOATING_DEVICES_CONFIG_FILE,
+			PfconfigNamespace: "config::FloatingDevices",
+		},
+		Schema: FloatingDeviceSchema,
+	}
+
+	if db != nil {
+		res.Audit = GormAuditor(db)
+	}
+
+	return res
+}
+----
+
+`Name` must be the name of the Perl route (`api.v1.Config.FloatingDevices`), so the audit log actions are the same. Set `ImportFile` and `DefaultSection` on the `Store` when the Perl store has them.
+
+=== 3. Register the routes
+
+In `buildHandler` (`go/plugin/caddy2/api/api.go`), after the database handle `DBP` is set up:
+
+[source,go]
+----
+configapi.NewFloatingDevices(DBP).AddToRouter(router)
+----
+
+Check that the paths are in `pathAdminRolesMap` (`go/api-frontend/aaa/authorization.go`): they already are for every endpoint the Perl API serves.
+
+=== 4. Test
+
+See <<Testing>>. Then compare the Go and Perl responses on a development server.
+
+=== 5. Document
+
+Add a NEWS entry under Enhancements saying the endpoints are now served by Go.
+
+== The Schema
+
+A `Schema` does three things:
+
+`Validate(params)`:: Validates a request body. It returns the values to write, or the errors (`[]FieldError`). It is the pfappserver form `process` with `posted => 1`.
+`Format(item)`:: Formats a stored item for the GET, list and search responses: every field is present, `null` when not set. It is `cleanup_item`.
+`Meta(placeholders, skipID)`:: Builds the OPTIONS `meta` of the fields.
+
+=== Fields
+
+[options="header",cols="1,3"]
+|===
+| Attribute | Meaning
+| `Name` | The parameter name in the file and the JSON key.
+| `Label` | Used in the default required message, `<Label> field is required`.
+| `Type` | The OPTIONS type: `string`, `integer`, ... (the type `pf::UnifiedApi::GenerateSpec::fieldType` gives the Perl field).
+| `Required` | A missing or empty value is an error.
+| `RequiredMessage` | Replaces the default required message (the `messages => { required => ... }` of the Perl field).
+| `Integer` | For `Integer`, `PosInteger` and `Port` fields: `Format` returns the stored value as a JSON number.
+| `MinValue` | The OPTIONS `min_value`. A `PosInteger` field has `intPtr(0)`.
+| `Pattern` | The OPTIONS `pattern`, the `option_pattern` tag of the Perl field.
+| `Checkbox` | A `Checkbox` field: missing from the request, its value is `"0"`.
+| `Actions` | The validation and transformations of the value, see <<Actions>>.
+|===
+
+=== How a request value is validated
+
+`Validate` follows HTML::FormHandler. For each field, depending on the request:
+
+[options="header",cols="2,3"]
+|===
+| Request | Result
+| Key missing | Not in the result, the stored value is kept. A checkbox gets `"0"`. A required field is an error.
+| `null`, `""` or only whitespace | `nil` in the result: the parameter is deleted from the file. A required field is an error.
+| An array or an object | The error `Field must contain a single value`.
+| A value | Converted to a string as in Perl (`10` -> `"10"`, `true` -> `"1"`, `false` -> `"0"`), trimmed, then every action is run.
+|===
+
+`CrossValidate` then runs on the values of the fields, for the checks on several fields (the `validate` method of the Perl form).
+
+=== Actions
+
+An `Action` is a `func(value string) (newValue string, errorMessage string)`: it is a check when it returns an error message, a transformation when it returns another value.
+
+All the actions of a field run, even after an error, as in HTML::FormHandler. The messages of a field are joined with a space: `pvid: "abc"` gives `Value must be an integer Value must be a positive integer`.
+
+The provided actions are those of the pfappserver and HTML::FormHandler fields:
+
+[options="header"]
+|===
+| Function | Perl field | Errors
+| `MACAddressActions()` | `MACAddress` (`valid_mac`, then `clean_mac`) | `Value must be a MAC address`
+| `IPAddressActions(accept...)` | `IPAddress`, `accept` values are allowed as is | `Value must be an IPv4 address`
+| `IntegerActions()` | `Integer` (strips a leading `+`) | `Value must be an integer`
+| `PosIntegerActions()` | `PosInteger` | also `Value must be a positive integer`
+|===
+
+A Text field has no action. To port another field type, read its Perl class (and its HTML::FormHandler parent) and write its `apply` list as actions. Keep the messages exact: the admin UI and the scripts may match them.
+
+== The Store
+
+`configstore.Store` describes a file:
+
+[options="header",cols="1,3"]
+|===
+| Attribute | Meaning
+| `File` | The config file (`configFile`).
+| `ImportFile` | The `.defaults` file of the standard items (`importConfigFile`), optional.
+| `DefaultSection` | The section the others inherit from (`default_section`), optional.
+| `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
+| `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
+| `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
+|===
+
+`Open(ctx, write)` returns a `Session` with the file loaded. A write session holds the lock until `Close`:
+
+[source,go]
+----
+ss, err := store.Open(ctx, true)
+if err != nil {
+	return err // configstore.ErrLockTimeout when another writer holds the file
+}
+defer ss.Close()
+
+if err := ss.Update("11:22:33:44:55:66", configstore.Item{"pvid": "10", "ip": nil}); err != nil {
+	return err
+}
+
+return ss.Commit(ctx)
+----
+
+=== Items
+
+An `Item` is a `map[string]any`. The values are `string`, or `[]string` for a multi-line value (written as a here-doc). On writes, a `nil` value deletes the parameter.
+
+=== Session methods
+
+[options="header",cols="1,3"]
+|===
+| Method | Meaning
+| `IDs()` | The sections, in the file order.
+| `Exists(id)` | The section exists.
+| `Read(id, idKey)`, `ReadRaw(id, idKey)` | A section with the values inherited from the default section; the id is added under `idKey` unless it is empty. `Read` also runs `CleanupAfterRead`. `nil` when the section does not exist.
+| `ReadAll(idKey)`, `ReadDefaults()` | All the sections, the default section.
+| `Create(id, values)` | Adds a section, `ErrAlreadyExists` if it exists.
+| `Update(id, values)` | Changes a section, `ErrNotFound` if it does not exist.
+| `Remove(id)` | Deletes a section. `ErrCannotDelete` for the default section and the sections of the import file.
+| `Sort(ids)` | Reorders the sections.
+| `Search(info)` | The search of the API: query, sort and paging.
+| `InImport(id)`, `IsDefault(id)`, `CanDelete(id)` | The section is a standard item, the default section, deletable.
+| `Commit(ctx)` | Writes the file and propagates it.
+|===
+
+=== Defaults and inheritance
+
+These are the rules of `pf::ConfigStore`:
+
+* A value equal to the one of the default section is not written, and is removed if it was there.
+* With an import file, the sections and values of the import file are read as if they were in the file.
+* On commit, the values equal to the imported ones are removed, and so are the sections left empty. Only the changes are written to the file.
+
+=== Locking
+
+A write session takes an exclusive `flock` on `var/run/configstore<file path with / replaced by _>.lock`. It is the lock file the Perl `pf::ConfigStore` takes, so the Go and Perl writers of a server wait for each other.
+
+The wait polls every 50 ms up to `LockTimeout`, then `Open` returns `ErrLockTimeout`. The API answers it with 503 and `Retry-After: 5`, as Perl does.
+
+Reads do not lock.
+
+=== Commit
+
+`Commit` is `pf::ConfigStore::commit`:
+
+. Writes the file atomically (a temporary file renamed). On error, it returns `Unable to commit changes to file please run '/usr/local/pf/bin/pfcmd fixpermissions' and try again` and drops the changes.
+. Gives the file to `PF_UID`:`PF_GID` when these are set.
+. Writes the time to `var/conf/config_version`.
+. Calls the `Syncer`. `DefaultSyncer` expires the namespace on the local pfconfig (`pfconfigdriver.ExpireNamespace`). In a cluster, it instead calls the `expire_cluster` JSON-RPC, which expires the namespace on every member and pushes the file to them.
+
+The git storage commit of the Perl store is not ported yet.
+
+== Testing
+
+The `api` plugin package cannot run its tests without a running pfconfig. Keep the resources in `go/configapi` and test them there.
+
+Test a resource through its routes with a store in a temporary directory, a fake syncer and an audit function that records the entries. `newTestEnv` in `go/configapi/floating_devices_test.go` does this:
+
+[source,go]
+----
+res := NewFloatingDevices(nil)
+res.Store.File = filepath.Join(dir, "floating_network_device.conf")
+res.Store.LockDir = dir
+res.Store.LockTimeout = 200 * time.Millisecond
+res.Store.ConfigVersionFile = filepath.Join(dir, "config_version")
+res.Store.Syncer = &fakeSyncer{}
+res.Audit = func(ctx context.Context, l *admin_api_audit_log.AdminApiAuditLog) { audits = append(audits, l) }
+
+router := httprouter.New()
+res.AddToRouter(router)
+// router.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(...))
+----
+
+Cover each route with the exact Perl responses. Include the OPTIONS meta: `t/unittest/UnifiedApi/Controller/Config/OPTIONS.t` has it for several resources.
+
+Run the tests with `addons/dev-helpers/pf-go-test.sh ./configapi/ ./configstore/`. Away from a PacketFence server, `go test` works with any 64-character key:
+
+----
+PF_SYSTEM_INIT_KEY=$(printf '0%.0s' {1..64}) go test ./configapi/ ./configstore/
+----
+
+=== Comparing with the Perl API
+
+Before routing a resource to Go, compare the two on a development server:
+
+. Back up the config file.
+. Start a small program serving the routes of the resource on a local port (an `httprouter` with `AddToRouter`), with `PF_UID` and `PF_GID` set to the `pf` user.
+. Start a Perl API from the current code on another port: `perl /usr/local/pf/sbin/pfperl-api daemon -l http://127.0.0.1:22298`. A `pfperl-api` service that was not restarted may run older code.
+. Send the same requests to both, resetting the file to the same content before each run. Compare the status codes, the bodies and the files.
+. Check that the changes are seen through pfconfig, that `config_version` is bumped and that the audit entries are recorded.
+. Restore the config file and expire the namespace.
+
+Expected differences:
+
+* The order of the parameters of a new section: Perl writes them in hash order, Go in alphabetical order.
+* The file owner after a bulk action: Perl leaves it to root.
+
+== Not Ported Yet
+
+Check these before moving a resource that uses them:
+
+* `bulk_import`, still served by Perl.
+* The git storage commit (`commitGitStorage`).
+* The OPTIONS placeholders inherited from the import file (`resourceInheritedValues`); the default section ones are.
+* The controller hooks: `post_create`, `post_update`, `post_remove`, `can_delete`, `item_shown`, `cleanupItemFor*`, `id_field_default`, `fields_to_mask`, and the `warnings` of a form.
+* The field types other than the ones above: select lists (`allowed`, `allowed_lookup`), repeatable and compound fields, durations, list fields (`split_list`/`join_list` in the store hooks).

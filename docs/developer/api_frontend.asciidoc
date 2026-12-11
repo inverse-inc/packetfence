@@ -7,6 +7,8 @@ How to add new endpoints to the API frontend in `go/plugin/caddy2/api/api.go`.
 The API frontend uses Caddy v2 with a custom handler that routes requests through `httprouter`.
 Endpoints are registered in the `buildHandler` method and implemented as handler functions.
 
+To serve the `/api/v1/config/*` endpoints of a config file, use the `configapi` package instead of writing the handlers, see link:go_config_api.asciidoc[Serving Config API Endpoints in Go].
+
 == Adding a New Endpoint
 
 === 1. Register the Route
