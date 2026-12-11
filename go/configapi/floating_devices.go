@@ -10,8 +10,8 @@ import (
 
 var taggedVlanRe = regexp.MustCompile(`^(\d+,)*\d+$`)
 
-// FloatingDeviceForm is pfappserver::Form::Config::FloatingDevice
-var FloatingDeviceForm = &Form{
+// FloatingDeviceSchema is pfappserver::Form::Config::FloatingDevice
+var FloatingDeviceSchema = &Schema{
 	Fields: []Field{
 		{
 			Name:            "id",
@@ -53,7 +53,7 @@ var FloatingDeviceForm = &Form{
 		},
 	},
 	// some tagged VLANs are required on a trunk port
-	Validate: func(value configstore.Item, addError func(field, message string)) {
+	CrossValidate: func(value configstore.Item, addError func(field, message string)) {
 		if value["trunkPort"] != "yes" {
 			return
 		}
@@ -76,7 +76,7 @@ func NewFloatingDevices(db **gorm.DB) *Resource {
 			File:              file_paths.FLOATING_DEVICES_CONFIG_FILE,
 			PfconfigNamespace: "config::FloatingDevices",
 		},
-		Form: FloatingDeviceForm,
+		Schema: FloatingDeviceSchema,
 	}
 
 	if db != nil {
