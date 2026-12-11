@@ -191,6 +191,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Connectors: saving an existing DNS server with a pfconnector port no longer fails with "Port should be unique" (#9584)
   - pfconfig: the JSON replies to the Go services are encoded as UTF-8. A configuration value with a character above U+00FF (an em dash, a curly quote) made the whole namespace unreadable for them, and an accented character arrived corrupted
   - Admin API audit log: the `cliEnablePwd`, `SNMPCommunityRead`, `SNMPCommunityWrite`, `SNMPCommunityTrap`, `SNMPAuthPasswordRead`, `SNMPAuthPasswordWrite`, `SNMPAuthPasswordTrap`, `SNMPPrivPasswordRead`, `SNMPPrivPasswordWrite` and `SNMPPrivPasswordTrap` fields of switches and switch groups are masked, also in the existing entries
+  - Captive portal: the SMS PIN retry limit, the SMS request limit and the login attempt limit allow the configured number of attempts; one fewer was allowed. A PIN resend counts against the SMS request limit, which is now 5 by default, instead of using up a PIN attempt — see the Upgrade Guide (#9806)
 
 === Security Fixes
 

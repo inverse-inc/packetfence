@@ -118,7 +118,7 @@ resend
 
 sub resend {
     my ($self) = @_;
-    if ( $self->app->reached_retry_limit( 'sms_retries', $self->app->profile->{_sms_pin_retry_limit})) {
+    if ( $self->app->reached_retry_limit( 'sms_request_limit', $self->app->profile->{_sms_request_limit})) {
         $self->app->flash->{error} = $GUEST::ERRORS{$GUEST::ERROR_MAX_RETRIES};
         $self->prompt_pin();
         return;
