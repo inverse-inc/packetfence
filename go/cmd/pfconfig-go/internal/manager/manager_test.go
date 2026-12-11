@@ -128,7 +128,7 @@ func TestMethodNextKey(t *testing.T) {
 		t.Error("unknown last key must end iteration")
 	}
 	out, err := nextKey(Request{}, ns.NewEmptyHashData())
-	if !errors.Is(err, ns.ErrEmptyHash) || out.(map[string]any)["next_key"] != nil {
+	if err != nil || out.(map[string]any)["next_key"] != nil {
 		t.Errorf("empty: %v %v", out, err)
 	}
 }

@@ -83,7 +83,7 @@ func nextKey(request Request, data any) (any, error) {
 	var nextKey any
 	if len(request.LastKey) == 0 {
 		if len(conf.SectionsOrdered) == 0 {
-			return map[string]any{"next_key": nil}, ns.ErrEmptyHash
+			return map[string]any{"next_key": nil}, nil
 		}
 		nextKey = conf.SectionsOrdered[0]
 	} else {

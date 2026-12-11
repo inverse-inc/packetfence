@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net"
 	"os"
-	"strconv"
 	"sync"
 	"syscall"
 	"time"
@@ -191,9 +190,9 @@ func sendResponse(client *Client, request manager.Request, response any) error {
 			tmp["error"] = "No valid element was found for query"
 			response = tmp
 		}
-		if request.NoLastTouchCache != 0 {
-			tmp := response.(map[string]string)
-			tmp["last_touch_cache"] = strconv.FormatInt(time.Now().Unix(), 10) // TODO: update on touch cache
+		if !request.NoLastTouchCache {
+			tmp := response.(map[string]any)
+			tmp["last_touch_cache"] = time.Now().Unix() // TODO: update on touch cache
 			response = tmp
 		}
 		if err := sendJSONData(client.c, response); err != nil {

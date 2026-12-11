@@ -27,7 +27,7 @@ type Request struct {
 	LastKey          string `json:"last_key,omitempty"`
 	Namespace        string `json:"namespace,omitempty"`
 	Search           string `json:"search,omitempty"`
-	NoLastTouchCache int    `json:"no_last_touch_cache,omitempty"`
+	NoLastTouchCache bool   `json:"no_last_touch_cache,omitempty"`
 	Light            int    `json:"light,omitempty"`
 	Index            int    `json:"index,omitempty"`
 }
@@ -100,20 +100,17 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	}
 	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
 		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
-		m.lockReload.Lock()
+		defer m.lockReload.Lock()
 		// conf could have beend updated in between
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
 		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {
 			nodes := m.nsGraph.GetNodesFrom(query.Namespace)
 			if err = m.reloadConfs(nodes); err != nil {
-				m.lockReload.Unlock()
 				// critical error
 				return nil, err
 			}
 		}
 		nsCache, _ = m.cache.Get(query.CacheKey)
-		m.lockReload.Unlock()
-
 	}
 	return nsCache.Value, nil
 }
@@ -215,7 +212,7 @@ func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
 	}
 	nsCache, err := m.getCache(ctx, query)
 	if err != nil {
-		return nil, utils.NewErrWithHeader("Process", err)
+		return nil, err
 	}
 	data, err := m.dispatchMethod(request, nsCache)
 	if err != nil && errors.Is(err, ErrMethodNotSupported) {
