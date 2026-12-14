@@ -67,11 +67,6 @@ func run() error {
 	return nil
 }
 
-func usage(err error) {
-	fmt.Fprintf(os.Stderr, "error: %s\n", err.Error())
-	flag.Usage()
-}
-
 func isFlagPassed(name string) bool {
 	found := false
 	flag.Visit(func(f *flag.Flag) {
@@ -156,6 +151,7 @@ func loadPfconf() (*Pfconfig, error) {
 	}
 	// then erase any args from CLI => usefull for dev/testing, not used in prod
 	if err := processArgs(&pfconfig); err != nil {
+		flag.Usage()
 		return nil, err
 	}
 	return &pfconfig, nil

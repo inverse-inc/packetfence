@@ -129,8 +129,8 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	// parse the request
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
-		s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
-		return sendEmptyResponse(client, request)
+		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
+		return sendResponse(client, request, nil)
 	}
 	response, err := m.Process(ctx, request)
 	if err != nil {
@@ -140,14 +140,14 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 			if err2 != nil {
 				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
-				return sendEmptyResponse(client, request)
+				return sendResponse(client, request, nil)
 			}
 			defer perlC.Close() //nolint:errcheck
 			return proxyRequest(client.c, perlC, data)
 		}
-		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) {
+		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat
 			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
-			return sendEmptyResponse(client, request)
+			return sendResponse(client, request, nil)
 		}
 		if errors.Is(err, manager.ErrMethodNotSupported) { // perl compat
 			response = nil
@@ -186,11 +186,11 @@ func (s *Server) processExpire(ctx context.Context, data []byte) error {
 func sendResponse(client *Client, request manager.Request, response any) error {
 	if request.Encoding == "json" {
 		if response == nil {
-			tmp := make(map[string]string, 1)
+			tmp := make(map[string]any, 1)
 			tmp["error"] = "No valid element was found for query"
 			response = tmp
 		}
-		if !request.NoLastTouchCache {
+		if request.NoLastTouchCache == 0 {
 			tmp := response.(map[string]any)
 			tmp["last_touch_cache"] = time.Now().Unix() // TODO: update on touch cache
 			response = tmp
@@ -198,35 +198,17 @@ func sendResponse(client *Client, request manager.Request, response any) error {
 		if err := sendJSONData(client.c, response); err != nil {
 			if errors.Is(err, errJSONMarshal) {
 				errs := err.(interface{ Unwrap() []error }).Unwrap()
-				data := make(map[string]string, 1)
+				data := make(map[string]any, 1)
 				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
 				return sendJSONData(client.c, data)
 			} else {
 				return err
 			}
 		}
-	} else {
+	} else { // default is sereal if not explicit json, Perl compat
 		return sendSerealData(client.serealEnc, client.c, response)
 	}
 	return nil
-}
-
-func sendEmptyResponse(client *Client, request manager.Request) error {
-	if request.Encoding == "json" {
-		if err := sendJSONData(client.c, nil); err != nil {
-			if errors.Is(err, errJSONMarshal) {
-				errs := err.(interface{ Unwrap() []error }).Unwrap()
-				data := make(map[string]string, 1)
-				data["error"] = fmt.Sprintf("Cannot transform object into JSON data: %s", errs[1].Error())
-				return sendJSONData(client.c, data)
-			} else {
-				return err
-			}
-		}
-		return nil
-	} else {
-		return sendSerealData(client.serealEnc, client.c, nil)
-	}
 }
 
 func (s *Server) getPerlPfConfigConn() (net.Conn, error) {

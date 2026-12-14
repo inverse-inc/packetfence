@@ -27,7 +27,7 @@ type Request struct {
 	LastKey          string `json:"last_key,omitempty"`
 	Namespace        string `json:"namespace,omitempty"`
 	Search           string `json:"search,omitempty"`
-	NoLastTouchCache bool   `json:"no_last_touch_cache,omitempty"`
+	NoLastTouchCache int    `json:"no_last_touch_cache,omitempty"`
 	Light            int    `json:"light,omitempty"`
 	Index            int    `json:"index,omitempty"`
 }
@@ -100,7 +100,8 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 	}
 	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
 		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
-		defer m.lockReload.Lock()
+		m.lockReload.Lock()
+		defer m.lockReload.Unlock()
 		// conf could have beend updated in between
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
 		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {

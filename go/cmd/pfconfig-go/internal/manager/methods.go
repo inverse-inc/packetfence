@@ -8,7 +8,7 @@ import (
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
 
-type MethodFunc func(request Request, data any) (any, error)
+type MethodFunc func(request Request, data any) (map[string]any, error)
 
 var methodsFuncs = map[string]MethodFunc{
 	"hash_element":       hashElement,
@@ -24,7 +24,7 @@ var methodsFuncs = map[string]MethodFunc{
 
 var ErrMethodNotSupported = errors.New("method not supported")
 
-func (m *Manager) dispatchMethod(request Request, namespace any) (any, error) {
+func (m *Manager) dispatchMethod(request Request, namespace any) (map[string]any, error) {
 	fun, ok := methodsFuncs[request.Method]
 	if !ok {
 		return nil, ErrMethodNotSupported
@@ -32,7 +32,7 @@ func (m *Manager) dispatchMethod(request Request, namespace any) (any, error) {
 	return fun(request, namespace)
 }
 
-func arrayElement(request Request, data any) (any, error) {
+func arrayElement(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
 		return nil, ns.ErrExpectedArrayData
@@ -46,7 +46,7 @@ func arrayElement(request Request, data any) (any, error) {
 	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
 
-func arrayIndexExists(request Request, data any) (any, error) {
+func arrayIndexExists(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
 		return nil, ns.ErrExpectedArrayData
@@ -61,7 +61,7 @@ func arrayIndexExists(request Request, data any) (any, error) {
 	return map[string]any{"result": result}, nil
 }
 
-func arraySize(request Request, data any) (any, error) {
+func arraySize(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.ArrayData)
 	if !ok {
 		return nil, ns.ErrExpectedArrayData
@@ -72,7 +72,7 @@ func arraySize(request Request, data any) (any, error) {
 	return map[string]any{"size": len(conf.Values)}, nil
 }
 
-func nextKey(request Request, data any) (any, error) {
+func nextKey(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
 		return nil, ns.ErrExpectedHashData
@@ -97,7 +97,7 @@ func nextKey(request Request, data any) (any, error) {
 	return map[string]any{"next_key": nextKey}, nil
 }
 
-func keyExists(request Request, data any) (any, error) {
+func keyExists(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
 		return nil, ns.ErrExpectedHashData
@@ -109,12 +109,12 @@ func keyExists(request Request, data any) (any, error) {
 	if _, ok := conf.Sections[request.Search]; ok {
 		tmp = 1
 	}
-	return map[string]int{
+	return map[string]any{
 		"result": tmp,
 	}, nil
 }
 
-func keys(request Request, data any) (any, error) {
+func keys(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
 		return nil, ns.ErrExpectedHashData
@@ -122,11 +122,11 @@ func keys(request Request, data any) (any, error) {
 	if conf == nil {
 		return nil, ns.ErrExpectedNonNilData
 	}
-	return map[string][]string{"keys": conf.SectionsOrdered}, nil
+	return map[string]any{"keys": conf.SectionsOrdered}, nil
 }
 
 // element returns the scalar requested
-func element(request Request, data any) (any, error) {
+func element(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.ScalarData)
 	if !ok {
 		return nil, ns.ErrExpectedScalarData
@@ -138,7 +138,7 @@ func element(request Request, data any) (any, error) {
 }
 
 // hashElement returns the hash requested as a map[string]any
-func hashElement(request Request, data any) (any, error) {
+func hashElement(request Request, data any) (map[string]any, error) {
 	conf, ok := data.(*ns.HashData)
 	if !ok {
 		return nil, ns.ErrExpectedHashData
