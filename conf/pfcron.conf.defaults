@@ -1378,8 +1378,9 @@ fingerprint_networks=
 #
 # local
 #
-# Local task
-local=0
+# Local task: every server of a cluster runs it. They share one Kafka consumer
+# group, so each one reads its share of the partitions of read_topic.
+local=1
 
 [switch_observability_acls_cleanup]
 #
