@@ -30,10 +30,14 @@ build {
     use_proxy = false
   }
 
+  provisioner "file" {
+    source      = "${var.pfroot_dir}/debian/control"
+    destination = "/tmp/packetfence-control"
+  }
+
   provisioner "shell" {
-    only = ["qemu.debian-13"]
-    execute_command = "echo 'vagrant' | {{.Vars}} sudo -S -E bash '{{.Path}}'"
-    script = "${var.pfroot_dir}/addons/dev-helpers/debian/install-pf-dependencies.sh"
+    execute_command = "echo 'vagrant' | {{.Vars}} sudo -S -E bash '{{.Path}}' /tmp/packetfence-control"
+    script          = "${var.pfroot_dir}/addons/dev-helpers/debian/install-pf-dependencies.sh"
   }
 
   # Local .box output picked up by upload-to-linode.sh (Linode Object Storage
