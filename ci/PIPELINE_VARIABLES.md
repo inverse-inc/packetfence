@@ -84,7 +84,7 @@ All default to off and need the value `yes` (or the message word):
 | `BUILD_PF_IMG_VAGRANT` | `build_pf_img_vagrant=yes` | the released Vagrant box |
 | `BUILD_ARTIFACTS_DOC` | `build_artifacts_doc=yes` | the guides, and lets `deploy_docs_pulp` publish them |
 | `BUILD_ARTIFACTS_MATERIAL` | `build_artifacts_material=yes` | the pfconfig material |
-| `GO_CHECK` | — | Go analysis and the full Go build on both build images |
+| `GO_CHECK` | — | Go analysis and a full build on Debian 13 in the `check` stage |
 | `BUILD_PFAPPSERVER_VUE` | — | the Vue UI; `yes` by default, set `no` to skip it |
 
 ## Configuration, not switches

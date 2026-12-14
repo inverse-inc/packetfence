@@ -49,7 +49,7 @@ variables:
   PIPELINE_TIMEOUT_TEARDOWN: 6m
   PIPELINE_TIMEOUT_CLEAN: 3m
   BUILD_PFAPPSERVER_VUE: "yes"
-  # Opt in to Go analysis and full builds on both build images.
+  # Opt in to Go analysis and a full build.
   GO_CHECK: "no"
   PFBUILD_DEB_IMG: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie
   KANIKO_DEBUG_IMG: ghcr.io/inverse-inc/packetfence/kaniko-executor:debug
@@ -483,10 +483,10 @@ variables:
   tags:
     - test-shell-v7
 
-# Strict gate: build_artifacts must not start if YAML lint, either Go check, or
+# Strict gate: build_artifacts must not start if YAML lint, the Go check, or
 # any build_images job failed (pfdebian_related and radiusd_related, in their own
 # stages, are waited for by stage order before bake_img). The lint job is always present and non-optional.
-# The opt-in Go jobs and every concrete build_images job are
+# The conditional Go check and every concrete build_images job are
 # listed as optional: true so a gated-out job (rules → when:never) does not
 # block — only jobs that actually ran and failed will skip the dependents.
 .needs_all_build_images:
@@ -772,11 +772,12 @@ pre_ci_test_cleanup:
     - ${TESTCIDIR}/clean-test-environment.test.sh
   allow_failure: false
 
-# Opt-in Go gate + full build, including on feature branches. Run on both
-# build images: checks use the host OS with cgo, so findings can differ.
-.go_check_job:
+# Go analysis and compilation on the same Debian release as pfbuild.
+# Use a public base so the check can run before this pipeline builds pfbuild.
+pre_ci_go_check_debian_trixie:
   extends:
     - .check_job
+  image: debian:13-slim
   needs:
     - job: run_pipeline_if_necessary
       optional: true
@@ -784,31 +785,13 @@ pre_ci_test_cleanup:
     - if: '$GO_CHECK == "yes"'
     - when: never
   script:
+    - apt-get -qq update
+    - apt-get -qq install -y --no-install-recommends ca-certificates curl gcc git libc6-dev make pkg-config
+    - |
+      GOVERSION=$(awk -F'= *' '/^GOVERSION[[:space:]]*=/{print $2; exit}' config.mk)
+      GOVERSION="$GOVERSION" PACKER_BUILD_NAME=go-check bash addons/dev-helpers/setup-go-env.sh
     - make -C go check-build
   allow_failure: false
-
-# Runs in the pfbuild-debian-trixie image of this pipeline, not :latest, which
-# only exists once devel has built the Debian 13 toolchain: hence build_images
-# and the build_toolchain_images need. The tags match those it pushes (the tag on
-# releases, the ref slug otherwise; devel pushes "devel" too).
-pre_ci_go_check_debian_trixie:
-  extends:
-    - .go_check_job
-  stage: build_images
-  image: ${PFBUILD_DEB_IMG}:${IMAGE_TAG}
-  needs:
-    - job: run_pipeline_if_necessary
-      optional: true
-    - job: build_toolchain_images
-      optional: true
-  rules:
-    - if: '$GO_CHECK == "yes" && $CI_COMMIT_TAG'
-      variables:
-        IMAGE_TAG: ${CI_COMMIT_TAG}
-    - if: '$GO_CHECK == "yes"'
-      variables:
-        IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
-    - when: never
 
 ########################################
 # BUILD_IMG_CONTAINER JOBS (kaniko / pfdebian_trixie /
