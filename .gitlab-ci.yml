@@ -787,10 +787,28 @@ pre_ci_test_cleanup:
     - make -C go check-build
   allow_failure: false
 
+# Runs in the pfbuild-debian-trixie image of this pipeline, not :latest, which
+# only exists once devel has built the Debian 13 toolchain: hence build_images
+# and the build_toolchain_images need. The tags match those it pushes (the tag on
+# releases, the ref slug otherwise; devel pushes "devel" too).
 pre_ci_go_check_debian_trixie:
   extends:
     - .go_check_job
-  image: ${PFBUILD_DEB_IMG}:${PFBUILD_DEFAULT_DEV_TAG}
+  stage: build_images
+  image: ${PFBUILD_DEB_IMG}:${IMAGE_TAG}
+  needs:
+    - job: run_pipeline_if_necessary
+      optional: true
+    - job: build_toolchain_images
+      optional: true
+  rules:
+    - if: '$GO_CHECK == "yes" && $CI_COMMIT_TAG'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_TAG}
+    - if: '$GO_CHECK == "yes"'
+      variables:
+        IMAGE_TAG: ${CI_COMMIT_REF_SLUG}
+    - when: never
 
 ########################################
 # BUILD_IMG_CONTAINER JOBS (kaniko / pfdebian_trixie /
