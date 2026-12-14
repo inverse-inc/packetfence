@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"net/netip"
 	"sync"
 	"time"
 
@@ -235,6 +236,41 @@ func (p *UDPProxy) resolveAddr(key string) (*net.UDPAddr, error) {
 	return addr, nil
 }
 
+// exporterFramePool holds the buffers in which a datagram is put behind its
+// exporter address header.
+var exporterFramePool = sync.Pool{
+	New: func() any {
+		frame := make([]byte, 0, maxExporterHeaderSize+MaxUDPPacketSize)
+		return &frame
+	},
+}
+
+// withExporterHeader returns data preceded by the exporter address header
+// for a datagram received from srcAddr on the virtual IP and port, in a
+// buffer the caller gives back to exporterFramePool. It returns false when
+// the header cannot be built: the virtual IP is not an address, or it is not
+// of the same family as the source.
+func (p *UDPProxy) withExporterHeader(data []byte, srcAddr *net.UDPAddr, port int) (*[]byte, bool) {
+	if srcAddr == nil || port <= 0 || port > 65535 {
+		return nil, false
+	}
+
+	vip, err := netip.ParseAddr(p.config.VIPAddress)
+	if err != nil {
+		return nil, false
+	}
+
+	framePtr := exporterFramePool.Get().(*[]byte)
+	frame, ok := appendExporterHeader((*framePtr)[:0], srcAddr.AddrPort(), netip.AddrPortFrom(vip, uint16(port)))
+	if !ok {
+		exporterFramePool.Put(framePtr)
+		return nil, false
+	}
+
+	*framePtr = append(frame, data...)
+	return framePtr, true
+}
+
 // forwardPacket forwards a UDP packet to the primary healthy backend.
 func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.UDPAddr, port int) {
 	backend := p.lb.GetPrimary()
@@ -250,6 +286,18 @@ func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.
 		log.LoggerWContext(ctx).Error(fmt.Sprintf("Failed to resolve destination address %s: %s",
 			dstKey, err.Error()))
 		return
+	}
+
+	// Tell the collector which exporter sent the datagram, when it accepts
+	// that and the datagram does not say so itself.
+	if backend.ExporterHeader && !portCarriesExporter(port) {
+		if framePtr, ok := p.withExporterHeader(data, srcAddr, port); ok {
+			defer exporterFramePool.Put(framePtr)
+			data = *framePtr
+		} else {
+			log.LoggerWContext(ctx).Debug(fmt.Sprintf("No exporter address header for the datagram from %s received on %s:%d, forwarding it unchanged",
+				srcAddr.String(), p.config.VIPAddress, port))
+		}
 	}
 
 	// Use the shared unbound socket to send to the backend

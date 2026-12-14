@@ -65,6 +65,20 @@ func (lb *LoadBalancer) SetHealth(host string, healthy bool) {
 	}
 }
 
+// SetExporterHeader records whether the collector of a backend accepts the
+// exporter address header from this server.
+func (lb *LoadBalancer) SetExporterHeader(host string, accepted bool) {
+	lb.mu.Lock()
+	defer lb.mu.Unlock()
+
+	for _, backend := range lb.backends {
+		if backend.Host == host {
+			backend.ExporterHeader = accepted
+			return
+		}
+	}
+}
+
 // UpdateBackends updates the list of backends, preserving health status
 // for existing backends.
 func (lb *LoadBalancer) UpdateBackends(newBackends []*Backend) {
@@ -74,9 +88,11 @@ func (lb *LoadBalancer) UpdateBackends(newBackends []*Backend) {
 	// Create a map of current backend health status
 	healthMap := make(map[string]bool)
 	lastCheckMap := make(map[string]time.Time)
+	exporterHeaderMap := make(map[string]bool)
 	for _, b := range lb.backends {
 		healthMap[b.Host] = b.Healthy
 		lastCheckMap[b.Host] = b.LastCheck
+		exporterHeaderMap[b.Host] = b.ExporterHeader
 	}
 
 	// Update new backends with preserved health status
@@ -84,6 +100,7 @@ func (lb *LoadBalancer) UpdateBackends(newBackends []*Backend) {
 		if healthy, exists := healthMap[b.Host]; exists {
 			b.Healthy = healthy
 			b.LastCheck = lastCheckMap[b.Host]
+			b.ExporterHeader = exporterHeaderMap[b.Host]
 		}
 	}
 
