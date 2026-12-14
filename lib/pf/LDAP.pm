@@ -127,6 +127,16 @@ sub compute_connection {
     my $encryption = delete $args->{encryption};
     my $start_tls_options = delete $args->{start_tls_options} // {};
     my $logger = get_logger();
+    # Net::LDAP has no option for SNI and IO::Socket::SSL takes it from the
+    # host connected to: through a connector that is the connector endpoint.
+    # Send the server name we verify against instead.
+    my $sni = $args->{sslserver} // $start_tls_options->{sslserver};
+    # _SSL_context_init_args is private to Net::LDAP: if it ever goes away,
+    # connect without the SNI override rather than die in the handshake.
+    my $init_args = defined &Net::LDAP::_SSL_context_init_args ? \&Net::LDAP::_SSL_context_init_args : undef;
+    no warnings 'redefine';
+    local *Net::LDAP::_SSL_context_init_args = sub { ($init_args->(@_), SSL_hostname => $sni) }
+      if $init_args && defined $sni && $sni !~ /^[\d.]+$|:/;
     my $ldap;
     my $ldap_err;
     if ( $encryption eq SSL ) {
