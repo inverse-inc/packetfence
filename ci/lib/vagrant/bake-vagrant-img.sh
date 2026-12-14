@@ -295,6 +295,10 @@ bake_box() {
 }
 
 run() {
+    unset VAGRANT_PF_BASE_SERIES
+    if [[ ${CI_COMMIT_REF_NAME:-} =~ ^maintenance/([0-9]+\.[0-9]+)$ ]]; then
+        export VAGRANT_PF_BASE_SERIES="${BASH_REMATCH[1]}"
+    fi
     bake_box
     cleanup_old_boxes_remote
     upload_box

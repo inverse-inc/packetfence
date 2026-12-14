@@ -53,6 +53,12 @@ Vagrant.configure("2") do |config|
           # No metadata.json in the private prebaked/ prefix, and the one
           # setup-vagrant-box.sh synthesizes is gone with its temp dir.
           srv.vm.box_check_update = false
+        elsif server == 'pfdeb13dev' && !ENV.fetch('VAGRANT_PF_BASE_SERIES', '').empty?
+          stable_box = hosts['hosts'].fetch('pfdeb13stable')
+          srv.vm.box = stable_box.fetch('box')
+          srv.vm.box_version = "~> #{ENV['VAGRANT_PF_BASE_SERIES']}.0"
+          # The wrapper registers the private box before Vagrant starts the VM.
+          srv.vm.box_check_update = false
         else
           srv.vm.box = details['box']
           srv.vm.box_version = details['box_version'] if details['box_version']

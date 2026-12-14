@@ -175,8 +175,8 @@ all:
         standalones:
           hosts:
             pfdeb13dev:
-              box: inverse-inc/pfdeb13dev
-              box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfdeb13dev/metadata.json
+              box: debian/trixie64
+              box_version: 13.20260519.1
               mgmt_ip: "{{ users_vars[dict_name]['vms']['pfdeb13dev']['ip'] }}"
               mgmt_netmask: "{{ users_vars[dict_name]['vms']['pfdeb13dev']['netmask'] }}"
               ansible_host: "{{ mgmt_ip }}"

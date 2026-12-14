@@ -13,6 +13,7 @@ set -o nounset -o pipefail -o errexit
 # Required: BOX_NAME (e.g. pfdeb13branch),
 #           RCLONE_{ACCESS_KEY_ID,SECRET_ACCESS_KEY,LINODE_URL}.
 # Optional: BOX_VERSION (default: latest from metadata.json),
+#           BOX_VERSION_SERIES (e.g. 16.0, limit metadata lookup to this release),
 #           BUCKET (default: packetfence-vagrant-box),
 #           PROVIDER (default: libvirt),
 #           VAGRANT_BOX_LOCAL_NAME (default: inverse-inc/${BOX_NAME}),
@@ -39,13 +40,26 @@ export RCLONE_CONFIG_S3_ENDPOINT=${RCLONE_LINODE_URL}
 remote_prefix="s3:${BUCKET}/${BOX_NAME}"
 
 if [ -z "${BOX_VERSION}" ]; then
-    echo "===> Resolving latest version for ${BOX_NAME} via metadata.json"
+    series=${BOX_VERSION_SERIES:-}
+    echo "===> Resolving latest version for ${BOX_NAME}${series:+ in series ${series}} via metadata.json"
     meta=$(mktemp)
     trap 'rm -f "${meta}"' EXIT
     rclone copyto "${remote_prefix}/metadata.json" "${meta}"
-    BOX_VERSION=$(python3 -c \
-        'import json,sys; print(json.load(sys.stdin)["versions"][0]["version"])' \
-        < "${meta}")
+    BOX_VERSION=$(python3 - "${BOX_NAME}" "${series}" "${meta}" <<'PY'
+import json
+import sys
+
+name, series, metadata = sys.argv[1:]
+with open(metadata) as source:
+    versions = json.load(source)["versions"]
+for entry in versions:
+    if not series or entry["version"].startswith(f"{series}."):
+        print(entry["version"])
+        break
+else:
+    sys.exit(f"No published version of {name}" + (f" for release {series}" if series else ""))
+PY
+    )
 fi
 echo "===> ${VAGRANT_BOX_LOCAL_NAME} v${BOX_VERSION}"
 

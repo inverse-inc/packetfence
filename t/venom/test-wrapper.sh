@@ -274,8 +274,14 @@ prefetch_private_box() {
     local prefetch_script="${VENOM_ROOT_DIR}/../../ci/lib/vagrant/prefetch-base-box.sh"
     [ -x "${prefetch_script}" ] || return 0
 
+    local inventory_vm=$vm box_series=""
+    if [[ $vm == pfdeb13dev && -n ${VAGRANT_PF_BASE_SERIES:-} ]]; then
+        inventory_vm=pfdeb13stable
+        box_series=$VAGRANT_PF_BASE_SERIES
+    fi
+
     local box_info
-    box_info=$(python3 - "${ANSIBLE_INVENTORY}/hosts" "${vm}" <<'PY' 2>/dev/null || true
+    box_info=$(python3 - "${ANSIBLE_INVENTORY}/hosts" "${inventory_vm}" <<'PY' 2>/dev/null || true
 import sys, yaml
 inv = yaml.safe_load(open(sys.argv[1]))
 target, hit = sys.argv[2], {}
@@ -311,7 +317,7 @@ PY
     local box_name
     box_name=$(basename "$(dirname "${box_url}")")
     log_subsection "Pre-fetching private box '${box_name}'${box_version:+ v${box_version}} for VM '${vm}'"
-    BOX_NAME="${box_name}" BOX_VERSION="${box_version}" "${prefetch_script}" \
+    BOX_NAME="${box_name}" BOX_VERSION="${box_version}" BOX_VERSION_SERIES="${box_series}" "${prefetch_script}" \
         || die "failed to fetch box ${box_name} for ${vm}"
 }
 
