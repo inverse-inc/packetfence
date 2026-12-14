@@ -43,6 +43,7 @@ use pf::config qw(
     $WIRED_802_1X
     %ConfigFloatingDevices
     %ConfigRealm
+    @ConfigOrderedRealm
     $WIRELESS_MAC_AUTH
     $WIRELESS_802_1X
     $VIRTUAL_VPN
@@ -1634,26 +1635,50 @@ sub proxy_to_realm {
 
 =head2 is_proxied_realm
 
-Whether FreeRADIUS proxies a request sent to this realm: a PacketFence realm,
-by name or by regex as FreeRADIUS finds it, with RADIUS authentication servers.
+Whether FreeRADIUS proxies a request sent to this realm: the realm FreeRADIUS
+selects for it (see freeradius_realm) has RADIUS authentication servers.
 LOCAL, NULL and a realm without servers answer locally.
 
 =cut
 
 sub is_proxied_realm {
     my ($realm) = @_;
-    return $FALSE if !defined($realm) || $realm eq '';
-    foreach my $name (keys %ConfigRealm) {
-        my $config = $ConfigRealm{$name};
-        next if !$config->{radius_auth};
-        my $regex = $config->{regex};
-        if (defined($regex) && $regex ne '') {
-            return $TRUE if eval { $realm =~ /$regex/i };
-        } elsif (lc($name) eq lc($realm)) {
-            return $TRUE;
-        }
+    my $name = freeradius_realm($realm);
+    return defined($name) && $ConfigRealm{$name}{radius_auth} ? $TRUE : $FALSE;
+}
+
+=head2 freeradius_realm
+
+The PacketFence realm FreeRADIUS selects for a Proxy-To-Realm value, as its
+realm_find2 does (src/main/realms.c): the realm with that name (not case
+sensitive), else the regex realm whose name in proxy.conf, "~" followed by its
+regex, is the value (case sensitive), else DEFAULT. The value is never matched
+against a regex. undef when no Proxy-To-Realm is set or no realm is found.
+
+=cut
+
+sub freeradius_realm {
+    my ($realm) = @_;
+    return undef if !defined($realm) || $realm eq '';
+    my $name = _freeradius_realm_by_name($realm);
+    return $name if defined $name;
+    foreach my $name (@ConfigOrderedRealm) {
+        my $regex = $ConfigRealm{$name}{regex};
+        return $name if _is_regex_realm($name) && "~$regex" eq $realm;
     }
-    return $FALSE;
+    return _freeradius_realm_by_name($pf::constants::realm::DEFAULT);
+}
+
+sub _freeradius_realm_by_name {
+    my ($realm) = @_;
+    my $name = lc($realm);
+    return exists($ConfigRealm{$name}) && !_is_regex_realm($name) ? $name : undef;
+}
+
+sub _is_regex_realm {
+    my ($name) = @_;
+    my $regex = $ConfigRealm{$name}{regex};
+    return defined($regex) && $regex ne '';
 }
 
 =head2 proxied_to
