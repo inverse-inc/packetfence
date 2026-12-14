@@ -22,11 +22,12 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 80;
+use Test::More tests => 109;
 use List::Util qw(first);
 use Test::Mojo;
 use Utils;
 use pf::ConfigStore::Switch;
+use pf::util::pfqueue;
 use JSON::PP::Boolean;
 use Test2::Tools::Compare qw(hash field etc);
 
@@ -305,6 +306,101 @@ $t->get_ok("$base_url/172.16.8.37")
         }
     ]
   );
+
+{
+    # The import of a switch whose type is unknown is refused, it doesn't fail the request
+    my $commits = 0;
+    my $commit = \&pf::ConfigStore::Switch::commit;
+    no warnings qw(redefine);
+    local *pf::ConfigStore::Switch::commit = sub { $commits++; return $commit->(@_) };
+    use warnings qw(redefine);
+
+    $t->post_ok(
+        "$collection_base_url/bulk_import" => json => {
+            stopOnFirstError => $true,
+            items            => [
+                { id => '192.0.2.31', description => 'Unknown type', type => 'Cisco::Does_Not_Exist' },
+                { id => '192.0.2.32', description => 'Valid', type => 'Cisco::Cisco_IOS_15_5' },
+            ],
+        }
+      )
+      ->status_is(200)
+      ->json_is('/items/0/status', 422)
+      ->json_is('/items/0/errors/0/field', 'type')
+      ->json_like('/items/0/errors/0/message', qr/Cisco::Does_Not_Exist/)
+      ->json_is('/items/1/status', 424);
+
+    $t->post_ok(
+        "$collection_base_url/bulk_import" => json => {
+            items => [ { id => 'not an identifier', description => 'Invalid identifier', type => 'Cisco::Cisco_IOS_15_5' } ],
+        }
+      )
+      ->status_is(200)
+      ->json_is('/items/0/status', 422)
+      ->json_is('/items/0/errors/0/field', 'id')
+      ->json_is('/items/0/errors/0/message', 'Value must be an IPv4 address or a mac address');
+
+    # A dry run skips every item: nothing to commit
+    $t->post_ok(
+        "$collection_base_url/bulk_import" => json => {
+            ignoreInsertIfNotExists => $true,
+            ignoreUpdateIfExists    => $true,
+            items                   => [
+                { id => '192.0.2.32', description => 'Valid', type => 'Cisco::Cisco_IOS_15_5' },
+                { id => '172.16.8.24', description => 'Existing' },
+            ],
+        }
+      )
+      ->status_is(200)
+      ->json_is('/items/0/status', 404)
+      ->json_is('/items/1/status', 409);
+
+    is($commits, 0, "Nothing is committed when no item is imported");
+
+    $t->get_ok("$base_url/192.0.2.32")
+      ->status_is(404);
+
+    $t->post_ok(
+        "$collection_base_url/bulk_import" => json => {
+            items => [ { id => '192.0.2.32', description => 'Valid', type => 'Cisco::Cisco_IOS_15_5' } ],
+        }
+      )
+      ->status_is(200)
+      ->json_is('/items/0/status', 200);
+
+    is($commits, 1, "An imported item is committed");
+
+    $t->delete_ok("$base_url/192.0.2.32")
+      ->status_is(200);
+}
+
+{
+    # An asynchronous import that fails ends its task instead of leaving it in progress
+    no warnings qw(redefine once);
+    local *pf::UnifiedApi::Controller::Config::do_bulk_import = sub { die "import failure\n" };
+    use warnings qw(redefine once);
+
+    $t->post_ok(
+        "$collection_base_url/bulk_import" => json => {
+            async => $true,
+            items => [ { id => '192.0.2.33', description => 'Valid', type => 'Cisco::Cisco_IOS_15_5' } ],
+        }
+      )
+      ->status_is(202)
+      ->json_has('/task_id');
+
+    my $task_id = $t->tx->res->json->{task_id};
+    my $redis = pf::util::pfqueue::consumer_redis_client();
+    my %status;
+    for (1 .. 50) {
+        %status = $redis->hgetall("$task_id-Status");
+        last if ($status{status} // 202) != 202;
+        select(undef, undef, undef, 0.1);
+    }
+
+    is($status{status}, 400, "The task of a failed import is failed");
+    like($status{error}, qr/Unknown error/, "The task of a failed import carries an error");
+}
 
 =head1 AUTHOR
 

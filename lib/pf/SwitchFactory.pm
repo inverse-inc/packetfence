@@ -265,7 +265,7 @@ sub getModule {
             load($module);
         };
         if($@) {
-            get_logger->error("Failed to load module $module: @_");
+            get_logger->error("Failed to load module $module: $@");
             return undef;
         }
         $TYPE_TO_MODULE{$type} = $module;
