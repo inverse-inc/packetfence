@@ -382,6 +382,22 @@ class ConfigurationTest(unittest.TestCase):
             result = subprocess.run(['sh', str(helper)], env={**base, **env}, capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout.strip()), (0, expected), env)
 
+    def test_full_tests_enable_the_preliminary_go_check(self):
+        config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
+        pipelines = Pipelines(config)
+        job = 'pre_ci_go_check_debian_trixie'
+        env = {'CI_COMMIT_REF_NAME': 'feature/x', 'CI_PIPELINE_SOURCE': 'web', 'TEST_ONLY': ''}
+        self.assertEqual(config[job]['image'], 'debian:13-slim')
+        self.assertEqual(pipelines.jobs[job][2], 'check')
+        self.assertNotIn('build_toolchain_images', {need['job'] for need in pipelines.jobs[job][1]})
+        for value in ('true', 'yes'):
+            jobs = pipelines.included({**env, 'TEST': value})
+            self.assertIn(job, jobs)
+            self.assertIn('bake_img_vagrant_deb13', jobs)
+        self.assertNotIn(job, pipelines.included(env))
+        self.assertNotIn(job, pipelines.included({**env, 'TEST': 'true', 'GO_CHECK': 'no'}))
+        self.assertIn(job, pipelines.included({**env, 'GO_CHECK': 'yes'}))
+
     def test_packages_pull_the_tag_their_images_keep(self):
         # A feature branch's images keep the pipeline tag; devel/maintenance get their branch tag.
         helper = ROOT/'ci/lib/common/image-tag.sh'
@@ -954,7 +970,7 @@ class ConfigurationTest(unittest.TestCase):
             if condition in deploy_gate:
                 self.assertNotIn('TEST', condition)
             else:  # a build: tests requested build this pipeline's images and packages
-                self.assertIn('$TEST != "yes"', condition)
+                self.assertIn('$TEST !~ /^(yes|true)$/', condition)
                 self.assertIn('$CI_COMMIT_MESSAGE !~ /test=yes/', condition)
                 if '$TEST_ONLY != ""' in text:
                     self.assertIn('$TEST_ONLY == ""', condition)
@@ -977,6 +993,7 @@ class ConfigurationTest(unittest.TestCase):
         base = {'PATH': os.environ['PATH'], 'CI_PIPELINE_ID': '42', 'CI_COMMIT_REF_NAME': 'feature/x',
                 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web'}
         for env, expected in (({'BUILD_IMG_CONTAINER': 'no'}, ''), ({'BUILD_IMG_CONTAINER': 'no', 'TEST': 'yes'}, 'feature-x-p42'),
+                              ({'BUILD_IMG_CONTAINER': 'no', 'TEST': 'true'}, 'feature-x-p42'),
                               ({'CI_COMMIT_MESSAGE': 'fix\n\nbuild_img_container=no test=yes'}, 'feature-x-p42')):
             result = subprocess.run(['sh', str(helper)], env={**base, **env}, capture_output=True, text=True)
             self.assertEqual(result.stdout.strip(), expected, env)

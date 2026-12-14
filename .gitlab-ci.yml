@@ -49,8 +49,8 @@ variables:
   PIPELINE_TIMEOUT_TEARDOWN: 6m
   PIPELINE_TIMEOUT_CLEAN: 3m
   BUILD_PFAPPSERVER_VUE: "yes"
-  # Opt in to Go analysis and a full build.
-  GO_CHECK: "no"
+  # Empty follows the full test request. Set to yes or no to override.
+  GO_CHECK: ""
   PFBUILD_DEB_IMG: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie
   KANIKO_DEBUG_IMG: ghcr.io/inverse-inc/packetfence/kaniko-executor:debug
   KANIKOBUILD_IMG: ghcr.io/inverse-inc/packetfence/kaniko-build
@@ -149,7 +149,7 @@ variables:
 # Requested tests need this pipeline's packages: they override BUILD_ARTIFACTS_PKG=no.
 .gated_by_build_artifacts_pkg:
   rules:
-    - if: '$BUILD_ARTIFACTS_PKG == "no" && $CI_COMMIT_TAG == null && $TEST != "yes" && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$BUILD_ARTIFACTS_PKG == "no" && $CI_COMMIT_TAG == null && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
 
 .gated_by_build_img_container:
@@ -163,9 +163,9 @@ variables:
 # images); the deploys keep .gated_by_build_img_container, so such a pipeline still publishes nothing.
 .gated_by_build_img_container_unless_tested:
   rules:
-    - if: '$BUILD_IMG_CONTAINER == "no" && $TEST != "yes" && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$BUILD_IMG_CONTAINER == "no" && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
-    - if: '$CI_COMMIT_MESSAGE =~ /build_img_container=no/ && $TEST != "yes" && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$CI_COMMIT_MESSAGE =~ /build_img_container=no/ && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
 
 .gated_by_build_img_docker:
@@ -182,12 +182,12 @@ variables:
 .gated_by_publish_ppa:
   rules:
     - if: '$CI_COMMIT_TAG'
-    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
 
 .gated_by_test_yes:
   rules:
-    - if: '$TEST != "yes" && $CI_COMMIT_MESSAGE !~ /test=yes/'
+    - if: '$TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/'
       when: never
 
 .gated_by_test_cluster_yes:
@@ -346,17 +346,17 @@ variables:
 .test_rules:
   rules:
     # Run on devel branch (push, web, not schedule)
-    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
+    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
     # Run on maintenance branches (web/api only)
-    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
+    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
     # Run on devel/maintenance with schedule
-    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
+    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
     # Run on feature branches (web/api) — emit VAGRANT_COMMON_DOTFILE_PATH override
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-devel
     # Run on feature branches via schedule — emit VAGRANT_COMMON_DOTFILE_PATH override
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-devel
 
@@ -367,13 +367,13 @@ variables:
   rules:
     - if: '$TEST_CLUSTER == "no" || $CI_COMMIT_MESSAGE =~ /test_cluster=no/'
       when: never
-    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-devel
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST == "yes" || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-devel
 
@@ -782,8 +782,9 @@ pre_ci_go_check_debian_trixie:
     - job: run_pipeline_if_necessary
       optional: true
   rules:
-    - if: '$GO_CHECK == "yes"'
-    - when: never
+    - if: '$GO_CHECK == "no"'
+      when: never
+    - if: '$GO_CHECK == "yes" || $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/'
   script:
     - apt-get -qq update
     - apt-get -qq install -y --no-install-recommends ca-certificates curl gcc git libc6-dev make pkg-config

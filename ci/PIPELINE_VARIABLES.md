@@ -60,7 +60,7 @@ Commit-message equivalents: `build_img_container=no`, `deploy_pkg=yes|true`. On 
 
 | Variable | Values | Default | Effect |
 |---|---|---|---|
-| `TEST` | `yes` | unset | Runs the `test` stage. On `devel` any non-schedule pipeline qualifies; `maintenance/X.Y` needs web/api/schedule. |
+| `TEST` | `yes`, `true` | unset | Runs the `test` stage and enables the preliminary Go check. On `devel` any non-schedule pipeline qualifies; `maintenance/X.Y` needs web/api/schedule. |
 | `TEST_ONLY` | `grep -E` pattern | `""` | Runs only the matching test jobs (`ci/lib/test/test-only-matches.sh`). A non-empty value counts as "tests requested" in every rule that checks `$TEST_ONLY != ""`. Filtering happens in the shell, not in the rules, so the jobs still start. |
 | `TEST_CLUSTER` | `yes`, `no` | `""` | `yes` forces the 3-VM cluster tests on their own; `no` opts out even when `TEST=yes`. |
 | `KEEP_VMS` | `yes` | `no` | Keeps the test VMs, but only when `TEST_ONLY` selects that job — otherwise it is downgraded with a warning. |
@@ -84,7 +84,7 @@ All default to off and need the value `yes` (or the message word):
 | `BUILD_PF_IMG_VAGRANT` | `build_pf_img_vagrant=yes` | the released Vagrant box |
 | `BUILD_ARTIFACTS_DOC` | `build_artifacts_doc=yes` | the guides, and lets `deploy_docs_pulp` publish them |
 | `BUILD_ARTIFACTS_MATERIAL` | `build_artifacts_material=yes` | the pfconfig material |
-| `GO_CHECK` | — | Go analysis and a full build on Debian 13 in the `check` stage |
+| `GO_CHECK` | — | Go analysis and a full build on Debian 13 in the `check` stage. Full test runs enable it by default. Set `GO_CHECK=no` to skip the check, or `GO_CHECK=yes` to run it independently. |
 | `BUILD_PFAPPSERVER_VUE` | — | the Vue UI; `yes` by default, set `no` to skip it |
 
 ## Configuration, not switches
