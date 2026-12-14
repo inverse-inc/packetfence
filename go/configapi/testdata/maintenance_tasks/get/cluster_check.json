@@ -1,0 +1,1 @@
+{"item":{"description":"Task that checks the health state of the cluster and attempts to resolve any detected conflicts.","id":"cluster_check","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"enabled","type":"cluster_check"},"status":200}

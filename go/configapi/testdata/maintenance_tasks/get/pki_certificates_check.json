@@ -1,0 +1,1 @@
+{"item":{"description":"Check for SSL certificates validity in packetfence pki","id":"pki_certificates_check","not_deletable":true,"not_sortable":true,"schedule":"@every 12h","status":"enabled","type":"pki_certificates_check"},"status":200}

@@ -14,12 +14,12 @@ The Go replacement has two packages:
 The routes are registered in the `api` Caddy plugin (`go/plugin/caddy2/api/api.go`), so they take over from the Perl API with no Caddyfile change:
 
 * A request matching a route registered in the plugin's `httprouter` is served by Go.
-* Any other request, including a route the resource does not register (`bulk_import`), goes on to `pfperl-api`.
+* Any other request goes on to `pfperl-api`.
 * Authentication and admin role authorization happen before the plugin, in `api-aaa`.
 
 The responses, status codes, validation messages and audit log records are the ones of the Perl API.
 
-Floating devices (`go/configapi/floating_devices.go`) are the first resource served this way; use that file as the reference.
+Floating devices (`go/configapi/floating_devices.go`) are the first resource served this way, use that file as the reference for a resource with one form. Maintenance tasks (`go/configapi/maintenance_tasks.go`) are the reference for a resource with a form per type (a `Subtype` controller), see <<Schemas per item>>.
 
 === Request flow
 
@@ -48,6 +48,7 @@ A `PATCH /api/v1/config/floating_device/11:22:33:44:55:66` goes through these st
 | PATCH | `<collection>/sort_items` | reorder the sections
 | PATCH | `<collection>/bulk_update` | update several items
 | POST | `<collection>/bulk_delete` | delete several items
+| POST | `<collection>/bulk_import` | import several items (`async`, `stopOnFirstError`, `ignoreUpdateIfExists`, `ignoreInsertIfNotExists`)
 | GET | `<item>/:id` | get
 | PATCH | `<item>/:id` | update, merged in the stored item
 | PUT | `<item>/:id` | replace
@@ -55,7 +56,11 @@ A `PATCH /api/v1/config/floating_device/11:22:33:44:55:66` goes through these st
 | OPTIONS | `<item>/:id` | meta of the fields, without `id`
 |===
 
-`POST <collection>/bulk_import` is not ported and is still served by Perl.
+=== Bulk import
+
+`bulk_import` creates or updates each item of `items`. Each item is validated merged in the stored one. The id is used as sent, as in Perl (the id of a MAC address is not normalized, for example), and the values written are the validated ones of the keys of the item: Perl writes the item as sent, so a `Duration` object as `HASH(0x...)`. The response has a result per item: 200 with `isNew`, 422 with the validation errors, 409 or 404 when skipped by `ignoreUpdateIfExists` or `ignoreInsertIfNotExists`. With `stopOnFirstError`, the items after the first 422 get 424 `Skipped`, or their own validation errors.
+
+With `async`, the response is 202 with a `task_id` and the import runs in the background. Its status is written to the pfqueue redis as `pf::pfqueue::status_updater::redis` does, so `/api/v1/pfqueue/task/<task_id>/status` returns it. `Resource.Tasks` replaces the redis writer (`TaskStatus`), in tests.
 
 == Moving a Resource to Go
 
@@ -137,6 +142,8 @@ func NewFloatingDevices(db **gorm.DB) *Resource {
 
 `Name` must be the name of the Perl route (`api.v1.Config.FloatingDevices`), so the audit log actions are the same. Set `ImportFile` and `DefaultSection` on the `Store` when the Perl store has them.
 
+For a controller with a form per type (`pf::UnifiedApi::Controller::Config::Subtype`), set `Types` instead of `Schema`, see <<Schemas per item>>.
+
 === 3. Register the routes
 
 In `buildHandler` (`go/plugin/caddy2/api/api.go`), after the database handle `DBP` is set up:
@@ -148,13 +155,69 @@ configapi.NewFloatingDevices(DBP).AddToRouter(router)
 
 Check that the paths are in `pathAdminRolesMap` (`go/api-frontend/aaa/authorization.go`): they already are for every endpoint the Perl API serves.
 
-=== 4. Test
+=== 4. Port the hooks
+
+A Perl controller that overrides hooks (`can_delete`, `post_update`, `cleanupItemForGet`, ...) needs a `Hooks` on the `Resource`, see <<Hooks>>.
+
+=== 5. Test
 
 See <<Testing>>. Then compare the Go and Perl responses on a development server.
 
-=== 5. Document
+=== 6. Document
 
 Add a NEWS entry under Enhancements saying the endpoints are now served by Go.
+
+== Hooks
+
+`Resource.Hooks` is the port of the methods a Perl controller overrides. Embed `BaseHooks`, which changes nothing, and override the methods the Perl controller overrides:
+
+[source,go]
+----
+type networkHooks struct {
+	configapi.BaseHooks
+}
+
+// can_delete of the Perl controller
+func (networkHooks) CanDelete(ctx context.Context, ss *configstore.Session, id string) (int, string) {
+	if inUse(id) {
+		return 422, "The network is used by a switch"
+	}
+
+	return 200, ""
+}
+
+// in the constructor: res.Hooks = networkHooks{}
+----
+
+[options="header",cols="2,2,3"]
+|===
+| Method | Perl method | Called by
+| `SchemaFor` | `form`, `form_parameters` | everything that validates or formats an item, see <<Schemas per item>>.
+| `CanDelete` | `can_delete` | DELETE of an item, after the 404 check. An error status (400 or more) is rendered with the message.
+| `ItemShown` | `item_shown` | list and search, on the formatted items (not `raw`). `total_count` is unchanged.
+| `FieldsToMask` | `fields_to_mask` | the audit log request. `password` by default.
+| `CleanupItemForGet` | `cleanupItemForGet` | GET of an item, on the formatted item.
+| `CleanupItemForCreate` | `cleanupItemForCreate` | create, on the request before the validation.
+| `CleanupItemForValidate` | `cleanupItemForValidate` | every validation: create, update, replace, bulk_update, bulk_import.
+| `CleanupItemForReplace` | `cleanupItemForReplace` | PUT, on the request with its id, before the validation.
+| `CleanupItemForUpdate` | `cleanupItemForUpdate` | PATCH, after the validation: changes the values to write in place.
+| `CleanupItemForBulkUpdate` | `cleanupItemForBulkUpdate` | bulk_update, after the validation of each item.
+| `PreRemove` | `pre_remove` | DELETE, before the delete.
+| `PostCreate`, `PostUpdate`, `PostRemove` | `post_create`, `post_update`, `post_remove` | after the commit of create, PATCH and PUT, DELETE. `PostUpdate` has no old item for a PUT, as in Perl.
+|===
+
+The bulk actions call no post hook and no `CanDelete`, as in Perl.
+
+== Schemas per item
+
+The schema can depend on the item, the Perl `form` and `form_parameters`:
+
+`Resource.Types`:: A `TypedSchemas`, the port of a `Subtype` controller: the `type` of the item chooses its schema in `Types`. A missing or unknown type is a 422 `Unable to validate: 'type field is required'` or `... is invalid '<type>''`. The collection OPTIONS gives the meta of `?type=`, or the list of the types without a valid one.
+`Hooks.SchemaFor`:: Returns the schema of an item, for the other cases (a schema per section). A nil schema and no message is the default: `Types`, else `Schema`.
+
+An item without a schema is `null` in the list, a 500 `Unknown error getting item` on GET, as in Perl.
+
+Maintenance tasks use both: `Types` has a schema per type, generated from the Perl forms (`maintenance_tasks_types.go`, by `testdata/maintenance_tasks/gen_schemas.py`), and their `SchemaFor` gives it the defaults of the type with `WithDefaults`: the Perl `default_field_method` reads the section of the type in `pfcron.conf.defaults`. Those defaults go through `envOrDefault`, the `[% ENV.env_or_default(...) %]` of `pf::IniFiles -envsubst`; the other Template Toolkit expressions are not supported.
 
 == The Schema
 
@@ -178,7 +241,12 @@ A `Schema` does three things:
 | `MinValue` | The OPTIONS `min_value`. A `PosInteger` field has `intPtr(0)`.
 | `Pattern` | The OPTIONS `pattern`, the `option_pattern` tag of the Perl field.
 | `Checkbox` | A `Checkbox` field: missing from the request, its value is `"0"`.
-| `Actions` | The validation and transformations of the value, see <<Actions>>.
+| `Toggle` | A pfappserver `Toggle` field (`EnabledDisabled` for `checkbox_value => 'enabled'`): a value is `On` when it is enabled (`isenabled`), `Off` otherwise. OPTIONS lists the two values in `allowed`.
+| `Duration` | A pfappserver `Duration` field: an `{interval, unit}` object in the API, `<interval><unit>` in the file. OPTIONS gives an `object` with its `properties`.
+| `FormatOnly` | An inactive field shown in the items (made active for `cleanup_item`): not validated, not in OPTIONS. The `description` of the maintenance tasks.
+| `Defaulted` | The field has a `default_method`: `Schema.WithDefaults(values)` gives it its `Default`.
+| `Default` | The stored default value: `Format` uses it when the item has none, inflated it is the OPTIONS `default`.
+| `Actions` | The validation and transformations of the value, see <<Actions>>. For a `Duration`, they run on `<interval><unit>`.
 |===
 
 === How a request value is validated
@@ -192,6 +260,8 @@ A `Schema` does three things:
 | `null`, `""` or only whitespace | `nil` in the result: the parameter is deleted from the file. A required field is an error.
 | An array or an object | The error `Field must contain a single value`.
 | A value | Converted to a string as in Perl (`10` -> `"10"`, `true` -> `"1"`, `false` -> `"0"`), trimmed, then every action is run.
+| A `Toggle` value | `On` when enabled (`yes`, `true`, `enabled`, ...), `Off` otherwise.
+| A `Duration` object | Its `interval` and `unit` are checked, the errors are on `<field>.interval` and `<field>.unit`. Both set: `<interval><unit>`. One of them: `""` (Perl writes an empty value). `{}`: `nil`. The stored form, `"2D"`, is accepted too.
 |===
 
 `CrossValidate` then runs on the values of the fields, for the checks on several fields (the `validate` method of the Perl form).
@@ -260,6 +330,8 @@ An `Item` is a `map[string]any`. The values are `string`, or `[]string` for a mu
 | `Exists(id)` | The section exists.
 | `Read(id, idKey)`, `ReadRaw(id, idKey)` | A section with the values inherited from the default section; the id is added under `idKey` unless it is empty. `Read` also runs `CleanupAfterRead`. `nil` when the section does not exist.
 | `ReadAll(idKey)`, `ReadDefaults()` | All the sections, the default section.
+| `ReadInherited(id)` | The values a section inherits, from the default section and its section of the import file (`readInherited`): the resource OPTIONS placeholders.
+| `ReadImported(section)` | A section of the import file as is.
 | `Create(id, values)` | Adds a section, `ErrAlreadyExists` if it exists.
 | `Update(id, values)` | Changes a section, `ErrNotFound` if it does not exist.
 | `Remove(id)` | Deletes a section. `ErrCannotDelete` for the default section and the sections of the import file.
@@ -319,6 +391,18 @@ res.AddToRouter(router)
 
 Cover each route with the exact Perl responses. Include the OPTIONS meta: `t/unittest/UnifiedApi/Controller/Config/OPTIONS.t` has it for several resources.
 
+=== Capturing the Perl responses
+
+For a large resource, capture the Perl responses as fixtures and replay them on Go. `go/configapi/testdata/maintenance_tasks` has the tools:
+
+. `make_scenarios.py` writes `scenarios.json`: the scenarios, each a starting config file and requests.
+. On a development server, against a Perl API (see <<Comparing with the Perl API>>), `capture.py <url> <config file>` replays them and writes `golden.json`, the responses and the file after each scenario. It restores the config file at the end; expire the namespace after.
+. `maintenance_tasks_test.go` replays the scenarios on Go and compares the status codes, the bodies (the `errors` lists sorted, Perl gives them in hash order) and the values of the file.
+
+Where Perl has a bug, Go does what Perl meant: list the scenario in `mtDivergences` with the reason, and its Go results are in `overrides.json`. `MT_WRITE_OVERRIDES=1` rewrites that file from the Go results; review its diff. The test fails when a divergence no longer differs from Perl.
+
+Restart the Perl API you compare with after a change of its pfconfig namespaces: it keeps them in memory.
+
 Run the tests with `addons/dev-helpers/pf-go-test.sh ./configapi/ ./configstore/`. Away from a PacketFence server, `go test` works with any 64-character key:
 
 ----
@@ -345,8 +429,7 @@ Expected differences:
 
 Check these before moving a resource that uses them:
 
-* `bulk_import`, still served by Perl.
 * The git storage commit (`commitGitStorage`).
-* The OPTIONS placeholders inherited from the import file (`resourceInheritedValues`); the default section ones are.
-* The controller hooks: `post_create`, `post_update`, `post_remove`, `can_delete`, `item_shown`, `cleanupItemFor*`, `id_field_default`, `fields_to_mask`, and the `warnings` of a form.
-* The field types other than the ones above: select lists (`allowed`, `allowed_lookup`), repeatable and compound fields, durations, list fields (`split_list`/`join_list` in the store hooks).
+* The controller hooks without a `Hooks` method: `validate_item`, `cleanup_options`, `mergeUpdate`, `id_field_default`, `defaultSearchInfo`, whole actions replaced, and the `warnings` of a form.
+* The field types other than the ones above: select lists (`allowed`, `allowed_lookup`), repeatable and compound fields other than `Duration`, list fields (`split_list`/`join_list` in the store hooks).
+* The sub-actions of a resource, such as `POST maintenance_task/:id/run`: they stay in Perl.

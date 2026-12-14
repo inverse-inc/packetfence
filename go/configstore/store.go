@@ -267,6 +267,54 @@ func (ss *Session) ReadAll(idKey string) []Item {
 	return items
 }
 
+// ReadInherited is readInherited: the values a section inherits, from the
+// default section then from its section in the import file, without its own.
+// nil when the section does not exist or inherits from nothing.
+func (ss *Session) ReadInherited(id string) Item {
+	if !ss.cfg.SectionExists(id) {
+		return nil
+	}
+
+	parent := ss.parentSection(id)
+	if parent == "" && ss.imported == nil {
+		return nil
+	}
+
+	item := Item{}
+	if parent != "" {
+		populate(ss.cfg, parent, item, ss.cfg.Parameters(parent))
+	}
+
+	if ss.imported != nil && ss.imported.SectionExists(id) {
+		var missing []string
+		for _, p := range ss.imported.Parameters(id) {
+			if _, ok := item[p]; !ok {
+				missing = append(missing, p)
+			}
+		}
+
+		populate(ss.imported, id, item, missing)
+	}
+
+	if ss.store.CleanupAfterRead != nil {
+		ss.store.CleanupAfterRead(id, item)
+	}
+
+	return item
+}
+
+// ReadImported reads a section of the import file as is, nil when it is not
+// there
+func (ss *Session) ReadImported(section string) Item {
+	if ss.imported == nil || !ss.imported.SectionExists(section) {
+		return nil
+	}
+
+	item := Item{}
+	populate(ss.imported, section, item, ss.imported.Parameters(section))
+	return item
+}
+
 // ReadDefaults reads the default section, nil when there is none (readDefaults)
 func (ss *Session) ReadDefaults() Item {
 	if ss.store.DefaultSection == "" {

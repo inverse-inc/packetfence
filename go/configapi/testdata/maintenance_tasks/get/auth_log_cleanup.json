@@ -1,0 +1,1 @@
+{"item":{"batch":100,"description":"Controls the cleanup of the auth_log table. Entries older than the window will be removed from the table.","id":"auth_log_cleanup","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"enabled","timeout":{"interval":10,"unit":"s"},"type":"auth_log_cleanup","window":{"interval":45,"unit":"D"}},"status":200}

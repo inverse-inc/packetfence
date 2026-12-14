@@ -1,0 +1,1 @@
+{"item":{"description":"Task that controls updates of the local Fingerbank data from the cloud API.","id":"fingerbank_data_update","not_deletable":true,"not_sortable":true,"schedule":"@every 24h","status":"enabled","type":"fingerbank_data_update"},"status":200}

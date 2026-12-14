@@ -394,3 +394,47 @@ func TestCommitWriteErrorSkipsSync(t *testing.T) {
 		t.Errorf("config_version written after a write error")
 	}
 }
+
+func TestReadInherited(t *testing.T) {
+	s, _ := newTestStore(t, "[default]\nk=1\nother=x\n[a]\nk=2\n[b]\nk=3\n")
+	ss := openWrite(t, s)
+	// no default section and no import file: nothing is inherited
+	if got := ss.ReadInherited("a"); got != nil {
+		t.Errorf("ReadInherited without parent %v", got)
+	}
+	ss.Close()
+
+	s.DefaultSection = "default"
+	s.ImportFile = filepath.Join(filepath.Dir(s.File), "test.conf.defaults")
+	if err := os.WriteFile(s.ImportFile, []byte("[a]\nk=imported\nj=1\nother=imported\n[std]\nk=std\n"), 0664); err != nil {
+		t.Fatal(err)
+	}
+
+	ss = openWrite(t, s)
+	// the values of the default section, then of the import file, without
+	// the values of the section
+	if got := ss.ReadInherited("a"); !reflect.DeepEqual(got, Item{"k": "1", "other": "x", "j": "1"}) {
+		t.Errorf("ReadInherited a %v", got)
+	}
+
+	if got := ss.ReadInherited("std"); !reflect.DeepEqual(got, Item{"k": "1", "other": "x"}) {
+		t.Errorf("ReadInherited std %v", got)
+	}
+
+	// the default section inherits only from the import file: not in it
+	if got := ss.ReadInherited("default"); got == nil || len(got) != 0 {
+		t.Errorf("ReadInherited default %#v", got)
+	}
+
+	if got := ss.ReadInherited("nope"); got != nil {
+		t.Errorf("ReadInherited of a missing section %v", got)
+	}
+
+	if got := ss.ReadImported("a"); !reflect.DeepEqual(got, Item{"k": "imported", "j": "1", "other": "imported"}) {
+		t.Errorf("ReadImported a %v", got)
+	}
+
+	if got := ss.ReadImported("b"); got != nil {
+		t.Errorf("ReadImported of a section not in the import file %v", got)
+	}
+}

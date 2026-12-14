@@ -1,0 +1,1 @@
+{"item":{"batch":100,"description":"Controls the cleanup of the locationlog table. Entries older than the window will be removed from the table.","id":"locationlog_cleanup","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"enabled","timeout":{"interval":10,"unit":"s"},"type":"locationlog_cleanup","window":{"interval":1,"unit":"W"}},"status":200}

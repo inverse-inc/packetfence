@@ -1,0 +1,1 @@
+{"item":{"batch":100,"description":"Radius Audit Log from redis to the database","id":"flush_radius_audit_log","not_deletable":true,"not_sortable":true,"schedule":"@every 10s","status":"enabled","timeout":{"interval":8,"unit":"s"},"type":"flush_radius_audit_log"},"status":200}

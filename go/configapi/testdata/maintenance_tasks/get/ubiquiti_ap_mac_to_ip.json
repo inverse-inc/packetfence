@@ -1,0 +1,1 @@
+{"item":{"description":"Cache MAC\/IP couple for Ubiquiti AP","id":"ubiquiti_ap_mac_to_ip","not_deletable":true,"not_sortable":true,"schedule":"@every 12h","status":"enabled","type":"ubiquiti_ap_mac_to_ip"},"status":200}

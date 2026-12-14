@@ -1,0 +1,964 @@
+{
+ "bad_type_reads": {
+  "results": [
+   {
+    "code": 500,
+    "body": {
+     "errors": [],
+     "message": "Unknown error getting item",
+     "status": 500
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "acct_maintenance"
+      },
+      {
+       "id": "auth_log_cleanup"
+      },
+      {
+       "id": "cleanup_chi_database_cache"
+      },
+      {
+       "id": "cluster_check"
+      },
+      {
+       "id": "fingerbank_data_update"
+      },
+      {
+       "id": "ip4log_cleanup"
+      },
+      {
+       "id": "ip6log_cleanup"
+      },
+      {
+       "id": "locationlog_cleanup"
+      },
+      {
+       "id": "node_cleanup"
+      },
+      {
+       "id": "nodes_maintenance"
+      },
+      {
+       "id": "option82_query"
+      },
+      {
+       "id": "person_cleanup"
+      },
+      {
+       "id": "provisioning_compliance_poll"
+      },
+      {
+       "id": "node_meta_billing_retention"
+      },
+      {
+       "id": "radius_audit_log_cleanup"
+      },
+      {
+       "id": "dns_audit_log_cleanup"
+      },
+      {
+       "id": "security_event_maintenance"
+      },
+      {
+       "id": "switch_cache_lldpLocalPort_description"
+      },
+      {
+       "id": "switch_cache_ifindex"
+      },
+      {
+       "id": "certificates_check"
+      },
+      {
+       "id": "pki_certificates_check"
+      },
+      {
+       "id": "pki_revoked_certs_cleanup"
+      },
+      {
+       "id": "password_of_the_day"
+      },
+      {
+       "id": "acct_cleanup"
+      },
+      {
+       "id": "pki_process_cloud_revocations"
+      },
+      {
+       "id": "pki_acme_state_cleanup"
+      },
+      {
+       "id": "admin_api_audit_log_cleanup"
+      },
+      {
+       "id": "bandwidth_maintenance"
+      },
+      {
+       "id": "ubiquiti_ap_mac_to_ip"
+      },
+      {
+       "id": "purge_binary_logs"
+      },
+      {
+       "id": "node_current_session_cleanup"
+      },
+      {
+       "id": "security_event_purge"
+      },
+      {
+       "id": "flush_dns_audit_log"
+      },
+      {
+       "id": "flush_radius_audit_log"
+      },
+      {
+       "id": "pfflow"
+      },
+      {
+       "id": "switch_observability_acls_cleanup"
+      },
+      {
+       "id": null
+      }
+     ],
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 37
+    }
+   },
+   {
+    "code": 422,
+    "body": {
+     "errors": [],
+     "message": "Unable to validate: 'type field is required'",
+     "status": 422
+    }
+   },
+   {
+    "code": 422,
+    "body": {
+     "message": "Unable to validate: 'type field is required'",
+     "status": 422
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "message": "Deleted bad_task successfully",
+     "status": 200
+    }
+   }
+  ],
+  "file": ""
+ },
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "batch": 3,
+        "id": "x1",
+        "type": "ip4log_cleanup"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "x2"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "id": "ip4log_cleanup",
+        "type": "ip4log_cleanup",
+        "window": {
+         "interval": 2,
+         "unit": "D"
+        }
+       },
+       "status": 200
+      },
+      {
+       "isNew": true,
+       "item": {
+        "id": "x3",
+        "type": "ip4log_cleanup",
+        "window": "5D"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 3,
+      "description": null,
+      "id": "x1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# window\n#\n# How long to keep a ip4log_cleanup entry before deleting it\nwindow=2D\n\n[x1]\nbatch=3\ntype=ip4log_cleanup\n\n[x3]\ntype=ip4log_cleanup\nwindow=5D\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "ip4log_cleanup",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "node_cleanup",
+       "index": 1,
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "window.interval",
+         "message": "Value must be an integer Value must be a positive integer x does not match"
+        }
+       ],
+       "id": "my_task",
+       "index": 2,
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "id": "acct_maintenance",
+       "index": 3,
+       "status": 200
+      },
+      {
+       "id": "auth_log_cleanup",
+       "index": 4,
+       "message": "Unable to validate: 'type field is invalid 'nope''",
+       "status": 422
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "delete_window": {
+       "interval": 0,
+       "unit": "D"
+      },
+      "description": "Controls the actions made on inactive nodes (based on the last_seen attribute of the node).",
+      "id": "node_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "schedule": "@every 1m",
+      "status": "disabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "node_cleanup",
+      "unreg_window": {
+       "interval": 0,
+       "unit": "D"
+      },
+      "voip": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# batch\n#\n# How many ip4log_cleanup entries to clean up in one run\nbatch=3\n\n[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n"
+ },
+ "create_00": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "my_task",
+     "message": "'my_task' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": null,
+      "id": "my_task",
+      "not_deletable": false,
+      "not_sortable": false,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[my_task]\ntype=ip4log_cleanup\n"
+ },
+ "create_01": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "my_task",
+     "message": "'my_task' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 5,
+      "description": null,
+      "id": "my_task",
+      "not_deletable": false,
+      "not_sortable": false,
+      "rotate": "enabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 2m",
+      "status": "disabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 3,
+       "unit": "h"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[my_task]\nbatch=5\nrotate=enabled\nschedule=@every 2m\nstatus=disabled\ntype=ip4log_cleanup\nwindow=3h\n"
+ },
+ "create_02": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "my_task",
+     "message": "'my_task' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": null,
+      "id": "my_task",
+      "not_deletable": false,
+      "not_sortable": false,
+      "rotate": "enabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "disabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[my_task]\nrotate=enabled\nstatus=disabled\ntype=ip4log_cleanup\n"
+ },
+ "no_type_reads": {
+  "results": [
+   {
+    "code": 500,
+    "body": {
+     "errors": [],
+     "message": "Unknown error getting item",
+     "status": 500
+    }
+   },
+   {
+    "code": 422,
+    "body": {
+     "errors": [],
+     "message": "Unable to validate: 'type field is required'",
+     "status": 422
+    }
+   },
+   {
+    "code": 422,
+    "body": {
+     "message": "Unable to validate: 'type field is required'",
+     "status": 422
+    }
+   }
+  ],
+  "file": "[no_type]\nschedule=@every 1m\n"
+ },
+ "patch_10": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "ip4log_cleanup",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 2,
+       "unit": "D"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# window\n#\n# How long to keep a ip4log_cleanup entry before deleting it\nwindow=2D\n"
+ },
+ "patch_19": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "window",
+       "message": "Value must be an object"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": ""
+ },
+ "patch_32": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "ip4log_cleanup",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "*/5 * * * *",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# schedule\n#\n# The schedule of task\nschedule=*/5 * * * *\n"
+ },
+ "patch_37": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "ip4log_cleanup",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "0 0 1 jan mon",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# schedule\n#\n# The schedule of task\nschedule=0 0 1 jan mon\n"
+ },
+ "patch_38": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "schedule",
+       "message": "Cron spec is invalid"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": ""
+ },
+ "patch_40": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "schedule",
+       "message": "Cron spec is invalid"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": ""
+ },
+ "patch_42": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "ip4log_cleanup",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "1,2,3 * * * *",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# schedule\n#\n# The schedule of task\nschedule=1,2,3 * * * *\n"
+ },
+ "patch_45": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "ip4log_cleanup",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 100,
+      "delete_window": {
+       "interval": 0,
+       "unit": "D"
+      },
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "node_cleanup",
+      "unreg_window": {
+       "interval": 0,
+       "unit": "D"
+      },
+      "voip": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# type\n#\n# Task type\ntype=node_cleanup\n"
+ },
+ "put": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 7,
+      "description": "Controls the cleanup and rotation of IP entries in IPv4 tables.",
+      "id": "ip4log_cleanup",
+      "not_deletable": true,
+      "not_sortable": true,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "enabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 1,
+       "unit": "W"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[ip4log_cleanup]\n#\n# batch\n#\n# How many ip4log_cleanup entries to clean up in one run\nbatch=7\n"
+ },
+ "put_custom": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "batch": 5,
+      "description": null,
+      "id": "my_task",
+      "not_deletable": false,
+      "not_sortable": false,
+      "rotate": "disabled",
+      "rotate_batch": 100,
+      "rotate_timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "rotate_window": {
+       "interval": 1,
+       "unit": "D"
+      },
+      "schedule": "@every 1m",
+      "status": "disabled",
+      "timeout": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "type": "ip4log_cleanup",
+      "window": {
+       "interval": 3,
+       "unit": "h"
+      }
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\nstatus=disabled\n"
+ }
+}

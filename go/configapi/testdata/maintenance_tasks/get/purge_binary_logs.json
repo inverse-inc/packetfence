@@ -1,0 +1,1 @@
+{"item":{"description":"Controls the cleanup of the binary logs. Files older than the window will be removed.","id":"purge_binary_logs","not_deletable":true,"not_sortable":true,"schedule":"@every 1h","status":"disabled","type":"purge_binary_logs","window":{"interval":1,"unit":"h"}},"status":200}

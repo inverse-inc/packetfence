@@ -1,0 +1,184 @@
+package configapi
+
+import (
+	"encoding/json"
+	"reflect"
+	"testing"
+
+	"github.com/inverse-inc/packetfence/go/configstore"
+)
+
+// the expectations come from the Perl API (maintenance tasks on a dev server)
+
+var fieldsTestSchema = &Schema{Fields: []Field{
+	{Name: "id", Type: "string"},
+	{Name: "description", Type: "string", FormatOnly: true},
+	{Name: "rotate", Type: "string", Toggle: EnabledDisabled, Defaulted: true},
+	{Name: "batch", Type: "integer", Integer: true, MinValue: intPtr(0), Actions: PosIntegerActions(), Defaulted: true},
+	{Name: "window", Duration: true, Defaulted: true},
+	{Name: "other", Type: "string"},
+}}
+
+// toJSON is the value as rendered
+func toJSON(t *testing.T, v any) any {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return decode(t, string(b))
+}
+
+func TestFieldsValidate(t *testing.T) {
+	tests := []struct {
+		params string
+		value  string
+		errors string
+	}{
+		{`{"rotate":"enabled"}`, `{"rotate":"enabled"}`, ``},
+		{`{"rotate":"yes"}`, `{"rotate":"enabled"}`, ``},
+		{`{"rotate":true}`, `{"rotate":"enabled"}`, ``},
+		{`{"rotate":false}`, `{"rotate":"disabled"}`, ``},
+		{`{"rotate":"junk"}`, `{"rotate":"disabled"}`, ``},
+		{`{"rotate":null}`, `{"rotate":null}`, ``},
+		{`{"rotate":""}`, `{"rotate":null}`, ``},
+		{`{"window":{"interval":2,"unit":"D"}}`, `{"window":"2D"}`, ``},
+		{`{"window":{"interval":" 2 ","unit":"h","operator":"subtract"}}`, `{"window":"2h"}`, ``},
+		{`{"window":{"interval":0,"unit":"s"}}`, `{"window":"0s"}`, ``},
+		// one of the two: an empty value is written (the Perl deflate returns "")
+		{`{"window":{"interval":2}}`, `{"window":""}`, ``},
+		{`{"window":{"unit":"D"}}`, `{"window":""}`, ``},
+		{`{"window":{}}`, `{"window":null}`, ``},
+		{`{"window":{"interval":"","unit":null}}`, `{"window":null}`, ``},
+		{`{"window":null}`, `{"window":null}`, ``},
+		{`{"window":""}`, `{"window":null}`, ``},
+		{`{"window":{"interval":"x","unit":"D"}}`, ``,
+			`[{"field":"window.interval","message":"Value must be an integer Value must be a positive integer x does not match"}]`},
+		{`{"window":{"interval":-2,"unit":"D"}}`, ``,
+			`[{"field":"window.interval","message":"Value must be a positive integer -2 does not match"}]`},
+		{`{"window":{"interval":2,"unit":"Q"}}`, ``,
+			`[{"field":"window.unit","message":"'Q' is not a valid value Q does not match"}]`},
+		{`{"window":{"interval":"x","unit":"Q"},"batch":"b"}`, ``,
+			`[{"field":"batch","message":"Value must be an integer Value must be a positive integer"},` +
+				`{"field":"window.interval","message":"Value must be an integer Value must be a positive integer x does not match"},` +
+				`{"field":"window.unit","message":"'Q' is not a valid value Q does not match"}]`},
+		// the stored form is accepted too (Perl dies on a string)
+		{`{"window":"2D"}`, `{"window":"2D"}`, ``},
+		{`{"window":" 10s "}`, `{"window":"10s"}`, ``},
+		{`{"window":"2Q"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
+		{`{"window":"-2D"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
+		{`{"window":"2D3h"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
+		{`{"window":[1,"D"]}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
+		{`{"window":{"interval":[1],"unit":"D"}}`, ``, `[{"field":"window.interval","message":"Field must contain a single value"}]`},
+		// a FormatOnly field is ignored
+		{`{"description":"new"}`, `{}`, ``},
+	}
+
+	for _, tt := range tests {
+		value, errs := fieldsTestSchema.Validate(decode(t, tt.params).(map[string]any))
+		if tt.errors != "" {
+			if value != nil || !reflect.DeepEqual(toJSON(t, errs), decode(t, tt.errors)) {
+				g, _ := json.Marshal(errs)
+				t.Errorf("%s: errors %s, want %s", tt.params, g, tt.errors)
+			}
+
+			continue
+		}
+
+		if errs != nil || !reflect.DeepEqual(toJSON(t, value), decode(t, tt.value)) {
+			g, _ := json.Marshal(value)
+			e, _ := json.Marshal(errs)
+			t.Errorf("%s: value %s errors %s, want %s", tt.params, g, e, tt.value)
+		}
+	}
+}
+
+func TestFieldsDurationActions(t *testing.T) {
+	s := &Schema{Fields: []Field{{Name: "window", Duration: true, Actions: []Action{
+		func(v string) (string, string) {
+			if v != "60D" {
+				return v, "The window cannot be less than 60D"
+			}
+
+			return v, ""
+		},
+	}}}}
+
+	// the actions of a Duration run on its "<interval><unit>" value
+	if _, errs := s.Validate(map[string]any{"window": map[string]any{"interval": "1", "unit": "D"}}); !reflect.DeepEqual(errs, []FieldError{{"window", "The window cannot be less than 60D"}}) {
+		t.Errorf("errors %v", errs)
+	}
+
+	if v, errs := s.Validate(map[string]any{"window": map[string]any{"interval": "60", "unit": "D"}}); errs != nil || v["window"] != "60D" {
+		t.Errorf("value %v errors %v", v, errs)
+	}
+
+	// not on an incomplete one
+	if v, errs := s.Validate(map[string]any{"window": map[string]any{"interval": "60"}}); errs != nil || v["window"] != "" {
+		t.Errorf("value %v errors %v", v, errs)
+	}
+}
+
+func TestFieldsFormat(t *testing.T) {
+	s := fieldsTestSchema.WithDefaults(configstore.Item{"rotate": "disabled", "batch": "100", "window": "1W", "description": "default description", "other": "x"})
+	tests := []struct {
+		item string
+		want string
+	}{
+		// the defaults of the Defaulted fields fill the missing values
+		{`{"id":"a"}`, `{"id":"a","description":null,"rotate":"disabled","batch":100,"window":{"interval":1,"unit":"W"},"other":null}`},
+		{`{"id":"a","rotate":"yes","batch":"5","window":"3h","description":"d"}`,
+			`{"id":"a","description":"d","rotate":"enabled","batch":5,"window":{"interval":3,"unit":"h"},"other":null}`},
+		{`{"id":"a","window":""}`, `{"id":"a","description":null,"rotate":"disabled","batch":100,"window":{"interval":null,"unit":null},"other":null}`},
+		{`{"id":"a","window":"HASH(0x55db566db840)"}`, `{"id":"a","description":null,"rotate":"disabled","batch":100,"window":{"interval":null,"unit":null},"other":null}`},
+		{`{"id":"a","window":"-2D"}`, `{"id":"a","description":null,"rotate":"disabled","batch":100,"window":{"interval":2,"unit":"D"},"other":null}`},
+	}
+
+	for _, tt := range tests {
+		item := configstore.Item{}
+		for k, v := range decode(t, tt.item).(map[string]any) {
+			item[k] = v
+		}
+
+		if got := toJSON(t, s.Format(item)); !reflect.DeepEqual(got, decode(t, tt.want)) {
+			g, _ := json.Marshal(got)
+			t.Errorf("%s: got %s, want %s", tt.item, g, tt.want)
+		}
+	}
+
+	// without a value in the defaults: the inflated undef
+	got := toJSON(t, fieldsTestSchema.WithDefaults(nil).Format(configstore.Item{"id": "a"}))
+	assertJSON(t, got, `{"id":"a","description":null,"rotate":"disabled","batch":null,"window":{"interval":null,"unit":null},"other":null}`)
+
+	// WithDefaults does not change the schema
+	if fieldsTestSchema.Fields[2].Default != nil {
+		t.Errorf("WithDefaults changed the schema")
+	}
+}
+
+const durationUnitsJSON = `[{"text":"seconds","value":"s"},{"text":"minutes","value":"m"},{"text":"hours","value":"h"},` +
+	`{"text":"days","value":"D"},{"text":"weeks","value":"W"},{"text":"months","value":"M"},{"text":"years","value":"Y"}]`
+
+func TestFieldsMeta(t *testing.T) {
+	s := fieldsTestSchema.WithDefaults(configstore.Item{"rotate": "disabled", "batch": "100", "window": "1W"})
+	placeholders := map[string]any{"rotate": "enabled", "window": map[string]any{"interval": int64(2), "unit": "D"}}
+	assertJSON(t, toJSON(t, s.Meta(placeholders, true)), `{
+		"rotate":{"allow_custom":false,"allowed":[{"text":"enabled","value":"enabled"},{"text":"disabled","value":"disabled"}],
+			"default":"disabled","implied":null,"placeholder":"enabled","required":false,"type":"string"},
+		"batch":{"default":"100","implied":null,"min_value":0,"placeholder":null,"required":false,"type":"integer"},
+		"window":{"default":{"interval":"1","operator":"add","unit":"W"},"implied":null,"placeholder":{"interval":2,"unit":"D"},
+			"properties":{
+				"interval":{"default":"1","implied":null,"min_value":0,"placeholder":2,"required":false,"type":"integer"},
+				"unit":{"allow_custom":false,"allowed":`+durationUnitsJSON+`,"default":"W","implied":null,"placeholder":"D","required":false,"type":"string"}
+			},
+			"required":false,"type":"object"},
+		"other":{"default":null,"implied":null,"placeholder":null,"required":false,"type":"string"}
+	}`)
+
+	// no default value: the inflated undef
+	m := toJSON(t, fieldsTestSchema.WithDefaults(nil).Meta(nil, true)).(map[string]any)
+	assertJSON(t, m["window"].(map[string]any)["default"], `{}`)
+	assertJSON(t, m["rotate"].(map[string]any)["default"], `"disabled"`)
+	assertJSON(t, m["batch"].(map[string]any)["default"], `null`)
+}

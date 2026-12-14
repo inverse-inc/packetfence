@@ -1,0 +1,1518 @@
+{
+ "bad_type_reads": {
+  "file": "[bad_task]\ntype=nope\nschedule=@every 1m\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/bad_task",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_tasks?limit=100&fields=id",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/maintenance_task/bad_task",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/bad_task",
+    {
+     "schedule": "@every 2m"
+    }
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/maintenance_task/bad_task",
+    null
+   ]
+  ]
+ },
+ "bulk_delete": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks/bulk_delete",
+    {
+     "items": [
+      "my_task",
+      "ip4log_cleanup"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks/bulk_import",
+    {
+     "items": [
+      {
+       "batch": 3,
+       "id": "x1",
+       "type": "ip4log_cleanup"
+      },
+      {
+       "id": "x2"
+      },
+      {
+       "id": "ip4log_cleanup",
+       "type": "ip4log_cleanup",
+       "window": {
+        "interval": 2,
+        "unit": "D"
+       }
+      },
+      {
+       "id": "x3",
+       "type": "ip4log_cleanup",
+       "window": "5D"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/x1",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_tasks/bulk_update",
+    {
+     "items": [
+      {
+       "batch": 3,
+       "id": "ip4log_cleanup"
+      },
+      {
+       "id": "node_cleanup",
+       "window": {
+        "interval": 1,
+        "unit": "D"
+       }
+      },
+      {
+       "id": "my_task",
+       "window": {
+        "interval": "x",
+        "unit": "D"
+       }
+      },
+      {
+       "id": "acct_maintenance",
+       "status": "enabled"
+      },
+      {
+       "id": "auth_log_cleanup",
+       "type": "nope"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/node_cleanup",
+    null
+   ]
+  ]
+ },
+ "create_00": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "my_task",
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_01": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "batch": 5,
+     "description": "mine",
+     "id": "my_task",
+     "rotate": "enabled",
+     "schedule": "@every 2m",
+     "status": "disabled",
+     "type": "ip4log_cleanup",
+     "window": {
+      "interval": 3,
+      "unit": "h"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_02": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "my_task",
+     "rotate": "yes",
+     "status": "no",
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_03": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "my_task"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_04": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "my_task",
+     "type": "nope"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_05": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_06": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "",
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_07": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "ip4log_cleanup",
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_08": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "batch": "b",
+     "id": "my_task",
+     "schedule": "x",
+     "type": "ip4log_cleanup",
+     "window": {
+      "interval": "x",
+      "unit": "Q"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_09": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "batch": 5,
+     "id": "my_task",
+     "type": "acct_maintenance"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "create_10": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks",
+    {
+     "id": "my task",
+     "type": "acct_maintenance"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_tasks?limit=100&fields=id",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_tasks?limit=100&raw=1&fields=id,batch,window",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/maintenance_tasks?type=ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "no_type_reads": {
+  "file": "[no_type]\nschedule=@every 1m\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/no_type",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/maintenance_task/no_type",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/no_type",
+    {
+     "schedule": "@every 2m"
+    }
+   ]
+  ]
+ },
+ "patch_00": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": 200
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_01": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": -1
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_02": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": "abc"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_03": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_04": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_05": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_06": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": "2",
+      "unit": "h"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_07": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": "x",
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_08": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": -2,
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_09": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 2,
+      "unit": "Q"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_10": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": "2D"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_11": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 2
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_12": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_13": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_14": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {}
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_15": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_16": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 1,
+      "unit": "W"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_17": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 1,
+      "operator": "subtract",
+      "unit": "W"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_18": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": {
+      "interval": 0,
+      "unit": "s"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_19": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "window": [
+      1,
+      "D"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_20": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": "enabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_21": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_22": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": "yes"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_23": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": "no"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_24": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": true
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_25": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": false
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_26": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_27": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_28": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "rotate": "junk"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_29": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_30": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "status": "enabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_31": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "bad"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_32": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "*/5 * * * *"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_33": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "@every 5m"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_34": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "@daily"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_35": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_36": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_37": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "0 0 1 jan mon"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_38": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "0 0 1 1 1 2026"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_39": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "0 0 1 1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_40": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "61-x * * * *"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_41": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "@every 1h30m"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_42": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "schedule": "1,2,3 * * * *"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_43": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "description": "new description"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_44": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "description": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_45": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "type": "node_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_46": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "type": "nope"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_47": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "type": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_48": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "type": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_49": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "unknown": "x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_50": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "id": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_51": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "not_deletable": false
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_52": {
+  "file": "",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {}
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "patch_custom": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/my_task",
+    {
+     "rotate": "enabled",
+     "window": {
+      "interval": 4,
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_task/my_task",
+    {
+     "batch": null,
+     "window": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": 7,
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "put_custom": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/maintenance_task/my_task",
+    {
+     "status": "disabled",
+     "type": "ip4log_cleanup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "put_custom_type_change": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/maintenance_task/my_task",
+    {
+     "type": "acct_maintenance"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/my_task",
+    null
+   ]
+  ]
+ },
+ "put_no_type": {
+  "file": "",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    {
+     "batch": 7
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/ip4log_cleanup",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/maintenance_tasks?limit=5&fields=id,window,status",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_tasks?sort=id+DESC&limit=3",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/maintenance_task/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks/search",
+    {
+     "fields": [
+      "id"
+     ],
+     "limit": 100,
+     "query": {
+      "field": "status",
+      "op": "equals",
+      "value": "disabled"
+     }
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/maintenance_tasks/search",
+    {
+     "query": {
+      "field": "type",
+      "op": "equals",
+      "value": "node_cleanup"
+     }
+    }
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/maintenance_task/nope",
+    null
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[my_task]\ntype=ip4log_cleanup\nbatch=5\nwindow=3h\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/maintenance_tasks/sort_items",
+    {
+     "items": [
+      "my_task"
+     ]
+    }
+   ]
+  ]
+ }
+}

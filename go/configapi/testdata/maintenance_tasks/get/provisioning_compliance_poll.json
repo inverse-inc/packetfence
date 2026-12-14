@@ -1,0 +1,1 @@
+{"item":{"description":"Task that runs the polling enforcement on the provisioners.","id":"provisioning_compliance_poll","not_deletable":true,"not_sortable":true,"schedule":"@every 5m","status":"enabled","type":"provisioning_compliance_poll"},"status":200}

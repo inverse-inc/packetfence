@@ -1,0 +1,1 @@
+{"item":{"description":"Task to query compatible switches for DHCP Option 82 switch MAC address.","id":"option82_query","not_deletable":true,"not_sortable":true,"schedule":"@every 23h","status":"enabled","type":"option82_query"},"status":200}

@@ -1,0 +1,1 @@
+{"item":{"description":"Task to delete users that do not own any device. Locally created users will only be deleted when their account expires.","id":"person_cleanup","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"disabled","type":"person_cleanup"},"status":200}

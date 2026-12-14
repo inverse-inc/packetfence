@@ -1,0 +1,1 @@
+{"item":{"batch":100,"description":"Cleanup closed security events.","id":"security_event_purge","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"disabled","timeout":{"interval":10,"unit":"s"},"type":"security_event_purge","window":{"interval":1,"unit":"M"}},"status":200}

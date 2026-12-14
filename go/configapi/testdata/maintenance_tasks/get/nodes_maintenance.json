@@ -1,0 +1,1 @@
+{"item":{"description":"Task to unregister nodes that have an unregistration date older than the current date and time.","id":"nodes_maintenance","not_deletable":true,"not_sortable":true,"schedule":"@every 1m","status":"enabled","type":"nodes_maintenance"},"status":200}

@@ -1,0 +1,1 @@
+{"item":{"batch":1000,"description":"Controls the cleanup of the CHI cache database storage.","id":"cleanup_chi_database_cache","not_deletable":true,"not_sortable":true,"schedule":"@every 5m","status":"enabled","timeout":{"interval":10,"unit":"s"},"type":"cleanup_chi_database_cache"},"status":200}

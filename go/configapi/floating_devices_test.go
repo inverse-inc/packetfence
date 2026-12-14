@@ -126,13 +126,6 @@ func assertJSON(t *testing.T, got any, want string) {
 	}
 }
 
-func TestBulkImportIsNotRouted(t *testing.T) {
-	env := newTestEnv(t, fdConf)
-	if h, _, _ := env.router.Lookup("POST", fdCollection+"/bulk_import"); h != nil {
-		t.Errorf("bulk_import must fall through to the Perl API")
-	}
-}
-
 func TestList(t *testing.T) {
 	env := newTestEnv(t, fdConf)
 	code, out, _ := env.do("GET", fdCollection, "")

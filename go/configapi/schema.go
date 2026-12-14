@@ -33,8 +33,31 @@ type Field struct {
 	// Checkbox is a checkbox field: missing from the request, it is "0"
 	// (input_without_param)
 	Checkbox bool
-	Actions  []Action
+	// Toggle makes a pfappserver Toggle field: a value is On when it is
+	// enabled (isenabled), Off otherwise
+	Toggle *ToggleValues
+	// Duration makes a pfappserver Duration field: an {interval, unit} object
+	// in the API, "<interval><unit>" in the file. Its Actions run on that
+	// value (a validate_method).
+	Duration bool
+	// FormatOnly fields are in the items but are not validated nor in the
+	// OPTIONS (inactive fields made active for cleanup_item)
+	FormatOnly bool
+	// Defaulted fields have a default_method: WithDefaults sets their Default
+	Defaulted bool
+	// Default is the stored default value: Format uses it when the item has
+	// no value, inflated it is the OPTIONS default. nil is undef.
+	Default *string
+	Actions []Action
 }
+
+// ToggleValues are the values of a Toggle field
+type ToggleValues struct {
+	On, Off string
+}
+
+// EnabledDisabled are the values of the Toggle fields of most forms
+var EnabledDisabled = &ToggleValues{On: "enabled", Off: "disabled"}
 
 func (f *Field) requiredMessage() string {
 	if f.RequiredMessage != "" {
@@ -136,6 +159,31 @@ func toInput(v any) (string, inputKind) {
 	}
 }
 
+// WithDefaults returns a copy of the schema with the defaults of its
+// Defaulted fields set from defaults (the values of the default_method)
+func (s *Schema) WithDefaults(defaults configstore.Item) *Schema {
+	out := *s
+	out.Fields = make([]Field, len(s.Fields))
+	copy(out.Fields, s.Fields)
+	for i := range out.Fields {
+		f := &out.Fields[i]
+		if !f.Defaulted {
+			continue
+		}
+
+		f.Default = nil
+		switch v := defaults[f.Name].(type) {
+		case string:
+			f.Default = &v
+		case []string:
+			joined := strings.Join(v, "\n")
+			f.Default = &joined
+		}
+	}
+
+	return &out
+}
+
 // Validate validates the params of a request, HTML::FormHandler process with
 // posted => 1.
 // The value holds the fields with an input: nil for an empty one, so the
@@ -146,7 +194,19 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 	var errs errorList
 	for i := range s.Fields {
 		f := &s.Fields[i]
+		if f.FormatOnly {
+			continue
+		}
+
 		raw, exists := params[f.Name]
+		if exists && f.Duration {
+			if v, ok := f.validateDuration(raw, &errs); ok {
+				value[f.Name] = v
+			}
+
+			continue
+		}
+
 		if !exists && f.Checkbox {
 			raw, exists = "0", true
 		}
@@ -191,6 +251,10 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 			v = nv
 		}
 
+		if f.Toggle != nil {
+			v = f.Toggle.inflate(v)
+		}
+
 		value[f.Name] = v
 	}
 
@@ -208,14 +272,40 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 var looksLikeNumberRe = regexp.MustCompile(`^\s*[-+]?(\d+\.?\d*([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?)\s*$`)
 
 // Format is cleanup_item: the form value of a stored item (process with
-// init_object), every field is present, null when not set. The integer
-// fields are numbers.
+// init_object), every field is present, null when not set. A missing value
+// is the default of a Defaulted field. The integer fields are numbers, the
+// Toggle and Duration values are inflated.
 func (s *Schema) Format(item configstore.Item) map[string]any {
 	out := make(map[string]any, len(s.Fields)+3)
 	for i := range s.Fields {
 		f := &s.Fields[i]
 		v, ok := item[f.Name]
 		if !ok {
+			if !f.Defaulted {
+				out[f.Name] = nil
+				continue
+			}
+
+			if f.Default == nil {
+				v = nil
+			} else {
+				v = *f.Default
+			}
+		}
+
+		if f.Duration {
+			out[f.Name] = formatDuration(v)
+			continue
+		}
+
+		if f.Toggle != nil {
+			// a missing value with an undef default is inflated too
+			str, _ := v.(string)
+			out[f.Name] = f.Toggle.inflate(str)
+			continue
+		}
+
+		if v == nil {
 			out[f.Name] = nil
 			continue
 		}
@@ -239,7 +329,7 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 	meta := make(map[string]any, len(s.Fields))
 	for i := range s.Fields {
 		f := &s.Fields[i]
-		if skipID && f.Name == "id" {
+		if (skipID && f.Name == "id") || f.FormatOnly {
 			continue
 		}
 
@@ -247,7 +337,7 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			"type":        f.Type,
 			"required":    f.Required,
 			"placeholder": placeholders[f.Name],
-			"default":     nil,
+			"default":     f.metaDefault(),
 			"implied":     nil,
 		}
 
@@ -259,10 +349,233 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			m["pattern"] = f.Pattern
 		}
 
+		if f.Toggle != nil {
+			m["allowed"] = []map[string]string{{"text": f.Toggle.On, "value": f.Toggle.On}, {"text": f.Toggle.Off, "value": f.Toggle.Off}}
+			m["allow_custom"] = false
+		}
+
+		if f.Duration {
+			m["type"] = "object"
+			def, _ := m["default"].(map[string]any)
+			ph, _ := m["placeholder"].(map[string]any)
+			m["properties"] = map[string]any{
+				"interval": map[string]any{
+					"type": "integer", "required": false, "min_value": 0, "implied": nil,
+					"default": def["interval"], "placeholder": ph["interval"],
+				},
+				"unit": map[string]any{
+					"type": "string", "required": false, "implied": nil,
+					"allowed": durationUnitOptions, "allow_custom": false,
+					"default": def["unit"], "placeholder": ph["unit"],
+				},
+			}
+		}
+
 		meta[f.Name] = m
 	}
 
 	return meta
+}
+
+// metaDefault is field_default: the inflated default of a Defaulted field
+func (f *Field) metaDefault() any {
+	if !f.Defaulted {
+		return nil
+	}
+
+	switch {
+	case f.Duration:
+		return inflateDuration(f.Default)
+	case f.Toggle != nil:
+		if f.Default == nil {
+			return f.Toggle.Off
+		}
+
+		return f.Toggle.inflate(*f.Default)
+	case f.Default == nil:
+		return nil
+	default:
+		return *f.Default
+	}
+}
+
+// inflate is pfappserver::Form::Field::Toggle::inflate
+func (t *ToggleValues) inflate(v string) string {
+	if isEnabled(v) {
+		return t.On
+	}
+
+	return t.Off
+}
+
+// Duration fields (pfappserver::Form::Field::Duration, with_time)
+
+var (
+	durationRe          = regexp.MustCompile(`([+\-])?(\d+)([smhDWMY])`)
+	durationIntervalRe  = regexp.MustCompile(`^[0-9]+$`)
+	timeModifierRe      = regexp.MustCompile(`[smhDWMY]`)
+	durationUnits       = []string{"s", "m", "h", "D", "W", "M", "Y"}
+	durationUnitOptions = []map[string]string{
+		{"text": "seconds", "value": "s"}, {"text": "minutes", "value": "m"}, {"text": "hours", "value": "h"},
+		{"text": "days", "value": "D"}, {"text": "weeks", "value": "W"}, {"text": "months", "value": "M"},
+		{"text": "years", "value": "Y"},
+	}
+)
+
+// inflateDuration is duration_inflate: {} when the value is not a duration
+func inflateDuration(v *string) map[string]any {
+	if v == nil {
+		return map[string]any{}
+	}
+
+	m := durationRe.FindStringSubmatch(*v)
+	if m == nil {
+		return map[string]any{}
+	}
+
+	operator := "add"
+	if m[1] == "-" {
+		operator = "subtract"
+	}
+
+	return map[string]any{"operator": operator, "interval": m[2], "unit": m[3]}
+}
+
+// formatDuration is the value of a Duration: its interval and unit
+func formatDuration(v any) map[string]any {
+	var d map[string]any
+	if s, ok := v.(string); ok {
+		d = inflateDuration(&s)
+	}
+
+	out := map[string]any{"interval": nil, "unit": nil}
+	if interval, ok := d["interval"].(string); ok {
+		n, _ := strconv.ParseInt(interval, 10, 64)
+		out["interval"] = n
+		out["unit"] = d["unit"]
+	}
+
+	return out
+}
+
+var storedDurationRe = regexp.MustCompile(`^\s*(\d+)([smhDWMY])\s*$`)
+
+// validateDuration validates the input of a Duration: an object with the
+// interval and the unit, or the stored form "<interval><unit>" (Perl dies on
+// a string). ok is false on an error.
+func (f *Field) validateDuration(raw any, errs *errorList) (any, bool) {
+	in, isObject := raw.(map[string]any)
+	if !isObject {
+		input, kind := toInput(raw)
+		if kind == inputUndef {
+			return nil, true
+		}
+
+		m := storedDurationRe.FindStringSubmatch(input)
+		if kind == inputMultiple || m == nil {
+			errs.add(f.Name, "Value must be an object")
+			return nil, false
+		}
+
+		in = map[string]any{"interval": m[1], "unit": m[2]}
+	}
+
+	failed := false
+	sub := func(name string, check func(string) []string) (string, bool) {
+		input, kind := toInput(in[name])
+		switch kind {
+		case inputUndef:
+			return "", false
+		case inputMultiple:
+			errs.add(f.Name+"."+name, "Field must contain a single value")
+			failed = true
+			return "", false
+		}
+
+		v := strings.TrimSpace(input)
+		msgs := check(v)
+		if len(msgs) > 0 {
+			errs.add(f.Name+"."+name, strings.Join(msgs, " "))
+			failed = true
+			return "", false
+		}
+
+		return v, true
+	}
+
+	interval, hasInterval := sub("interval", func(v string) []string {
+		var msgs []string
+		for _, action := range PosIntegerActions() {
+			nv, msg := action(v)
+			if msg != "" {
+				msgs = append(msgs, msg)
+				continue
+			}
+
+			v = nv
+		}
+
+		if !durationIntervalRe.MatchString(v) {
+			msgs = append(msgs, v+" does not match")
+		}
+
+		return msgs
+	})
+	if hasInterval {
+		interval = strings.TrimPrefix(interval, "+")
+	}
+
+	unit, hasUnit := sub("unit", func(v string) []string {
+		var msgs []string
+		valid := false
+		for _, u := range durationUnits {
+			if u == v {
+				valid = true
+			}
+		}
+
+		if !valid {
+			msgs = append(msgs, "'"+v+"' is not a valid value")
+		}
+
+		if !timeModifierRe.MatchString(v) {
+			msgs = append(msgs, v+" does not match")
+		}
+
+		return msgs
+	})
+
+	if failed {
+		return nil, false
+	}
+
+	if !hasInterval && !hasUnit {
+		_, intervalKind := toInput(in["interval"])
+		_, unitKind := toInput(in["unit"])
+		if intervalKind == inputUndef && unitKind == inputUndef {
+			return nil, true
+		}
+	}
+
+	if !hasInterval || !hasUnit {
+		// duration_deflate returns the false value of its condition
+		return "", true
+	}
+
+	v := interval + unit
+	ok := true
+	for _, action := range f.Actions {
+		nv, msg := action(v)
+		if msg != "" {
+			errs.add(f.Name, msg)
+			ok = false
+			continue
+		}
+
+		v = nv
+	}
+
+	return v, ok
 }
 
 // Common actions

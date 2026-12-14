@@ -1,0 +1,141 @@
+# Config API in Go: what is not ported yet
+
+What `configapi` and `configstore` still lack compared with the Perl config API
+(`pf::UnifiedApi::Controller::Config`, `pf::ConfigStore`, the pfappserver forms).
+See `docs/developer/go_config_api.asciidoc` for how the packages work.
+
+The counts are how many of the 39 Perl config controllers, the 47 config stores
+or the config forms use a feature: they tell what the next resources will need.
+
+## Endpoints and resources
+
+- [ ] The other config resources: floating devices and maintenance tasks are
+      served in Go, the other 37 config controllers are still served by Perl.
+- [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
+- [x] `POST <collection>/bulk_import`, with its async mode and its options.
+- [ ] Test the async `bulk_import` against the real pfqueue redis and
+      `/api/v1/pfqueue/task/<task_id>/status` on a server.
+
+`checkup` and `fix_permissions` already return 410 in Perl: nothing to port.
+
+## Controller hooks
+
+`Resource.Hooks` (`hooks.go`) has the hooks marked done.
+
+- [x] `form_parameters` and the `Subtype` forms: `Hooks.SchemaFor` and
+      `Resource.Types` (`TypedSchemas`). `cached_form_key` is not needed.
+- [ ] The `section` form parameter of `Bases` and `FingerbankSettings`: a
+      `SchemaFor` with a schema per section, their fields come from the
+      documentation.
+- [x] `fields_to_mask` (6): fields other than `password` masked in the audit log.
+- [ ] `validate_item` (5): custom validation.
+- [ ] Whole actions replaced: `get` (5), `update` (4), `create` (2), `remove` (1).
+- [x] `post_create` (3), `post_update` (4), `post_remove` (3), `pre_remove` (1):
+      side effects of a change, such as a service restart or another file.
+- [x] `cleanupItemForGet`, `cleanupItemForCreate`, `cleanupItemForUpdate`,
+      `cleanupItemForReplace`, `cleanupItemForValidate`,
+      `cleanupItemForBulkUpdate` (1 or 2 each).
+- [ ] `cleanup_item` (3) overridden: the formatting of the items.
+- [x] `item_shown` (2): items hidden from list and search.
+- [ ] `cleanup_options` (2): changes to the OPTIONS output.
+- [x] `can_delete` (1).
+- [ ] `mergeUpdate`, `id_field_default`, `defaultSearchInfo` (1 each).
+- [ ] The form warnings: Perl returns a `warnings` list in the create and update
+      responses.
+- [ ] `additional_create_out` / `update_response`: Perl returns the values of the
+      `Path` and `PathUpload` fields in the create and update responses.
+- [ ] GET `?skip_inheritance=1` (`readWithoutInherited`).
+
+## Store
+
+- [ ] `cleanupBeforeDelete` hook (1 store). `CleanupAfterRead` and
+      `CleanupBeforeCommit` exist.
+- [ ] Overridden store methods: `canDelete` (10), `remove` (5), `commit` (5),
+      `parentSections` (2), `_formatSectionName`, `_cleanupId`, `validId` (1 each).
+- [ ] The list helpers the cleanup hooks of about 23 stores use: `split_list`,
+      `join_list`, `expand_list`, `flatten_list`, `flatten_to_ordered_array`,
+      `expand_ordered_array`, `join_list_cr`, `flatten_list_cr`.
+- [ ] `copy`, `renameItem`, `update_or_create`, `remove_always`.
+- [x] `readInherited` (`ReadInherited`, the resource OPTIONS placeholders).
+- [ ] `readWithoutInherited` (needed by `skip_inheritance`).
+- [ ] The git storage commit (`commitGitStorage`): a TODO in `DefaultSyncer`.
+
+## Schema: field types
+
+Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
+`IPAddress`, `Integer`, `PosInteger`, `Checkbox`, `Toggle`, `Duration`
+(without `with_operator` and `with_time_only`).
+
+- [ ] `Select` (about 140 uses): `options`, `options_method` (88), `multiple`.
+- [ ] `ObfuscatedText` (30).
+- [ ] `PathUpload`, `Path`, `file` (about 50).
+- [ ] `Repeatable` (16).
+- [ ] `Port` (20).
+- [ ] `Float` (5).
+- [ ] `FingerbankSelect`, `DynamicList`, `DynamicTable`, `Dynamic`, `NameVal`,
+      `UserPass`, `IPAddresses`, `PSKLength`, `ApiAction`, `SourceRule`,
+      `FilterCondition` (2 to 5 each).
+
+## Schema: field behaviour
+
+- [x] Field defaults from a `default_method`: `Defaulted` and
+      `Schema.WithDefaults`.
+- [ ] The static `default` of the fields (most of the 800 uses).
+- [ ] The Template Toolkit expressions of the `.defaults` files: only
+      `[% ENV.env_or_default(...) %]` is rendered (`envOrDefault`).
+- [ ] Multi-value fields (`multiple`, `Repeatable`): `Validate` rejects arrays.
+- [ ] `required_when` (12), `inactive` (7), `noupdate` (1).
+- [ ] The custom `apply` actions (47) and `validate_method` (8) of the forms:
+      each one is ported by hand as an `Action`.
+- [x] Integers inside compound fields, the `interval` of a `Duration`.
+- [ ] The select options filtered by the admin roles (`_get_allowed_options`).
+
+## OPTIONS meta
+
+- [ ] `allowed`, `allowed_lookup`, `allow_custom` (select lists).
+- [ ] `required_when`.
+- [ ] `implied` (always `null`).
+- [ ] `max_value`, `min_length`, `max_length`.
+- [ ] `accept` of the file fields.
+- [ ] The `array` type with its `item`. The `object` type of a `Duration` is
+      done.
+- [x] The placeholders inherited from the import file
+      (`resourceInheritedValues`).
+
+## Differences with Perl to decide on
+
+- [ ] An invalid search op: 422 in Go, 500 in Perl.
+- [ ] An array value: Go keeps only `Field must contain a single value`, Perl
+      also runs the actions of the field on it and adds their errors.
+- [ ] The params of a new section: alphabetical in Go, hash order in Perl.
+- [ ] A malformed JSON body: the message after `Bad Request : ` is the one of
+      the Go decoder.
+- [ ] A read-only database: Perl skips the audit log entry, Go tries to insert
+      it and logs the error.
+- [ ] The cluster check: Go uses the cluster servers in pfconfig, Perl
+      `cluster.conf` (a valid management IP, or multi zone). Not tested on a
+      cluster yet.
+
+- [ ] `bulk_import` writes the validated values of the keys of an item, Perl
+      writes the item as sent (a `Duration` object as `HASH(0x...)`).
+- [ ] A `Duration` accepts the stored form (`"2D"`) as well as the object;
+      Perl dies on a string.
+- [ ] The cron `schedule` must also parse with `cron.ParseStandard`, as
+      pfcron does: Go rejects the 6 field specs the Perl check allows.
+
+## Perl bugs found while comparing
+
+- [ ] `bulk_update`, `bulk_delete` and `bulk_import` commit through the store,
+      not the controller `commit`: the file is not given back to `PF_UID` and
+      `PF_GID`, and is left owned by root. Go keeps `pf:pf`.
+- [ ] Maintenance tasks (seen on 15.x devel, see `mtDivergences` in
+      `maintenance_tasks_test.go`):
+  - `check_cron_spec_part` uses `all` without importing it: every cron spec
+    with fields (`*/5 * * * *`) is a 500. Its regexes are also anchored on one
+    side only, they would accept `61-x`.
+  - Create, PUT, and a PATCH changing the type write `HASH(0x...)` for the
+    `Duration` fields missing from the request.
+  - `bulk_update` of every `Subtype` resource answers 422 `Unable to create
+    form`: the form is built from an item without type.
+  - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
+  - GET and PATCH of a task with an unknown type are 500s.

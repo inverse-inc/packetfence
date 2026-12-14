@@ -31,18 +31,26 @@ const (
 type AuditFunc func(ctx context.Context, l *admin_api_audit_log.AdminApiAuditLog)
 
 // Resource is a config collection and its items, the routes of
-// setup_api_v1_std_config_routes except bulk_import
+// setup_api_v1_std_config_routes
 type Resource struct {
 	// Name is the controller name in the audit actions: api.v1.Config.<Name>.<action>
 	Name string
 	// Collection is the collection path, /api/v1/config/<things>
 	Collection string
 	// Item is the item path without the id, /api/v1/config/<thing>
-	Item   string
-	Store  *configstore.Store
+	Item  string
+	Store *configstore.Store
+	// Schema validates and formats the items
 	Schema *Schema
+	// Types replaces Schema when each type of item has its schema
+	Types *TypedSchemas
 	// Audit records the successful writes, nothing when nil
 	Audit AuditFunc
+	// Hooks change the standard actions, BaseHooks when nil
+	Hooks Hooks
+	// Tasks records the status of the async bulk imports, the pfqueue redis
+	// when nil
+	Tasks TaskStatus
 }
 
 // GormAuditor records the audit entries in the admin_api_audit_log table,
@@ -67,7 +75,7 @@ func GormAuditor(db **gorm.DB) AuditFunc {
 }
 
 // AddToRouter adds the routes, the requests on the other paths of the
-// collection (bulk_import) are left to the Perl API
+// collection are left to the Perl API
 func (res *Resource) AddToRouter(router *httprouter.Router) {
 	c := res.Collection
 	item := res.Item + "/:id"
@@ -78,6 +86,7 @@ func (res *Resource) AddToRouter(router *httprouter.Router) {
 	router.PATCH(c+"/sort_items", res.sortItems)
 	router.PATCH(c+"/bulk_update", res.bulkUpdate)
 	router.POST(c+"/bulk_delete", res.bulkDelete)
+	router.POST(c+"/bulk_import", res.bulkImport)
 	router.GET(item, res.get)
 	router.PATCH(item, res.update)
 	router.PUT(item, res.replace)
@@ -116,21 +125,12 @@ func renderValidationErrors(w http.ResponseWriter, errs []FieldError) {
 // 503 as in pf::UnifiedApi::around_action_cb.
 func (res *Resource) open(w http.ResponseWriter, r *http.Request, write bool) *configstore.Session {
 	ss, err := res.Store.Open(r.Context(), write)
-	if err == nil {
-		return ss
-	}
-
-	if errors.Is(err, configstore.ErrLockTimeout) {
-		w.Header().Set("Retry-After", "5")
-		render(w, http.StatusServiceUnavailable, map[string]any{
-			"message": fmt.Sprintf("The configuration file %s is being modified by another request, please try again", res.Store.File),
-		})
+	if err != nil {
+		res.renderOpenError(w, r, err)
 		return nil
 	}
 
-	log.LoggerWContext(r.Context()).Error(err.Error())
-	renderError(w, http.StatusInternalServerError, err.Error(), nil)
-	return nil
+	return ss
 }
 
 // openItem opens the store and checks the item exists, the "resource" under
@@ -206,9 +206,9 @@ func (res *Resource) action(name string) string {
 	return "api.v1.Config." + res.Name + "." + name
 }
 
-// maskRequest is make_audit_record_request: the passwords are masked in the
-// request and its items
-func maskRequest(body []byte) string {
+// maskRequest is make_audit_record_request: the fields to mask are masked in
+// the request and its items
+func maskRequest(body []byte, fields []string) string {
 	v, err := decodeJSON(body)
 	if err != nil {
 		return ""
@@ -216,8 +216,10 @@ func maskRequest(body []byte) string {
 
 	mask := func(v any) {
 		if m, ok := v.(map[string]any); ok {
-			if _, ok := m["password"]; ok {
-				m["password"] = maskedValue
+			for _, f := range fields {
+				if _, ok := m[f]; ok {
+					m[f] = maskedValue
+				}
 			}
 		}
 	}
@@ -244,7 +246,7 @@ func (res *Resource) audit(r *http.Request, status int, action, objectID string,
 	res.Audit(r.Context(), &admin_api_audit_log.AdminApiAuditLog{
 		UserName: r.Header.Get("X-PacketFence-Username"),
 		Method:   r.Method,
-		Request:  maskRequest(body),
+		Request:  maskRequest(body, res.hooks().FieldsToMask()),
 		Status:   int16(status),
 		Action:   res.action(action),
 		Url:      r.URL.Path,
@@ -255,10 +257,19 @@ func (res *Resource) audit(r *http.Request, status int, action, objectID string,
 // Items
 
 // cleanupItem is cleanup_item: the formatted item with not_deletable,
-// not_sortable and the id
-func (res *Resource) cleanupItem(ss *configstore.Session, item configstore.Item) map[string]any {
+// not_sortable and the id, nil when the item has no schema
+func (res *Resource) cleanupItem(ctx context.Context, ss *configstore.Session, item configstore.Item) map[string]any {
+	if item == nil {
+		return nil
+	}
+
+	schema, msg := res.schemaFor(ctx, ss, item)
+	if msg != "" {
+		return nil
+	}
+
 	id, _ := item["id"].(string)
-	out := res.Schema.Format(item)
+	out := schema.Format(item)
 	out["not_deletable"] = ss.InImport(id)
 	out["not_sortable"] = ss.IsDefault(id) || ss.InImport(id)
 	out["id"] = id
@@ -267,16 +278,33 @@ func (res *Resource) cleanupItem(ss *configstore.Session, item configstore.Item)
 
 // placeholders are the default values, without the null ones
 // (standardPlaceholder)
-func (res *Resource) placeholders(ss *configstore.Session) map[string]any {
+func (res *Resource) placeholders(ctx context.Context, ss *configstore.Session) map[string]any {
 	defaults := ss.ReadDefaults()
 	if defaults == nil {
 		return nil
 	}
 
 	defaults["id"] = res.Store.DefaultSection
-	p := res.cleanupItem(ss, defaults)
+	return cleanupPlaceholder(res.cleanupItem(ctx, ss, defaults))
+}
+
+// inheritedPlaceholders are the values an item inherits, without the null
+// ones (resourceInheritedValues)
+func (res *Resource) inheritedPlaceholders(ctx context.Context, ss *configstore.Session, id string) map[string]any {
+	inherited := ss.ReadInherited(id)
+	if inherited == nil {
+		return nil
+	}
+
+	inherited["id"] = id
+	return cleanupPlaceholder(res.cleanupItem(ctx, ss, inherited))
+}
+
+// cleanupPlaceholder is _cleanup_placeholder: the null values and the empty
+// lists are removed
+func cleanupPlaceholder(p map[string]any) map[string]any {
 	for k, v := range p {
-		if v == nil {
+		if l, ok := v.([]string); v == nil || (ok && len(l) == 0) {
 			delete(p, k)
 		}
 	}
@@ -341,20 +369,25 @@ func isEnabled(s string) bool {
 	return enabledValues[strings.ToLower(strings.TrimSpace(s))]
 }
 
-func (res *Resource) handleSearch(w http.ResponseWriter, ss *configstore.Session, info configstore.SearchInfo, fields []string, raw bool) {
+func (res *Resource) handleSearch(ctx context.Context, w http.ResponseWriter, ss *configstore.Session, info configstore.SearchInfo, fields []string, raw bool) {
 	result, err := ss.Search(info)
 	if err != nil {
 		renderError(w, http.StatusUnprocessableEntity, err.Error(), nil)
 		return
 	}
 
+	hooks := res.hooks()
 	items := make([]map[string]any, 0, len(result.Items))
 	for _, i := range result.Items {
 		var item map[string]any
 		if raw {
 			item = i
 		} else {
-			item = res.cleanupItem(ss, i)
+			// nil when the item has no schema, as in Perl
+			item = res.cleanupItem(ctx, ss, i)
+			if !hooks.ItemShown(item) {
+				continue
+			}
 		}
 
 		if len(fields) > 0 {
@@ -402,7 +435,7 @@ func (res *Resource) list(w http.ResponseWriter, r *http.Request, _ httprouter.P
 	}
 	defer ss.Close()
 
-	res.handleSearch(w, ss, info, fields, isEnabled(q.Get("raw")))
+	res.handleSearch(r.Context(), w, ss, info, fields, isEnabled(q.Get("raw")))
 }
 
 // search is POST on collection/search, build_search_info
@@ -433,7 +466,7 @@ func (res *Resource) search(w http.ResponseWriter, r *http.Request, _ httprouter
 	}
 	defer ss.Close()
 
-	res.handleSearch(w, ss, info, toStrings(data["fields"]), raw)
+	res.handleSearch(r.Context(), w, ss, info, toStrings(data["fields"]), raw)
 }
 
 // get is GET on an item
@@ -445,7 +478,13 @@ func (res *Resource) get(w http.ResponseWriter, r *http.Request, ps httprouter.P
 	}
 	defer ss.Close()
 
-	render(w, http.StatusOK, map[string]any{"item": res.cleanupItem(ss, ss.Read(id, "id"))})
+	item := res.cleanupItem(r.Context(), ss, ss.Read(id, "id"))
+	if item == nil {
+		renderError(w, http.StatusInternalServerError, "Unknown error getting item", nil)
+		return
+	}
+
+	render(w, http.StatusOK, map[string]any{"item": res.hooks().CleanupItemForGet(item)})
 }
 
 // create is POST on the collection
@@ -467,9 +506,12 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 	}
 	defer ss.Close()
 
-	value, errs := res.Schema.Validate(item)
-	if errs != nil {
-		renderValidationErrors(w, errs)
+	hooks := res.hooks()
+	reqID, _ := toInput(item["id"])
+	old := ss.Read(reqID, "id")
+	value, errs, msg := res.validate(r.Context(), ss, hooks.CleanupItemForCreate(item))
+	if errs != nil || msg != "" {
+		renderInvalid(w, errs, msg)
 		return
 	}
 
@@ -490,6 +532,7 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 		return
 	}
 
+	hooks.PostCreate(r.Context(), id, old)
 	w.Header().Set("Location", res.Collection+"/"+id)
 	render(w, http.StatusCreated, map[string]any{"id": id, "message": fmt.Sprintf("'%s' created", id)})
 	res.audit(r, http.StatusCreated, "create", id, body)
@@ -510,19 +553,27 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 		return
 	}
 
-	merged := res.cleanupItem(ss, ss.Read(id, "id"))
+	// nil when the stored item has no schema (Perl dies)
+	old := res.cleanupItem(r.Context(), ss, ss.Read(id, "id"))
+	merged := make(configstore.Item, len(old)+len(patch))
+	for k, v := range old {
+		merged[k] = v
+	}
+
 	for k, v := range patch {
 		merged[k] = v
 	}
 
 	merged["id"] = id
 	delete(merged, "not_deletable")
-	value, errs := res.Schema.Validate(merged)
-	if errs != nil {
-		renderValidationErrors(w, errs)
+	value, errs, msg := res.validate(r.Context(), ss, merged)
+	if errs != nil || msg != "" {
+		renderInvalid(w, errs, msg)
 		return
 	}
 
+	hooks := res.hooks()
+	hooks.CleanupItemForUpdate(old, value, patch)
 	delete(value, "id")
 	if err := ss.Update(id, value); err != nil {
 		renderError(w, http.StatusInternalServerError, err.Error(), nil)
@@ -533,6 +584,7 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 		return
 	}
 
+	hooks.PostUpdate(r.Context(), id, old)
 	render(w, http.StatusOK, map[string]any{"message": "Settings updated", "id": id})
 	res.audit(r, http.StatusOK, "resource.update", id, body)
 }
@@ -553,9 +605,10 @@ func (res *Resource) replace(w http.ResponseWriter, r *http.Request, ps httprout
 	}
 
 	item["id"] = id
-	value, errs := res.Schema.Validate(item)
-	if errs != nil {
-		renderValidationErrors(w, errs)
+	hooks := res.hooks()
+	value, errs, msg := res.validate(r.Context(), ss, hooks.CleanupItemForReplace(item))
+	if errs != nil || msg != "" {
+		renderInvalid(w, errs, msg)
 		return
 	}
 
@@ -569,6 +622,7 @@ func (res *Resource) replace(w http.ResponseWriter, r *http.Request, ps httprout
 		return
 	}
 
+	hooks.PostUpdate(r.Context(), id, nil)
 	render(w, http.StatusOK, map[string]any{"message": "Settings replaced"})
 	res.audit(r, http.StatusOK, "resource.replace", id, body)
 }
@@ -582,7 +636,15 @@ func (res *Resource) remove(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 	defer ss.Close()
 
+	hooks := res.hooks()
+	if status, message := hooks.CanDelete(r.Context(), ss, id); status >= 400 { // is_error
+		renderError(w, status, message, nil)
+		return
+	}
+
 	body, _ := readBody(r)
+	old := ss.Read(id, "id")
+	hooks.PreRemove(r.Context(), id, old)
 	if err := ss.Remove(id); err != nil {
 		renderError(w, http.StatusUnprocessableEntity, fmt.Sprintf("Unable to delete %s - %s", id, err), nil)
 		return
@@ -592,6 +654,7 @@ func (res *Resource) remove(w http.ResponseWriter, r *http.Request, ps httproute
 		return
 	}
 
+	hooks.PostRemove(r.Context(), id, old)
 	render(w, http.StatusOK, map[string]any{"message": fmt.Sprintf("Deleted %s successfully", id)})
 	res.audit(r, http.StatusOK, "resource.remove", id, body)
 }
@@ -693,8 +756,9 @@ func (res *Resource) bulkUpdate(w http.ResponseWriter, r *http.Request, _ httpro
 
 	items, _ := data["items"].([]any)
 	res.bulkAction(w, r, items, "bulk_update", body, func(ss *configstore.Session, id string, item map[string]any, result map[string]any) (int, bool) {
-		merged := map[string]any{}
-		for k, v := range ss.Read(id, "id") {
+		old := ss.Read(id, "id")
+		merged := configstore.Item{}
+		for k, v := range old {
 			merged[k] = v
 		}
 
@@ -703,13 +767,19 @@ func (res *Resource) bulkUpdate(w http.ResponseWriter, r *http.Request, _ httpro
 		}
 
 		merged["id"] = id
-		value, errs := res.Schema.Validate(merged)
+		value, errs, msg := res.validate(r.Context(), ss, merged)
+		if msg != "" {
+			result["message"] = msg
+			return http.StatusUnprocessableEntity, false
+		}
+
 		if errs != nil {
 			result["message"] = "Unable to validate"
 			result["errors"] = errs
 			return http.StatusUnprocessableEntity, false
 		}
 
+		res.hooks().CleanupItemForBulkUpdate(old, value, merged)
 		delete(value, "id")
 		before := ss.ReadRaw(id, "")
 		if err := ss.Update(id, value); err != nil {
@@ -753,7 +823,31 @@ func (res *Resource) options(w http.ResponseWriter, r *http.Request, _ httproute
 	}
 	defer ss.Close()
 
-	render(w, http.StatusOK, map[string]any{"meta": res.Schema.Meta(res.placeholders(ss), false)})
+	ctx := r.Context()
+	if res.Types != nil {
+		// options of Subtype: the meta of the type in the query
+		item := configstore.Item{}
+		if q := r.URL.Query(); q.Has(res.Types.Field) {
+			item[res.Types.Field] = q.Get(res.Types.Field)
+		}
+
+		schema, msg := res.schemaFor(ctx, ss, item)
+		if msg != "" {
+			render(w, http.StatusOK, res.Types.optionsWithNoType())
+			return
+		}
+
+		render(w, http.StatusOK, map[string]any{"meta": schema.Meta(res.placeholders(ctx, ss), false)})
+		return
+	}
+
+	schema, msg := res.schemaFor(ctx, ss, nil)
+	if msg != "" {
+		renderError(w, http.StatusUnprocessableEntity, msg, nil)
+		return
+	}
+
+	render(w, http.StatusOK, map[string]any{"meta": schema.Meta(res.placeholders(ctx, ss), false)})
 }
 
 // resourceOptions is OPTIONS on an item, without the id
@@ -765,11 +859,14 @@ func (res *Resource) resourceOptions(w http.ResponseWriter, r *http.Request, ps 
 	}
 	defer ss.Close()
 
-	// TODO: the values inherited from the import file (resourceInheritedValues)
-	var placeholders map[string]any
-	if !ss.IsDefault(id) {
-		placeholders = res.placeholders(ss)
+	// the schema of the formatted item, nil when it has none: as in Perl,
+	// its type is then not known
+	ctx := r.Context()
+	schema, msg := res.schemaFor(ctx, ss, res.cleanupItem(ctx, ss, ss.Read(id, "id")))
+	if msg != "" {
+		renderError(w, http.StatusUnprocessableEntity, msg, nil)
+		return
 	}
 
-	render(w, http.StatusOK, map[string]any{"meta": res.Schema.Meta(placeholders, true)})
+	render(w, http.StatusOK, map[string]any{"meta": schema.Meta(res.inheritedPlaceholders(ctx, ss, id), true)})
 }
