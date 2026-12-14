@@ -892,6 +892,14 @@ sub bulk_password_reset {
     return $self->render(json => { items => $results });
 }
 
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password psk) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>

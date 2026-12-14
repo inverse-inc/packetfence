@@ -687,6 +687,14 @@ sub fake_profile_data {
     };
 }
 
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password default_psk_key) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>

@@ -614,7 +614,7 @@ fields_to_mask
 
 =cut
 
-sub fields_to_mask {qw(bind_pass password)}
+sub fields_to_mask {qw(bind_pass password machine_account_password)}
 
 =head1 AUTHOR
 

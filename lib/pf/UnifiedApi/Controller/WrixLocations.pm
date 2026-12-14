@@ -21,6 +21,14 @@ has dal => 'pf::dal::wrix';
 has url_param_name => 'wrix_location_id';
 has primary_key => 'id';
 
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password WEP_Key) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>

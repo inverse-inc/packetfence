@@ -200,13 +200,19 @@ sub cleanup_audit_record_request {
     $self->cleanup_audit_item($request);
 }
 
+=head2 cleanup_audit_item
+
+Mask the fields of fields_to_mask and the uploaded files (the *_upload fields)
+
+=cut
+
 sub cleanup_audit_item {
     my ($self, $request) = @_;
     if (ref($request) ne 'HASH') {
         return;
     }
 
-    for my $f ($self->fields_to_mask) {
+    for my $f ($self->fields_to_mask, grep { /_upload$/ } keys %$request) {
         if (exists $request->{$f}) {
             $request->{$f} = '************************';
         }
