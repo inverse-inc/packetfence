@@ -86,6 +86,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Created users: the AUP is included when printing or sending them, and the email uses the admin UI language (#9468, #9494)
   - The admin UI no longer suggests restarting disabled services (#9434)
   - Upgrades log their full output to a file (#9422)
+  - Update Go to 1.26.12 (#9916)
   - Update to Caddy 2.11.7 (#9568)
   - Bump Fingerbank package to 4.3.5 (#9251)
   - Documentation: Cisco Nexus 9000, Cisco IE3400 and FortiSwitch sections; Cisco IOS XE, Aruba CX and Arista configs validated in the lab (#9290, #9539, #9377, #9327)
