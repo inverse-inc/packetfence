@@ -11,6 +11,8 @@ name=pfperl-api
 args=`base_args $name`
 args="$args -v /usr/local/pf/conf:/usr/local/pf/conf -v /usr/local/pf/raddb/certs:/usr/local/pf/raddb/certs"
 args="$args --privileged -v /run/systemd/system:/run/systemd/system -v /var/run/dbus/system_bus_socket:/var/run/dbus/system_bus_socket"
+# systemctl invoked via sudo connects directly to the host systemd manager.
+args="$args --mount type=bind,source=/run/systemd/private,target=/run/systemd/private,readonly"
 args="$args -v /usr/local/fingerbank/conf:/usr/local/fingerbank/conf"
 # if directory doesn't exist on host, Docker will create it
 args="$args -v /etc/sysconfig/:/etc/sysconfig"
