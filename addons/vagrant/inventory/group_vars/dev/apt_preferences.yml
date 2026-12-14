@@ -6,5 +6,5 @@ apt_preferences__list:
     # one suite per codename (see ci/scripts/generate-pages.sh), so a literal
     # here silently stops matching the moment the base OS moves.
     pin: 'release a={{ ansible_distribution_release }}-gitlab,n={{ ansible_distribution_release }},c=main,b=amd64'
-    priority: '900'
-    reason: 'always install packetfence packages from packetfence-ppa repository'
+    priority: '1001'
+    reason: 'install the pipeline build even when the base box contains a newer release package'

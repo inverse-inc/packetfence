@@ -8,6 +8,7 @@ gitlab_buildpkg_tools__deb_keys:
 gitlab_buildpkg_tools__deb_deps_repos:
   - name: nodejs
     baseurl: 'https://deb.nodesource.com/node_20.x nodistro main'
+    gpgkey: 'https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key'
 
 gitlab_buildpkg_tools__deb_pkgs:
   - nodejs

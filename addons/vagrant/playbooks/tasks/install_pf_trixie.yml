@@ -1,0 +1,43 @@
+---
+- name: Install PacketFence from signed APT repositories
+  ansible.builtin.import_tasks: install_apt_repositories.yml
+  vars:
+    pf_apt_repositories:
+      - name: packetfence
+        baseurl: '{{ packetfence_install__deb_base_url }}/debian/{{ pf_minor_release }} trixie trixie'
+        gpgkey: '{{ packetfence_install__apt_key_url }}'
+      - name: docker
+        baseurl: 'https://download.docker.com/linux/debian trixie stable'
+        gpgkey: 'https://download.docker.com/linux/debian/gpg'
+    pf_apt_packages: '{{ packetfence_install__deb_packages }}'
+    pf_apt_package_state: '{{ packetfence_install__pkg_state }}'
+    pf_apt_allow_downgrade: '{{ gitlab_buildpkg_tools__ppa_enabled | default(false) | bool }}'
+
+- name: Install replication tools
+  ansible.builtin.apt:
+    name: '{{ packetfence_install__deb_replication_pkgs }}'
+    state: '{{ packetfence_install__pkg_state }}'
+  when: packetfence_install__cluster
+
+- name: Apply PacketFence cluster settings
+  ansible.builtin.import_role:
+    name: inverse_inc.packetfence.packetfence_install
+    tasks_from: cluster_requirements
+  when: packetfence_install__cluster
+
+- name: Set up PacketFence shell utilities
+  ansible.builtin.import_role:
+    name: inverse_inc.packetfence.packetfence_install
+    tasks_from: utils
+
+- name: Configure the PacketFence database
+  ansible.builtin.import_role:
+    name: inverse_inc.packetfence.packetfence_install
+    tasks_from: db
+  when: packetfence_install__configurator_status == 'disabled'
+
+- name: Apply the PacketFence configuration
+  ansible.builtin.import_role:
+    name: inverse_inc.packetfence.packetfence_install
+    tasks_from: config
+  when: packetfence_install__configurator_status == 'disabled'

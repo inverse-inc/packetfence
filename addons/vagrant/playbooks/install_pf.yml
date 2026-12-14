@@ -42,6 +42,7 @@
       tags: common
 
     - role: packetfence_install
+      when: ansible_distribution_release != 'trixie'
       tags: install
 
   ###
@@ -50,6 +51,11 @@
   # We use another interface than the default as management
   # it's possible to do this until current SSH session has not been cut  
   tasks:
+    - name: Install PacketFence on Debian 13
+      ansible.builtin.import_tasks: tasks/install_pf_trixie.yml
+      when: ansible_distribution_release == 'trixie'
+      tags: install
+
     - import_tasks: tasks/vagrant_iptables.yml
       tags: iptables
 

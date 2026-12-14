@@ -17,12 +17,25 @@
 
     # PPA repositories are removed each day and cause issues when refreshing cache
     - name: Clean previous ppa source file if present
-      file:
-        path: '/etc/apt/sources.list.d/packetfence-ppa.list'
+      ansible.builtin.file:
+        path: '/etc/apt/sources.list.d/packetfence-ppa.{{ item }}'
         state: absent
+      loop:
+        - list
+        - sources
+
+    - name: Configure the pipeline APT repository on Trixie
+      ansible.builtin.import_tasks: tasks/install_apt_repositories.yml
+      vars:
+        pf_apt_repositories: >-
+          {{ gitlab_buildpkg_tools__deb_deps_repos +
+             (gitlab_buildpkg_tools__deb_ppa if gitlab_buildpkg_tools__ppa_enabled | bool else []) }}
+      when: ansible_distribution_release == 'trixie'
+      tags: ci
 
   roles:
     - role: inverse_inc.gitlab_buildpkg_tools
+      when: ansible_distribution_release != 'trixie'
       tags: ci
 
     - role: apt_preferences
