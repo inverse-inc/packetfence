@@ -803,6 +803,20 @@ kaniko:
   # (needed by build_toolchain_images for sign_packages/publish_ppa).
   extends:
     - .build_img_container_kanikobuild_job
+  # Image builds can start while the Go check runs. All other checks still gate Kaniko.
+  needs:
+    - job: run_pipeline_if_necessary
+      optional: true
+      artifacts: false
+    - job: check_pulp_release
+      optional: true
+      artifacts: false
+    - job: pre_ci_lint_yaml
+      artifacts: false
+    - job: pre_ci_ui_plugins_catalog
+      artifacts: false
+    - job: pre_ci_test_cleanup
+      artifacts: false
   variables:
     IMAGE_NAME: "kaniko-build"
     # IMAGE_TAGS is always set by the matching .build_img_container_rules arm:
