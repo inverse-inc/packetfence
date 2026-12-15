@@ -116,7 +116,7 @@ export const registerStore = ($store, { id, manifest }) => {
 }
 
 /**
- * useStore for useViewCollectionItem / useViewResource and the search: a
+ * useStore for useViewCollectionItem and the search: a
  * method is only defined when the manifest api has it, the views hide what is
  * missing (Save, Clone, Delete, ...).
  */
@@ -132,17 +132,16 @@ export const useStore = ({ id, manifest }) => $store => {
     registerStore($store, { id, manifest })
     return $store.dispatch(`${name}/${action}`, ...args)
   }
-  const isCollection = manifest.template === 'collection'
   return {
     isLoading: computed(() => !!$store.getters[`${name}/isLoading`]),
     ...((api.listOptions) ? { getListOptions: () => dispatch('listOptions') } : {}),
     ...((api.create) ? { createItem: params => dispatch('createItem', formItem(params)) } : {}),
-    getItem: params => dispatch('getItem', (isCollection) ? params.id : undefined).then(item => {
-      return (isCollection && params.isClone)
+    getItem: params => dispatch('getItem', params.id).then(item => {
+      return (params.isClone)
         ? { ...item, id: `${item.id}-${i18n.t('copy')}`, not_deletable: false }
         : item
     }),
-    ...((api.itemOptions) ? { getItemOptions: params => dispatch('itemOptions', (isCollection) ? params.id : undefined) } : {}),
+    ...((api.itemOptions) ? { getItemOptions: params => dispatch('itemOptions', params.id) } : {}),
     ...((api.update) ? { updateItem: params => dispatch('updateItem', formItem(params)) } : {}),
     ...((api.delete) ? { deleteItem: params => dispatch('deleteItem', params.id) } : {})
   }

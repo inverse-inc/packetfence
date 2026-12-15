@@ -1,5 +1,5 @@
 {
-  "$comment": "The signature of a request of the plugin proxy to a plugin (go/uiplugins/sign.go, pf::ui_plugins::proxy_key): the same values in Go, Perl and the plugins. body_sha256 is the hex SHA-256 of body.",
+  "$comment": "The signature of a request of the plugin proxy to a plugin (go/uiplugins/sign.go): the same values in PacketFence and in the plugins, which copy this file in their tests. body_sha256 is the hex SHA-256 of body.",
   "system_init_key": "0123456789abcdef0123456789abcdef\n",
   "name": "acme",
   "proxy_key": "bf794a4dae39fd077b677924edc2489238e6b186fb7c338494408b97955bc338",

@@ -749,7 +749,7 @@ pre_ci_lint_yaml:
   allow_failure: false
 
 # The admin UI plugins catalog (html/pfappserver/root/src/plugins/catalog.json)
-# is copied into go/uiplugins/catalog.json and docs/ui-plugins/manifest.schema.json
+# is copied into go/uiplugins/catalog.json
 # and must match src/plugins/registry.js: fails when one of them drifted.
 # Plain node, no npm install.
 pre_ci_ui_plugins_catalog:

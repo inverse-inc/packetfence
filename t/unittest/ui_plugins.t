@@ -6,9 +6,8 @@ ui_plugins
 
 =head1 DESCRIPTION
 
-unit test for pf::ui_plugins, the registry of the admin UI plugins. The
-registrations to accept and refuse are shared with the Go accessors
-(go/uiplugins/testdata/registrations.json).
+unit test for pf::ui_plugins: the names of the plugins, their folder and the
+address of their service (plugin.conf).
 
 =cut
 
@@ -23,84 +22,78 @@ BEGIN {
 }
 
 use Test::More;
-use JSON::MaybeXS qw(decode_json);
-use File::Slurp qw(read_file);
-use pf::error qw(is_success is_error);
-use pf::db;
-use pf::dal::ui_plugin;
+use File::Temp qw(tempdir);
+use pf::file_paths qw($ui_plugins_conf_dir);
 use pf::ui_plugins;
 
-my $dbh = eval { db_connect() };
-BAIL_OUT("Cannot connect to dbh") unless $dbh;
-
-my $fixture = decode_json(scalar read_file('/usr/local/pf/go/uiplugins/testdata/registrations.json'));
-
-sub clear {
-    pf::dal::ui_plugin->remove_items(-where => {});
+for my $name (qw(acme a kit-a a1 x-), 'a' x 63) {
+    is(pf::ui_plugins::valid_name($name), $name, "valid name $name");
 }
-clear();
+for my $name ('', 'Acme', '1acme', '-acme', 'kit_a', 'a.b', 'a/b', '../acme', "acme\n", 'a' x 64, 'regular', 'brands') {
+    (my $label = $name) =~ s/\n/\\n/g;
+    is(pf::ui_plugins::valid_name($name), undef, "invalid name '$label'");
+}
+is(pf::ui_plugins::valid_name(undef), undef, 'no name');
+is(pf::ui_plugins::valid_name(['acme']), undef, 'a name is not a reference');
 
-for my $r (@{$fixture->{valid}}) {
-    my ($ok, $error) = pf::ui_plugins::validate($r);
-    ok($ok, "valid $r->{name} $r->{host} $r->{port}") or diag($error);
+is(pf::ui_plugins::folder('acme'), "$ui_plugins_conf_dir/acme", 'folder');
+is(pf::ui_plugins::folder('../acme'), undef, 'no folder for an invalid name');
+is(pf::ui_plugins::folder('regular'), undef, 'no folder for a reserved name');
+
+my $dir = tempdir(CLEANUP => 1);
+is(pf::ui_plugins::folder('acme', $dir), "$dir/acme", 'folder in another directory');
+
+sub conf {
+    my ($name, $content) = @_;
+    mkdir("$dir/$name") if !-d "$dir/$name";
+    open(my $fh, '>', "$dir/$name/plugin.conf") or die $!;
+    print $fh $content;
+    close($fh);
+    return pf::ui_plugins::address($name, $dir);
 }
 
-for my $r (@{$fixture->{invalid}}) {
-    my ($ok) = pf::ui_plugins::validate($r);
-    ok(!$ok, "invalid '$r->{name}' '$r->{host}' $r->{port}");
-    my ($status) = pf::ui_plugins::register($r);
-    is($status, $STATUS::UNPROCESSABLE_ENTITY, "invalid '$r->{name}' '$r->{host}' $r->{port} not registered");
+for my $case (
+    ["host=acme.example\nport=8080\n", 'acme.example', 8080, 'host and port'],
+    ["# where the service listens\n\n  host = 10.0.0.1  \nport= 443\n", '10.0.0.1', 443, 'comments, blank lines, spaces'],
+    ["port=1\nhost=::1", '::1', 1, 'an IPv6 address, no last newline'],
+    ["host=containers-gateway.internal\nport=65535\n", 'containers-gateway.internal', 65535, 'the largest port'],
+    ["host=a\r\nport=80\r\n", 'a', 80, 'CRLF'],
+) {
+    my ($content, $host, $port, $label) = @$case;
+    my ($address, $error) = conf('acme', $content);
+    is_deeply($address, { host => $host, port => $port }, $label) or diag($error);
+    is($error, undef, "$label: no error");
 }
 
-my ($status, $error) = pf::ui_plugins::register({ name => 'acme', host => 'acme', port => 8080 });
-ok(is_success($status), 'register') or diag($error);
-($status, $error) = pf::ui_plugins::register({ name => 'acme', host => 'acme', port => '8081' });
-ok(is_success($status), 'register again, an update') or diag($error);
-($status) = pf::ui_plugins::register({ name => 'other', host => '10.0.0.1', port => 80 });
-ok(is_success($status), 'register another plugin');
+for my $case (
+    ['', 'no host', 'an empty file'],
+    ["host=acme\nport=80\nother=1\n", 'invalid line 3', 'another key'],
+    ["host=acme\nport=80\nhost=other\n", 'invalid line 3', 'a key given twice'],
+    ["port=80\n", 'no host', 'no host'],
+    ["host=\nport=80\n", 'no host', 'an empty host'],
+    ["host=acme\n", 'no port', 'no port'],
+    ["host=x y\nport=80\n", 'invalid host', 'a host with a space'],
+    ["host=http://acme\nport=80\n", 'invalid host', 'a URL'],
+    ["host=acme:80\nport=80\n", 'invalid host', 'a host with a port'],
+    ["host=-acme\nport=80\n", 'invalid host', 'a host that starts with -'],
+    ["host=acme\nport=0\n", 'invalid port', 'port 0'],
+    ["host=acme\nport=65536\n", 'invalid port', 'port 65536'],
+    ["host=acme\nport=80a\n", 'invalid port', 'a port that is not a number'],
+    ["host=acme\nport=-1\n", 'invalid port', 'a negative port'],
+    ["[plugin]\nhost=acme\nport=80\n", 'invalid line 1', 'a section'],
+    ["host=acme\nport 80\n", 'invalid line 2', 'a line without ='],
+) {
+    my ($content, $reason, $label) = @$case;
+    my ($address, $error) = conf('acme', $content);
+    is($address, undef, "refused: $label");
+    is($error, $reason, "refused: $label, the reason");
+}
 
-# a name whose actions would be the ones of a registered plugin
-# (PLUGIN_KIT_A_...) is refused, the registered one stays
-($status) = pf::ui_plugins::register({ name => 'kit_a', host => '10.0.0.2', port => 80 });
-ok(is_success($status), 'register kit_a');
-($status, $error) = pf::ui_plugins::register({ name => 'kit-a', host => '10.0.0.3', port => 81 });
-is($status, $STATUS::CONFLICT, 'kit-a is refused while kit_a is registered');
-like($error, qr/kit_a/, 'the error names the registered plugin');
-is(pf::ui_plugins::get('kit-a'), undef, 'kit-a was not registered');
-($status, $error) = pf::ui_plugins::register({ name => 'kit_a', host => '10.0.0.3', port => 81 });
-ok(is_success($status), 'kit_a registers again, an update') or diag($error);
-pf::ui_plugins::deregister('kit_a');
-($status, $error) = pf::ui_plugins::register({ name => 'kit-a', host => '10.0.0.3', port => 81 });
-ok(is_success($status), 'kit-a registers once kit_a is gone') or diag($error);
-pf::ui_plugins::deregister('kit-a');
+mkdir("$dir/empty") or die $!;
+is_deeply([pf::ui_plugins::address('empty', $dir)], [undef, 'no plugin.conf'], 'no plugin.conf');
+is_deeply([pf::ui_plugins::address('unknown', $dir)], [undef, 'no plugin.conf'], 'no folder');
+is_deeply([pf::ui_plugins::address('../acme', $dir)], [undef, 'invalid name'], 'an invalid name');
 
-is_deeply(pf::ui_plugins::get('acme'), { name => 'acme', host => 'acme', port => 8081 }, 'get');
-is(pf::ui_plugins::get('unknown'), undef, 'get an unknown plugin');
-
-my ($found, $row) = pf::dal::ui_plugin->find({ name => 'acme' });
-is_deeply({ map { $_ => $row->{$_} } qw(name host port) }, { name => 'acme', host => 'acme', port => 8081 }, 'the row of the Go accessors');
-
-# rows written by hand that are not valid registrations
-pf::dal::ui_plugin->new({ name => 'bad', host => 'x y', port => 1 })->insert;
-pf::dal::ui_plugin->new({ name => 'Upper', host => 'h', port => 1 })->insert;
-pf::dal::ui_plugin->new({ name => 'zero', host => 'h', port => 0 })->insert;
-is(pf::ui_plugins::get('bad'), undef, 'get an invalid row');
-is_deeply(
-    pf::ui_plugins::list(),
-    {
-        acme  => { name => 'acme', host => 'acme', port => 8081 },
-        other => { name => 'other', host => '10.0.0.1', port => 80 },
-    },
-    'list skips the invalid rows'
-);
-
-($status) = pf::ui_plugins::deregister('acme');
-is($status, $STATUS::OK, 'deregister');
-($status) = pf::ui_plugins::deregister('acme');
-is($status, $STATUS::OK, 'deregister an unknown plugin');
-is(pf::ui_plugins::get('acme'), undef, 'deregistered');
-
-clear();
 done_testing();
 
 =head1 AUTHOR

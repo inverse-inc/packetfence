@@ -2,17 +2,15 @@ package api
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
-	"errors"
 	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"reflect"
-	"strconv"
 	"sync"
-	"sync/atomic"
 	"testing"
 	"time"
 
@@ -42,13 +40,52 @@ type pluginRequest struct {
 	Header                    http.Header
 }
 
-// a plugin service: its manifest, and every other request echoed
-func testPlugin(t *testing.T, seen *[]pluginRequest) uiplugins.Registration {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == uiplugins.ManifestPath {
-			w.Write([]byte(pluginManifest))
-			return
+// pluginsDir is uiplugins.PluginsConfDir for a test: a temporary directory,
+// the same for the whole test
+func pluginsDir(t *testing.T) string {
+	t.Helper()
+	if dir, found := testDirs.Load(t); found {
+		return dir.(string)
+	}
+	dir := t.TempDir()
+	saved := uiplugins.PluginsConfDir
+	uiplugins.PluginsConfDir = dir
+	testDirs.Store(t, dir)
+	t.Cleanup(func() {
+		uiplugins.PluginsConfDir = saved
+		testDirs.Delete(t)
+	})
+	return dir
+}
+
+var testDirs sync.Map
+
+// installPlugin writes the folder of a plugin: where its service is reached
+// and its manifest
+func installPlugin(t *testing.T, name, manifest string, server *httptest.Server) {
+	t.Helper()
+	dir := filepath.Join(pluginsDir(t), name)
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	host, port := "127.0.0.1", "1"
+	if server != nil {
+		host, port, _ = net.SplitHostPort(server.Listener.Addr().String())
+	}
+	for file, content := range map[string]string{
+		uiplugins.DescriptorFileName: "host=" + host + "\nport=" + port + "\n",
+		uiplugins.ManifestFileName:   manifest,
+	} {
+		if err := os.WriteFile(filepath.Join(dir, file), []byte(content), 0644); err != nil {
+			t.Fatal(err)
 		}
+	}
+}
+
+// the plugin acme, installed: its service echoes every request
+func testPlugin(t *testing.T, seen *[]pluginRequest) {
+	t.Helper()
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		b, _ := io.ReadAll(r.Body)
 		*seen = append(*seen, pluginRequest{r.Method, r.URL.Path, r.URL.RawQuery, string(b), r.Header.Clone()})
 		w.Header().Set("Content-Type", "application/json")
@@ -57,19 +94,7 @@ func testPlugin(t *testing.T, seen *[]pluginRequest) uiplugins.Registration {
 		w.Write([]byte(`{"ok":true}`))
 	}))
 	t.Cleanup(server.Close)
-	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
-	p, _ := strconv.Atoi(port)
-	return uiplugins.Registration{Name: "acme", Host: host, Port: p}
-}
-
-func withRegistrations(t *testing.T, list func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error)) {
-	saved := listPluginRegistrations
-	listPluginRegistrations = list
-	pluginRegistrations.reset()
-	t.Cleanup(func() {
-		listPluginRegistrations = saved
-		pluginRegistrations.reset()
-	})
+	installPlugin(t, "acme", pluginManifest, server)
 }
 
 func testRouter() *httprouter.Router {
@@ -82,7 +107,7 @@ func testRouter() *httprouter.Router {
 
 func TestPlugins(t *testing.T) {
 	seen := []pluginRequest{}
-	acme := testPlugin(t, &seen)
+	dir := pluginsDir(t)
 	router := testRouter()
 	saved := pluginAdminActions
 	defer func() { pluginAdminActions = saved }()
@@ -113,9 +138,11 @@ func TestPlugins(t *testing.T) {
 		return body.Items
 	}
 
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"acme": acme}, nil
-	})
+	// no plugin: an empty list, the UI works without plugins
+	if items := get(); len(items) != 0 {
+		t.Errorf("expected no plugin, got %+v", items)
+	}
+	testPlugin(t, &seen)
 	if items := get(); len(items) != 1 || items[0].ID != "acme" {
 		t.Errorf("expected the acme plugin, got %+v", items)
 	}
@@ -126,10 +153,10 @@ func TestPlugins(t *testing.T) {
 	}
 	role = "syslog reader"
 
-	// database unavailable: an empty list, the UI works without plugins
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return nil, errors.New("database unavailable")
-	})
+	// its folder is removed: gone at once
+	if err := os.RemoveAll(filepath.Join(dir, "acme")); err != nil {
+		t.Fatal(err)
+	}
 	if items := get(); len(items) != 0 {
 		t.Errorf("expected no plugin, got %+v", items)
 	}
@@ -137,10 +164,7 @@ func TestPlugins(t *testing.T) {
 
 func TestPluginProxyLookup(t *testing.T) {
 	seen := []pluginRequest{}
-	acme := testPlugin(t, &seen)
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"acme": acme}, nil
-	})
+	testPlugin(t, &seen)
 	saved := pluginAdminActions
 	defer func() { pluginAdminActions = saved }()
 	// the admin role "syslog reader" has the action SYSLOG_READ
@@ -151,7 +175,7 @@ func TestPluginProxyLookup(t *testing.T) {
 		return map[string]bool{}
 	}
 	router := testRouter()
-	for target, code := range map[string]int{"/api/v1/plugin/acme/items": 201, "/api/v1/plugin/unknown/items": 404} {
+	for target, code := range map[string]int{"/api/v1/plugin/acme/items": 201, "/api/v1/plugin/unknown/items": 404, "/api/v1/plugin/ac_me/items": 404} {
 		r := httptest.NewRequest("GET", target, nil)
 		r.Header.Set("X-PacketFence-Admin-Roles", "syslog reader")
 		w := httptest.NewRecorder()
@@ -170,82 +194,6 @@ func TestPluginProxyLookup(t *testing.T) {
 	}
 }
 
-// the registrations are read by one query at a time, outside the lock, and a
-// failed read is not retried before the TTL (a hung database does not stall
-// the requests one after the other)
-func TestPluginRegistrationsCache(t *testing.T) {
-	var calls atomic.Int32
-	release := make(chan struct{})
-	failing := atomic.Bool{}
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		calls.Add(1)
-		<-release
-		if failing.Load() {
-			return nil, errors.New("database unavailable")
-		}
-		return map[string]uiplugins.Registration{"acme": {Name: "acme", Host: "127.0.0.1", Port: 1}}, nil
-	})
-	noDB := func(context.Context) *sql.DB { return nil }
-
-	var wg sync.WaitGroup
-	for i := 0; i < 10; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			if r, err := pluginRegistrations.get(context.Background(), noDB); err != nil || len(r) != 1 {
-				t.Errorf("unexpected registrations %v %v", r, err)
-			}
-		}()
-	}
-	time.Sleep(50 * time.Millisecond)
-	close(release)
-	wg.Wait()
-	if c := calls.Load(); c != 1 {
-		t.Errorf("concurrent requests ran %d queries, expected 1", c)
-	}
-
-	// a failed read: the previous registrations, and no new query until the TTL
-	failing.Store(true)
-	pluginRegistrations.lock.Lock()
-	pluginRegistrations.expires = time.Now().Add(-time.Second)
-	pluginRegistrations.lock.Unlock()
-	for i := 0; i < 5; i++ {
-		start := time.Now()
-		r, err := pluginRegistrations.get(context.Background(), noDB)
-		if err != nil || len(r) != 1 {
-			t.Errorf("expected the previous registrations, got %v %v", r, err)
-		}
-		if d := time.Since(start); d > 100*time.Millisecond {
-			t.Errorf("a cached failure waited %s", d)
-		}
-	}
-	if c := calls.Load(); c != 2 {
-		t.Errorf("a failed read was retried before the TTL: %d queries", c)
-	}
-
-	// no previous registrations: the error is cached too
-	pluginRegistrations.reset()
-	for i := 0; i < 5; i++ {
-		if _, err := pluginRegistrations.get(context.Background(), noDB); err == nil {
-			t.Error("expected the error")
-		}
-	}
-	if c := calls.Load(); c != 3 {
-		t.Errorf("a failed read without previous registrations was retried before the TTL: %d queries", c)
-	}
-
-	// a canceled request does not cancel the shared query
-	pluginRegistrations.reset()
-	failing.Store(false)
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	if r, err := pluginRegistrations.get(ctx, noDB); err != nil || len(r) != 1 {
-		t.Errorf("a canceled request canceled the query: %v %v", r, err)
-	}
-}
-
-// the SQL handle is read by the node handlers while the plugins may open it
-// again: every access goes through the guarded accessors (go test -race)
 func TestSQLDBAccess(t *testing.T) {
 	database := locationlogHandler(t, &locationlogDriver{switchIPs: map[string]string{"00:11:22:33:44:55": "10.1.2.3"}}).sqlDB()
 	h := &APIHandler{}
@@ -270,21 +218,6 @@ func TestSQLDBAccess(t *testing.T) {
 	}
 }
 
-// a plugin service that only serves a manifest
-func testManifestPlugin(t *testing.T, name, manifest string) uiplugins.Registration {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path == uiplugins.ManifestPath {
-			w.Write([]byte(manifest))
-			return
-		}
-		http.NotFound(w, r)
-	}))
-	t.Cleanup(server.Close)
-	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
-	p, _ := strconv.Atoi(port)
-	return uiplugins.Registration{Name: name, Host: host, Port: p}
-}
-
 func widgetsManifest(id, actions, menuCan string) string {
 	return `{
   "manifestVersion": 1,
@@ -307,26 +240,22 @@ func widgetsManifest(id, actions, menuCan string) string {
 // GET /api/v1/config/admin_roles/plugin_actions: the actions the plugins
 // ship, each with its plugin
 func TestPluginActions(t *testing.T) {
-	seen := []pluginRequest{}
-	acme := testPlugin(t, &seen) // only core actions: SYSLOG_*
-	gadgets := testManifestPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {"grantedBy": ["read system"]}, "manage": {}}`, `{"some": ["read", "read widgets"]}`))
-	widgets := testManifestPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`))
+	pluginsDir(t)
 	router := testRouter()
 	savedCore := pluginCoreActions
 	pluginCoreActions = func(context.Context) map[string]bool {
 		return map[string]bool{"SYSLOG_READ": true, "SYSLOG_CREATE": true, "SYSLOG_UPDATE": true, "SYSTEM_READ": true}
 	}
-	pluginActions.reset()
-	t.Cleanup(func() {
-		pluginCoreActions = savedCore
-		pluginActions.reset()
-	})
+	t.Cleanup(func() { pluginCoreActions = savedCore })
+	forget := func() {
+		pluginActionsLock.Lock()
+		pluginActionsExpire, pluginActionsKnown, pluginActionsKept = time.Time{}, false, nil
+		pluginActionsLock.Unlock()
+	}
+	forget()
+	t.Cleanup(forget)
 	get := func() []pluginAction {
 		t.Helper()
-		// what a previous step cached is over
-		pluginActions.lock.Lock()
-		pluginActions.expires = time.Time{}
-		pluginActions.lock.Unlock()
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/config/admin_roles/plugin_actions", nil))
 		var body struct {
@@ -342,35 +271,27 @@ func TestPluginActions(t *testing.T) {
 		return body.Items
 	}
 
-	// the registrations cannot be read and there is no previous answer
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return nil, errors.New("database unavailable")
-	})
+	// no plugin
 	if got := get(); len(got) != 0 {
-		t.Errorf("without registrations: %+v", got)
+		t.Errorf("without plugins: %+v", got)
 	}
-	// they stay unknown: the next request computes them again, and the one
-	// of an admin with the role ALL waits for it
-	known := func() bool {
-		pluginActions.lock.Lock()
-		defer pluginActions.lock.Unlock()
-		return pluginActions.known
-	}
-	if known() {
-		t.Error("the plugin actions are known after a failed first read")
-	}
-
-	// a plugin that ships no action has none
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"acme": acme}, nil
-	})
+	// a plugin that ships no action has none (only core actions: SYSLOG_*)
+	seen := []pluginRequest{}
+	testPlugin(t, &seen)
 	if got := get(); len(got) != 0 {
 		t.Errorf("only core actions: %+v", got)
 	}
 
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"acme": acme, "widgets": widgets, "gadgets": gadgets}, nil
-	})
+	// kept for a few seconds: a plugin installed meanwhile shows after it
+	installPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {}}`, `"read"`), nil)
+	if got := get(); len(got) != 0 {
+		t.Errorf("within the time the actions are kept: %+v", got)
+	}
+	forget()
+	installPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {"grantedBy": ["read system"]}, "manage": {}}`, `{"some": ["read", "read widgets"]}`), nil)
+	installPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`), nil)
+	// a plugin whose manifest is refused ships none
+	installPlugin(t, "broken", `{"manifestVersion": 1, "id": "broken", "actions": {"read": {}}}`, nil)
 	want := []pluginAction{
 		{Action: "PLUGIN_GADGETS_MANAGE", Plugins: []string{"gadgets"}},
 		{Action: "PLUGIN_GADGETS_READ", Plugins: []string{"gadgets"}},
@@ -380,18 +301,7 @@ func TestPluginActions(t *testing.T) {
 		t.Errorf("plugin actions: got %+v, want %+v", got, want)
 	}
 
-	// the registrations cannot be read anymore: the previous answer is kept
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return nil, errors.New("database unavailable")
-	})
-	if got := get(); !reflect.DeepEqual(got, want) {
-		t.Errorf("after a failed read: got %+v, want %+v", got, want)
-	}
-	if !known() {
-		t.Error("the plugin actions are no longer known after a failed read")
-	}
-
-	// an admin with the role ALL holds them, without waiting once known
+	// an admin with the role ALL holds them
 	h := &APIHandler{}
 	if got, want := h.allPluginActions(context.Background()), []string{"PLUGIN_GADGETS_MANAGE", "PLUGIN_GADGETS_READ", "PLUGIN_WIDGETS_MANAGE"}; !reflect.DeepEqual(got, want) {
 		t.Errorf("allPluginActions: got %v, want %v", got, want)
@@ -399,12 +309,13 @@ func TestPluginActions(t *testing.T) {
 }
 
 // GET /api/v1/plugins: each plugin with the verbs of its actions the admin
-// holds, from an admin role or from a PacketFence action that grants them;
-// of two plugins whose actions would be named the same, one is served
+// holds, from an admin role or from a PacketFence action that grants them. A
+// folder with a "_" in its name is not a plugin: its actions would be named
+// as the ones of the plugin with a "-" there
 func TestPluginsOwnActions(t *testing.T) {
 	const actions = `{"read": {"grantedBy": ["read system"]}, "manage": {}}`
-	kitA := testManifestPlugin(t, "kit-a", widgetsManifest("kit-a", actions, `"read"`))
-	kitB := testManifestPlugin(t, "kit_a", widgetsManifest("kit_a", actions, `"read"`))
+	installPlugin(t, "kit-a", widgetsManifest("kit-a", actions, `"read"`), nil)
+	installPlugin(t, "kit_a", widgetsManifest("kit_a", actions, `"read"`), nil)
 	router := testRouter()
 	saved := pluginAdminActions
 	defer func() { pluginAdminActions = saved }()
@@ -415,9 +326,6 @@ func TestPluginsOwnActions(t *testing.T) {
 		}
 		return held
 	}
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"kit-a": kitA, "kit_a": kitB}, nil
-	})
 	get := func(roles string) []listedPlugin {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -456,5 +364,51 @@ func TestPluginsOwnActions(t *testing.T) {
 	router.ServeHTTP(w, r)
 	if w.Code != http.StatusNotFound {
 		t.Errorf("kit_a: %d %s, want 404", w.Code, w.Body)
+	}
+}
+
+// while one request reads the actions of the plugins again, the others are
+// not held: they get the previous ones
+func TestPluginActionsRefreshDoesNotBlock(t *testing.T) {
+	pluginsDir(t)
+	installPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`), nil)
+	savedCore := pluginCoreActions
+	reset := func() {
+		pluginActionsLock.Lock()
+		pluginActionsExpire, pluginActionsKnown, pluginActionsKept, pluginActionsRefreshing = time.Time{}, false, nil, false
+		pluginActionsLock.Unlock()
+	}
+	reset()
+	defer func() { pluginCoreActions = savedCore; reset() }()
+	slow, entered := make(chan struct{}), make(chan struct{}, 1)
+	pluginCoreActions = func(context.Context) map[string]bool { return map[string]bool{} }
+	if got := computePluginActions(context.Background()); len(got) != 1 {
+		t.Fatalf("first read: %v", got)
+	}
+	// the actions are over, and reading them again hangs
+	pluginActionsLock.Lock()
+	pluginActionsExpire = time.Time{}
+	pluginActionsLock.Unlock()
+	pluginCoreActions = func(context.Context) map[string]bool {
+		entered <- struct{}{}
+		<-slow
+		return map[string]bool{}
+	}
+	done := make(chan int, 1)
+	go func() { done <- len(computePluginActions(context.Background())) }()
+	<-entered
+	answered := make(chan int, 1)
+	go func() { answered <- len(computePluginActions(context.Background())) }()
+	select {
+	case n := <-answered:
+		if n != 1 {
+			t.Errorf("during a refresh: %d actions, want the previous one", n)
+		}
+	case <-time.After(2 * time.Second):
+		t.Error("a request was held by the refresh of another one")
+	}
+	close(slow)
+	if n := <-done; n != 1 {
+		t.Errorf("the refresh: %d actions", n)
 	}
 }

@@ -2,6 +2,6 @@ plugin_name:
   name: name
   in: path
   required: true
-  description: The name the plugin is registered under.
+  description: The name of the plugin, the one of its folder in `conf/plugins.d/`.
   schema:
     type: string

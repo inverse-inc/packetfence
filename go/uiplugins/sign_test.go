@@ -48,8 +48,7 @@ func withSystemInitKey(t *testing.T, key string) {
 	t.Cleanup(func() { SystemInitKey = saved })
 }
 
-// the shared vector: the same key and signature as pf::ui_plugins::proxy_key
-// and the plugins compute
+// the shared vector: the same key and signature as the plugins compute
 func TestSignatureVector(t *testing.T) {
 	v := loadVector(t)
 	withSystemInitKey(t, v.SystemInitKey)

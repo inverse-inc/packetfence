@@ -61,12 +61,10 @@ func TestManifestActions(t *testing.T) {
 			"update": {Path: "widgets/{id}", Can: &Can{Rule: "update widgets"}},
 		},
 		Form: Form{
-			Fields: []Field{{Namespace: "n", Can: &Can{Rule: "read widgets"}}},
-			Tabs: []Tab{{
-				Title:  Text{"en": "x"},
-				Can:    &Can{Rule: "access widgets_admin"},
-				Fields: []Field{{Namespace: "y", Can: &Can{Rule: "write widgets"}}},
-			}},
+			Fields: []Field{
+				{Namespace: "n", Can: &Can{Rule: "read widgets"}},
+				{Namespace: "y", Can: &Can{Rule: "access widgets_admin"}},
+			},
 		},
 	}
 	want := []string{"PLUGIN_KIT_A_READ", "PLUGIN_KIT_A_RUNTESTS"}

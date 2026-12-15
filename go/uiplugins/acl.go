@@ -296,7 +296,7 @@ func (c *Can) rules(fn func(rule string)) {
 }
 
 // cans calls fn with each can of the manifest: menu.can, the api methods, the
-// fields and the tabs of the form, the routes of a bundle. Some are nil.
+// fields of the form, the routes of a bundle. Some are nil.
 func (m *Manifest) cans(fn func(c *Can)) {
 	fn(m.Menu.Can)
 	for name := range m.API {
@@ -304,12 +304,6 @@ func (m *Manifest) cans(fn func(c *Can)) {
 	}
 	for i := range m.Form.Fields {
 		fn(m.Form.Fields[i].Can)
-	}
-	for i := range m.Form.Tabs {
-		fn(m.Form.Tabs[i].Can)
-		for j := range m.Form.Tabs[i].Fields {
-			fn(m.Form.Tabs[i].Fields[j].Can)
-		}
 	}
 	if m.Bundle != nil {
 		for i := range m.Bundle.Routes {

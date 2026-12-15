@@ -678,8 +678,14 @@ func (f *Fetcher) releaseWebSocket(username string) {
 // manifest is the current one), or the database became read-only and the
 // route also takes writes.
 func (f *Fetcher) webSocketOver(ctx context.Context, registration Registration, manifest *Manifest, path string, identity Identity, readOnly func(context.Context) bool) string {
-	if current := f.Manifest(ctx, registration); current != nil {
-		manifest = current
+	// the plugin as it is now: removed (its folder is gone) or refused, it
+	// has no WebSocket
+	current, found := f.Registration(ctx, registration.Name)
+	if !found || current != registration {
+		return "the plugin is not installed anymore, or is reached elsewhere"
+	}
+	if manifest = f.Manifest(ctx, registration); manifest == nil {
+		return "the manifest of the plugin is refused"
 	}
 	if !manifest.IsBundle() || manifest.Bundle == nil || !manifest.Bundle.WebSockets {
 		return "the plugin has no WebSockets anymore"
@@ -748,19 +754,19 @@ func (f *Fetcher) watchWebSocket(ctx context.Context, cancel context.CancelFunc,
 	}
 }
 
-// Proxy passes a request to the plugin service of a registration: path is the
+// Proxy passes a request to the service of an installed plugin: path is the
 // path on the plugin service, URL encoded (ProxyPath), identity the admin
-// api-aaa checked. The request
-// is checked with Allowed against the manifest of the plugin, from the cache
-// of the Fetcher. A request to a public path of the plugin (an Anonymous
-// identity) is checked with AllowedPublic instead: the plugin gets empty
-// identity headers, signed, and never a token. The plugin gets the identity headers (its X-PacketFence-*
-// headers are only these), never the admin token. Its answer must be JSON:
-// it is passed with fixed headers. A plugin whose manifest is unavailable,
-// that does not answer, or answers something else is a 502.
+// api-aaa checked. The request is checked with Allowed against the manifest
+// of the plugin (the manifest.json of its folder). A request to a public
+// path of the plugin (an Anonymous identity) is checked with AllowedPublic
+// instead: the plugin gets empty identity headers, signed, and never a
+// token. The plugin gets the identity headers (its X-PacketFence-* headers
+// are only these), never the admin token. Its answer must be JSON: it is
+// passed with fixed headers. A plugin whose manifest is refused, that does
+// not answer, or answers something else is a 502.
 //
-// A bundle plugin (template "bundle", accepted only when its package
-// installed a bundle, see BundleInstalled) is passed through: any path, checked
+// A bundle plugin (template "bundle", with the bundle.js of its folder) is
+// passed through: any path, checked
 // with AllowedPassthrough, any content type, for up to its bundle.timeout. A
 // write (IsWrite) is refused while readOnly says the database is read-only.
 //
@@ -778,16 +784,17 @@ func (f *Fetcher) watchWebSocket(ctx context.Context, cancel context.CancelFunc,
 // no write (webSocketWrites).
 func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Registration, path string, identity Identity, readOnly func(context.Context) bool) {
 	name := registration.Name
+	// why there is none is logged (ManifestOrError), not answered
 	manifest := f.Manifest(r.Context(), registration)
 	if manifest == nil {
 		Error(w, http.StatusBadGateway, fmt.Sprintf("The plugin %q is unavailable", name))
 		return
 	}
 	timeout := maxProxyDuration
-	allowed, answer, rt := Allowed, checkAnswer, http.RoundTripper(roundTripper{})
+	allowed, answer, rt := Allowed, checkAnswer, roundTripper{name: name}
 	if manifest.IsBundle() {
 		timeout = manifest.PassthroughTimeout()
-		allowed, answer, rt = AllowedPassthrough, checkPassthroughAnswer, passthroughRoundTripper{}
+		allowed, answer = AllowedPassthrough, checkPassthroughAnswer
 	}
 	webSocket := IsWebSocket(r)
 	if webSocket {
@@ -803,6 +810,10 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		}
 	}
 	var ctx context.Context
+	// the context of the admin's request, before the timeouts added below:
+	// canceled only when the admin left
+	client := r.Context()
+	clientGone := func() bool { return errors.Is(client.Err(), context.Canceled) }
 	var cancel context.CancelFunc
 	if webSocket {
 		// the connection lasts as long as the admin keeps it open, canceling
@@ -958,7 +969,14 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		},
 		ModifyResponse: answer,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			f.log(ctx, fmt.Sprintf("UI plugin %q: %s", name, err))
+			msg := fmt.Sprintf("UI plugin %q: %s %s failed: %s%s", name, r.Method, path, err, errorHint(name, err))
+			if clientGone() {
+				// the admin left (closed the page, stopped the request): says
+				// nothing of the plugin, not an error
+				f.log(ctx, msg)
+			} else {
+				f.logWith(f.LogError, ctx, msg)
+			}
 			var tooLarge *http.MaxBytesError
 			if errors.As(err, &tooLarge) {
 				Error(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("A request to a plugin is limited to %d bytes", maxProxyBody))

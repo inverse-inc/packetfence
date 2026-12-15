@@ -6,8 +6,8 @@ fixpermissions-plugins
 
 =head1 DESCRIPTION
 
-pfcmd fixpermissions file refuses the plugin descriptors (conf/plugins.d):
-they stay root's
+pfcmd fixpermissions file refuses the files of the plugin folders
+(conf/plugins.d/<name>, at any depth): they stay root's
 
 =cut
 
@@ -22,24 +22,29 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 7;
+use Test::More tests => 11;
 
 #This test will running last
 use Test::NoWarnings;
+use File::Path qw(make_path);
 use File::Temp;
 use pf::cmd::pf::fixpermissions;
 
 # parse_file only accepts files under /usr/local/pf
 my $base = File::Temp->newdir(DIR => '/usr/local/pf/t');
 my $plugins_dir = "$base/plugins.d";
-mkdir($plugins_dir) or die "$plugins_dir: $!";
+make_path("$plugins_dir/acme/sub");
 sub touch {
     my ($file) = @_;
     open(my $fh, '>', $file) or die "$file: $!";
     close($fh);
     return $file;
 }
-my $descriptor = touch("$plugins_dir/acme.conf");
+my $descriptor = touch("$plugins_dir/acme/plugin.conf");
+my $bundle = touch("$plugins_dir/acme/bundle.js");
+my $manifest = touch("$plugins_dir/acme/manifest.json");
+my $nested = touch("$plugins_dir/acme/sub/file");
+my $stray = touch("$plugins_dir/x.conf");
 my $other = touch("$base/other.conf");
 symlink($descriptor, "$base/link.conf") or die "symlink: $!";
 
@@ -51,11 +56,15 @@ my $parse = sub {
     return pf::cmd::pf::fixpermissions::parse_file(undef, @_);
 };
 
-is($parse->($descriptor), 0, "a plugin descriptor is refused");
-is($parse->("$base//plugins.d/acme.conf"), 0, "another spelling of it (//) is refused");
-is($parse->("$plugins_dir/../plugins.d/acme.conf"), 0, "another spelling of it (..) is refused");
+is($parse->($descriptor), 0, "the plugin.conf of a plugin folder is refused");
+is($parse->($bundle), 0, "its bundle.js is refused");
+is($parse->($manifest), 0, "its manifest.json is refused");
+is($parse->($nested), 0, "a file of a directory below is refused");
+is($parse->($stray), 0, "a file directly in the plugins directory is refused");
+is($parse->("$base//plugins.d/acme/plugin.conf"), 0, "another spelling of it (//) is refused");
+is($parse->("$plugins_dir/acme/sub/../plugin.conf"), 0, "another spelling of it (..) is refused");
 is($parse->("$base/link.conf"), 0, "a symlink to it is refused");
-is($parse->($other, $descriptor), 0, "the whole call is refused when one file is a descriptor");
+is($parse->($other, $descriptor), 0, "the whole call is refused when one file is a plugin file");
 is($parse->($other), 1, "a file outside the plugins directory is accepted");
 
 =head1 AUTHOR

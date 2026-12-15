@@ -8,9 +8,10 @@ pf::cmd::pf::plugin::list
 
  pfcmd plugin list
 
-The plugins installed on top of PacketFence: the version of their package
-(descriptor), of their tables in the database, their registration and the
-state of their admin UI code (ok, mismatch, missing, none).
+The plugins installed on top of PacketFence (the folders of
+conf/plugins.d): the address of their service (plugin.conf), the state of
+their manifest (ok, missing, invalid JSON), their admin UI code (bundle.js)
+and the CA of their service (ca.pem).
 
 =cut
 
@@ -25,15 +26,12 @@ with 'pf::cmd::roles::root_only';
 sub _run {
     my ($self) = @_;
     my $plugins = pf::ui_plugins::packages::list();
-    my @columns = (['name', 'NAME'], ['version', 'VERSION'], ['schema', 'TABLES'], ['registration', 'REGISTERED'], ['bundle', 'UI CODE']);
+    my @columns = (['name', 'NAME'], ['address', 'ADDRESS'], ['manifest', 'MANIFEST'], ['ui', 'UI'], ['ca', 'CA']);
     my @rows = map { my $p = $_; [ map { $p->{$_->[0]} // '-' } @columns ] } @$plugins;
     my @widths = map { my $i = $_; my $w = length($columns[$i][1]); for (@rows) { $w = length($_->[$i]) if length($_->[$i]) > $w } $w } 0 .. $#columns;
     my $format = join('  ', map { "%-${_}s" } @widths) . "\n";
     printf($format, map { $_->[1] } @columns);
     printf($format, @$_) for @rows;
-    for my $p (grep { $_->{error} } @$plugins) {
-        print STDERR "$p->{name}: $p->{error}\n";
-    }
     return $EXIT_SUCCESS;
 }
 

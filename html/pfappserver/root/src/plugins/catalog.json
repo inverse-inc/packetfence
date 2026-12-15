@@ -1,15 +1,14 @@
 {
-  "$comment": "Admin UI plugins catalog: the manifest versions, templates, menu areas, API methods (with their HTTP verb and whether their path has the {id} of an item), components and validators a plugin manifest may use. Source of truth for src/plugins/registry.js, go/uiplugins/catalog.json and docs/ui-plugins/manifest.schema.json (regenerate them with: node build/ui-plugins-catalog.js).",
+  "$comment": "Admin UI plugins catalog: the manifest versions, templates, menu areas, API methods (with their HTTP verb and whether their path has the {id} of an item), components and validators a plugin manifest may use. Source of truth for src/plugins/registry.js and go/uiplugins/catalog.json (regenerate it with: node build/ui-plugins-catalog.js).",
   "manifestVersions": [
     1
   ],
   "templates": [
-    "resource",
     "collection",
     "bundle"
   ],
   "bundle": {
-    "$comment": "The \"bundle\" template: the plugin's own UI code (a JavaScript module served from conf/plugins.d/<id>.js), mounted at the \"mounts\" core provides, with the host API of one of the \"hostApi\" versions (src/plugins/bundle.js).",
+    "$comment": "The \"bundle\" template: the plugin's own UI code (a JavaScript module served from conf/plugins.d/<id>/bundle.js), mounted at the \"mounts\" core provides, with the host API of one of the \"hostApi\" versions (src/plugins/bundle.js).",
     "hostApi": [
       1
     ],
@@ -48,11 +47,6 @@
         "itemOptions": true,
         "update": true,
         "delete": true
-      },
-      "resource": {
-        "item": false,
-        "itemOptions": false,
-        "update": false
       }
     }
   },

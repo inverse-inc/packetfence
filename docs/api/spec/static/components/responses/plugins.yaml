@@ -11,7 +11,7 @@ PluginForbidden:
       schema:
         $ref: "#/components/schemas/Message"
 PluginNotFound:
-  description: No plugin of that name is registered, or it has no bundle.
+  description: No plugin of that name is installed (no valid folder in `conf/plugins.d/`), or it has no bundle.
   content:
     application/json:
       schema:
@@ -23,13 +23,13 @@ PluginRequestTooLarge:
       schema:
         $ref: "#/components/schemas/Message"
 PluginUnavailable:
-  description: The manifest of the plugin is unavailable, its service does not answer, or its answer is not one PacketFence passes.
+  description: The manifest of the plugin is refused, its service does not answer, or its answer is not one PacketFence passes.
   content:
     application/json:
       schema:
         $ref: "#/components/schemas/Message"
 PluginsUnavailable:
-  description: The registrations of the plugins cannot be read.
+  description: The database is unavailable.
   content:
     application/json:
       schema:

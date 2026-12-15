@@ -6,19 +6,16 @@ pf::cmd::pf::plugin
 
 =head1 SYNOPSIS
 
- pfcmd plugin <command> [options]
+ pfcmd plugin <command>
 
   Commands:
-   list                          | the plugins installed: versions, tables, registration, UI code
-   install <name|package file>   | install the package of a plugin (packetfence-plugin-<name>)
-   uninstall <name> [--purge]    | remove it; --purge also drops its tables
-   schema                        | apply, check or drop the database tables of a plugin
+   list                          | the plugins installed: address, manifest, UI code, CA
 
 Please view "pfcmd help plugin <command>" for details on each command
 
 =head1 DESCRIPTION
 
-Commands for the packages installed on top of PacketFence (the UI plugins)
+Commands for the plugins installed on top of PacketFence (the UI plugins)
 
 =cut
 
@@ -31,9 +28,8 @@ with 'pf::cmd::roles::root_only';
 =head2 allowed_without_root
 
 Every command but help is refused unless the caller of pfcmd is root:
-bin/pfcmd is setuid root, and these commands install packages (their scripts
-run as root) and change the database as its root user. Each command also
-refuses on its own (pf::cmd::roles::root_only), when it is loaded directly.
+bin/pfcmd is setuid root. Each command also refuses on its own (pf::cmd::roles::root_only), when it is
+loaded directly.
 
 =cut
 

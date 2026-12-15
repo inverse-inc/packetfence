@@ -2,22 +2,23 @@ package api
 
 // The admin UI plugins, see the Developers Guide, "Admin UI plugins":
 //
-//	GET /api/v1/plugins                the plugins whose manifest is reachable and valid
-//	GET /api/v1/plugins/<name>/bundle.js  the code of a bundle plugin, from its package (go/uiplugins BundleCode)
+//	GET /api/v1/plugins                the installed plugins whose manifest is valid
+//	GET /api/v1/plugins/<name>/bundle.js  the UI code of a bundle plugin (go/uiplugins BundleCode)
+//	DELETE /api/v1/plugins/<name>/data  erases what a plugin stored (the plugin_* tables)
 //	GET /api/v1/config/admin_roles/plugin_actions  the admin role actions the plugins ship (PLUGIN_<ID>_<VERB>)
-//	*   /api/v1/plugin/<name>/<path>   the declared API, proxied to <scheme>://<host>:<port>/<path> (go/uiplugins Proxy)
+//	*   /api/v1/plugin/<name>/<path>   the API of the plugin, proxied to <scheme>://<host>:<port>/<path> (go/uiplugins Proxy)
 //
-// The plugins register themselves in the ui_plugin table (go/uiplugins,
-// pf::ui_plugins).
-
+// A plugin is installed when its folder is in conf/plugins.d (go/uiplugins
+// folder.go): where its service is reached, its manifest and its UI code are
+// read from there.
 import (
 	"context"
 	"database/sql"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -30,9 +31,22 @@ import (
 	"golang.org/x/sync/singleflight"
 )
 
-var pluginsFetcher = uiplugins.NewFetcher(func(ctx context.Context, msg string) {
-	log.LoggerWContext(ctx).Warn(msg)
-})
+var pluginsFetcher = newPluginsFetcher()
+
+// what happens to the plugins is in the logs of api-frontend: why one is not
+// available as an error, with the file or the URL to look at
+func newPluginsFetcher() *uiplugins.Fetcher {
+	f := uiplugins.NewFetcher(func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Warn(msg)
+	})
+	f.LogError = func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Error(msg)
+	}
+	f.LogInfo = func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Info(msg)
+	}
+	return f
+}
 
 func init() {
 	// the key of the signature of the requests to the plugins
@@ -82,7 +96,7 @@ func (c *pluginReadOnlyCache) get(ctx context.Context, database func(context.Con
 		return readOnly
 	}
 	refresh := c.query.DoChan("read-only", func() (any, error) {
-		qctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pluginRegistrationsTimeout)
+		qctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pluginDatabaseTimeout)
 		defer cancel()
 		readOnly := databaseReadOnly(qctx, database(qctx))
 		c.lock.Lock()
@@ -126,96 +140,8 @@ var databaseReadOnly = func(ctx context.Context, database *sql.DB) bool {
 	return ready != "ON"
 }
 
-// how long the registrations read from the database are reused, also after a
-// failed read (negative caching: a hung database is queried at most once per
-// TTL, not by every request)
-const pluginRegistrationsTTL = 5 * time.Second
-
-type pluginRegistrationsCache struct {
-	lock          sync.Mutex
-	registrations map[string]uiplugins.Registration
-	// the error of the last read when there are no previous registrations
-	err     error
-	expires time.Time
-	// the reads in flight: concurrent requests share one query
-	group singleflight.Group
-}
-
-var pluginRegistrations = &pluginRegistrationsCache{}
-
-// loads the registrations, a variable for the tests
-var listPluginRegistrations = func(ctx context.Context, database *sql.DB) (map[string]uiplugins.Registration, error) {
-	if database == nil {
-		return nil, errors.New("no database handle")
-	}
-	return uiplugins.ListDB(ctx, database, func(err error) {
-		log.LoggerWContext(ctx).Warn("UI plugin ignored: " + err.Error())
-	})
-}
-
-// how long reading the registrations may take
-const pluginRegistrationsTimeout = 3 * time.Second
-
-// the registrations, read from the database at most every
-// pluginRegistrationsTTL. The query runs outside the lock and is shared by
-// the concurrent requests (singleflight); it is bounded by
-// pluginRegistrationsTimeout and does not depend on the request that started
-// it. When it fails the last registrations are used until the next TTL.
-func (c *pluginRegistrationsCache) get(ctx context.Context, database func(context.Context) *sql.DB) (map[string]uiplugins.Registration, error) {
-	if registrations, err, fresh := c.cached(); fresh {
-		return registrations, err
-	}
-	v, err, _ := c.group.Do("registrations", func() (any, error) {
-		// another request may have refreshed while this one waited
-		if registrations, err, fresh := c.cached(); fresh {
-			return registrations, err
-		}
-		qctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pluginRegistrationsTimeout)
-		defer cancel()
-		registrations, err := listPluginRegistrations(qctx, database(qctx))
-		c.lock.Lock()
-		defer c.lock.Unlock()
-		c.expires = time.Now().Add(pluginRegistrationsTTL)
-		if err != nil {
-			if c.registrations != nil {
-				log.LoggerWContext(ctx).Warn("Unable to read the UI plugins registrations, using the previous ones: " + err.Error())
-				return c.registrations, nil
-			}
-			c.err = err
-			return nil, err
-		}
-		// two plugins whose actions would have the same names: one is served
-		for _, name := range uiplugins.DropActionClashes(registrations) {
-			log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q is not served: its actions (%s) are the ones of another plugin", name, uiplugins.ActionPrefix(name)))
-		}
-		c.registrations, c.err = registrations, nil
-		return registrations, nil
-	})
-	if err != nil {
-		return nil, err
-	}
-	return v.(map[string]uiplugins.Registration), nil
-}
-
-// the cached answer, fresh is false when the TTL is over
-func (c *pluginRegistrationsCache) cached() (registrations map[string]uiplugins.Registration, err error, fresh bool) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	if !time.Now().Before(c.expires) || (c.registrations == nil && c.err == nil) {
-		return nil, nil, false
-	}
-	if c.registrations != nil {
-		return c.registrations, nil, true
-	}
-	return nil, c.err, true
-}
-
-func (c *pluginRegistrationsCache) reset() {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.registrations, c.err = nil, nil
-	c.expires = time.Time{}
-}
+// how long a query of the database for the plugins may take
+const pluginDatabaseTimeout = 3 * time.Second
 
 // a plugin of GET /api/v1/plugins: its manifest, and the verbs of the actions
 // of the plugin the admin holds (a role gives them, or a PacketFence action of
@@ -229,16 +155,10 @@ type listedPlugin struct {
 func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	ctx := r.Context()
 	plugins := []listedPlugin{}
-	registrations, err := pluginRegistrations.get(ctx, h.pluginDB)
-	if err != nil {
-		// the admin UI must work without any plugin
-		log.LoggerWContext(ctx).Error("Unable to load the UI plugins registrations: " + err.Error())
-	} else {
-		actions := pluginAdminActions(ctx, uiplugins.AdminRoles(r))
-		for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
-			if plugin.Manifest.MenuAllowed(actions) {
-				plugins = append(plugins, listedPlugin{Plugin: plugin, Actions: plugin.Manifest.Held(actions)})
-			}
+	actions := pluginAdminActions(ctx, uiplugins.AdminRoles(r))
+	for _, plugin := range pluginsFetcher.Plugins(ctx, pluginsFetcher.Registrations(ctx)) {
+		if plugin.Manifest.MenuAllowed(actions) {
+			plugins = append(plugins, listedPlugin{Plugin: plugin, Actions: plugin.Manifest.Held(actions)})
 		}
 	}
 	json.NewEncoder(w).Encode(struct {
@@ -249,38 +169,11 @@ func (h *APIHandler) plugins(w http.ResponseWriter, r *http.Request, p httproute
 
 // pluginAction is an admin role action a plugin ships (the "actions" of its
 // manifest, eg: PLUGIN_KIT_READ for the verb "read" of the plugin kit), with
-// the plugin that ships it
+// the plugin that ships it (a list: the format the admin UI reads)
 type pluginAction struct {
 	Action  string   `json:"action"`
 	Plugins []string `json:"plugins"`
 }
-
-// how long the plugin actions are reused
-const pluginActionsTTL = 5 * time.Second
-
-// how long computing the plugin actions may take: reading the registrations
-// and fetching the manifests that are not cached
-const pluginActionsTimeout = 10 * time.Second
-
-// how long the admin actions of a request wait for the plugin actions, only
-// until they are known a first time
-const pluginActionsFirstWait = 2 * time.Second
-
-// how long GET .../plugin_actions waits for a computation: the admin role
-// editor is not held longer by a plugin that is slow to answer, it gets the
-// previous answer
-const pluginActionsListWait = 3 * time.Second
-
-type pluginActionsCache struct {
-	lock    sync.Mutex
-	actions []pluginAction
-	known   bool
-	expires time.Time
-	// one computation at a time, never under lock
-	group singleflight.Group
-}
-
-var pluginActions = &pluginActionsCache{}
 
 // the admin role actions of core: a plugin action is one that is not among
 // them. A variable for the tests
@@ -293,98 +186,77 @@ var pluginCoreActions = aaa.CoreActions
 // (aaa TestPathActions)
 var pluginPathActions = aaa.PathActions()
 
-// get returns the plugin actions, computed at most every pluginActionsTTL by
-// a single computation that does not depend on the request that started it.
-// A fresh answer is returned at once. Otherwise the computation is awaited
-// for wait at most (and the request), then the previous answer is returned,
-// nil when there is none yet. When the registrations cannot be read the
-// previous answer is kept, and without one the actions stay unknown.
-func (c *pluginActionsCache) get(ctx context.Context, database func(context.Context) *sql.DB, wait time.Duration) []pluginAction {
-	c.lock.Lock()
-	actions, fresh := c.actions, c.known && time.Now().Before(c.expires)
-	c.lock.Unlock()
-	if fresh {
-		return actions
+// the actions the installed plugins ship, sorted, each with its plugin: read
+// from the manifests of the folders, which are only parsed again when they
+// change. An action named as a core one, or as one api-aaa asks for on a
+// path of the API (pluginPathActions), is left out: none is PLUGIN_<ID>_...,
+// should one be added.
+func computePluginActions(ctx context.Context) []pluginAction {
+	pluginActionsLock.Lock()
+	if pluginActionsKnown && (time.Now().Before(pluginActionsExpire) || pluginActionsRefreshing) {
+		// kept, or being read again by another request: that one does not
+		// hold this one, which gets the previous actions
+		kept := pluginActionsKept
+		pluginActionsLock.Unlock()
+		return kept
 	}
-	refresh := c.group.DoChan("actions", func() (any, error) {
-		qctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pluginActionsTimeout)
-		defer cancel()
-		actions, err := computePluginActions(qctx, database)
-		c.lock.Lock()
-		defer c.lock.Unlock()
-		if err != nil {
-			log.LoggerWContext(ctx).Warn("Unable to load the UI plugins registrations, the plugin actions are not refreshed: " + err.Error())
-			// the previous answer is kept. Without one the actions stay
-			// unknown: the next request computes them again, and the one
-			// of an admin with the role ALL waits for it (eg: the database
-			// was not reachable yet when the service started)
-			if c.known {
-				c.expires = time.Now().Add(pluginActionsTTL)
-			}
-			return c.actions, nil
-		}
-		c.actions, c.known, c.expires = actions, true, time.Now().Add(pluginActionsTTL)
-		return actions, nil
-	})
-	if wait <= 0 {
-		return actions
+	pluginActionsRefreshing = true
+	pluginActionsLock.Unlock()
+
+	// read without the lock: a slow pfconfig or filesystem holds this
+	// request only
+	actions := readPluginActions(ctx)
+
+	pluginActionsLock.Lock()
+	defer pluginActionsLock.Unlock()
+	pluginActionsRefreshing = false
+	if ctx.Err() != nil && pluginActionsKnown {
+		// the request was given up while reading: what was read may be
+		// partial, the previous actions stay and the next request reads again
+		return pluginActionsKept
 	}
-	timer := time.NewTimer(wait)
-	defer timer.Stop()
-	select {
-	case result := <-refresh:
-		actions, _ = result.Val.([]pluginAction)
-	case <-timer.C:
-	case <-ctx.Done():
-	}
+	pluginActionsKept, pluginActionsKnown = actions, true
+	pluginActionsExpire = time.Now().Add(pluginActionsTTL)
 	return actions
 }
 
-func (c *pluginActionsCache) reset() {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.actions, c.known, c.expires = nil, false, time.Time{}
-}
+// The actions are asked for each request of an admin with the role ALL: they
+// are kept for a few seconds, so that such a request does not list the
+// folders and the admin role actions of core each time. The actions of a
+// plugin that was just installed are held by these admins that much later.
+// When they are read again, by one request, the others get the previous
+// ones at once: only the requests that come before the first read ends read
+// too.
+const pluginActionsTTL = 5 * time.Second
 
-// the actions the reachable plugins ship, sorted, each with its plugin. An
-// action named as a core one, or as one api-aaa asks for on a path of the API
-// (pluginPathActions), is left out: none is PLUGIN_<ID>_..., should one be
-// added.
-func computePluginActions(ctx context.Context, database func(context.Context) *sql.DB) ([]pluginAction, error) {
-	registrations, err := pluginRegistrations.get(ctx, database)
-	if err != nil {
-		return nil, err
-	}
+var (
+	pluginActionsLock       sync.Mutex
+	pluginActionsKept       []pluginAction
+	pluginActionsKnown      bool
+	pluginActionsRefreshing bool
+	pluginActionsExpire     time.Time
+)
+
+func readPluginActions(ctx context.Context) []pluginAction {
 	core := pluginCoreActions(ctx)
-	byAction := map[string][]string{}
-	// sorted by plugin id
-	for _, plugin := range pluginsFetcher.Plugins(ctx, registrations) {
+	actions := []pluginAction{}
+	// sorted by plugin id; the prefix of the actions of a plugin is its own
+	for _, plugin := range pluginsFetcher.Plugins(ctx, pluginsFetcher.Registrations(ctx)) {
 		for _, action := range plugin.Manifest.OwnActions() {
 			if !core[action] && !pluginPathActions[action] {
-				byAction[action] = append(byAction[action], plugin.ID)
+				actions = append(actions, pluginAction{Action: action, Plugins: []string{plugin.ID}})
 			}
 		}
 	}
-	actions := make([]pluginAction, 0, len(byAction))
-	for action, plugins := range byAction {
-		actions = append(actions, pluginAction{Action: action, Plugins: plugins})
-	}
 	sort.Slice(actions, func(i, j int) bool { return actions[i].Action < actions[j].Action })
-	return actions, nil
+	return actions
 }
 
 // allPluginActions are the plugin actions an admin with the role ALL holds on
 // top of the core actions (aaa.SetPluginActions): every one of them. Called
-// for each request of such an admin, it only waits until the plugin actions
-// are known a first time.
+// for each request of such an admin.
 func (h *APIHandler) allPluginActions(ctx context.Context) []string {
-	wait := time.Duration(0)
-	pluginActions.lock.Lock()
-	if !pluginActions.known {
-		wait = pluginActionsFirstWait
-	}
-	pluginActions.lock.Unlock()
-	actions := pluginActions.get(ctx, h.pluginDB, wait)
+	actions := computePluginActions(ctx)
 	names := make([]string, len(actions))
 	for i := range actions {
 		names[i] = actions[i].Action
@@ -397,13 +269,9 @@ func (h *APIHandler) allPluginActions(ctx context.Context) []string {
 // editor offers them with the core actions. It is under the admin roles of
 // the configuration, served here and not by the Perl API: api-aaa asks for
 // ADMIN_ROLES_READ as for the rest of /api/v1/config/admin_roles. Without any
-// plugin, or when the plugins cannot be loaded, the list is empty: the admin
-// UI must work without any plugin.
+// plugin the list is empty.
 func (h *APIHandler) pluginActionsList(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
-	actions := pluginActions.get(r.Context(), h.pluginDB, pluginActionsListWait)
-	if actions == nil {
-		actions = []pluginAction{}
-	}
+	actions := computePluginActions(r.Context())
 	json.NewEncoder(w).Encode(struct {
 		Items  []pluginAction `json:"items"`
 		Status int            `json:"status"`
@@ -417,24 +285,20 @@ func (h *APIHandler) pluginRoutes(router *httprouter.Router) {
 	// there conflicts with :name
 	router.GET("/api/v1/config/admin_roles/plugin_actions", h.pluginActionsList)
 	router.GET("/api/v1/plugins/:name/bundle.js", h.pluginBundle)
+	router.DELETE("/api/v1/plugins/:name/data", h.pluginPurge)
 	for _, method := range uiplugins.ProxyMethods {
 		router.Handle(method, "/api/v1/plugin/:name/*path", h.pluginProxy)
 	}
 }
 
 // GET /api/v1/plugins/<name>/bundle.js: the code of a bundle plugin the
-// admin may use (menu.can), as its package installed it. The admin UI loads
+// admin may use (menu.can), the bundle.js of its folder. The admin UI loads
 // it with the admin token, then imports it.
 func (h *APIHandler) pluginBundle(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	ctx := r.Context()
 	w.Header().Del("Content-Type")
 	name := p.ByName("name")
-	registrations, err := pluginRegistrations.get(ctx, h.pluginDB)
-	if err != nil {
-		uiplugins.Error(w, http.StatusServiceUnavailable, "Unable to load the plugins")
-		return
-	}
-	registration, found := registrations[name]
+	registration, found := pluginsFetcher.Registration(ctx, name)
 	if !found {
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No plugin %q", name))
 		return
@@ -450,7 +314,7 @@ func (h *APIHandler) pluginBundle(w http.ResponseWriter, r *http.Request, p http
 	}
 	code, err := uiplugins.BundleCode(name)
 	if err != nil {
-		log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q: bundle refused: %s", name, err))
+		log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q: its UI code is not served: %s", name, err))
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No bundle for the plugin %q", name))
 		return
 	}
@@ -466,13 +330,7 @@ func (h *APIHandler) pluginProxy(w http.ResponseWriter, r *http.Request, p httpr
 	// ServeHTTP set a default, the plugin answer sets its own
 	w.Header().Del("Content-Type")
 	name := p.ByName("name")
-	registrations, err := pluginRegistrations.get(ctx, h.pluginDB)
-	if err != nil {
-		log.LoggerWContext(ctx).Error("Unable to load the UI plugins registrations: " + err.Error())
-		uiplugins.Error(w, http.StatusServiceUnavailable, "Unable to load the plugins")
-		return
-	}
-	registration, found := registrations[name]
+	registration, found := pluginsFetcher.Registration(ctx, name)
 	if !found {
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No plugin %q", name))
 		return
@@ -516,4 +374,90 @@ func pluginSessionActions(ctx context.Context, token, username string) (map[stri
 // the actions the roles of a session give, a variable for the tests
 var pluginSessionRoleActions = func(session *aaa.TokenInfo, ctx context.Context) map[string]bool {
 	return session.AdminActions(ctx)
+}
+
+// the tables of the storage of the plugins (db/pf-schema), each row is the
+// one of the plugin named in its "plugin" column, and how many rows of each
+// are deleted at once: a row of plugin_file holds up to 7 MiB, and a Galera
+// cluster refuses a transaction above wsrep_max_ws_size (2 GiB by default)
+var pluginStorageTables = []struct {
+	name  string
+	batch int
+}{
+	{"plugin_file", 20},
+	{"plugin_search", 1000},
+	{"plugin_data", 1000},
+}
+
+// how long one call may spend erasing the data of a plugin: under the time
+// haproxy-admin and the admin UI wait for an answer
+var pluginPurgeBudget = 30 * time.Second
+
+// purgePluginData erases the rows of a plugin in the tables of the storage,
+// in batches, each one its own transaction, until nothing is left or the
+// budget of the call is spent. It gives how many rows it deleted per table
+// and whether it erased everything: when not, the call is made again. A
+// variable for the tests.
+var purgePluginData = func(ctx context.Context, database *sql.DB, name string) (deleted map[string]int64, complete bool, err error) {
+	deleted = map[string]int64{}
+	deadline := time.Now().Add(pluginPurgeBudget)
+	for _, table := range pluginStorageTables {
+		deleted[table.name] = 0
+		for {
+			res, err := database.ExecContext(ctx, "DELETE FROM `"+table.name+"` WHERE `plugin` = ? LIMIT "+strconv.Itoa(table.batch), name)
+			if err != nil {
+				return deleted, false, err
+			}
+			n, _ := res.RowsAffected()
+			deleted[table.name] += n
+			if n < int64(table.batch) {
+				break
+			}
+			if time.Now().After(deadline) {
+				return deleted, false, nil
+			}
+		}
+	}
+	return deleted, true, nil
+}
+
+// the database of pluginPurge, a variable for the tests
+var pluginPurgeDB = (*APIHandler).pluginDB
+
+// how long a call that erases the data of a plugin may take in all
+const pluginPurgeTimeout = 60 * time.Second
+
+// DELETE /api/v1/plugins/<name>/data: erases what a plugin stored in the
+// tables of the storage. api-aaa asks for SYSTEM_UPDATE. It is by name and
+// not for the installed plugins only: removing a plugin never erases what it
+// stored, an administrator does it here, when they choose to, before or
+// after the folder is removed. A plugin that stored a lot is erased in
+// several calls: the answer says "complete": false until nothing is left.
+func (h *APIHandler) pluginPurge(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
+	ctx := r.Context()
+	name := p.ByName("name")
+	if !uiplugins.ValidName(name) {
+		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No plugin %q", name))
+		return
+	}
+	database := pluginPurgeDB(h, ctx)
+	if database == nil {
+		uiplugins.Error(w, http.StatusServiceUnavailable, "The database is unavailable")
+		return
+	}
+	ctx, cancel := context.WithTimeout(ctx, pluginPurgeTimeout)
+	defer cancel()
+	deleted, complete, err := purgePluginData(ctx, database, name)
+	if err != nil {
+		log.LoggerWContext(ctx).Error(fmt.Sprintf("Unable to erase the data of the UI plugin %q (deleted so far: %v): %s", name, deleted, err))
+		uiplugins.Error(w, http.StatusInternalServerError, fmt.Sprintf("Unable to erase the data of the plugin %q", name))
+		return
+	}
+	log.LoggerWContext(ctx).Info(fmt.Sprintf("Erased data of the UI plugin %q: %v, complete: %v", name, deleted, complete))
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(struct {
+		Deleted  map[string]int64 `json:"deleted"`
+		Complete bool             `json:"complete"`
+		Status   int              `json:"status"`
+	}{deleted, complete, http.StatusOK})
 }

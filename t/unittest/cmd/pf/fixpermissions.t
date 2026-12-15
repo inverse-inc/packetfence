@@ -26,6 +26,7 @@ use Test::More tests => 24;
 
 #This test will running last
 use Test::NoWarnings;
+use File::Path qw(make_path);
 use File::Temp;
 use pf::cmd::pf::fixpermissions;
 use pf::constants qw($FILE_MODE $CONF_FILE_MODE $SECRET_FILE_MODE);
@@ -66,15 +67,15 @@ is($file_mode->("$conf_dir/ssl/server.key"), $SECRET_FILE_MODE, "server.key");
     my $dir = File::Temp->newdir();
     my @modes = (0664, 0600, 0755);
     my @files = map { my $f = "$dir/file$_"; open(my $fh, '>', $f) or die; close $fh; chmod($modes[$_], $f); $f } 0 .. $#modes;
-    mkdir("$dir/plugins.d") or die;
-    my $plugin_file = "$dir/plugins.d/acme.json";
-    open(my $fh, '>', $plugin_file) or die; close $fh; chmod(0644, $plugin_file);
+    make_path("$dir/plugins.d/acme/sub") or die;
+    my @plugin_files = map { "$dir/plugins.d/$_" } qw(x.conf acme/plugin.conf acme/manifest.json acme/bundle.js acme/ca.pem acme/sub/file);
+    for my $f (@plugin_files) { open(my $fh, '>', $f) or die; close $fh; chmod(0644, $f); }
     local $pf::constants::user::PF_UID = $<;
     local $pf::constants::user::PF_GID = (split ' ', $()[0];
     local $pf::cmd::pf::fixpermissions::ui_plugins_conf_dir = "$dir/plugins.d";
     pf::cmd::pf::fixpermissions::_removeOthersPermissions("$dir");
     is_deeply([ map { (stat($_))[2] & 07777 } @files ], [0660, 0600, 0750], "permissions of others are removed recursively");
-    is((stat($plugin_file))[2] & 07777, 0644, "the plugins directory is left out");
+    is_deeply([ map { (stat($_))[2] & 07777 } @plugin_files ], [ (0644) x @plugin_files ], "the plugins directory is left out, with the folder of a plugin and what is below");
 }
 
 {

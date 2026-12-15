@@ -38,7 +38,7 @@
                   <icon v-else
                     class="mx-1 mt-1" name="chevron-down" />
                 </component>
-                <b-collapse :id="$sanitizedClass(section.name)" :key="JSON.stringify(section.path)" :class="section.class" :accordion="accordion(section.name)" :visible="isActive(section.name)">
+                <b-collapse :id="$sanitizedClass(section.name)" :key="JSON.stringify(section.path)" :class="section.class" :accordion="accordion(section.name)" :visible="isActive(section.name)" @input="setShown(section.name, $event)">
                   <template v-for="item in section.items">
                     <!-- single link -->
                     <section-sidebar-item v-if="item.path" :key="item.path" :item="item" :filter="filter" />
@@ -148,7 +148,8 @@ const setup = (props, context) => {
   // Ignore current route and always return true when filtering the sidebar items so all sections are expanded.
   const isActive = name => filteredMode.value || expandedSections.value.includes(name)
 
-  const findActiveSections = (items, sections) => {
+  // The items matching the current route, in tree order: for each, its name followed by the names of its parents (the root section last).
+  const findMatches = (items, sections, matches = []) => {
     if (items.constructor === Array) { // ignore Promises
       const { currentRoute: { name: currentName, path: currentPath, query: { query: currentQuery } = {} } = {} } = $router
       for (let { name: sectionName, path, items: _items } of items) {
@@ -156,22 +157,41 @@ const setup = (props, context) => {
         if (path && path instanceof Object) {
           const { name: pathName, query: { query: pathQuery } } = path
           if (pathName === currentName && pathQuery === currentQuery) {
-            expandedSections.value = [sectionName, ...sections]
-            return true
+            matches.push([sectionName, ...sections])
+            continue
           }
         }
         else if (path === currentPath) {
-          expandedSections.value = [sectionName, ...sections]
-          return true
+          matches.push([sectionName, ...sections])
+          continue
         }
         // Recurse into children
-        if (_items) {
-          if(findActiveSections(_items, [sectionName, ...sections]))
-            return true
-        }
+        if (_items)
+          findMatches(_items, [sectionName, ...sections], matches)
       }
-      return false
     }
+    return matches
+  }
+
+  // The root sections that are shown: an admin opens one with its header, which does not change expandedSections.
+  const shownSections = new Set()
+  const setShown = (name, shown) => {
+    if (shown)
+      shownSections.add(name)
+    else
+      shownSections.delete(name)
+  }
+
+  // Expand the sections of the item matching the current route: the first one in tree order.
+  // A route can have an item in several root sections (a UI plugin is listed in Plugins and in the section of its manifest):
+  // the match in a root section that is already shown is preferred, so that following one of these links does not
+  // collapse its section to open another one (accordion).
+  const findActiveSections = (items, sections) => {
+    const matches = findMatches(items, sections)
+    if (matches.length === 0)
+      return false
+    expandedSections.value = matches.find(names => shownSections.has(names[names.length - 1])) || matches[0]
+    return true
   }
 
   const focusFilter = () => {
@@ -215,6 +235,7 @@ const setup = (props, context) => {
     filteredSections,
     accordion,
     isActive,
+    setShown,
     findActiveSections,
     focusFilter,
     can

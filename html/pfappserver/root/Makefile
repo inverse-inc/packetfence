@@ -26,7 +26,7 @@ light-dist:
 	npm run build
 
 # the copies of the UI plugins catalog are current (run by CI, needs the whole
-# repository: go/uiplugins and docs/ui-plugins)
+# repository: go/uiplugins)
 check-plugins-catalog:
 	node build/ui-plugins-catalog.js --check
 

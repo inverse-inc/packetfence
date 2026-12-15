@@ -14267,6 +14267,39 @@ msgstr "S'il vous plaît, attendez..."
 msgid "Plotly Image Type"
 msgstr "Type d'image graphique"
 
+#: html/pfappserver/root/src/plugins/index.js:447
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:5
+msgid "Plugins"
+msgstr "Plugins"
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:7
+msgid ""
+"Plugins are packages installed on top of PacketFence. Each adds its own "
+"configuration here:"
+msgstr ""
+"Les plugins sont des paquets installés par-dessus PacketFence. Chacun ajoute "
+"sa propre configuration ici :"
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:14
+msgid "Erase stored data"
+msgstr "Effacer les données enregistrées"
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:48
+msgid "Everything the plugin \"{title}\" stored in PacketFence is deleted. This cannot be undone."
+msgstr "Tout ce que le plugin \"{title}\" a enregistré dans PacketFence est supprimé. Cette action est irréversible."
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:49
+msgid "Erase stored data?"
+msgstr "Effacer les données enregistrées ?"
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:51
+msgid "Erase"
+msgstr "Effacer"
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:59
+msgid "The stored data of the plugin \"{title}\" is erased."
+msgstr "Les données enregistrées du plugin \"{title}\" sont effacées."
+
 #: html/pfappserver/root/src/views/Configuration/_components/TheSectionPoliciesAccessControl.vue:5
 #: html/pfappserver/root/src/views/Configuration/_composables/useSections.js:7
 msgid "Policies and Access Control"

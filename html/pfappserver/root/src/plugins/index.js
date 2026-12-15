@@ -55,7 +55,7 @@ export const escapeHtml = s => ((s === undefined || s === null) ? s : `${s}`.rep
 export const pluginPath = ({ id, manifest: { menu: { area } } }) => `/${area}/plugins/${id}`
 
 export const pluginRouteNames = ({ id }) => ({
-  collection: `plugin-${id}`, // or the resource
+  collection: `plugin-${id}`,
   new: `plugin-${id}-new`,
   item: `plugin-${id}-item`,
   clone: `plugin-${id}-clone`
@@ -110,8 +110,6 @@ const pluginRoutes = (plugin, shared) => {
       : []
   const createCan = api.create && api.create.can
   const metaCreate = (createCan) ? { ...meta, can: () => canHere(can) && canHere(createCan) } : meta
-  if (template === 'resource')
-    return [{ path, name: names.collection, component: views.resource, props: () => ({ pluginId: id }), meta }]
   return [
     { path, name: names.collection, component: views.search, props: () => ({ pluginId: id }), meta },
     ...((api.create)
@@ -354,32 +352,58 @@ const pagePlugins = area => state.plugins.filter(({ manifest }) => manifest.menu
   && (manifest.template !== 'bundle' || hasMount(manifest.bundle, 'page')) // a bundle without a page has no sidebar item
   && canOf(manifest)(manifest.menu.can))
 
-// the Plugins section of Configuration: its page lists them (TheSectionPlugins)
+// the Plugins section of Configuration: every plugin of the area is listed in
+// it, its page lists them too (TheSectionPlugins)
 export const PLUGINS_SECTION_PATH = '/configuration/plugins'
 
+// the order of the Plugins section: the displayed name, then the id
+const byName = (a, b) => `${a.name}`.localeCompare(`${b.name}`, undefined, { sensitivity: 'base' }) || `${a.plugin}`.localeCompare(`${b.plugin}`)
+
+// the sidebar item of a plugin, the manifest `name` (the `title` when absent)
+const sidebarItem = plugin => {
+  const { id, manifest: { name, title } } = plugin
+  return { name: translate(name || title), path: pluginPath(plugin), plugin: id }
+}
+
 /**
- * The plugins of the Plugins section of Configuration (no menu.section), for
- * its page: { id, path, name, title, description, icon }, translated.
+ * The plugins of the Plugins section of Configuration, for its page: every
+ * plugin of the area with a page the admin may open, with or without a
+ * menu.section, in the order of the sidebar:
+ * { id, path, name, title, description, icon }, translated.
  */
 export const sectionPlugins = () => pagePlugins('configuration')
-  .filter(({ manifest: { menu: { section } } }) => !section)
   .map(plugin => {
     const { id, manifest: { name, title, description, icon } } = plugin
-    return { id, path: pluginPath(plugin), name: translate(name || title), title: translate(title), description: translate(description), icon }
+    return { id, plugin: id, path: pluginPath(plugin), name: translate(name || title), title: translate(title), description: translate(description), icon }
   })
+  .sort(byName)
 
 /**
  * Add the sidebar items of the plugins of an area (the route name of a
  * top-level view: 'configuration', 'status', ...) to its core sections. The
  * item is the manifest `name` (the `title` when absent).
  *
- * The manifest `menu`:
+ * In 'configuration', every plugin has an item in the Plugins section: the
+ * last section, added only when it has an item, sorted by the displayed name
+ * (`before` and `after` do not apply to it). There, the manifest `menu` adds
+ * a second link to the same page:
+ *  - `section`: the path of an existing section, at any depth, the second link
+ *    is added to its items
+ *  - `before`/`after`: the path of a sibling of the second link
+ *  - without `section`: the item of the Plugins section is the only one
+ * A section that is not found is logged and the second link is dropped: the
+ * plugin keeps its item in the Plugins section. The Plugins section itself is
+ * not a `section` (refused by the API, not found here).
+ *
+ * In the other areas, the manifest `menu`:
  *  - `section`: the path of an existing section, at any depth, the item is
- *    added to its items, in its group named `group` (untranslated) if any
- *  - without `section`: in 'configuration', the item goes in the Plugins
- *    section (added after the core ones); in the other areas, it is a new
- *    top-level section (with `menu.icon`)
+ *    added to its items
+ *  - without `section`: the item is a new top-level section
  *  - `before`/`after`: the path of a sibling
+ *
+ * Nothing here is specific to a plugin: the manifests loaded at run time are
+ * the only input. Two items of a sidebar may have the same path, see
+ * findActiveSections of SectionSidebar.
  *
  * Reactive: call it in a computed, it is updated once the plugins are loaded.
  */
@@ -388,39 +412,26 @@ export const areaSections = (area, sections) => {
   if (plugins.length === 0)
     return sections
   const tree = copySections(sections)
-  let pluginsSection = null
+  const listed = (area === 'configuration') // in the Plugins section, on top of menu.section
+  const ignored = (listed) ? 'only listed in Plugins' : 'ignored'
   for (const plugin of plugins) {
-    const { id, manifest: { name, title, menu: { section, group, before, after, icon } } } = plugin
-    const item = { name: translate(name || title), path: pluginPath(plugin), plugin: id }
+    const { id, manifest: { menu: { section, before, after } } } = plugin
+    const item = sidebarItem(plugin)
     let list = tree
-    if (!section && area === 'configuration') {
-      if (!pluginsSection) {
-        pluginsSection = { name: i18n.t('Plugins'), path: PLUGINS_SECTION_PATH, icon: 'plug', collapsable: true, items: [] }
-        tree.push(pluginsSection)
-      }
-      list = pluginsSection.items
-    }
-    else if (section) {
+    if (section) {
       const found = findItem(tree, section)
       if (!found || !Array.isArray(found.list[found.index].items)) {
-        logError(`${id}: sidebar section "${section}" not found, "${item.name}" ignored`)
+        logError(`${id}: sidebar section "${section}" not found, "${item.name}" ${ignored}`)
         continue
       }
       list = found.list[found.index].items
-      if (group) {
-        const groupName = i18n.t(group)
-        const groupItem = list.find(sibling => !sibling.path && Array.isArray(sibling.items) && [groupName, group].includes(sibling.name))
-        if (!groupItem) {
-          logError(`${id}: sidebar group "${group}" not found, "${item.name}" ignored`)
-          continue
-        }
-        list = groupItem.items
-      }
     }
-    else if (icon)
-      item.icon = icon
+    else if (listed)
+      continue // no second link
     insertItem(id, list, item, before, after)
   }
+  if (listed) // after the second links: the Plugins section is not in the tree while they are placed
+    tree.push({ name: i18n.t('Plugins'), path: PLUGINS_SECTION_PATH, icon: 'plug', collapsable: true, items: plugins.map(sidebarItem).sort(byName) })
   return tree
 }
 
@@ -428,7 +439,7 @@ export const areaSections = (area, sections) => {
  * Form: the yup schema of a manifest form, built once per manifest.
  */
 
-const formFields = ({ form: { fields = [], tabs = [] } }) => [ ...fields, ...tabs.reduce((all, tab) => [ ...all, ...tab.fields ], []) ]
+const formFields = ({ form: { fields = [] } }) => fields
 
 const fieldSchema = (field, componentType) => {
   const { id = '' } = field
@@ -489,9 +500,5 @@ export const isFieldVisible = (field, form, manifest) => {
   const value = when.field.split('.').reduce((o, key) => ((o && typeof o === 'object') ? o[key] : undefined), form)
   if ('equals' in when)
     return value === when.equals
-  if ('notEquals' in when)
-    return value !== when.notEquals
-  if ('in' in when)
-    return Array.isArray(when.in) && when.in.includes(value)
   return false // a condition the API refuses (go/uiplugins Validate)
 }
