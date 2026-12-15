@@ -5,7 +5,7 @@
 
   vars:
     docker_images:
-      - pfdebian
+      - pfdebian-trixie
       - radiusd
       - pfbuild-debian-trixie
 
