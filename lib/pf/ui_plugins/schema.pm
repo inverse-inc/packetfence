@@ -79,7 +79,9 @@ use pf::error qw(is_error);
 
 # keep in sync with pf::ui_plugins::NAME_RE (the registered name of the plugin)
 our $NAME_RE = qr/^[a-z][a-z0-9_-]{0,62}\z/;
-our $VERSION_RE = qr/^([0-9]{1,3})\.([0-9]{1,3})\z/;
+# X.Y, each from 0 to 255 (version_int), written without a leading zero: as
+# the SQL files record it in plugin_version (CONCAT_WS of the two numbers)
+our $VERSION_RE = qr/^(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})\z/;
 our $MYSQL = 'mysql';
 our $SOCKET = '/var/lib/mysql/mysql.sock';
 our @HELPER_PROCEDURES = qw(ValidatePluginVersion CopyRowsInBatches AddColumnUnlessExists DropColumnIfExists AddIndexUnlessExists DropIndexIfExists);
@@ -418,10 +420,13 @@ sub drop {
         die "this server is a member of a cluster, the tables of $name are shared by every node: remove $name from every node, then run: pfcmd plugin schema drop $name --force\n";
     }
     my $teardown = _teardown_file($name, $options{conf_dir});
-    die "no teardown.sql for $name\n" if !$teardown;
-    my @args = connection(%options);
+    # a plugin without tables (no db/ in its folder, nothing recorded in
+    # plugin_version) has no teardown.sql and nothing to drop: its
+    # registration still goes. With tables recorded, a missing teardown.sql
+    # is an error: they would be left behind.
+    die "no teardown.sql for $name\n" if !$teardown && defined installed_version($name);
     my $lock = _lock($name);
-    run_file($teardown, @args);
+    run_file($teardown, connection(%options)) if $teardown;
     require pf::dal::plugin_version;
     my ($status) = pf::dal::plugin_version->remove_items(-where => { name => $name });
     die "cannot remove the versions of $name from plugin_version\n" if is_error($status);

@@ -804,6 +804,10 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		}
 	}
 	var ctx context.Context
+	// the context of the admin's request, before the timeouts added below:
+	// canceled only when the admin left
+	client := r.Context()
+	clientGone := func() bool { return errors.Is(client.Err(), context.Canceled) }
 	var cancel context.CancelFunc
 	if webSocket {
 		// the connection lasts as long as the admin keeps it open, canceling
@@ -959,7 +963,14 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		},
 		ModifyResponse: answer,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			f.logWith(f.LogError, ctx, fmt.Sprintf("UI plugin %q: %s %s failed: %s%s", name, r.Method, path, err, errorHint(name, err)))
+			msg := fmt.Sprintf("UI plugin %q: %s %s failed: %s%s", name, r.Method, path, err, errorHint(name, err))
+			if clientGone() {
+				// the admin left (closed the page, stopped the request): says
+				// nothing of the plugin, not an error
+				f.log(ctx, msg)
+			} else {
+				f.logWith(f.LogError, ctx, msg)
+			}
 			var tooLarge *http.MaxBytesError
 			if errors.As(err, &tooLarge) {
 				Error(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("A request to a plugin is limited to %d bytes", maxProxyBody))

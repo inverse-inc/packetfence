@@ -8,7 +8,6 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
-	"os"
 	"path/filepath"
 	"sync"
 	"time"
@@ -41,7 +40,7 @@ var RootCAs = func(name string) *x509.CertPool {
 		return pool
 	}
 	file := filepath.Join(dir, CAFileName)
-	pem, err := os.ReadFile(file)
+	pem, err := ReadFile(file, maxCAFileSize)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 	case err != nil:
@@ -69,32 +68,25 @@ func newTransport(pool *x509.CertPool, responseHeaderTimeout time.Duration) *htt
 	}
 }
 
-// caState is what tells a CAFileName changed: there or not, its modification
-// time and its size
-type caState struct {
-	exists  bool
-	modTime int64
-	size    int64
-}
+// the largest CAFileName read
+const maxCAFileSize = 1 << 20
 
-func caStateOf(name string) caState {
+func caStateOf(name string) FileState {
 	dir, ok := PluginDir(name)
 	if !ok {
-		return caState{}
+		return FileState{}
 	}
-	info, err := os.Stat(filepath.Join(dir, CAFileName))
-	if err != nil {
-		return caState{}
-	}
-	return caState{exists: true, modTime: info.ModTime().UnixNano(), size: info.Size()}
+	return StateOf(filepath.Join(dir, CAFileName))
 }
 
-// the transports of a plugin, built for a state of its CAFileName: the one of
-// the manifest fetches and of the declared API, and the one of the bundle
-// plugins, whose calls may take up to MaxPassthroughTimeout before answering
-// (the context of the request bounds each one to its bundle.timeout)
+// the transports of a plugin, built for a state of its CAFileName with the
+// authorities read then: the one of the manifest fetches and of the declared
+// API, and the one of the bundle plugins, whose calls may take up to
+// MaxPassthroughTimeout before answering (the context of the request bounds
+// each one to its bundle.timeout)
 type pluginTransports struct {
-	state       caState
+	state       FileState
+	pool        *x509.CertPool
 	shared      *http.Transport
 	passthrough *http.Transport
 }
@@ -109,36 +101,44 @@ var pluginTransport http.RoundTripper
 
 // transportFor is the transport to the service of a plugin: one pool of idle
 // connections per plugin, with the authorities of its CAFileName as it is
-// now. When the file changed, the transports of the plugin are built again
-// and the idle connections of the previous ones closed: a connection accepted
-// with an authority that was removed is not used again.
+// now. When the file changed (FileState), the transports of the plugin are
+// built again and the idle connections of the previous ones closed: a
+// connection accepted with an authority that was removed is not used again.
+// The file is read without the lock of the transports: reading the file of a
+// plugin never holds the requests to the other plugins.
 func transportFor(name string, passthrough bool) http.RoundTripper {
 	if pluginTransport != nil {
 		return pluginTransport
 	}
 	state := caStateOf(name)
 	transportsLock.Lock()
-	defer transportsLock.Unlock()
 	t := transports[name]
 	if t == nil || t.state != state {
-		if t != nil {
-			for _, previous := range []*http.Transport{t.shared, t.passthrough} {
-				if previous != nil {
-					previous.CloseIdleConnections()
+		transportsLock.Unlock()
+		pool := RootCAs(name)
+		transportsLock.Lock()
+		// unless another request did it meanwhile
+		if t = transports[name]; t == nil || t.state != state {
+			if t != nil {
+				for _, previous := range []*http.Transport{t.shared, t.passthrough} {
+					if previous != nil {
+						previous.CloseIdleConnections()
+					}
 				}
 			}
+			t = &pluginTransports{state: state, pool: pool}
+			transports[name] = t
 		}
-		t = &pluginTransports{state: state}
-		transports[name] = t
 	}
+	defer transportsLock.Unlock()
 	if passthrough {
 		if t.passthrough == nil {
-			t.passthrough = newTransport(RootCAs(name), MaxPassthroughTimeout*time.Second)
+			t.passthrough = newTransport(t.pool, MaxPassthroughTimeout*time.Second)
 		}
 		return t.passthrough
 	}
 	if t.shared == nil {
-		t.shared = newTransport(RootCAs(name), 30*time.Second)
+		t.shared = newTransport(t.pool, 30*time.Second)
 	}
 	return t.shared
 }

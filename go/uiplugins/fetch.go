@@ -190,6 +190,12 @@ func (f *Fetcher) fetchAndStore(key string, r Registration) <-chan singleflight.
 // path, the admin token), the package does. Checked at each use, not cached:
 // removing the package ends the bundle mode at once.
 func (f *Fetcher) get(ctx context.Context, r Registration) (*Manifest, error) {
+	// every plugin has its folder on this server, even one with no file in
+	// it: without it the plugin is not installed here, and its service is
+	// not contacted. Checked at each use, as the bundle below.
+	if !FolderInstalled(r.Name) {
+		return nil, fmt.Errorf("no folder %s on this server", filepath.Join(PluginsConfDir, r.Name))
+	}
 	m, err := f.cached(ctx, r)
 	if err != nil {
 		return nil, err

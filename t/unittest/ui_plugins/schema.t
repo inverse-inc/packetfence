@@ -50,7 +50,7 @@ write_file("$data/conf/x.conf", "[plugin]\nversion=1.0\nschema_dir=$acme\n");
 # version_int
 is(pf::ui_plugins::schema::version_int('1.2'), 1 << 16 | 2 << 8, 'version 1.2');
 ok(pf::ui_plugins::schema::version_int('1.10') > pf::ui_plugins::schema::version_int('1.9'), '1.10 is after 1.9');
-is(pf::ui_plugins::schema::version_int($_), undef, "invalid version '$_'") for ('1', '1.2.3', 'a.b', '1.256', '');
+is(pf::ui_plugins::schema::version_int($_), undef, "invalid version '$_'") for ('1', '1.2.3', 'a.b', '1.256', '', '1.01', '01.1', '1.00');
 
 # descriptor
 my $descriptor = pf::ui_plugins::schema::descriptor('acme', "$data/conf");
@@ -160,6 +160,19 @@ like($message, qr/invalid version "one"/, 'check: an invalid VERSION message');
     is(pf::ui_plugins::schema::_teardown_file('acme', "$data/conf"), "$acme/teardown.sql", 'drop: the teardown.sql of the folder');
     is(pf::ui_plugins::schema::_teardown_file('acme', $dir), "$data/var/acme/teardown.sql", 'drop: the copy kept, once the folder is gone');
     is(pf::ui_plugins::schema::_teardown_file('kit', "$data/conf"), undef, 'drop: no teardown.sql without tables');
+    {
+        # a plugin without tables: nothing to drop, and it is not an error
+        # (the purge of its package); with tables recorded and no
+        # teardown.sql, it is one
+        my $saved = $installed;
+        ($installed, @ran) = (undef);
+        ok(eval { pf::ui_plugins::schema::drop('kit', conf_dir => "$data/conf", force => 1) }, 'drop: nothing to drop without tables') or diag($@);
+        is_deeply(\@ran, [], 'drop: without tables, no file is run');
+        $installed = '1.0';
+        eval { pf::ui_plugins::schema::drop('kit', conf_dir => "$data/conf", force => 1) };
+        like($@, qr/no teardown\.sql for kit/, 'drop: tables recorded and no teardown.sql is an error');
+        ($installed, @ran) = ($saved);
+    }
     ($installed, @ran) = ('1.0');
     is_deeply([pf::ui_plugins::schema::apply('acme', conf_dir => "$data/conf")], ['1.1', '1.2'], 'apply: an upgrade walks to VERSION');
     is_deeply(\@ran, ['upgrade-1.0-1.1.sql', 'upgrade-1.1-1.2.sql'], 'apply: an upgrade runs the upgrade files');

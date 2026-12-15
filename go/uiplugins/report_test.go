@@ -191,3 +191,71 @@ func TestPluginNotAvailableIsLogged(t *testing.T) {
 	}
 	t.Logf("bundle: another code: %v", err)
 }
+
+// Every plugin needs its folder on this server, even one with no file in it:
+// without it the plugin is not listed, its API answers 502 and its service is
+// not contacted, and the logs say which folder is missing. Putting the folder
+// in place makes it available, removing it turns it off at once.
+func TestPluginNeedsItsFolder(t *testing.T) {
+	requireFolders(t)
+	savedDir := PluginsConfDir
+	defer func() { PluginsConfDir = savedDir }()
+	PluginsConfDir = t.TempDir()
+	ctx := context.Background()
+	var calls int32
+	server := pluginServer(t, &calls, func(w http.ResponseWriter) { w.Write([]byte(valid)) })
+	registration := registrationFor(t, "acme", server)
+	acme := map[string]Registration{"acme": registration}
+	dir := filepath.Join(PluginsConfDir, "acme")
+	l := newLogs()
+	f := l.fetcher()
+	api := func() int {
+		w := httptest.NewRecorder()
+		f.Proxy(w, httptest.NewRequest("GET", "/api/v1/plugin/acme/items", nil), registration, "/items", Identity{}, nil)
+		return w.Code
+	}
+
+	if plugins := f.Plugins(ctx, acme); len(plugins) != 0 {
+		t.Errorf("no folder: listed %v", plugins)
+	}
+	if code := api(); code != http.StatusBadGateway {
+		t.Errorf("no folder: its API answers %d", code)
+	}
+	if calls != 0 {
+		t.Errorf("no folder: its service was contacted %d time(s)", calls)
+	}
+	expectError(t, "no folder", l.takeErrors(), `UI plugin "acme" is not available`, "no folder "+dir+" on this server")
+
+	// a file of that name is not its folder
+	if err := os.WriteFile(dir, nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if plugins := f.Plugins(ctx, acme); len(plugins) != 0 {
+		t.Errorf("a file: listed %v", plugins)
+	}
+	if err := os.Remove(dir); err != nil {
+		t.Fatal(err)
+	}
+
+	// an empty folder is enough for a plugin with no file to put in it
+	if err := os.Mkdir(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if plugins := f.Plugins(ctx, acme); len(plugins) != 1 {
+		t.Errorf("folder in place: not listed")
+	}
+	if infos := l.takeInfos(); len(infos) != 1 || infos[0] != `UI plugin "acme" is available` {
+		t.Errorf("folder in place: logged %q", infos)
+	}
+
+	// removed: off at once, although its manifest is cached
+	if err := os.Remove(dir); err != nil {
+		t.Fatal(err)
+	}
+	if plugins := f.Plugins(ctx, acme); len(plugins) != 0 {
+		t.Errorf("folder removed: listed %v", plugins)
+	}
+	if code := api(); code != http.StatusBadGateway {
+		t.Errorf("folder removed: its API answers %d", code)
+	}
+}

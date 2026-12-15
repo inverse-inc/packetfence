@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 
 	"github.com/caddyserver/caddy/v2/caddyconfig/caddyfile"
@@ -377,8 +378,13 @@ func TestNoAuthFromDirRefused(t *testing.T) {
 			t.Fatal(err)
 		}
 		h := &ApiAAAHandler{}
-		if err := h.UnmarshalCaddyfile(caddyfile.NewDispenser(tokens)); (err == nil) != valid {
+		err = h.UnmarshalCaddyfile(caddyfile.NewDispenser(tokens))
+		if (err == nil) != valid {
 			t.Errorf("%q: %v", input, err)
+		}
+		// the error says what replaces the directive
+		if err != nil && (!strings.Contains(err.Error(), "no_auth_from_dir is removed") || !strings.Contains(err.Error(), "api.conf.example") || !strings.Contains(err.Error(), PluginNoAuthFileName)) {
+			t.Errorf("%q: the error does not say how to fix it: %v", input, err)
 		}
 	}
 }
@@ -519,6 +525,44 @@ func TestPluginNoAuthWithoutRestart(t *testing.T) {
 
 	write("acme", health+"\n")
 	expect("file repaired", "GET", health, http.StatusOK)
+
+	// replaced by a file of the same size and the same modification time (a
+	// package, cp -p): the path that was removed is not public anymore
+	file := filepath.Join(uiplugins.PluginsConfDir, "acme", PluginNoAuthFileName)
+	before, err := os.Stat(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const healtz = "/api/v1/plugin/acme/healtz"
+	tmp := file + ".tmp"
+	if err := os.WriteFile(tmp, []byte(healtz+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(tmp, before.ModTime(), before.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(tmp, file); err != nil {
+		t.Fatal(err)
+	}
+	if after, _ := os.Stat(file); after == nil || after.Size() != before.Size() || !after.ModTime().Equal(before.ModTime()) {
+		t.Fatalf("the replacement has another size or time")
+	}
+	expect("same size and time", "GET", health, http.StatusUnauthorized)
+	expect("same size and time", "GET", healtz, http.StatusOK)
+
+	// not a regular file: never opened (a FIFO would block), no path
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Mkfifo(file, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	expect("a FIFO", "GET", healtz, http.StatusUnauthorized)
+	if err := os.Remove(file); err != nil {
+		t.Fatal(err)
+	}
+	write("acme", health+"\n")
+	expect("file back", "GET", health, http.StatusOK)
 
 	if err := os.RemoveAll(filepath.Join(uiplugins.PluginsConfDir, "acme")); err != nil {
 		t.Fatal(err)

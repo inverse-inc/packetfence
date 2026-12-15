@@ -72,6 +72,9 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	for c.Next() {
 		for c.NextBlock(0) {
 			switch c.Val() {
+			case "no_auth_from_dir":
+				// removed: an api.conf that still has it says how to fix it
+				return c.Errf("no_auth_from_dir is removed: the public paths of a plugin are read from %s of its folder (%s/<name>/), with no directive. Remove this line and the import of api-aaa.conf.d: see conf/caddy-services/api.conf.example", PluginNoAuthFileName, uiplugins.PluginsConfDir)
 			case "no_auth":
 				args := c.RemainingArgs()
 
@@ -132,11 +135,14 @@ var noAuthMethods = map[string]bool{
 // The last line ends with a new line: a file that is still being copied could
 // end in the middle of a path, which would open a shorter path than the one
 // its package lists. Such a file is an error.
+// the largest file of public paths read
+const maxBarePathsFileSize = 64 << 10
+
 func readBarePathsFile(file string) ([]noAuthEntry, error) {
 	var entries []noAuthEntry
-	content, err := os.ReadFile(file)
+	content, err := uiplugins.ReadFile(file, maxBarePathsFileSize)
 	if err != nil {
-		if os.IsNotExist(err) {
+		if errors.Is(err, os.ErrNotExist) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("read %s: %w", file, err)
@@ -174,22 +180,16 @@ func readBarePathsFile(file string) ([]noAuthEntry, error) {
 // no plugin.
 //
 // It is looked at (os.Stat) when a request for a path of the plugin comes
-// without being public otherwise, and read again when its modification time
-// or its size changed: adding, changing or removing it needs no restart. Its
+// without being public otherwise, and read again when it changed
+// (uiplugins.FileState): adding, changing or removing it needs no restart. Its
 // paths are under /api/v1/plugin/<name>/, <name> being the folder: a plugin
 // opens no path of another one. A file with a line that is refused opens no
 // path at all and is logged, once for each version of the file; the other
 // plugins and api-frontend are not affected.
 const PluginNoAuthFileName = "api-no-auth.conf"
 
-type pluginNoAuthState struct {
-	exists  bool
-	modTime int64
-	size    int64
-}
-
 type pluginNoAuthEntry struct {
-	state pluginNoAuthState
+	state uiplugins.FileState
 	// by path, then by method
 	paths map[string]map[string]bool
 }
@@ -207,16 +207,13 @@ func pluginNoAuthPaths(name string) map[string]map[string]bool {
 		return nil
 	}
 	file := filepath.Join(dir, PluginNoAuthFileName)
-	state := pluginNoAuthState{}
-	if info, err := os.Stat(file); err == nil && info.Mode().IsRegular() {
-		state = pluginNoAuthState{exists: true, modTime: info.ModTime().UnixNano(), size: info.Size()}
-	}
+	state := uiplugins.StateOf(file)
 	pluginNoAuthLock.Lock()
 	defer pluginNoAuthLock.Unlock()
 	if entry, found := pluginNoAuthCache[name]; found && entry.state == state {
 		return entry.paths
 	}
-	if !state.exists {
+	if !state.Exists {
 		// nothing kept for the names that were only asked for
 		delete(pluginNoAuthCache, name)
 		return nil

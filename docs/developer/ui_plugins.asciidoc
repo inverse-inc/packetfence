@@ -35,9 +35,11 @@ A plugin registers in the PacketFence database (the `ui_plugin` table) and is
 reached over HTTP, on a systemd host and on Kubernetes alike. What PacketFence
 reads from files is in one folder per plugin,
 [filename]`/usr/local/pf/conf/plugins.d/<name>/`, that the package of the
-plugin installs (see <<_the_folder_of_a_plugin>>): installing a plugin is
-putting this folder in place, removing it is deleting the folder, and neither
-needs a restart of a PacketFence service or a rebuild of the admin UI.
+plugin installs (see <<_the_folder_of_a_plugin>>). Every plugin has its
+folder, even one with no file to put in it: a registered plugin without its
+folder is not available. Installing a plugin is putting this folder in place,
+removing it is deleting the folder, and neither needs a restart of a
+PacketFence service or a rebuild of the admin UI.
 
 <<_writing_a_plugin_service>> builds a plugin service step by step, and
 <<_packaging_a_plugin>> describes the package that installs it on top of
@@ -879,7 +881,7 @@ database root user). A plugin without tables has no `db` folder.
 [options="header"]
 |===
 |File |
-|`VERSION` |the version of the schema the package installs: one line, `X.Y` (eg: `1.2`)
+|`VERSION` |the version of the schema the package installs: one line, `X.Y` (eg: `1.2`), each number from 0 to 255 and written without a leading zero (`1.2`, not `1.02`)
 |`install.sql` |the whole schema of that version, for a fresh install
 |`upgrade-X.Y-X.Z.sql` |from version X.Y to X.Z. Starts with `CALL ValidatePluginVersion('<name>', X << 16 \| Y << 8);`
 |`teardown.sql` |drops the tables, when the package is purged
@@ -964,7 +966,7 @@ refused, `help` excepted.
 |`pfcmd plugin uninstall <name> [--purge]` |removes the package; `--purge` also drops its tables
 |`pfcmd plugin schema apply <name> [--defaults-file=<file>]` |runs `install.sql` (fresh install) or the upgrade files up to the version of `VERSION`, as the MariaDB root user through the local socket, or with a mysql client options file. Exits 2 when it cannot connect, with the command to run by hand. Run it from the package postinst
 |`pfcmd plugin schema check <name>` |exits 0 when the tables are at the version of `VERSION`; it only reads the database. Run it before the service of the package starts (`ExecStartPre=+`)
-|`pfcmd plugin schema drop <name> [--defaults-file=<file>] [--force]` |runs `teardown.sql` and forgets the package. Run it when the package is purged: `apply` keeps a copy of `teardown.sql` in [filename]`/usr/local/pf/var/plugins/<name>/`. On a cluster member it refuses without `--force`: every node shares the tables
+|`pfcmd plugin schema drop <name> [--defaults-file=<file>] [--force]` |runs `teardown.sql` and forgets the package (its versions, its registration). For a plugin without tables there is nothing to run and it succeeds; with tables recorded and no `teardown.sql`, it fails. Run it when the package is purged: `apply` keeps a copy of `teardown.sql` in [filename]`/usr/local/pf/var/plugins/<name>/`. On a cluster member it refuses without `--force`: every node shares the tables
 |===
 
 [[_writing_a_plugin_service]]
@@ -1203,7 +1205,7 @@ plugin, and the file or the URL to look at:
 [options="header"]
 |===
 |Message |
-|`UI plugin "<name>" is not available: <reason>` |its registration or its manifest is refused, its service does not answer or its certificate is not trusted, or its manifest has the template `bundle` and its folder has no [filename]`plugin.conf` with a `sha256`. Logged when something needs the plugin (the list of the plugins, a call to its API, its UI code): once when the reason appears or changes, then once a minute, not at each request
+|`UI plugin "<name>" is not available: <reason>` |its folder is missing on this server, its registration or its manifest is refused, its service does not answer or its certificate is not trusted, or its manifest has the template `bundle` and its folder has no [filename]`plugin.conf` with a `sha256`. Logged when something needs the plugin (the list of the plugins, a call to its API, its UI code): once when the reason appears or changes, then once a minute, not at each request
 |`UI plugin "<name>" is available` |a plugin that was not available is, logged once
 |`UI plugin "<name>": <verb> <path> failed: <reason>` |a call to its API got a 502: what its service answered, or did not
 |`UI plugin "<name>": its UI code is not served: <reason>` |[filename]`bundle.js` is missing, too large, or its SHA-256 is not the one of [filename]`plugin.conf` (both are logged)
@@ -1264,12 +1266,22 @@ the public paths and the SQL files trusted. The packetfence package and
 `pfcmd fixpermissions` leave them out when they give [filename]`conf/` to the
 `pf` user.
 
-api-frontend looks at its four files when a request needs them, and reads one
-again when it changed. So:
+*Every plugin has its folder*, even a plugin with none of these files (no UI
+code, a service on the loopback of api-frontend, no public path, no tables):
+its package creates the folder, empty. A registered plugin whose folder is
+missing is not listed, its API answers 502 and its service is not contacted;
+api-frontend logs which folder is missing.
+
+api-frontend looks at the folder and its four files when a request needs
+them, and reads a file again when it changed: its size, its modification
+time, or the file itself (a file moved in place of another one is read again
+even with the same size and time). Only regular files are read. So:
 
 * *installing* a plugin is putting its folder in place, *removing* it is
-  deleting the folder (`rm -r`). No PacketFence service is restarted, and the
-  admin UI is not rebuilt: it loads the plugins from the API;
+  deleting the folder (`rm -r`): this turns off any plugin at once, whatever
+  its service does. No PacketFence service is restarted, and the admin UI is
+  not rebuilt: it loads the plugins from the API. The registration of a
+  removed plugin stays in the database until its package deregisters it;
 * a file that is wrong (a bundle that does not match its SHA-256, a refused
   line of `api-no-auth.conf`, a `ca.pem` without a certificate) only affects
   its plugin, and is logged. api-frontend and the other plugins go on, and a
@@ -1280,8 +1292,8 @@ again when it changed. So:
 api-frontend reads the folder in its own filesystem. On a systemd host
 [filename]`/usr/local/pf/conf` of the host is the one of its container. Where
 each api-frontend has a filesystem of its own (several servers, Kubernetes
-pods), the four files must be in the folder of *every* api-frontend; `db/` is
-only needed where `pfcmd plugin schema` runs.
+pods), the folder and the files of the plugin must be in *every*
+api-frontend; `db/` is only needed where `pfcmd plugin schema` runs.
 
 The unit of the service:
 

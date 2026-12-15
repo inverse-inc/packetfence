@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 )
 
 // PluginsConfDir holds one folder per plugin installed on top of PacketFence
@@ -68,6 +69,73 @@ func descriptorBundleSHA256(file string) (string, error) {
 	return "", nil
 }
 
+// FileState is what tells that a file of the folder of a plugin changed:
+// there or not, its size, its modification time, and its inode and change
+// time. A file moved in place of another one is another inode, even with the
+// size and the modification time of the previous one (a package, cp -p,
+// rsync -t), and what is written in place changes the change time, which
+// cannot be set.
+type FileState struct {
+	Exists  bool
+	Size    int64
+	ModTime int64
+	Inode   uint64
+	Ctime   int64
+}
+
+// StateOf is the FileState of a file. Only a regular file exists: a
+// directory, a FIFO or a device is never opened (reading one could block).
+func StateOf(file string) FileState {
+	info, err := os.Stat(file)
+	if err != nil || !info.Mode().IsRegular() {
+		return FileState{}
+	}
+	state := FileState{Exists: true, Size: info.Size(), ModTime: info.ModTime().UnixNano()}
+	if sys, ok := info.Sys().(*syscall.Stat_t); ok {
+		state.Inode = sys.Ino
+		state.Ctime = sys.Ctim.Nano()
+	}
+	return state
+}
+
+// ReadFile reads a regular file of the folder of a plugin, of at most limit
+// bytes. fs.ErrNotExist when there is no such regular file.
+func ReadFile(file string, limit int64) ([]byte, error) {
+	info, err := os.Stat(file)
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", file)
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, limit+1))
+	if err != nil {
+		return nil, fmt.Errorf("unable to read %s: %w", file, err)
+	}
+	if int64(len(b)) > limit {
+		return nil, fmt.Errorf("%s is larger than %d bytes", file, limit)
+	}
+	return b, nil
+}
+
+// FolderInstalled tells whether a plugin has its folder on this server
+// (PluginDir). Every plugin needs it, even one with no file to put in it:
+// a plugin without its folder is not available here, so that removing the
+// folder always turns the plugin off. A variable for the tests.
+var FolderInstalled = func(name string) bool {
+	dir, ok := PluginDir(name)
+	if !ok {
+		return false
+	}
+	info, err := os.Stat(dir)
+	return err == nil && info.IsDir()
+}
+
 // BundleInstalled tells whether the package of a plugin installed a bundle on
 // this server: the descriptor of its folder (DescriptorFileName) has a
 // [bundle] sha256. Only then is a plugin whose manifest has the template "bundle"
@@ -121,20 +189,12 @@ func BundleCode(name string) ([]byte, error) {
 		return nil, err
 	}
 	file := filepath.Join(dir, BundleFileName)
-	f, err := os.Open(file)
+	code, err := ReadFile(file, maxBundleSize)
 	if errors.Is(err, os.ErrNotExist) {
 		return nil, fmt.Errorf("%w: no %s", ErrNoBundle, file)
 	}
 	if err != nil {
 		return nil, err
-	}
-	defer f.Close()
-	code, err := io.ReadAll(io.LimitReader(f, maxBundleSize+1))
-	if err != nil {
-		return nil, fmt.Errorf("unable to read %s: %w", file, err)
-	}
-	if len(code) > maxBundleSize {
-		return nil, fmt.Errorf("%s is larger than %d bytes", file, maxBundleSize)
 	}
 	sum := sha256.Sum256(code)
 	if got := hex.EncodeToString(sum[:]); subtle.ConstantTimeCompare([]byte(got), []byte(expected)) != 1 {

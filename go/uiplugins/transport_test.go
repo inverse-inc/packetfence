@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -107,6 +108,49 @@ func TestPluginCAWithoutRestart(t *testing.T) {
 	expect("ca.pem put back", http.StatusCreated)
 	write("acme", []byte("not a certificate\n"))
 	expect("ca.pem without a certificate", http.StatusBadGateway)
+
+	// replaced by a file of the same size and the same modification time (a
+	// package, cp -p): the authority that was removed is not trusted anymore
+	untrusted := otherAuthority(t)
+	padded := func(b []byte, size int) []byte {
+		for len(b) < size {
+			b = append(b, '\n')
+		}
+		return b
+	}
+	size := max(len(trusted), len(untrusted))
+	write("acme", padded(append([]byte{}, trusted...), size))
+	expect("ca.pem repaired", http.StatusCreated)
+	caFile := filepath.Join(PluginsConfDir, "acme", CAFileName)
+	before, err := os.Stat(caFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	untrusted = padded(untrusted, size)
+	tmp := caFile + ".tmp"
+	if err := os.WriteFile(tmp, untrusted, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(tmp, before.ModTime(), before.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(tmp, caFile); err != nil {
+		t.Fatal(err)
+	}
+	expect("ca.pem replaced, same size and time", http.StatusBadGateway)
+
+	// not a regular file: never opened (a FIFO would block), not trusted, and
+	// the other plugins are not held
+	if err := os.Remove(caFile); err != nil {
+		t.Fatal(err)
+	}
+	if err := syscall.Mkfifo(caFile, 0644); err != nil {
+		t.Fatal(err)
+	}
+	expect("ca.pem is a FIFO", http.StatusBadGateway)
+	if err := os.Remove(caFile); err != nil {
+		t.Fatal(err)
+	}
 	write("acme", trusted)
 	expect("ca.pem repaired", http.StatusCreated)
 	if err := os.RemoveAll(filepath.Join(PluginsConfDir, "acme")); err != nil {
