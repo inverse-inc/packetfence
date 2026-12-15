@@ -53,8 +53,9 @@
         cmd: 'files/collect-diagnostics.sh {{ venom_dir }}/results/diagnostics-{{ inventory_hostname }}'
       failed_when: false
 
-    - name: Sanitize logs
-      shell: '{{ venom_dir }}/utils/sanitize-venom-logs.sh'
+    # The guest may have failed before the PacketFence package installed Venom.
+    - name: Sanitize logs using the script from the checkout
+      ansible.builtin.script: '{{ playbook_dir }}/../../../t/venom/utils/sanitize-venom-logs.sh'
       args:
         executable: '/bin/bash'
       no_log: True
