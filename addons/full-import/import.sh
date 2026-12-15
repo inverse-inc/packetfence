@@ -10,7 +10,7 @@ function cleanup() {
   echo "Cleaning temporary directory"
   rm -fr $extract_dir
   if [ "$mariabackup_installed" = "true" ]; then
-      uninstall_mariabackup $pf_version_in_export
+      uninstall_mariabackup
   fi
 }
 
@@ -55,17 +55,20 @@ prepare_import() {
     fi
 
     main_splitter
+    echo "Get PF version in PacketFence export"
+    pf_version_in_export=$(get_pf_version_in_export $extract_dir)
+    echo "$pf_version_in_export"
+    if dpkg --compare-versions "$pf_version_in_export" lt 11.0; then
+        echo "PacketFence $pf_version_in_export exports cannot be imported directly. Use a PacketFence 11 or later installation to create a new export first." >&2
+        exit 1
+    fi
 
+    main_splitter
     db_dump=`ls packetfence-db-dump-*`
     echo "Found compressed database dump '$db_dump'"
     gunzip $db_dump
     db_dump=`ls packetfence-db-dump-*`
     echo "Uncompressed database dump '$db_dump'"
-
-    main_splitter
-    echo "Get PF version in PacketFence export"
-    pf_version_in_export=$(get_pf_version_in_export $extract_dir)
-    echo "$pf_version_in_export"
 
     main_splitter
     echo "Stopping PacketFence services"
@@ -84,10 +87,10 @@ import_db() {
         echo "The database uses mariabackup"
         # permit to remove mariabackup if everything goes well
         # or to uninstall it if a failure occurs during installation
-        if install_mariabackup $pf_version_in_export; then
+        if install_mariabackup; then
             mariabackup_installed=true
         else
-            uninstall_mariabackup $pf_version_in_export
+            uninstall_mariabackup
             exit 1
         fi
         import_mariabackup $db_dump
@@ -102,7 +105,6 @@ import_db() {
     else
         handle_devel_upgrade `egrep -o '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release | egrep -o '^[0-9]+\.[0-9]+'`
 
-        #TODO: check the version of the export, we want to support only 10.3.0 and above
         #TODO: check if galera is enabled and stop if its the case
 
         main_splitter

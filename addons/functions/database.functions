@@ -234,50 +234,15 @@ function upgrade_database() {
 }
 
 function install_mariabackup() {
-    local pf_version=$1
     sub_splitter
-    if [ "$pf_version" = "10.3.0" ]; then
-	echo "Installing old MariaDB-backup to import database dump"
-	install_old_mariabackup
-    else
-	echo "Installing current MariaDB-backup to import database dump"
-	install_current_mariabackup
-    fi
-}
-
-function install_old_mariabackup() {
-	temp_dir=$(mktemp -d)
-	wget -O $temp_dir/mariadb-backup-10.2_10.2.37.deb \
-	     https://www.packetfence.org/downloads/PacketFence/debian-lastrelease/pool/stretch/m/mariadb-10.2/mariadb-backup-10.2_10.2.37+maria~stretch_amd64.deb
-	dpkg-deb -xv $temp_dir/mariadb-backup-10.2_10.2.37.deb $temp_dir/mariadb-backup
-	mv -f $temp_dir/mariadb-backup/usr/bin/mariabackup /usr/local/bin/mariabackup
-	mv -f $temp_dir/mariadb-backup/usr/bin/mbstream /usr/local/bin/mbstream
-}
-
-function install_current_mariabackup() {
+    echo "Installing MariaDB-backup to import database dump"
     apt update && apt install -q -y mariadb-backup
 }
 
+# apt succeeds if the package is already absent.
 function uninstall_mariabackup() {
-    local pf_version=$1
     sub_splitter
-    if [ "$pf_version" = "10.3.0" ]; then
-	echo "Uninstalling old MariaDB-backup"
-	uninstall_old_mariabackup
-    else
-	echo "Uninstalling current MariaDB-backup"
-	uninstall_current_mariabackup
-    fi
-}
-
-function uninstall_old_mariabackup() {
-    rm -f /usr/local/bin/mariabackup
-    rm -f /usr/local/bin/mbstream
-}
-
-# apt will not exit with an error code greater than 0
-# if the package to remove is not installed
-function uninstall_current_mariabackup() {
+    echo "Uninstalling MariaDB-backup"
     apt remove -q -y mariadb-backup
 }
 
