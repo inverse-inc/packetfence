@@ -193,25 +193,48 @@ var pluginPathActions = aaa.PathActions()
 // should one be added.
 func computePluginActions(ctx context.Context) []pluginAction {
 	pluginActionsLock.Lock()
+	if pluginActionsKnown && (time.Now().Before(pluginActionsExpire) || pluginActionsRefreshing) {
+		// kept, or being read again by another request: that one does not
+		// hold this one, which gets the previous actions
+		kept := pluginActionsKept
+		pluginActionsLock.Unlock()
+		return kept
+	}
+	pluginActionsRefreshing = true
+	pluginActionsLock.Unlock()
+
+	// read without the lock: a slow pfconfig or filesystem holds this
+	// request only
+	actions := readPluginActions(ctx)
+
+	pluginActionsLock.Lock()
 	defer pluginActionsLock.Unlock()
-	if time.Now().Before(pluginActionsExpire) {
+	pluginActionsRefreshing = false
+	if ctx.Err() != nil && pluginActionsKnown {
+		// the request was given up while reading: what was read may be
+		// partial, the previous actions stay and the next request reads again
 		return pluginActionsKept
 	}
-	pluginActionsKept = readPluginActions(ctx)
+	pluginActionsKept, pluginActionsKnown = actions, true
 	pluginActionsExpire = time.Now().Add(pluginActionsTTL)
-	return pluginActionsKept
+	return actions
 }
 
 // The actions are asked for each request of an admin with the role ALL: they
 // are kept for a few seconds, so that such a request does not list the
 // folders and the admin role actions of core each time. The actions of a
 // plugin that was just installed are held by these admins that much later.
+// When they are read again, by one request, the others get the previous
+// ones at once: only the requests that come before the first read ends read
+// too.
 const pluginActionsTTL = 5 * time.Second
 
 var (
-	pluginActionsLock   sync.Mutex
-	pluginActionsKept   []pluginAction
-	pluginActionsExpire time.Time
+	pluginActionsLock       sync.Mutex
+	pluginActionsKept       []pluginAction
+	pluginActionsKnown      bool
+	pluginActionsRefreshing bool
+	pluginActionsExpire     time.Time
 )
 
 func readPluginActions(ctx context.Context) []pluginAction {

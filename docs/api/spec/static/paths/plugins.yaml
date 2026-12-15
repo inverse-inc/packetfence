@@ -121,8 +121,9 @@
     JSON is passed as a download. Both require the `menu.can` of the plugin.
     A write is refused while the database is read-only.
 
-    Public paths: the manifest of a plugin can list paths in `public`, each
-    for its methods (GET when none is named). They are answered without a
+    Public paths: the manifest of a plugin can list paths in `public`, exact
+    or ending in `/*` for everything under them, each for its methods (GET
+    when none is named). They are answered without a
     login (no 401) for those methods: nobody is identified, the `can` are
     not checked, and the plugin receives empty identity headers. What such a
     path answers is the decision of the plugin.

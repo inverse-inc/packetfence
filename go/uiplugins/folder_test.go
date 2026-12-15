@@ -313,7 +313,7 @@ func TestPublicPaths(t *testing.T) {
 	pluginsDir(t)
 	server := httptest.NewServer(http.NotFoundHandler())
 	defer server.Close()
-	public := `"template": "collection", "public": [{"path": "/install.sh"}, {"methods": ["POST", "GET"], "path": "/hooks/a_b-c.d~e"}],`
+	public := `"template": "collection", "public": [{"path": "/install.sh"}, {"methods": ["POST", "GET"], "path": "/hooks/a_b-c.d~e"}, {"path": "/enroll/*"}, {"methods": ["POST"], "path": "/enroll/push/*"}],`
 	manifest := strings.Replace(pluginManifest, `"template": "collection",`, public, 1)
 	installPlugin(t, "acme", server, manifest)
 	for _, c := range []struct {
@@ -330,6 +330,22 @@ func TestPublicPaths(t *testing.T) {
 		{"acme", "GET", "/install%2Esh", false},
 		{"acme", "GET", "/x/../install.sh", false},
 		{"acme", "GET", "/items", false},
+		// everything under a path, in its clean form only
+		{"acme", "GET", "/enroll/tok-1.2_3~4", true},
+		{"acme", "GET", "/enroll/a/b", true},
+		{"acme", "POST", "/enroll/tok", false},
+		{"acme", "POST", "/enroll/push/tok", true},
+		{"acme", "GET", "/enroll/push/tok", true},
+		{"acme", "GET", "/enroll", false},
+		{"acme", "GET", "/enroll/", false},
+		{"acme", "GET", "/enrollx", false},
+		{"acme", "GET", "/enroll/../items", false},
+		{"acme", "GET", "/enroll/a/../../items", false},
+		{"acme", "GET", "/enroll/%2e%2e/items", false},
+		{"acme", "GET", "/enroll/a%2Fb", false},
+		{"acme", "GET", "/enroll//a", false},
+		{"acme", "GET", "/enroll/a/", false},
+		{"acme", "GET", "/enroll/a b", false},
 		{"acme", "GET", "/", false},
 		{"other", "GET", "/install.sh", false},
 		{"../acme", "GET", "/install.sh", false},
@@ -356,7 +372,12 @@ func TestPublicPaths(t *testing.T) {
 	for _, bad := range []string{
 		`[{"path": "install.sh"}]`,
 		`[{"path": "/"}]`,
-		`[{"path": "/a/*"}]`,
+		`[{"path": "/*"}]`,
+		`[{"path": "/a*"}]`,
+		`[{"path": "/a/*/b"}]`,
+		`[{"path": "/a/**"}]`,
+		`[{"path": "/a/../b/*"}]`,
+		`[{"path": "/a/*"}, {"methods": ["POST"], "path": "/a/*"}]`,
 		`[{"path": "/a?b"}]`,
 		`[{"path": "/a%2Fb"}]`,
 		`[{"path": "/a/../b"}]`,
@@ -405,4 +426,50 @@ func BenchmarkFolder(b *testing.B) {
 			Installed()
 		}
 	})
+}
+
+// a read that failed says nothing of the file: it is not kept, the next
+// request reads the file again, though the file did not change
+func TestReadErrorIsNotKept(t *testing.T) {
+	pluginsDir(t)
+	server := httptest.NewServer(http.NotFoundHandler())
+	defer server.Close()
+	installPlugin(t, "acme", server, pluginManifest)
+	writePluginFile(t, "acme", CAFileName, []byte("not a certificate\n"))
+	saved := readFile
+	defer func() { readFile = saved }()
+	failing := true
+	readFile = func(file string, limit int64) ([]byte, error) {
+		if failing {
+			return nil, errors.New("too many open files")
+		}
+		return saved(file, limit)
+	}
+	if _, err := RegistrationOf("acme"); err == nil {
+		t.Fatal("plugin.conf: a failed read gave an address")
+	}
+	if _, err := LoadManifest("acme", DefaultCatalog); err == nil {
+		t.Fatal("manifest.json: a failed read gave a manifest")
+	}
+	transportFor("acme")
+	transportsLock.Lock()
+	_, kept := transports["acme"]
+	transportsLock.Unlock()
+	if kept {
+		t.Error("ca.pem: the transport of a failed read is kept")
+	}
+	failing = false
+	if _, err := RegistrationOf("acme"); err != nil {
+		t.Errorf("plugin.conf: the failed read was kept: %v", err)
+	}
+	if _, err := LoadManifest("acme", DefaultCatalog); err != nil {
+		t.Errorf("manifest.json: the failed read was kept: %v", err)
+	}
+	transportFor("acme")
+	transportsLock.Lock()
+	_, kept = transports["acme"]
+	transportsLock.Unlock()
+	if !kept {
+		t.Error("ca.pem: the transport of a read file is not kept")
+	}
 }

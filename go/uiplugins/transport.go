@@ -30,6 +30,14 @@ const CAFileName = "ca.pem"
 // chain to: the system ones and the CAFileName of its folder. A variable for
 // the tests.
 var RootCAs = func(name string) *x509.CertPool {
+	pool, _ := rootCAs(name)
+	return pool
+}
+
+// rootCAs is RootCAs, and whether the CAFileName was read: when the read
+// failed (no descriptor left, an I/O error) the pool has the system
+// authorities only and says nothing of the file, it is not kept
+func rootCAs(name string) (pool *x509.CertPool, read bool) {
 	ctx := context.Background()
 	pool, err := x509.SystemCertPool()
 	if err != nil || pool == nil {
@@ -37,20 +45,21 @@ var RootCAs = func(name string) *x509.CertPool {
 	}
 	dir, ok := PluginDir(name)
 	if !ok {
-		return pool
+		return pool, true
 	}
 	file := filepath.Join(dir, CAFileName)
-	pem, err := ReadFile(file, maxCAFileSize)
+	pem, err := readFile(file, maxCAFileSize)
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 	case err != nil:
-		log.LoggerWContext(ctx).Error("UI plugin " + name + ": unable to read " + file + ", only the system authorities are trusted: " + err.Error())
+		log.LoggerWContext(ctx).Error("UI plugin " + name + ": unable to read " + file + ", only the system authorities are trusted for this request: " + err.Error())
+		return pool, !StateOf(file).Exists
 	case !pool.AppendCertsFromPEM(pem):
 		log.LoggerWContext(ctx).Error("UI plugin " + name + ": no certificate in " + file + ", only the system authorities are trusted")
 	default:
 		log.LoggerWContext(ctx).Info("UI plugin " + name + ": trusting the authorities of " + file + " and the system ones")
 	}
-	return pool
+	return pool, true
 }
 
 // newTransport is a transport to the service of a plugin: no proxy from the
@@ -111,7 +120,14 @@ func transportFor(name string) http.RoundTripper {
 	if found && t.state == state {
 		return t.transport
 	}
-	built := builtTransport{state: state, transport: newTransport(RootCAs(name))}
+	pool, read := rootCAs(name)
+	if !read {
+		// for this request only: the file is read again at the next one
+		t := newTransport(pool)
+		t.DisableKeepAlives = true
+		return t
+	}
+	built := builtTransport{state: state, transport: newTransport(pool)}
 	transportsLock.Lock()
 	defer transportsLock.Unlock()
 	// unless another request did it meanwhile

@@ -444,8 +444,18 @@ func TestPluginNoAuthWithoutRestart(t *testing.T) {
 	installPlugin(t, "acme", "/health", "/a/../../other/health")
 	expect("a path out of the plugin", "GET", health, http.StatusUnauthorized)
 	expect("a path out of the plugin", "GET", other, http.StatusOK)
-	installPlugin(t, "acme", "/health", "/hook/*")
-	expect("a pattern", "GET", health, http.StatusUnauthorized)
+	installPlugin(t, "acme", "/health", "/*")
+	expect("everything public", "GET", health, http.StatusUnauthorized)
+
+	// everything under a path, as the client writes it
+	installPlugin(t, "acme", "/health", "POST /hook/*")
+	expect("under a path", "GET", health, http.StatusOK)
+	expect("under a path", "POST", "/api/v1/plugin/acme/hook/tok-1", http.StatusOK)
+	expect("under a path", "GET", "/api/v1/plugin/acme/hook/tok-1", http.StatusUnauthorized)
+	expect("under a path", "POST", hook, http.StatusUnauthorized)
+	expect("under a path", "POST", "/api/v1/plugin/acme/hook/../items", http.StatusUnauthorized)
+	expect("under a path", "POST", "/api/v1/plugin/acme/hook/%2e%2e/items", http.StatusUnauthorized)
+	expect("under a path", "POST", "/api/v1/plugin/acme/hook/a%2Fb", http.StatusUnauthorized)
 
 	// a file cut, as a copy in progress
 	file := installPlugin(t, "acme", "/health")

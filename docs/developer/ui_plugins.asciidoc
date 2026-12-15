@@ -219,18 +219,23 @@ probe, an install script, a webhook) with the `public` list of its manifest:
 ----
 "public": [
   { "path": "/health" },
-  { "methods": ["POST"], "path": "/hook" }
+  { "methods": ["POST"], "path": "/hook" },
+  { "path": "/enroll/*" }
 ]
 ----
 
 A `path` is the one on the plugin service (`/health` is
 `/api/v1/plugin/<name>/health`): a plugin can only open paths of its own. It
-is exact, and public for its `methods` only (`GET`, `OPTIONS`, `POST`, `PUT`,
+is exact, or ends in `/*` for everything under it (`/enroll/*` is
+`/enroll/<token>`, not `/enroll` nor `/enroll/`; `/*` alone is refused: a
+plugin is never public as a whole). It is public for its `methods` only (`GET`, `OPTIONS`, `POST`, `PUT`,
 `PATCH`, `DELETE`; `GET` without `methods`): any other method on it needs a
 login, with the `can` of the manifest. A path is listed once, with all its
 methods. It is written in its clean form, with
-letters, digits, `/`, `-`, `.`, `_` and `~` only: no pattern (`*`), no query,
-nothing encoded. A request is compared with it as the client wrote it, so
+letters, digits, `/`, `-`, `.`, `_` and `~` only: no other pattern, no query,
+nothing encoded. A request is compared with it as the client wrote it, and
+under a `/*` it must be in that same clean form (no `..`, nothing encoded:
+it needs a login otherwise), so
 `/api/v1/plugin/<name>/items%2Fpublic` is not the public
 `/api/v1/plugin/<name>/items/public` and needs a login. There are 32 at most.
 

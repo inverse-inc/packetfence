@@ -98,8 +98,9 @@ type Manifest struct {
 //	{"methods": ["POST"], "path": "/hook"}
 //
 // The path is the one on the plugin service ("/install.sh" is
-// /api/v1/plugin/<name>/install.sh), exact: no pattern, nothing encoded, of
-// letters, digits, "/", "-", ".", "_" and "~". No methods: GET.
+// /api/v1/plugin/<name>/install.sh), of letters, digits, "/", "-", ".", "_"
+// and "~", nothing encoded. It is exact, or ends in "/*" for everything
+// under it ("/enroll/*", never "/*"). No methods: GET.
 type PublicPath struct {
 	Methods []string `json:"methods,omitempty"`
 	Path    string   `json:"path"`
@@ -112,17 +113,27 @@ const maxPublicPaths = 32
 // client wrote it, is a public path of the manifest
 func (m *Manifest) IsPublic(method, sub string) bool {
 	for _, p := range m.Public {
-		if p.Path != sub {
+		if !p.matches(sub) {
 			continue
 		}
-		if len(p.Methods) == 0 {
-			return method == http.MethodGet
-		}
-		if slices.Contains(p.Methods, method) {
+		if len(p.Methods) == 0 && method == http.MethodGet || slices.Contains(p.Methods, method) {
 			return true
 		}
 	}
 	return false
+}
+
+// matches tells if a path, as the client wrote it, is the one of the entry.
+// A path ending in "/*" is everything under it ("/enroll/*" is
+// "/enroll/<token>", not "/enroll" nor "/enroll/"): the request is then in
+// its clean form and of the characters of a public path only, so that
+// nothing encoded and no "." or ".." part steps out of it
+func (p PublicPath) matches(sub string) bool {
+	prefix, under := strings.CutSuffix(p.Path, "*")
+	if !under {
+		return p.Path == sub
+	}
+	return len(sub) > len(prefix) && strings.HasPrefix(sub, prefix) && publicPathError(sub) == ""
 }
 
 // publicPathError tells why a public path is refused, "" when it is accepted:
@@ -152,7 +163,12 @@ func (m *Manifest) validatePublic() error {
 	}
 	seen := map[string]bool{}
 	for i, p := range m.Public {
-		if reason := publicPathError(p.Path); reason != "" {
+		// exact, or everything under a path: "/enroll/*" (not "/*")
+		exact := p.Path
+		if prefix, under := strings.CutSuffix(p.Path, "/*"); under {
+			exact = prefix
+		}
+		if reason := publicPathError(exact); reason != "" {
 			return fmt.Errorf("public[%d]: %q: %s", i, p.Path, reason)
 		}
 		// one entry per path, with all its methods: which entry would

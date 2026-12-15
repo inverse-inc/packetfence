@@ -249,7 +249,7 @@ func TestPluginActions(t *testing.T) {
 	t.Cleanup(func() { pluginCoreActions = savedCore })
 	forget := func() {
 		pluginActionsLock.Lock()
-		pluginActionsExpire = time.Time{}
+		pluginActionsExpire, pluginActionsKnown, pluginActionsKept = time.Time{}, false, nil
 		pluginActionsLock.Unlock()
 	}
 	forget()
@@ -364,5 +364,51 @@ func TestPluginsOwnActions(t *testing.T) {
 	router.ServeHTTP(w, r)
 	if w.Code != http.StatusNotFound {
 		t.Errorf("kit_a: %d %s, want 404", w.Code, w.Body)
+	}
+}
+
+// while one request reads the actions of the plugins again, the others are
+// not held: they get the previous ones
+func TestPluginActionsRefreshDoesNotBlock(t *testing.T) {
+	pluginsDir(t)
+	installPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`), nil)
+	savedCore := pluginCoreActions
+	reset := func() {
+		pluginActionsLock.Lock()
+		pluginActionsExpire, pluginActionsKnown, pluginActionsKept, pluginActionsRefreshing = time.Time{}, false, nil, false
+		pluginActionsLock.Unlock()
+	}
+	reset()
+	defer func() { pluginCoreActions = savedCore; reset() }()
+	slow, entered := make(chan struct{}), make(chan struct{}, 1)
+	pluginCoreActions = func(context.Context) map[string]bool { return map[string]bool{} }
+	if got := computePluginActions(context.Background()); len(got) != 1 {
+		t.Fatalf("first read: %v", got)
+	}
+	// the actions are over, and reading them again hangs
+	pluginActionsLock.Lock()
+	pluginActionsExpire = time.Time{}
+	pluginActionsLock.Unlock()
+	pluginCoreActions = func(context.Context) map[string]bool {
+		entered <- struct{}{}
+		<-slow
+		return map[string]bool{}
+	}
+	done := make(chan int, 1)
+	go func() { done <- len(computePluginActions(context.Background())) }()
+	<-entered
+	answered := make(chan int, 1)
+	go func() { answered <- len(computePluginActions(context.Background())) }()
+	select {
+	case n := <-answered:
+		if n != 1 {
+			t.Errorf("during a refresh: %d actions, want the previous one", n)
+		}
+	case <-time.After(2 * time.Second):
+		t.Error("a request was held by the refresh of another one")
+	}
+	close(slow)
+	if n := <-done; n != 1 {
+		t.Errorf("the refresh: %d actions", n)
 	}
 }

@@ -107,6 +107,9 @@ func ReadFile(file string, limit int64) ([]byte, error) {
 	return b, nil
 }
 
+// readFile is ReadFile, a variable for the tests
+var readFile = ReadFile
+
 // fileCache keeps what was made of a file, by its path, until the file
 // changes (FileState): the files of the folders are looked at for every
 // request, and read only when they changed.
@@ -134,10 +137,15 @@ func (c *fileCache[T]) get(file string, limit int64, parse func([]byte) (T, erro
 		return entry.value, entry.err
 	}
 	entry = fileCacheEntry[T]{state: state}
+	// what the content of the file gives is kept until the file changes. A
+	// read that failed is not: it says nothing of the file (no descriptor
+	// left, an I/O error), the next request reads it again
+	keep := true
 	if !state.Exists {
 		entry.err = fmt.Errorf("no %s: %w", file, fs.ErrNotExist)
-	} else if b, err := ReadFile(file, limit); err != nil {
+	} else if b, err := readFile(file, limit); err != nil {
 		entry.err = err
+		keep = false
 	} else if entry.value, err = parse(b); err != nil {
 		entry.err = fmt.Errorf("%s: %w", file, err)
 	}
@@ -145,7 +153,7 @@ func (c *fileCache[T]) get(file string, limit int64, parse func([]byte) (T, erro
 	if c.entries == nil {
 		c.entries = map[string]fileCacheEntry[T]{}
 	}
-	if state.Exists {
+	if state.Exists && keep {
 		c.entries[file] = entry
 	} else {
 		// nothing is kept for a file that is gone (a removed plugin)
