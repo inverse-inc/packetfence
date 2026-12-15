@@ -1972,12 +1972,7 @@ sub split_node_id {
 =cut
 
 sub host_os_detection {
-    my $logger = get_logger();
-    if (defined($ENV{HOST_OS})) {
-        return $ENV{HOST_OS};
-    } else {
-        return "debian";
-    }
+    return $ENV{HOST_OS} // 'debian';
 }
 
 =head2 random_from_range
