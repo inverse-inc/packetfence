@@ -142,7 +142,8 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
 				return sendResponse(client, request, nil)
 			}
-			defer perlC.Close() //nolint:errcheck
+			defer perlC.Close()       //nolint:errcheck
+			data = append(data, '\n') // put the NL back for Perl compat
 			return proxyRequest(client.c, perlC, data)
 		}
 		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat

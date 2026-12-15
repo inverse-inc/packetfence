@@ -45,7 +45,7 @@ func sendJSONData(c net.Conn, data any) error {
 		return errors.Join(errJSONMarshal, err)
 	}
 	tmp := make([]byte, len(content)+4)
-	copy(tmp[:4], []byte{'V', '/', 'a', '*'})
+	binary.LittleEndian.PutUint32(tmp[:4], uint32(len(content)))
 	copy(tmp[4:], content) // better copy than 2 syscall?
 	return sendData(c, tmp)
 }
