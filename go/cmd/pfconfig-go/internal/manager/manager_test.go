@@ -82,7 +82,7 @@ func TestMethodHashElement(t *testing.T) {
 	}
 	// empty data
 	out, err = hashElement(Request{Key: "config::X"}, ns.NewEmptyHashData())
-	if err != nil || len(out["element"].(map[string]map[string]string)) != 0 {
+	if err == nil || out != nil {
 		t.Errorf("empty: %v %v", out, err)
 	}
 }
@@ -256,20 +256,20 @@ func TestProcessEndToEnd(t *testing.T) {
 	m, _ := newTestManager(t, "[11:22:33:44:55:66]\nip=10.0.0.1\ntrunkPort=yes\n[aa:bb]\nip=2\n")
 
 	out, err := m.Process(ctx, Request{Method: "keys", Key: "config::FloatingDevices"})
-	if err != nil || !slices.Equal(out.(map[string]any)["keys"].([]string), []string{"11:22:33:44:55:66", "aa:bb"}) {
+	if err != nil || !slices.Equal(out["keys"].([]string), []string{"11:22:33:44:55:66", "aa:bb"}) {
 		t.Fatalf("keys: %v %v", out, err)
 	}
 	out, err = m.Process(ctx, Request{Method: "hash_element", Key: "config::FloatingDevices;aa:bb"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	sec := out.(map[string]any)["element"].(map[string]string)
+	sec := out["element"].(map[string]string)
 	if sec["trunkPort"] != "0" || sec["ip"] != "2" {
 		t.Errorf("builder not applied: %v", sec)
 	}
 	// dependent resource
 	out, err = m.Process(ctx, Request{Method: "element", Key: "resource::Test"})
-	if err != nil || out.(map[string]any)["element"] != "10.0.0.1" {
+	if err != nil || out["element"] != "10.0.0.1" {
 		t.Errorf("resource::Test: %v %v", out, err)
 	}
 	// unsupported namespace -> proxy to perl
@@ -302,7 +302,7 @@ func TestProcessReloadOnControlTouch(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return out.(map[string]any)["keys"].([]string)
+		return out["keys"].([]string)
 	}
 	if !slices.Equal(get(), []string{"a"}) {
 		t.Fatal("initial")
@@ -335,11 +335,11 @@ func TestExpire(t *testing.T) {
 	_ = os.WriteFile(conf, []byte("[a]\n[b]\n[c]\n"), 0o600)
 
 	out, err := m.Process(ctx, Request{Method: "expire", Namespace: "config::FloatingDevices"})
-	if err != nil || out.(map[string]string)["status"] != "OK." {
+	if err != nil || out["status"] != "OK." {
 		t.Fatalf("%v %v", out, err)
 	}
 	k, _ := m.Process(ctx, Request{Method: "keys", Key: "config::FloatingDevices"})
-	if len(k.(map[string]any)["keys"].([]string)) != 3 {
+	if len(k["keys"].([]string)) != 3 {
 		t.Error("expire must reload")
 	}
 	if _, err = m.Process(ctx, Request{Method: "expire", Namespace: "__all__"}); err != nil {

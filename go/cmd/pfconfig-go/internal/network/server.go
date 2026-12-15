@@ -202,17 +202,14 @@ func (s *Server) processExpire(ctx context.Context, data []byte) error {
 	return nil
 }
 
-func sendResponse(m *manager.Manager, client *Client, request manager.Request, response any) error {
+func sendResponse(m *manager.Manager, client *Client, request manager.Request, response map[string]any) error {
 	if request.Encoding == "json" {
 		if response == nil {
-			tmp := make(map[string]any, 1)
-			tmp["error"] = "No valid element was found for query"
-			response = tmp
+			response = make(map[string]any, 1)
+			response["error"] = "No valid element was found for query"
 		}
 		if request.NoLastTouchCache == 0 {
-			tmp := response.(map[string]any)
-			tmp["last_touch_cache"] = m.LastTouchCache()
-			response = tmp
+			response["last_touch_cache"] = m.LastTouchCache()
 		}
 		if err := sendJSONData(client.c, response); err != nil {
 			if errors.Is(err, errJSONMarshal) {

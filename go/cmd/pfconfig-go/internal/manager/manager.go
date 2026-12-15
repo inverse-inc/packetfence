@@ -127,6 +127,7 @@ func (m *Manager) LoadConfigs() error {
 		return err
 	}
 	m.nsGraph = graph
+	m.lastTouchCache.Store(time.Now().Unix())
 	return m.reloadConfs(m.nsGraph.GetNodesKeys())
 }
 
@@ -182,7 +183,7 @@ func (m *Manager) reloadConfs(namespaces []string) error {
 	return nil
 }
 
-func (m *Manager) expire(request Request) (any, error) {
+func (m *Manager) expire(request Request) (map[string]any, error) {
 	var nodes []string
 	if request.Namespace == "__all__" {
 		nodes = m.nsGraph.GetNodesKeys()
@@ -195,14 +196,14 @@ func (m *Manager) expire(request Request) (any, error) {
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
-	return map[string]string{"status": "OK."}, nil
+	return map[string]any{"status": "OK."}, nil
 }
 
 func (m *Manager) LastTouchCache() int64 {
 	return m.lastTouchCache.Load()
 }
 
-func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
+func (m *Manager) Process(ctx context.Context, request Request) (map[string]any, error) {
 	// special treatment for expire and pull_expire
 	switch request.Method {
 	case "expire":
