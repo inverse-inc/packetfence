@@ -691,6 +691,11 @@ sub getSwitch {
 
     my $value = $self->value;
     my $module = pf::SwitchFactory::getModule($type);
+    # An unknown type has no module: the caller reports it as unsupported
+    if (!defined $module) {
+        return undef;
+    }
+
     if ($module->require() ) {
         return $module->new($value);
     }
