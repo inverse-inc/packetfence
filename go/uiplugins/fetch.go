@@ -2,8 +2,12 @@ package uiplugins
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"path/filepath"
 	"sort"
@@ -63,8 +67,14 @@ type Fetcher struct {
 	Client  *http.Client
 	Catalog *Catalog
 	TTL     time.Duration
-	// Log receives the reason a plugin is left out
+	// Log receives what happens to a plugin that is not an error (a
+	// WebSocket closed, a refresh that failed while its last manifest is
+	// kept)
 	Log func(ctx context.Context, msg string)
+	// LogError receives the reason a plugin is not available (see report),
+	// LogInfo that it is available again. Log when nil.
+	LogError func(ctx context.Context, msg string)
+	LogInfo  func(ctx context.Context, msg string)
 	// WebSockets are the limits of the WebSockets passed by Proxy
 	WebSockets WebSocketLimits
 	// Recheck gives, for a request that opens a WebSocket, how the session
@@ -74,6 +84,8 @@ type Fetcher struct {
 
 	lock  sync.Mutex
 	cache map[string]cacheEntry
+	// the plugins reported as not available, by name (report)
+	reported map[string]reportedError
 	// the fetches in flight, by cacheKey
 	group singleflight.Group
 	// the WebSockets open through Proxy, and by admin (acquireWebSocket)
@@ -91,7 +103,7 @@ func NewFetcher(log func(ctx context.Context, msg string)) *Fetcher {
 }
 
 func (f *Fetcher) fetch(ctx context.Context, r Registration) (*Manifest, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, r.ManifestURL(), nil)
+	req, err := http.NewRequestWithContext(withPluginName(ctx, r.Name), http.MethodGet, r.ManifestURL(), nil)
 	if err != nil {
 		return nil, err
 	}
@@ -102,21 +114,21 @@ func (f *Fetcher) fetch(ctx context.Context, r Registration) (*Manifest, error) 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("%s answered %d", r.ManifestURL(), resp.StatusCode)
+		return nil, fmt.Errorf("%s answered %d, a manifest is expected", r.ManifestURL(), resp.StatusCode)
 	}
 	b, err := io.ReadAll(io.LimitReader(resp.Body, maxManifestSize+1))
 	if err != nil {
 		return nil, err
 	}
 	if len(b) > maxManifestSize {
-		return nil, fmt.Errorf("manifest larger than %d bytes", maxManifestSize)
+		return nil, fmt.Errorf("the manifest of %s is larger than %d bytes", r.ManifestURL(), maxManifestSize)
 	}
 	m, err := ParseManifest(b)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("the manifest of %s is refused: %w", r.ManifestURL(), err)
 	}
 	if err := m.Validate(f.Catalog, r.Name); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("the manifest of %s is refused: %w", r.ManifestURL(), err)
 	}
 	return m, nil
 }
@@ -182,10 +194,79 @@ func (f *Fetcher) get(ctx context.Context, r Registration) (*Manifest, error) {
 	if err != nil {
 		return nil, err
 	}
-	if m.IsBundle() && !BundleInstalled(r.Name) {
-		return nil, fmt.Errorf("template \"bundle\" but no bundle installed (the [bundle] sha256 of %s)", filepath.Join(PluginsConfDir, r.Name+".conf"))
+	if m.IsBundle() {
+		if err := BundleProblem(r.Name); err != nil {
+			return nil, fmt.Errorf("its manifest has the template \"bundle\" but no bundle is installed: %w", err)
+		}
 	}
 	return m, nil
+}
+
+type reportedError struct {
+	msg  string
+	last time.Time
+}
+
+// how long the same reason a plugin is not available is not logged again
+const reportInterval = time.Minute
+
+// report logs why a plugin is not available, with what to look at: once when
+// the reason appears or changes, then every reportInterval while requests
+// still need the plugin, not at each request. With no error, it logs once
+// that a plugin that was reported is available.
+func (f *Fetcher) report(ctx context.Context, name string, err error) {
+	now := time.Now()
+	f.lock.Lock()
+	previous, found := f.reported[name]
+	if err == nil {
+		delete(f.reported, name)
+		f.lock.Unlock()
+		if found {
+			f.logWith(f.LogInfo, ctx, fmt.Sprintf("UI plugin %q is available", name))
+		}
+		return
+	}
+	msg := err.Error() + errorHint(name, err)
+	if found && previous.msg == msg && now.Sub(previous.last) < reportInterval {
+		f.lock.Unlock()
+		return
+	}
+	if f.reported == nil {
+		f.reported = map[string]reportedError{}
+	}
+	f.reported[name] = reportedError{msg: msg, last: now}
+	f.lock.Unlock()
+	f.logWith(f.LogError, ctx, fmt.Sprintf("UI plugin %q is not available: %s", name, msg))
+}
+
+// errorHint is what to look at for an error of the connection to the service
+// of a plugin, when the error alone does not say it
+func errorHint(name string, err error) string {
+	var unknownAuthority x509.UnknownAuthorityError
+	var hostname x509.HostnameError
+	var invalid x509.CertificateInvalidError
+	var verification *tls.CertificateVerificationError
+	if errors.As(err, &unknownAuthority) || errors.As(err, &hostname) || errors.As(err, &invalid) || errors.As(err, &verification) {
+		return fmt.Sprintf(" (the certificate of the service must be for the registered host and from a system authority or one of %s)", filepath.Join(PluginsConfDir, name, CAFileName))
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return " (the service did not answer in time)"
+	}
+	var opErr *net.OpError
+	if errors.As(err, &opErr) && opErr.Op == "dial" {
+		return " (nothing answers at the registered host and port: is the service of the plugin running?)"
+	}
+	return ""
+}
+
+func (f *Fetcher) logWith(log func(ctx context.Context, msg string), ctx context.Context, msg string) {
+	if log == nil {
+		log = f.Log
+	}
+	if log != nil {
+		log(ctx, msg)
+	}
 }
 
 func (f *Fetcher) cached(ctx context.Context, r Registration) (*Manifest, error) {
@@ -236,6 +317,11 @@ func (f *Fetcher) prune(registrations map[string]Registration) {
 			delete(f.cache, key)
 		}
 	}
+	for name := range f.reported {
+		if _, found := registrations[name]; !found {
+			delete(f.reported, name)
+		}
+	}
 }
 
 // Plugins returns the plugins whose manifest could be fetched and is valid,
@@ -252,13 +338,8 @@ func (f *Fetcher) Plugins(ctx context.Context, registrations map[string]Registra
 		wg.Add(1)
 		go func(r Registration) {
 			defer wg.Done()
-			if err := r.Validate(); err != nil {
-				f.log(ctx, fmt.Sprintf("UI plugin %q ignored: %s", r.Name, err))
-				return
-			}
-			m, err := f.get(ctx, r)
+			m, err := f.ManifestOrError(ctx, r)
 			if err != nil {
-				f.log(ctx, fmt.Sprintf("UI plugin %q ignored: %s", r.Name, err))
 				return
 			}
 			lock.Lock()
@@ -279,14 +360,29 @@ func (f *Fetcher) log(ctx context.Context, msg string) {
 }
 
 // Manifest returns the valid manifest of a registered plugin, from the cache
-// like Plugins, nil when it cannot be fetched or is invalid
+// like Plugins, nil when it cannot be fetched or is invalid (logged, see
+// ManifestOrError)
 func (f *Fetcher) Manifest(ctx context.Context, r Registration) *Manifest {
-	if err := r.Validate(); err != nil {
-		return nil
-	}
-	m, err := f.get(ctx, r)
-	if err != nil {
-		return nil
-	}
+	m, _ := f.ManifestOrError(ctx, r)
 	return m
+}
+
+// ManifestOrError is Manifest with the reason there is none. The reason is
+// logged here (report): whatever needs the plugin, the list of the plugins,
+// a call to its API or its bundle, the logs say why it is not available.
+func (f *Fetcher) ManifestOrError(ctx context.Context, r Registration) (*Manifest, error) {
+	err := r.Validate()
+	var m *Manifest
+	if err == nil {
+		m, err = f.get(ctx, r)
+	}
+	if err != nil && errors.Is(err, context.Canceled) {
+		// the admin left: says nothing of the plugin
+		return nil, err
+	}
+	f.report(ctx, r.Name, err)
+	if err != nil {
+		return nil, err
+	}
+	return m, nil
 }

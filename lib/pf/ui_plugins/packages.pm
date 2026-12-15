@@ -15,7 +15,13 @@ pf::ui_plugins::packages - the plugin packages installed on top of PacketFence
 =head1 DESCRIPTION
 
 A plugin is installed as a package named packetfence-plugin-<name>, with its
-descriptor conf/plugins.d/<name>.conf. install and uninstall run the package
+folder conf/plugins.d/<name>:
+
+    plugin.conf        [bundle] sha256=<of bundle.js>, with admin UI code only
+    bundle.js          the admin UI code
+    db/                its tables, if any (pf::ui_plugins::schema)
+
+install and uninstall run the package
 manager (apt-get or dnf): the scripts of the package apply the tables, start
 and register the service. list reports what is installed.
 
@@ -34,7 +40,8 @@ our $PACKAGE_PREFIX = 'packetfence-plugin-';
 
 =head2 names
 
-The names of the plugins with a descriptor in conf/plugins.d.
+The names of the plugins with a folder in conf/plugins.d. Anything else there
+(a file, a folder that is not a plugin name) is ignored.
 
 =cut
 
@@ -42,14 +49,18 @@ sub names {
     my ($dir) = @_;
     $dir //= $ui_plugins_conf_dir;
     opendir(my $dh, $dir) or return ();
-    my @names = sort grep { $_ =~ $pf::ui_plugins::schema::NAME_RE } map { /^(.+)\.conf\z/ ? $1 : () } readdir($dh);
+    # check_name untaints them (pfcmd runs in taint mode): they are printed
+    # and used in file names
+    my @names = sort map { pf::ui_plugins::schema::check_name($_) }
+        grep { $_ =~ $pf::ui_plugins::schema::NAME_RE && -d catfile($dir, $_) } readdir($dh);
     closedir($dh);
     return @names;
 }
 
 =head2 bundle_status
 
-"none" (no [bundle] sha256), "missing" (no <name>.js), "ok", or "mismatch"
+"none" (no plugin.conf, or no [bundle] sha256 in it), "missing" (no
+bundle.js), "ok", or "mismatch"
 (the code does not match its sha256: the admin UI does not load it).
 
 =cut
@@ -58,10 +69,13 @@ sub bundle_status {
     my ($name, $dir) = @_;
     $dir //= $ui_plugins_conf_dir;
     require Config::IniFiles;
-    my $ini = Config::IniFiles->new(-file => catfile($dir, "$name.conf"), -allowempty => 1) or return 'none';
+    # no plugin.conf: a plugin without admin UI code
+    my $conf = catfile($dir, $name, 'plugin.conf');
+    return 'none' if !-f $conf;
+    my $ini = Config::IniFiles->new(-file => $conf, -allowempty => 1) or return 'none';
     my $expected = lc($ini->val('bundle', 'sha256') // '');
     return 'none' if $expected eq '';
-    my $file = catfile($dir, "$name.js");
+    my $file = catfile($dir, $name, 'bundle.js');
     return 'missing' if !-f $file;
     my $sha = Digest::SHA->new(256);
     $sha->addfile($file);
@@ -72,8 +86,9 @@ sub bundle_status {
 
     my $plugins = list();
 
-One entry per installed plugin: { name, package, version (of the
-descriptor), schema (the version of its tables in the database, or undef),
+One entry per installed plugin: { name, package, version (of its schema,
+db/VERSION: undef without tables), schema (the version of its tables in the
+database, or undef),
 registration ("host:port", or undef), bundle (bundle_status), error }.
 
 =cut

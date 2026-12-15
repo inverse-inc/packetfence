@@ -130,10 +130,10 @@ const schema = {
       required: ['area', 'can'],
       properties: {
         area: { enum: data.areas },
-        section: { type: 'string', description: 'Path of an existing sidebar section of the area. Without it, the item goes in the Plugins section in "configuration", it is a new section in the other areas.' },
-        group: { type: 'string', description: 'Untranslated name of a group of the section.' },
-        before: { type: 'string', description: 'Path of a sidebar item to insert before.' },
-        after: { type: 'string', description: 'Path of a sidebar item to insert after.' },
+        section: { type: 'string', description: 'Path of an existing sidebar section of the area. In "configuration", every plugin is listed in the Plugins section (the last one, sorted by name): section adds a second link to the same page in that section, it cannot be the Plugins section itself ("/configuration/plugins"), and a section that does not exist only drops the second link. In the other areas, the item goes in that section; without it, it is a new section.' },
+        group: { type: 'string', description: 'Untranslated name of a group of the section, for the item added to it (needs section). Does not apply to the Plugins section.' },
+        before: { type: 'string', description: 'Path of a sidebar item to insert before, for the item added with section (or the new section of the other areas). Does not apply to the Plugins section.' },
+        after: { type: 'string', description: 'Path of a sidebar item to insert after, for the item added with section (or the new section of the other areas). Does not apply to the Plugins section.' },
         icon: { type: 'string', pattern: '^[a-z0-9-]+(/[a-z0-9-]+)?$', description: 'A vue-awesome icon already used by core, for a new section.' },
         can: { $ref: '#/$defs/can', description: 'The ACL needed to see the item and its pages, and to call the plugin (checked by the API on every call), eg: "read" (an action of the plugin) or "read system".' }
       }

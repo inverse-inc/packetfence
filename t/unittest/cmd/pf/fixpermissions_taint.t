@@ -24,6 +24,7 @@ use lib qw(/usr/local/pf/t /usr/local/pf/lib /usr/local/pf/lib_perl/lib/perl5);
 use test_paths;
 
 use Test::More;
+use File::Path qw(make_path);
 use File::Temp qw(tempdir);
 use pf::cmd::pf::fixpermissions;
 
@@ -32,9 +33,9 @@ ok(${^TAINT}, 'taint mode');
 my $dir = tempdir(CLEANUP => 1);
 my @modes = (0664, 0600, 0755);
 my @files = map { my $f = "$dir/file$_"; open(my $fh, '>', $f) or die $!; close $fh; chmod($modes[$_], $f); $f } 0 .. $#modes;
-mkdir("$dir/plugins.d") or die $!;
-my $plugin_file = "$dir/plugins.d/acme.json";
-open(my $fh, '>', $plugin_file) or die $!; close $fh; chmod(0644, $plugin_file);
+make_path("$dir/plugins.d/acme/db") or die $!;
+my @plugin_files = map { "$dir/plugins.d/$_" } qw(x.conf acme/plugin.conf acme/bundle.js acme/db/VERSION acme/db/install.sql);
+for my $f (@plugin_files) { open(my $fh, '>', $f) or die $!; close $fh; chmod(0644, $f); }
 
 local $pf::constants::user::PF_UID = $<;
 local $pf::constants::user::PF_GID = (split ' ', $()[0];
@@ -43,6 +44,6 @@ local $pf::cmd::pf::fixpermissions::ui_plugins_conf_dir = "$dir/plugins.d";
 my $died = !eval { pf::cmd::pf::fixpermissions::_removeOthersPermissions($dir); 1 };
 ok(!$died, "_removeOthersPermissions runs in taint mode") or diag($@);
 is_deeply([ map { (stat($_))[2] & 07777 } @files ], [0660, 0600, 0750], "permissions of others are removed");
-is((stat($plugin_file))[2] & 07777, 0644, "the plugins directory is left out");
+is_deeply([ map { (stat($_))[2] & 07777 } @plugin_files ], [ (0644) x @plugin_files ], "the plugins directory is left out, with the folder of a plugin and its db directory");
 
 done_testing();

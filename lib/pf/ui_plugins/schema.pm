@@ -24,9 +24,13 @@ way PacketFence keeps its own (db/pf-schema-X.Y.sql, db/upgrade-X.Y-X.Z.sql):
 
 =over
 
-=item <name>-schema-X.Y.sql
+=item VERSION
 
-the whole schema of version X.Y, for a fresh install
+one line: the version X.Y of the schema
+
+=item install.sql
+
+the whole schema of that version, for a fresh install
 
 =item upgrade-X.Y-X.Z.sql
 
@@ -42,15 +46,19 @@ Each file records its version in the plugin_version table, like a PacketFence
 schema file records its version in pf_version, and an upgrade file starts with
 CALL ValidatePluginVersion(<name>, <previous version>).
 
-The package declares its name, its version and where these files are in its
-descriptor, conf/plugins.d/<name>.conf:
+These files are in the db directory of the folder of the package,
+conf/plugins.d/<name>:
 
-    [plugin]
-    version=1.0
-    schema_dir=/usr/local/acme/db
+    conf/plugins.d/acme/db/VERSION
+    conf/plugins.d/acme/db/install.sql
+    conf/plugins.d/acme/db/upgrade-1.0-1.1.sql
+    conf/plugins.d/acme/db/teardown.sql
 
-apply runs the files the database needs to reach the version of the
-descriptor with the mysql client, as the MariaDB root user, each in a session
+A package without a db directory has no tables: apply and check have nothing
+to do for it.
+
+apply runs the files the database needs to reach the version of db/VERSION
+with the mysql client, as the MariaDB root user, each in a session
 where db/upgrade-helpers.sql is loaded first. The root user is reached through
 the local socket without a password (as the PacketFence upgrade does), or
 through a client options file (--defaults-file).
@@ -65,7 +73,7 @@ use Config::IniFiles;
 use File::Basename qw(basename);
 use File::Copy qw(copy);
 use File::Path qw(make_path remove_tree);
-use File::Spec::Functions qw(catfile catdir file_name_is_absolute);
+use File::Spec::Functions qw(catfile catdir);
 use pf::file_paths qw($ui_plugins_conf_dir $ui_plugins_var_dir $ui_plugins_upgrade_helpers_file);
 use pf::error qw(is_error);
 
@@ -95,8 +103,10 @@ sub version_int {
 
     my $descriptor = descriptor('acme');
 
-The descriptor of the package: { name, version, version_int, schema_dir }.
-Dies when it is missing or invalid.
+The descriptor of the package, from its folder conf/plugins.d/<name>:
+{ name, version, version_int, schema_dir }. version (db/VERSION), version_int
+and schema_dir (db) are undef for a package without tables (no db directory).
+Dies when the folder is missing or db/VERSION is invalid.
 
 =cut
 
@@ -104,43 +114,40 @@ sub descriptor {
     my ($name, $dir) = @_;
     $dir //= $ui_plugins_conf_dir;
     $name = check_name($name);
-    my $file = catfile($dir, "$name.conf");
-    die "no descriptor $file\n" if !-f $file;
-    my $ini = Config::IniFiles->new(-file => $file, -allowempty => 1)
-        or die "cannot read $file: @Config::IniFiles::errors\n";
-    my $version = $ini->val('plugin', 'version');
-    my $schema_dir = $ini->val('plugin', 'schema_dir');
+    my $folder = catdir($dir, $name);
+    die "no plugin folder $folder\n" if !-d $folder;
+    my %descriptor = (name => $name, version => undef, version_int => undef, schema_dir => undef);
+    my $schema_dir = catdir($folder, 'db');
+    return \%descriptor if !-d $schema_dir;
+    my $file = catfile($schema_dir, 'VERSION');
+    die "no $file\n" if !-f $file;
+    (my $version = _read_sql($file)) =~ s/\s+\z//;
     my $version_int = version_int($version);
-    die sprintf("%s: invalid version \"%s\", expected X.Y\n", $file, $version // '') if !defined $version_int;
-    if (!defined $schema_dir || !file_name_is_absolute($schema_dir) || !-d $schema_dir) {
-        die sprintf("%s: schema_dir \"%s\" is not an absolute path to a directory\n", $file, $schema_dir // '');
-    }
-    return {
-        name        => $name,
-        version     => $version,
-        version_int => $version_int,
-        schema_dir  => $schema_dir,
-    };
+    die sprintf("%s: invalid version \"%s\", expected X.Y\n", $file, $version) if !defined $version_int;
+    # untainted once checked (pfcmd runs in taint mode)
+    ($version) = $version =~ /\A([0-9]+\.[0-9]+)\z/;
+    @descriptor{qw(version version_int schema_dir)} = ($version, $version_int, $schema_dir);
+    return \%descriptor;
 }
 
 =head2 schema_files
 
-    my $files = schema_files('acme', '/usr/local/acme/db');
+    my $files = schema_files('/usr/local/pf/conf/plugins.d/acme/db');
 
 The files of a schema directory:
-{ schema => { 'X.Y' => file }, upgrade => { 'X.Y' => [ 'X.Z', file ] }, teardown => file }
+{ install => file, upgrade => { 'X.Y' => [ 'X.Z', file ] }, teardown => file }
 
 =cut
 
 sub schema_files {
-    my ($name, $dir) = @_;
-    my %files = (schema => {}, upgrade => {}, teardown => undef);
+    my ($dir) = @_;
+    my %files = (install => undef, upgrade => {}, teardown => undef);
     opendir(my $dh, $dir) or die "cannot read $dir: $!\n";
     for my $entry (sort readdir($dh)) {
         my $file = catfile($dir, $entry);
         next if !-f $file;
-        if ($entry =~ /^\Q$name\E-schema-([0-9]+\.[0-9]+)\.sql\z/ && defined version_int($1)) {
-            $files{schema}{$1} = $file;
+        if ($entry eq 'install.sql') {
+            $files{install} = $file;
         } elsif ($entry =~ /^upgrade-([0-9]+\.[0-9]+)-([0-9]+\.[0-9]+)\.sql\z/ && defined version_int($1) && defined version_int($2)) {
             die "$dir: two upgrades from $1\n" if exists $files{upgrade}{$1};
             die "$dir: $entry does not go to a newer version\n" if version_int($2) <= version_int($1);
@@ -158,7 +165,8 @@ sub schema_files {
     my @steps = plan('acme', $installed, $target, $files);
 
 The files to run to go from the installed version (undef: none) to the target
-version, as [ file, version reached ] pairs. Dies when the files do not allow
+version (db/VERSION), as [ file, version reached ] pairs: install.sql on a
+fresh database, the upgrade files otherwise. Dies when the files do not allow
 it, or when the database is newer than the target.
 
 =cut
@@ -167,8 +175,8 @@ sub plan {
     my ($name, $installed, $target, $files) = @_;
     my $target_int = version_int($target);
     if (!defined $installed) {
-        my $file = $files->{schema}{$target}
-          or die "no $name-schema-$target.sql to install version $target of $name\n";
+        my $file = $files->{install}
+          or die "no install.sql to install version $target of $name\n";
         return ([$file, $target]);
     }
     my $installed_int = version_int($installed);
@@ -326,8 +334,9 @@ sub connection {
 
     my @applied = apply('acme', defaults_file => $file);
 
-Brings the tables of the package to the version of its descriptor. Returns
-the versions applied (none when it is up to date). Keeps a copy of
+Brings the tables of the package to the version of its db/VERSION. Returns
+the versions applied (none when it is up to date, or when the package has no
+tables). Keeps a copy of
 teardown.sql in var/plugins/<name>/ for drop, the package files are gone
 when it is purged.
 
@@ -337,7 +346,8 @@ sub apply {
     my ($name, %options) = @_;
     $name = check_name($name);
     my $descriptor = descriptor($name, $options{conf_dir});
-    my $files = schema_files($name, $descriptor->{schema_dir});
+    return () if !defined $descriptor->{schema_dir};
+    my $files = schema_files($descriptor->{schema_dir});
     _keep_teardown($name, $files->{teardown}) if $files->{teardown};
     my @steps = plan($name, installed_version($name), $descriptor->{version}, $files);
     return () if !@steps;
@@ -364,8 +374,9 @@ sub apply {
 
     my ($ok, $message) = check('acme');
 
-True when the tables of the package are at the version of its descriptor. It
-only reads the database, as the PacketFence database user.
+True when the tables of the package are at the version of its db/VERSION, or
+when it has no tables. It only reads the database, as the PacketFence
+database user.
 
 =cut
 
@@ -373,6 +384,7 @@ sub check {
     my ($name, %options) = @_;
     my $descriptor = eval { descriptor($name, $options{conf_dir}) };
     return (0, $@) if !$descriptor;
+    return (1, "$name has no tables\n") if !defined $descriptor->{schema_dir};
     my $installed = eval { installed_version($name) };
     return (0, $@) if $@;
     my $target = $descriptor->{version};
@@ -393,7 +405,7 @@ sub check {
 
     drop('acme', force => 1);
 
-Runs the teardown.sql of the package (from its schema directory, or the copy
+Runs the teardown.sql of the package (from its db directory, or the copy
 kept by apply), then forgets its versions and its registration. On a cluster
 the tables are shared by every node: it refuses unless force is set.
 
@@ -460,8 +472,8 @@ sub _keep_teardown {
 sub _teardown_file {
     my ($name, $conf_dir) = @_;
     my $descriptor = eval { descriptor($name, $conf_dir) };
-    if ($descriptor) {
-        my $file = schema_files($name, $descriptor->{schema_dir})->{teardown};
+    if ($descriptor && defined $descriptor->{schema_dir}) {
+        my $file = schema_files($descriptor->{schema_dir})->{teardown};
         return $file if $file;
     }
     my $kept = catfile($ui_plugins_var_dir, $name, 'teardown.sql');

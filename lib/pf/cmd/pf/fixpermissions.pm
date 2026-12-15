@@ -12,7 +12,7 @@ pf::cmd::pf::fixpermissions add documentation
   strict                          | fixes permissions and fails if an existing path cannot be repaired
   file file1 [file2, file3, ...]  | executes a fix on the permissions on a list of files (absolute paths)
     (File(s) must exist and located in /usr/local/pf or /usr/local/fingerbank,
-    not in /usr/local/pf/conf/plugins.d: the plugin descriptors stay root's)
+    not in /usr/local/pf/conf/plugins.d: the plugin folders stay root's)
 
 =head1 DESCRIPTION
 
@@ -43,7 +43,7 @@ use pf::file_paths qw(
     @private_key_files
     $ui_plugins_conf_dir
 );
-# the plugin descriptors, left to root (see _is_plugin_descriptor)
+# the plugin folders, left to root (see _is_plugin_file)
 use pf::file_paths qw($ui_plugins_conf_dir);
 use pf::log;
 use pf::constants::exit_code qw($EXIT_SUCCESS $EXIT_FAILURE);
@@ -167,17 +167,18 @@ sub parse_file {
             print STDERR "File $file is not in an allowed directory \n";
             return 0;
         }
-        if (_is_plugin_descriptor($file)) {
-            print STDERR "File $file is in $ui_plugins_conf_dir: the plugin descriptors stay root's \n";
+        if (_is_plugin_file($file)) {
+            print STDERR "File $file is in $ui_plugins_conf_dir: the plugin folders stay root's \n";
             return 0;
         }
     }
     return 1;
 }
 
-=head2 _is_plugin_descriptor
+=head2 _is_plugin_file
 
-Is the file in the directory of the plugin descriptors (conf/plugins.d)?
+Is the file in the directory of the plugin folders (conf/plugins.d), at any
+depth (conf/plugins.d/<name>/plugin.conf, conf/plugins.d/<name>/db/install.sql)?
 They are installed by the package manager and trusted as root's
 (go/uiplugins/bundle.go): fixpermissions must not give them to pf. The paths
 are canonicalized, so another spelling (//, ..) or a symlink pointing into the
@@ -185,7 +186,7 @@ directory is caught too (chown follows symlinks).
 
 =cut
 
-sub _is_plugin_descriptor {
+sub _is_plugin_file {
     my ($file) = @_;
     my $dir = abs_path($ui_plugins_conf_dir) // $ui_plugins_conf_dir;
     my $path = abs_path($file) // $file;
@@ -281,8 +282,9 @@ sub _restrictPrivateKeyFiles {
 Remove the permissions of others on the regular files under the given directories,
 as the Debian package does on the files in the configuration directory.
 Only the files owned by the pf user or the pf group are changed, so that pf can still read them.
-The plugins directory (conf/plugins.d) is left out: it stays root's, as the
-package scripts leave it.
+The plugins directory (conf/plugins.d) is left out with everything below it
+(the folder of each plugin, its db directory): it stays root's, as the package
+scripts leave it.
 
 =cut
 

@@ -59,8 +59,9 @@ func TestPluginBundle(t *testing.T) {
 	defer func() { uiplugins.PluginsConfDir = savedDir }()
 	code := []byte(`export default { hostApi: 1, mount () {} }`)
 	sum := sha256.Sum256(code)
-	os.WriteFile(filepath.Join(dir, "kit.js"), code, 0644)
-	os.WriteFile(filepath.Join(dir, "kit.conf"), []byte("[bundle]\nsha256="+hex.EncodeToString(sum[:])+"\n"), 0644)
+	os.MkdirAll(filepath.Join(dir, "kit"), 0755)
+	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), code, 0644)
+	os.WriteFile(filepath.Join(dir, "kit", uiplugins.DescriptorFileName), []byte("[bundle]\nsha256="+hex.EncodeToString(sum[:])+"\n"), 0644)
 
 	router := testRouter()
 	get := func(name, role string) *httptest.ResponseRecorder {
@@ -83,7 +84,7 @@ func TestPluginBundle(t *testing.T) {
 	if w := get("other", "reader"); w.Code != http.StatusNotFound {
 		t.Errorf("an unknown plugin: %d", w.Code)
 	}
-	os.WriteFile(filepath.Join(dir, "kit.js"), append(code, []byte("alert(1)")...), 0644)
+	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), append(code, []byte("alert(1)")...), 0644)
 	if w := get("kit", "reader"); w.Code != http.StatusNotFound {
 		t.Errorf("a changed bundle is served: %d", w.Code)
 	}

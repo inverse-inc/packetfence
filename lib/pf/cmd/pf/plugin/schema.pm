@@ -9,8 +9,8 @@ pf::cmd::pf::plugin::schema
  pfcmd plugin schema <command> <name> [options]
 
   Commands:
-   apply <name> [--defaults-file=<file>]          | create or upgrade the tables of the package to the version of its descriptor
-   check <name>                                   | exit 0 when the tables are at the version of the descriptor, 1 otherwise
+   apply <name> [--defaults-file=<file>]          | create or upgrade the tables of the package to the version of its db/VERSION
+   check <name>                                   | exit 0 when the tables are at the version of db/VERSION, 1 otherwise
    drop <name> [--defaults-file=<file>] [--force] | drop the tables of the package (its teardown.sql)
 
   Options:
@@ -20,8 +20,9 @@ pf::cmd::pf::plugin::schema
 
 =head1 DESCRIPTION
 
-The package declares its name, version and schema directory in
-conf/plugins.d/<name>.conf. See pf::ui_plugins::schema and the Developers
+The package keeps its schema in conf/plugins.d/<name>/db: VERSION,
+install.sql, upgrade-X.Y-X.Z.sql and teardown.sql. A package without this
+directory has no tables: apply and check have nothing to do. See pf::ui_plugins::schema and the Developers
 Guide, "Admin UI plugins".
 
 apply and drop exit 2 when they cannot connect to the database as a user that

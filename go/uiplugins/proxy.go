@@ -778,16 +778,17 @@ func (f *Fetcher) watchWebSocket(ctx context.Context, cancel context.CancelFunc,
 // no write (webSocketWrites).
 func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Registration, path string, identity Identity, readOnly func(context.Context) bool) {
 	name := registration.Name
+	// why there is none is logged (ManifestOrError), not answered
 	manifest := f.Manifest(r.Context(), registration)
 	if manifest == nil {
 		Error(w, http.StatusBadGateway, fmt.Sprintf("The plugin %q is unavailable", name))
 		return
 	}
 	timeout := maxProxyDuration
-	allowed, answer, rt := Allowed, checkAnswer, http.RoundTripper(roundTripper{})
+	allowed, answer, rt := Allowed, checkAnswer, http.RoundTripper(roundTripper{name: name})
 	if manifest.IsBundle() {
 		timeout = manifest.PassthroughTimeout()
-		allowed, answer, rt = AllowedPassthrough, checkPassthroughAnswer, passthroughRoundTripper{}
+		allowed, answer, rt = AllowedPassthrough, checkPassthroughAnswer, roundTripper{name: name, passthrough: true}
 	}
 	webSocket := IsWebSocket(r)
 	if webSocket {
@@ -958,7 +959,7 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		},
 		ModifyResponse: answer,
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
-			f.log(ctx, fmt.Sprintf("UI plugin %q: %s", name, err))
+			f.logWith(f.LogError, ctx, fmt.Sprintf("UI plugin %q: %s %s failed: %s%s", name, r.Method, path, err, errorHint(name, err)))
 			var tooLarge *http.MaxBytesError
 			if errors.As(err, &tooLarge) {
 				Error(w, http.StatusRequestEntityTooLarge, fmt.Sprintf("A request to a plugin is limited to %d bytes", maxProxyBody))

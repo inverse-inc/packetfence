@@ -37,8 +37,9 @@
     summary: Get the UI code of a bundle plugin.
     description: |
       The ES module of a plugin of template `bundle`, as its package installed
-      it (`conf/plugins.d/<name>.js`, checked against the SHA-256 of its
-      descriptor). Requires the `menu.can` of the plugin.
+      it (`conf/plugins.d/<name>/bundle.js`, checked against the SHA-256 of
+      its descriptor, `plugin.conf` of the same folder). Requires the
+      `menu.can` of the plugin.
     operationId: api.v1.Plugins.bundle
     responses:
       '200':
@@ -74,8 +75,9 @@
     plugin. A write is refused while the database is read-only.
 
     Public paths: a plugin package can list paths of its plugin in
-    `conf/caddy-services/api-no-auth.conf.d/<name>.conf`, each for one
-    method (GET unless the line names another). They are answered without a
+    `conf/plugins.d/<name>/api-no-auth.conf`, each for one method (GET
+    unless the line names another). The file is read when a request for the
+    plugin comes, without a restart. They are answered without a
     login (no 401) for that method: nobody is identified, the `can` are not
     checked, and the plugin receives empty identity headers. What such a
     path answers is the decision of the plugin.

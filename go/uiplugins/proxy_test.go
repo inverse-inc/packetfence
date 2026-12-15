@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 const pluginManifest = `{
@@ -255,8 +256,8 @@ func TestPluginTLS(t *testing.T) {
 		if trusted {
 			pool.AddCert(server.Certificate())
 		}
-		RootCAs = func() *x509.CertPool { return pool }
-		pluginTransport = newTransport()
+		RootCAs = func(string) *x509.CertPool { return pool }
+		pluginTransport = newTransport(RootCAs("acme"), 30*time.Second)
 		f := NewFetcher(nil)
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("GET", "/api/v1/plugin/acme/items", nil)

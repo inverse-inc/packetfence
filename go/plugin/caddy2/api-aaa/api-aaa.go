@@ -11,6 +11,7 @@ import (
 	"path"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/caddyserver/caddy/v2"
@@ -24,6 +25,7 @@ import (
 	"github.com/inverse-inc/packetfence/go/panichandler"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"github.com/inverse-inc/packetfence/go/plugin/caddy2/utils"
+	"github.com/inverse-inc/packetfence/go/uiplugins"
 	"github.com/julienschmidt/httprouter"
 )
 
@@ -58,10 +60,6 @@ type ApiAAAHandler struct {
 	authorization      *aaa.TokenAuthorizationMiddleware  `json:"-"`
 	NoAuthPaths        map[string]bool                    `json:"no_auth_paths"`
 	TokenBackend       []string                           `json:"token_backend"`
-
-	// the paths of no_auth_from_dir: path, then the methods that skip
-	// authentication on it
-	NoAuthMethodPaths map[string]map[string]bool `json:"no_auth_method_paths,omitempty"`
 }
 
 // Setup the api-aaa middleware
@@ -69,7 +67,6 @@ type ApiAAAHandler struct {
 func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 
 	noAuthPaths := map[string]bool{}
-	noAuthMethodPaths := map[string]map[string]bool{}
 	tokenBackendArgs := []string{}
 	var err error
 	for c.Next() {
@@ -85,35 +82,6 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 					noAuthPaths[path] = true
 					fmt.Println("The following path will not be authenticated via the api-aaa module", path)
 				}
-			case "no_auth_from_dir":
-				// Reads the *.conf files of the directory: each line that
-				// is not blank or a # comment is a path that skips
-				// authentication, for GET, or "METHOD /path" for another
-				// method. A plugin package drops its file here (under its
-				// own /api/v1/plugin/<name>/), so that it does not spell
-				// no_auth in a configuration of its own. A relative
-				// directory is relative to this Caddyfile, as an import is.
-				// A missing directory is not an error: it ships empty.
-				args := c.RemainingArgs()
-				if len(args) != 1 {
-					return c.ArgErr()
-				}
-				dir := args[0]
-				if !filepath.IsAbs(dir) {
-					dir = filepath.Join(filepath.Dir(c.File()), dir)
-				}
-				entries, err := readBarePathsFromDir(dir)
-				if err != nil {
-					return fmt.Errorf("no_auth_from_dir %s: %w", args[0], err)
-				}
-				for _, e := range entries {
-					if noAuthMethodPaths[e.Path] == nil {
-						noAuthMethodPaths[e.Path] = map[string]bool{}
-					}
-					noAuthMethodPaths[e.Path][e.Method] = true
-					fmt.Println("The following path will not be authenticated via the api-aaa module", e.Method, e.Path)
-				}
-				fmt.Printf("api-aaa: %d path(s) without authentication read from %s\n", len(entries), dir)
 			case "session_backend":
 				args := c.RemainingArgs()
 
@@ -133,26 +101,25 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	}
 
 	s.NoAuthPaths = noAuthPaths
-	s.NoAuthMethodPaths = noAuthMethodPaths
 	s.TokenBackend = tokenBackendArgs
 	return nil
 }
 
-// noAuthEntry is a line of a no_auth_from_dir file: a path that skips
-// authentication for one method
+// noAuthEntry is a line of the file of the public paths of a plugin
+// (PluginNoAuthFileName): a path that skips authentication for one method
 type noAuthEntry struct {
 	Method string
 	Path   string
 }
 
-// the methods a line of a no_auth_from_dir file can name
+// the methods a line of a PluginNoAuthFileName can name
 var noAuthMethods = map[string]bool{
 	http.MethodGet: true, http.MethodOptions: true, http.MethodPost: true,
 	http.MethodPut: true, http.MethodPatch: true, http.MethodDelete: true,
 }
 
-// readBarePathsFromDir reads the *.conf files of dir. A missing directory is
-// not an error (no entry): it ships empty, a plugin package adds its file.
+// readBarePathsFile reads a file of paths. A missing file is not an error
+// (no entry).
 //
 // A line is a path ("/api/v1/plugin/x/health": GET) or a method and a path
 // ("POST /api/v1/plugin/x/hook"). The path is exact, there is no pattern.
@@ -161,47 +128,144 @@ var noAuthMethods = map[string]bool{
 // GET, OPTIONS, POST, PUT, PATCH or DELETE (upper case), a path that is not
 // one of a plugin (noAuthPathError). There is no comment at the end of a
 // line.
-func readBarePathsFromDir(dir string) ([]noAuthEntry, error) {
-	files, err := filepath.Glob(filepath.Join(dir, "*.conf"))
-	if err != nil {
-		return nil, err
-	}
+//
+// The last line ends with a new line: a file that is still being copied could
+// end in the middle of a path, which would open a shorter path than the one
+// its package lists. Such a file is an error.
+func readBarePathsFile(file string) ([]noAuthEntry, error) {
 	var entries []noAuthEntry
-	for _, file := range files {
-		content, err := os.ReadFile(file)
-		if err != nil {
-			if os.IsNotExist(err) {
-				continue
-			}
-			return nil, fmt.Errorf("read %s: %w", file, err)
+	content, err := os.ReadFile(file)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
 		}
-		for i, line := range strings.Split(string(content), "\n") {
-			line = strings.TrimSpace(line)
-			if line == "" || strings.HasPrefix(line, "#") {
-				continue
-			}
-			entry := noAuthEntry{Method: http.MethodGet, Path: line}
-			if fields := strings.Fields(line); len(fields) == 2 {
-				entry = noAuthEntry{Method: fields[0], Path: fields[1]}
-			} else if len(fields) != 1 {
-				return nil, fmt.Errorf("%s:%d: a line is a path, or a method and a path (got %q)", file, i+1, line)
-			}
-			if !noAuthMethods[entry.Method] {
-				return nil, fmt.Errorf("%s:%d: %q is not a method (GET, OPTIONS, POST, PUT, PATCH, DELETE)", file, i+1, entry.Method)
-			}
-			if reason := noAuthPathError(entry.Path); reason != "" {
-				return nil, fmt.Errorf("%s:%d: %s (got %q)", file, i+1, reason, entry.Path)
-			}
-			entries = append(entries, entry)
+		return nil, fmt.Errorf("read %s: %w", file, err)
+	}
+	if len(content) > 0 && content[len(content)-1] != '\n' {
+		return nil, fmt.Errorf("%s: the last line does not end with a new line (a file being written?)", file)
+	}
+	for i, line := range strings.Split(string(content), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
 		}
+		entry := noAuthEntry{Method: http.MethodGet, Path: line}
+		if fields := strings.Fields(line); len(fields) == 2 {
+			entry = noAuthEntry{Method: fields[0], Path: fields[1]}
+		} else if len(fields) != 1 {
+			return nil, fmt.Errorf("%s:%d: a line is a path, or a method and a path (got %q)", file, i+1, line)
+		}
+		if !noAuthMethods[entry.Method] {
+			return nil, fmt.Errorf("%s:%d: %q is not a method (GET, OPTIONS, POST, PUT, PATCH, DELETE)", file, i+1, entry.Method)
+		}
+		if reason := noAuthPathError(entry.Path); reason != "" {
+			return nil, fmt.Errorf("%s:%d: %s (got %q)", file, i+1, reason, entry.Path)
+		}
+		entries = append(entries, entry)
 	}
 	return entries, nil
 }
 
-// the only paths a no_auth_from_dir file can open: the ones of a plugin
+// PluginNoAuthFileName is the file of the folder of a plugin
+// (uiplugins.PluginDir) that lists the paths of the plugin answered without a
+// login, written as the lines of readBarePathsFile: operator-facing endpoints
+// such as an install script, a health probe, a device-facing enrollment. The
+// package of the plugin installs it, so that the configuration of core names
+// no plugin.
+//
+// It is looked at (os.Stat) when a request for a path of the plugin comes
+// without being public otherwise, and read again when its modification time
+// or its size changed: adding, changing or removing it needs no restart. Its
+// paths are under /api/v1/plugin/<name>/, <name> being the folder: a plugin
+// opens no path of another one. A file with a line that is refused opens no
+// path at all and is logged, once for each version of the file; the other
+// plugins and api-frontend are not affected.
+const PluginNoAuthFileName = "api-no-auth.conf"
+
+type pluginNoAuthState struct {
+	exists  bool
+	modTime int64
+	size    int64
+}
+
+type pluginNoAuthEntry struct {
+	state pluginNoAuthState
+	// by path, then by method
+	paths map[string]map[string]bool
+}
+
+var (
+	pluginNoAuthLock  sync.Mutex
+	pluginNoAuthCache = map[string]pluginNoAuthEntry{}
+)
+
+// pluginNoAuthPaths are the paths of a plugin answered without a login, by
+// path then by method: the PluginNoAuthFileName of its folder as it is now
+func pluginNoAuthPaths(name string) map[string]map[string]bool {
+	dir, ok := uiplugins.PluginDir(name)
+	if !ok {
+		return nil
+	}
+	file := filepath.Join(dir, PluginNoAuthFileName)
+	state := pluginNoAuthState{}
+	if info, err := os.Stat(file); err == nil && info.Mode().IsRegular() {
+		state = pluginNoAuthState{exists: true, modTime: info.ModTime().UnixNano(), size: info.Size()}
+	}
+	pluginNoAuthLock.Lock()
+	defer pluginNoAuthLock.Unlock()
+	if entry, found := pluginNoAuthCache[name]; found && entry.state == state {
+		return entry.paths
+	}
+	if !state.exists {
+		// nothing kept for the names that were only asked for
+		delete(pluginNoAuthCache, name)
+		return nil
+	}
+	paths := map[string]map[string]bool{}
+	entries, err := readBarePathsFile(file)
+	if err == nil {
+		prefix := noAuthPathPrefix + name + "/"
+		for _, e := range entries {
+			if !strings.HasPrefix(e.Path, prefix) {
+				err = fmt.Errorf("%s: a path is under %s (got %q)", file, prefix, e.Path)
+				break
+			}
+			if paths[e.Path] == nil {
+				paths[e.Path] = map[string]bool{}
+			}
+			paths[e.Path][e.Method] = true
+		}
+	}
+	if err != nil {
+		paths = nil
+		log.LoggerWContext(context.Background()).Error("api-aaa: the public paths of the plugin " + name + " are ignored: " + err.Error())
+	} else {
+		log.LoggerWContext(context.Background()).Info(fmt.Sprintf("api-aaa: %d path(s) of the plugin %s without authentication read from %s", len(entries), name, file))
+	}
+	pluginNoAuthCache[name] = pluginNoAuthEntry{state: state, paths: paths}
+	return paths
+}
+
+// isPluginNoAuthPath tells whether a request is for a public path of a
+// plugin: one of the PluginNoAuthFileName of its folder, for this method,
+// compared with the path as the client wrote it (see isNoAuthPath)
+func isPluginNoAuthPath(method string, u *url.URL) bool {
+	escaped := u.EscapedPath()
+	rest, found := strings.CutPrefix(escaped, noAuthPathPrefix)
+	if !found {
+		return false
+	}
+	name, _, found := strings.Cut(rest, "/")
+	if !found {
+		return false
+	}
+	return pluginNoAuthPaths(name)[escaped][method]
+}
+
+// the only paths a PluginNoAuthFileName can open: the ones of a plugin
 const noAuthPathPrefix = "/api/v1/plugin/"
 
-// noAuthPathError tells why a path of a no_auth_from_dir file is refused, ""
+// noAuthPathError tells why a path of a PluginNoAuthFileName is refused, ""
 // when it is accepted. A package opens paths of its own plugin, never one of
 // core: the path is under /api/v1/plugin/<name>/. It is written as a request
 // is matched (isNoAuthPath), in its clean form and with unreserved characters
@@ -545,14 +609,15 @@ func (h *ApiAAAHandler) ServeHTTP(w http.ResponseWriter, r *http.Request, next c
 // isNoAuthPath tells whether the request skips authentication. A no_auth
 // entry covers every method; one ending in "/*" covers every path below it,
 // and the path must then be in its clean form, so that dot segments can't
-// step out of it. A path of no_auth_from_dir is exact, for its methods only,
+// step out of it. A public path of a plugin (isPluginNoAuthPath) is exact, for
+// its methods only,
 // and it is compared with the path as the client wrote it, still encoded:
 // what comes after api-aaa may route on that form (an encoded "/" is not a
 // separator there), and would land on another endpoint than the one made
 // public. /api/v1/plugin/x/items%2Fpublic is not /api/v1/plugin/x/items/public.
 func (h *ApiAAAHandler) isNoAuthPath(method string, u *url.URL) bool {
 	p := u.Path
-	if h.NoAuthPaths[p] || h.NoAuthMethodPaths[u.EscapedPath()][method] {
+	if h.NoAuthPaths[p] || isPluginNoAuthPath(method, u) {
 		return true
 	}
 	clean := path.Clean(p)

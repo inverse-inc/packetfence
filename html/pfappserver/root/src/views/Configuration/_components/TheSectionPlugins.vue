@@ -18,8 +18,9 @@
 </template>
 <script>
 /**
- * The Plugins section of Configuration: the plugins of the section, with the
- * icon, title and description of their manifest.
+ * The Plugins section of Configuration: every plugin of the area the admin
+ * may open (also the ones with a second sidebar link in another section, their
+ * menu.section), with the icon, title and description of their manifest.
  */
 import { sectionPlugins } from '@/plugins'
 

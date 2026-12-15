@@ -66,6 +66,24 @@ ok(!grep({ tainted($_) } @command), 'install a file: untainted');
 is_deeply(\@command, [qw(apt-get purge -y packetfence-plugin-acme)], 'purge');
 ok(!grep({ tainted($_) } @command), 'purge: untainted');
 
+# what pfcmd plugin list prints comes from the names of the folders and from
+# their files: untainted once checked (a tainted width in the format of
+# printf is fatal in taint mode)
+mkdir("$dir/plugins.d") or die $!;
+mkdir("$dir/plugins.d/$_") or die $! for qw(acme acme/db other);
+open($fh, '>', "$dir/plugins.d/acme/db/VERSION") or die $!;
+print $fh "1.2\n";
+close($fh);
+my @names = pf::ui_plugins::packages::names("$dir/plugins.d");
+is_deeply(\@names, [qw(acme other)], 'names');
+ok(!grep({ tainted($_) } @names), 'names: untainted');
+my $descriptor = pf::ui_plugins::schema::descriptor('acme', "$dir/plugins.d");
+is($descriptor->{version}, '1.2', 'the version of db/VERSION');
+ok(!tainted($descriptor->{version}), 'the version of db/VERSION: untainted');
+my $list = pf::ui_plugins::packages::list(conf_dir => "$dir/plugins.d");
+my $printed = eval { sprintf('%-' . length($list->[0]{name} . $list->[0]{version}) . 's', 'x') };
+is($@, '', 'the listed values can size a format');
+
 done_testing();
 
 =head1 AUTHOR

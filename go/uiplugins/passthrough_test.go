@@ -108,19 +108,28 @@ func TestBundleManifest(t *testing.T) {
 	}
 }
 
-// withBundles is PluginsConfDir with the descriptor of a package that
-// installed a bundle for each name, until the end of the test
+// withBundles is PluginsConfDir with the folder of a package that installed a
+// bundle for each name (its descriptor), until the end of the test
 func withBundles(t *testing.T, names ...string) string {
 	dir := t.TempDir()
 	saved := PluginsConfDir
 	PluginsConfDir = dir
 	t.Cleanup(func() { PluginsConfDir = saved })
 	for _, name := range names {
-		if err := os.WriteFile(filepath.Join(dir, name+".conf"), []byte("[bundle]\nsha256="+strings.Repeat("0", 64)+"\n"), 0644); err != nil {
-			t.Fatal(err)
-		}
+		installBundle(t, dir, name)
 	}
 	return dir
+}
+
+// installBundle writes the descriptor of a bundle in the folder of a plugin
+func installBundle(t *testing.T, dir, name string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Join(dir, name), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, name, DescriptorFileName), []byte("[bundle]\nsha256="+strings.Repeat("0", 64)+"\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func TestPassthroughProxy(t *testing.T) {
@@ -301,12 +310,12 @@ func TestBundleNeedsPackage(t *testing.T) {
 
 	// the package installs its bundle: accepted at once (the manifest is
 	// cached, the descriptor is read at each use)
-	os.WriteFile(filepath.Join(dir, "kit.conf"), []byte("[bundle]\nsha256="+strings.Repeat("0", 64)+"\n"), 0644)
+	installBundle(t, dir, "kit")
 	if w := do(); w.Code != http.StatusOK || len(seen) != 1 || seen[0].Header.Get(AdminTokenHeader) != "Bearer admin-token" {
 		t.Errorf("bundle installed: %d %v", w.Code, seen)
 	}
-	// and removes it: refused at once
-	os.Remove(filepath.Join(dir, "kit.conf"))
+	// and removes it, its whole folder: refused at once
+	os.RemoveAll(filepath.Join(dir, "kit"))
 	if w := do(); w.Code != http.StatusBadGateway || len(seen) != 1 {
 		t.Errorf("bundle removed: %d %v", w.Code, seen)
 	}

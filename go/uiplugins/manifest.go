@@ -15,6 +15,11 @@ import (
 // Text is a translatable text: { "en": "...", "fr": "..." }, "en" is required
 type Text map[string]string
 
+// PluginsSectionPath is the path of the Plugins section of the Configuration
+// sidebar of the admin UI (PLUGINS_SECTION_PATH): every plugin of the area is
+// listed there, it cannot be a menu.section
+const PluginsSectionPath = "/configuration/plugins"
+
 type Menu struct {
 	Area    string `json:"area"`
 	Section string `json:"section,omitempty"`
@@ -365,6 +370,9 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 		if path != "" && !strings.HasPrefix(path, "/"+m.Menu.Area+"/") {
 			return fmt.Errorf("menu.%s %q must be a path under /%s/", name, path, m.Menu.Area)
 		}
+	}
+	if m.Menu.Section == PluginsSectionPath {
+		return fmt.Errorf("menu.section %q is the Plugins section: every plugin of the area is listed there, a menu.section is a second link in another section", m.Menu.Section)
 	}
 	if m.Menu.Group != "" && m.Menu.Section == "" {
 		return errors.New("menu.group needs a menu.section")

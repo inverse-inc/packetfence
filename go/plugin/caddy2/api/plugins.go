@@ -30,9 +30,22 @@ import (
 	"golang.org/x/sync/singleflight"
 )
 
-var pluginsFetcher = uiplugins.NewFetcher(func(ctx context.Context, msg string) {
-	log.LoggerWContext(ctx).Warn(msg)
-})
+var pluginsFetcher = newPluginsFetcher()
+
+// what happens to the plugins is in the logs of api-frontend: why one is not
+// available as an error, with the file or the URL to look at
+func newPluginsFetcher() *uiplugins.Fetcher {
+	f := uiplugins.NewFetcher(func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Warn(msg)
+	})
+	f.LogError = func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Error(msg)
+	}
+	f.LogInfo = func(ctx context.Context, msg string) {
+		log.LoggerWContext(ctx).Info(msg)
+	}
+	return f
+}
 
 func init() {
 	// the key of the signature of the requests to the plugins
@@ -149,7 +162,7 @@ var listPluginRegistrations = func(ctx context.Context, database *sql.DB) (map[s
 		return nil, errors.New("no database handle")
 	}
 	return uiplugins.ListDB(ctx, database, func(err error) {
-		log.LoggerWContext(ctx).Warn("UI plugin ignored: " + err.Error())
+		log.LoggerWContext(ctx).Error("UI plugin registration ignored: " + err.Error())
 	})
 }
 
@@ -450,7 +463,7 @@ func (h *APIHandler) pluginBundle(w http.ResponseWriter, r *http.Request, p http
 	}
 	code, err := uiplugins.BundleCode(name)
 	if err != nil {
-		log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q: bundle refused: %s", name, err))
+		log.LoggerWContext(ctx).Error(fmt.Sprintf("UI plugin %q: its UI code is not served: %s", name, err))
 		uiplugins.Error(w, http.StatusNotFound, fmt.Sprintf("No bundle for the plugin %q", name))
 		return
 	}

@@ -31,8 +31,13 @@ kinds of pages:
   SHA-256, and mounted by the admin UI with a small host API. Its API calls
   are passed through to the plugin. See <<_bundle_plugins>>.
 
-This works the same on a systemd host and on Kubernetes: only the
-PacketFence database (the `ui_plugin` table) and HTTP are involved.
+A plugin registers in the PacketFence database (the `ui_plugin` table) and is
+reached over HTTP, on a systemd host and on Kubernetes alike. What PacketFence
+reads from files is in one folder per plugin,
+[filename]`/usr/local/pf/conf/plugins.d/<name>/`, that the package of the
+plugin installs (see <<_the_folder_of_a_plugin>>): installing a plugin is
+putting this folder in place, removing it is deleting the folder, and neither
+needs a restart of a PacketFence service or a rebuild of the admin UI.
 
 <<_writing_a_plugin_service>> builds a plugin service step by step, and
 <<_packaging_a_plugin>> describes the package that installs it on top of
@@ -163,12 +168,14 @@ with the query string and the body.
 *Transport.* A plugin on the loopback of api-frontend (`127.0.0.0/8`, `::1`,
 `localhost`: the same host or pod) is reached over plain HTTP. Any other host
 is reached over *HTTPS*: its certificate must be valid for the registered
-host, and chain to the system authorities or to the authorities in
-[filename]`/usr/local/pf/conf/ssl/ui_plugins_ca.pem` (optional, PEM).
+host, and chain to the system authorities or to the authorities in the
+[filename]`ca.pem` of the folder of the plugin,
+[filename]`/usr/local/pf/conf/plugins.d/<name>/ca.pem` (optional, PEM).
 Redirects are not followed, and the proxy settings of the environment are not
-used. api-frontend reads [filename]`ui_plugins_ca.pem` when it first contacts
-a plugin, and logs whether it was loaded or is absent: restart api-frontend
-after changing it.
+used. The authorities of a plugin are trusted for that plugin only.
+api-frontend looks at the file each time it contacts the plugin and reads it
+again when it changed: adding, replacing or removing it needs no restart (a
+plugin that could not be reached is tried again within 5 seconds).
 
 *What is passed (manifest page).* Only the API methods the manifest declares:
 the path must match one of its `api` paths, with the verb of that method. The
@@ -230,9 +237,12 @@ manifest instead.
 ==== Public paths
 
 A plugin package can open paths of its plugin to requests with no admin login
-(a health probe, an install script, a webhook): a file
-`conf/caddy-services/api-no-auth.conf.d/<name>.conf`, one line per path under
-`/api/v1/plugin/<name>/`, read when `api-frontend` starts:
+(a health probe, an install script, a webhook): the file
+[filename]`api-no-auth.conf` of the folder of the plugin,
+[filename]`/usr/local/pf/conf/plugins.d/<name>/api-no-auth.conf`, one line per
+path under `/api/v1/plugin/<name>/`. `api-frontend` looks at it when a request
+for the plugin comes and reads it again when it changed: adding, changing or
+removing it needs no restart.
 
 ----
 # GET
@@ -243,23 +253,20 @@ POST /api/v1/plugin/<name>/hook
 
 The path is exact, and public for the method of its line only (GET, OPTIONS,
 POST, PUT, PATCH or DELETE): any other method on it needs a login, with the
-`can` of the manifest. It is a path of a plugin, under
-`/api/v1/plugin/<name>/`: a package cannot open a path of core. It is written
+`can` of the manifest. It is a path of the plugin of the folder, under
+`/api/v1/plugin/<name>/`: a package cannot open a path of core, nor one of
+another plugin. It is written
 in its clean form, with letters, digits, `/`, `-`, `.`, `_` and `~` only: no
 pattern (`*`), no query, nothing encoded. A request is compared with it as
 the client wrote it, so `/api/v1/plugin/<name>/items%2Fpublic` is not the
 public `/api/v1/plugin/<name>/items/public` and needs a login.
 
-A comment is a line of its own; a line that is anything else is refused and
-`api-frontend` does not load its configuration: until it is fixed, the API
-and the admin UI are down. `api-frontend` logs the file and the line
-(`journalctl -u packetfence-api-frontend`). To recover, fix the file or
-remove it, then restart the service:
-
-----
-rm /usr/local/pf/conf/caddy-services/api-no-auth.conf.d/<name>.conf
-/usr/local/pf/bin/pfcmd service api-frontend restart
-----
+A comment is a line of its own, and the last line ends with a new line. A
+file with a line that is anything else, or whose last line is not ended (a
+file being copied), opens no path at all: every path of the plugin needs a
+login until the file is fixed. The other plugins and `api-frontend` are not
+affected. `api-frontend` logs the file and the line, once for each version of
+the file (`journalctl -u packetfence-api-frontend`).
 
 Nobody is identified on such a path, even when the request carries a token:
 the plugin receives `X-PacketFence-Username`, `X-PacketFence-Admin-Roles` and
@@ -422,9 +429,9 @@ api-frontend, see <<_troubleshooting>>.
 |===
 |Property |
 |`area` |`configuration`, `status`, `auditing`, `nodes`, `users` or `preferences`
-|`section` |the path of an existing sidebar section, at any depth (eg: `/configuration/integration`). Without it: in `configuration`, the page goes in the *Plugins* section; in the other areas, it is a new top-level section
+|`section` |the path of an existing sidebar section (eg: `/configuration/integration`). In `configuration`, the page is always an item of the *Plugins* section, and `section` adds a second link to it in that section. In the other areas, the page goes in that section; without it, it is a new top-level section. Not `/configuration/plugins`
 |`group` |the untranslated name of a group of `section` (eg: `Main Configuration`)
-|`before`, `after` |the path of a sibling item
+|`before`, `after` |the path of a sibling item, in `section`
 |`icon` |for a new top-level section (not in `configuration`): a vue-awesome icon of the admin UI, or one of `icons`
 |`can` |*required*: the ACL needed to see the item, open the pages and call the plugin, see <<_acl>>
 |===
@@ -432,9 +439,13 @@ api-frontend, see <<_troubleshooting>>.
 The page is at `/<area>/plugins/<id>` (and `/new`, `/<item id>`,
 `/<item id>/clone` for a collection).
 
-*The Plugins section of Configuration.* The plugins of `configuration`
-without a `menu.section` are the items of the Plugins section, each by its
-`name`. Its page, `/configuration/plugins`, lists them like the pages of the
+*The Plugins section of Configuration.* Every plugin of `configuration` is an
+item of the Plugins section, the last one of the sidebar, each by its `name`
+and in the order of the names. A plugin that sets `menu.section` has a second
+link, to the same page, in that section (eg: a plugin about the network under
+`/configuration/network_configuration`). A section that does not exist only
+loses that second link. The page of the section, `/configuration/plugins`,
+lists the plugins like the pages of the
 other sections (Compliance, Integration, ...): the `icon`, the `title` (a link
 to the page of the plugin) and the `description` of each. Give the three: a
 plugin is known by them.
@@ -649,10 +660,11 @@ own code, with no `api`, `collection` or `form`:
 does not make it a bundle by itself: PacketFence accepts a manifest with the
 template `bundle` only when the package of the plugin installed a bundle on
 the server, that is when the descriptor
-[filename]`/usr/local/pf/conf/plugins.d/<name>.conf` has a `[bundle]`
+[filename]`/usr/local/pf/conf/plugins.d/<name>/plugin.conf` has a `[bundle]`
 `sha256` (see <<_the_code_of_the_page>>). Otherwise the manifest is refused
 (and logged), the plugin is not listed and its calls answer 502. This is
-checked at each request: removing the package ends the bundle at once.
+checked at each request: removing the folder of the plugin ends the bundle at
+once.
 
 ==== The API passed through
 
@@ -782,9 +794,11 @@ never the plugin service:
 [options="header"]
 |===
 |File |
-|[filename]`/usr/local/pf/conf/plugins.d/<name>.js` |the module
-|[filename]`/usr/local/pf/conf/plugins.d/<name>.conf` |its descriptor, with the SHA-256 of the module: `[bundle]` `sha256=<hex>`
+|[filename]`/usr/local/pf/conf/plugins.d/<name>/bundle.js` |the module
+|[filename]`/usr/local/pf/conf/plugins.d/<name>/plugin.conf` |its descriptor, with the SHA-256 of the module: `[bundle]` `sha256=<hex>`
 |===
+
+Write the module first and the descriptor last.
 
 `GET /api/v1/plugins/<name>/bundle.js` serves the module to the admins who
 satisfy `menu.can`, only when it matches the `sha256` of the descriptor (a
@@ -857,33 +871,21 @@ database. Its schema is kept the way PacketFence keeps its own
 ([filename]`db/pf-schema-X.Y.sql`, [filename]`db/upgrade-X.Y-X.Z.sql`), and
 `pfcmd plugin schema` applies it.
 
-*Descriptor.* The package installs
-[filename]`/usr/local/pf/conf/plugins.d/<name>.conf`, owned by root (the
-directory is root's, mode 0755: a descriptor names the SQL files run as the
-database root user):
-
-[source,ini]
-----
-[plugin]
-version=1.2
-schema_dir=/usr/local/packetfence-plugin-acme/db
-
-# a bundle plugin only
-[bundle]
-sha256=<hex SHA-256 of acme.js>
-----
-
-*Files of `schema_dir`.*
+*Schema files.* The package installs them in the `db` folder of the folder of
+the plugin, [filename]`/usr/local/pf/conf/plugins.d/<name>/db/`, owned by root
+(the directories are root's, mode 0755: these are SQL files run as the
+database root user). A plugin without tables has no `db` folder.
 
 [options="header"]
 |===
 |File |
-|`<name>-schema-X.Y.sql` |the whole schema of version X.Y, for a fresh install
+|`VERSION` |the version of the schema the package installs: one line, `X.Y` (eg: `1.2`)
+|`install.sql` |the whole schema of that version, for a fresh install
 |`upgrade-X.Y-X.Z.sql` |from version X.Y to X.Z. Starts with `CALL ValidatePluginVersion('<name>', X << 16 \| Y << 8);`
 |`teardown.sql` |drops the tables, when the package is purged
 |===
 
-Each schema and upgrade file ends by recording its version, as the
+`install.sql` and each upgrade file end by recording their version, as the
 PacketFence files do in `pf_version`:
 
 [source,sql]
@@ -901,7 +903,7 @@ Do not add foreign keys to the PacketFence tables: they would block the
 upgrades of PacketFence (clean up the rows of a deleted `person` yourself).
 
 *Upgrades keep the data*: `apply` runs the upgrade files from the version in
-the database to the version of the descriptor, in order. Nothing is dropped
+the database to the version of `VERSION`, in order. Nothing is dropped
 and recreated. The database is never downgraded: `check` fails when it is
 newer than the package.
 
@@ -957,11 +959,11 @@ refused, `help` excepted.
 [options="header"]
 |===
 |Command |
-|`pfcmd plugin list` |the installed plugins (their descriptors): package version, version of their tables, registration, state of their UI code (`ok`, `mismatch`, `missing`, `none`)
+|`pfcmd plugin list` |the installed plugins (the folders of [filename]`/usr/local/pf/conf/plugins.d/`): package version, version of their tables, registration, state of their UI code (`ok`, `mismatch`, `missing`, `none`)
 |`pfcmd plugin install <name\|file>` |installs `packetfence-plugin-<name>` from the configured repositories, or a package file, with `apt-get`
 |`pfcmd plugin uninstall <name> [--purge]` |removes the package; `--purge` also drops its tables
-|`pfcmd plugin schema apply <name> [--defaults-file=<file>]` |runs the schema file (fresh install) or the upgrade files up to the version of the descriptor, as the MariaDB root user through the local socket, or with a mysql client options file. Exits 2 when it cannot connect, with the command to run by hand. Run it from the package postinst
-|`pfcmd plugin schema check <name>` |exits 0 when the tables are at the version of the descriptor; it only reads the database. Run it before the service of the package starts (`ExecStartPre=+`)
+|`pfcmd plugin schema apply <name> [--defaults-file=<file>]` |runs `install.sql` (fresh install) or the upgrade files up to the version of `VERSION`, as the MariaDB root user through the local socket, or with a mysql client options file. Exits 2 when it cannot connect, with the command to run by hand. Run it from the package postinst
+|`pfcmd plugin schema check <name>` |exits 0 when the tables are at the version of `VERSION`; it only reads the database. Run it before the service of the package starts (`ExecStartPre=+`)
 |`pfcmd plugin schema drop <name> [--defaults-file=<file>] [--force]` |runs `teardown.sql` and forgets the package. Run it when the package is purged: `apply` keeps a copy of `teardown.sql` in [filename]`/usr/local/pf/var/plugins/<name>/`. On a cluster member it refuses without `--force`: every node shares the tables
 |===
 
@@ -1152,10 +1154,10 @@ and verifies the certificate.
 On a systemd host the plugin listens on the address
 `containers-gateway.internal` resolves to, never on `0.0.0.0`.
 
-The certificate must chain to a system authority, or to an authority of
-[filename]`/usr/local/pf/conf/ssl/ui_plugins_ca.pem`. A package can create a
-self-signed certificate for the name PacketFence reaches it at, and add it to
-that file between markers of its own, so that several plugins add theirs:
+The certificate must chain to a system authority, or to an authority of the
+[filename]`ca.pem` of the folder of the plugin. A package can create a
+self-signed certificate for the name PacketFence reaches it at, and install it
+as that file (written under another name first, then moved in place):
 
 [source,bash]
 ----
@@ -1165,16 +1167,13 @@ openssl req -x509 -newkey rsa:3072 -nodes -days 3650 \
   -addext "extendedKeyUsage=serverAuth" \
   -keyout /usr/local/packetfence-plugin-acme/conf/tls.key \
   -out /usr/local/packetfence-plugin-acme/conf/tls.crt
-{
-  echo "# BEGIN packetfence-plugin-acme"
-  cat /usr/local/packetfence-plugin-acme/conf/tls.crt
-  echo "# END packetfence-plugin-acme"
-} >> /usr/local/pf/conf/ssl/ui_plugins_ca.pem
-systemctl restart packetfence-api-frontend
+install -d -m0755 /usr/local/pf/conf/plugins.d/acme
+install -m0644 /usr/local/packetfence-plugin-acme/conf/tls.crt /usr/local/pf/conf/plugins.d/acme/.ca.pem.tmp
+mv /usr/local/pf/conf/plugins.d/acme/.ca.pem.tmp /usr/local/pf/conf/plugins.d/acme/ca.pem
 ----
 
-Removing the package deletes its block from the file, and restarts
-api-frontend.
+api-frontend is not restarted: it reads the file when it next contacts the
+plugin. Removing the package deletes the file with the folder.
 
 ==== Testing it
 
@@ -1196,10 +1195,29 @@ Then open Configuration > Plugins > Notes in the admin UI.
 [[_troubleshooting]]
 ==== Troubleshooting
 
+When a plugin does not show or does not answer, api-frontend logs why, as an
+error, in [filename]`/usr/local/pf/logs/api-frontend.log` (the output of the
+api-frontend container where there is no such file). Each message names the
+plugin, and the file or the URL to look at:
+
+[options="header"]
+|===
+|Message |
+|`UI plugin "<name>" is not available: <reason>` |its registration or its manifest is refused, its service does not answer or its certificate is not trusted, or its manifest has the template `bundle` and its folder has no [filename]`plugin.conf` with a `sha256`. Logged when something needs the plugin (the list of the plugins, a call to its API, its UI code): once when the reason appears or changes, then once a minute, not at each request
+|`UI plugin "<name>" is available` |a plugin that was not available is, logged once
+|`UI plugin "<name>": <verb> <path> failed: <reason>` |a call to its API got a 502: what its service answered, or did not
+|`UI plugin "<name>": its UI code is not served: <reason>` |[filename]`bundle.js` is missing, too large, or its SHA-256 is not the one of [filename]`plugin.conf` (both are logged)
+|`UI plugin <name>: unable to read ...ca.pem` or `no certificate in ...ca.pem` |only the system authorities are trusted for this plugin
+|`api-aaa: the public paths of the plugin <name> are ignored: <reason>` |the line of [filename]`api-no-auth.conf` that is refused: none of its paths is public
+|`UI plugin registration ignored: <reason>` |a row of the registrations that cannot be read
+|===
+
+The answers to the browser do not give these reasons.
+
 [options="header"]
 |===
 |Symptom |Where to look
-|The plugin is not in `GET /api/v1/plugins` |api-frontend logs `UI plugin "<name>" ignored: ...` with the reason (manifest refused, fetch failed, certificate not trusted, a bundle with no bundle installed). An admin without the `menu.can` does not get it either
+|The plugin is not in `GET /api/v1/plugins` |the `is not available` message above. An admin without the `menu.can` does not get it either
 |403 `... is not an API method of the manifest` |the path or the verb is not a method of the manifest (eg `PUT` instead of `PATCH`, a path with two segments for `{id}`)
 |403 `... do not satisfy ...can` |the admin lacks the actions of the `can`
 |502 `The plugin "<name>" is unavailable` |the service does not answer, its certificate is not trusted, or it answered something else than JSON, a redirect, a 401/407, or more than 10 MB (api-frontend logs which)
@@ -1219,11 +1237,51 @@ downloaded at install.
 [options="header"]
 |===
 |Path |
-|[filename]`/usr/local/packetfence-plugin-<name>/` |the plugin: its service, its manifest, its schema files (`db/`), its scripts, its `VERSION`
-|[filename]`/usr/local/pf/conf/plugins.d/<name>.conf` |its *descriptor*, owned by root, mode 0644: the version of its tables and where its schema files are (`[plugin]`), the SHA-256 of its UI code (`[bundle]`, a bundle plugin only)
-|[filename]`/usr/local/pf/conf/plugins.d/<name>.js` |its UI code (a bundle plugin only)
+|[filename]`/usr/local/packetfence-plugin-<name>/` |the plugin: its service, its manifest, its scripts, its `VERSION`
+|[filename]`/usr/local/pf/conf/plugins.d/<name>/` |*the folder of the plugin*: everything PacketFence reads for it, see below
 |[filename]`/usr/lib/systemd/system/packetfence-plugin-<name>.service` |its service
 |===
+
+[[_the_folder_of_a_plugin]]
+*The folder of a plugin.* Everything PacketFence reads from files for a plugin
+is in [filename]`/usr/local/pf/conf/plugins.d/<name>/`, `<name>` being the
+name the plugin registers. The names of the files are the same for every
+plugin:
+
+[options="header"]
+|===
+|File |Read by |
+|`plugin.conf` |api-frontend, `pfcmd plugin list` |the *descriptor* of a bundle plugin: the SHA-256 of its UI code, `[bundle]` `sha256=<hex>`, see <<_the_code_of_the_page>>
+|`bundle.js` |api-frontend |its UI code (a bundle plugin only)
+|`ca.pem` |api-frontend |the authorities of the certificate of its service, see <<_where_it_runs_and_https>>. Not for a plugin on the loopback of api-frontend
+|`api-no-auth.conf` |api-frontend |its public paths, see <<_public_paths>>
+|`db/` |`pfcmd plugin schema` |its schema files, see <<_database_tables_of_a_plugin>>. Only for a plugin with tables
+|===
+
+The folder and its files belong to root (0755, 0644), as
+[filename]`/usr/local/pf/conf/plugins.d` does: this is what makes the UI code,
+the public paths and the SQL files trusted. The packetfence package and
+`pfcmd fixpermissions` leave them out when they give [filename]`conf/` to the
+`pf` user.
+
+api-frontend looks at its four files when a request needs them, and reads one
+again when it changed. So:
+
+* *installing* a plugin is putting its folder in place, *removing* it is
+  deleting the folder (`rm -r`). No PacketFence service is restarted, and the
+  admin UI is not rebuilt: it loads the plugins from the API;
+* a file that is wrong (a bundle that does not match its SHA-256, a refused
+  line of `api-no-auth.conf`, a `ca.pem` without a certificate) only affects
+  its plugin, and is logged. api-frontend and the other plugins go on, and a
+  restart at any time starts normally;
+* write a file under another name in the folder (starting with a `.`), then
+  move it in place: a file is never read half written.
+
+api-frontend reads the folder in its own filesystem. On a systemd host
+[filename]`/usr/local/pf/conf` of the host is the one of its container. Where
+each api-frontend has a filesystem of its own (several servers, Kubernetes
+pods), the four files must be in the folder of *every* api-frontend; `db/` is
+only needed where `pfcmd plugin schema` runs.
 
 The unit of the service:
 
@@ -1280,9 +1338,9 @@ the admin UI does not provide is left out, and logged.
 [options="header"]
 |===
 |When |What
-|install, upgrade (`postinst configure`) |loads its container image, if it ships one; creates its TLS certificate and adds it to [filename]`ui_plugins_ca.pem`, then restarts api-frontend; applies its tables (`pfcmd plugin schema apply <name>`); enables its service, and starts it if PacketFence runs
+|install, upgrade (`postinst configure`) |loads its container image, if it ships one; creates its TLS certificate and installs it as the [filename]`ca.pem` of its folder; applies its tables (`pfcmd plugin schema apply <name>`); enables its service, and starts it if PacketFence runs
 |before an upgrade (`prerm upgrade`) |stops its service: an upgrade that rebuilds a table must not lose the rows written meanwhile
-|remove (`prerm remove`) |stops and disables its service, deregisters the plugin, removes its certificate from [filename]`ui_plugins_ca.pem` and restarts api-frontend. *Its tables stay*: a reinstall finds its data
+|remove (`prerm remove`) |stops and disables its service, deregisters the plugin, removes its [filename]`ca.pem`; the package manager removes the rest of its folder. *Its tables stay*: a reinstall finds its data
 |purge (`postrm purge`) |drops its tables (`pfcmd plugin schema drop <name>`), its docker volumes and the files it created at run time
 |===
 
@@ -1306,8 +1364,8 @@ includes:
 
 * the tables of a plugin and its `plugin_version` and `ui_plugin` rows: they
   are in the PacketFence database;
-* its descriptor and UI code ([filename]`/usr/local/pf/conf/plugins.d/`) and
-  [filename]`ui_plugins_ca.pem`: the configuration archive takes
+* its folder ([filename]`/usr/local/pf/conf/plugins.d/<name>/`: descriptor,
+  UI code, `ca.pem`, public paths, schema files): the configuration archive takes
   [filename]`/usr/local/pf` (without [filename]`logs/` and [filename]`var/`).
 
 Not included: the package itself (reinstall it) and its TLS key (the package

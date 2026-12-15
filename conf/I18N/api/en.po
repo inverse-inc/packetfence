@@ -12889,6 +12889,15 @@ msgstr ""
 msgid "Plotly Image Type"
 msgstr ""
 
+#: html/pfappserver/root/src/plugins/index.js:447
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:5
+msgid "Plugins"
+msgstr ""
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:7
+msgid "Plugins are packages installed on top of PacketFence. Each adds its own configuration here:"
+msgstr ""
+
 #: html/pfappserver/root/src/views/Configuration/_components/TheSectionPoliciesAccessControl.vue:5
 #: html/pfappserver/root/src/views/Configuration/_composables/useSections.js:7
 msgid "Policies and Access Control"

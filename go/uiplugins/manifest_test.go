@@ -127,6 +127,11 @@ func TestManifestValidate(t *testing.T) {
 		{"own icon not shipped", func(m map[string]any) { m["icon"] = "acme/bell" }, "has no icons.bell"},
 		{"area", func(m map[string]any) { m["menu"].(map[string]any)["area"] = "reports" }, "menu.area"},
 		{"section of another area", func(m map[string]any) { m["menu"].(map[string]any)["section"] = "/status/x" }, "must be a path under /configuration/"},
+		{"section is the Plugins section", func(m map[string]any) { m["menu"].(map[string]any)["section"] = "/configuration/plugins" }, "is the Plugins section"},
+		{"section is the Plugins section, with a group", func(m map[string]any) {
+			m["menu"].(map[string]any)["section"] = PluginsSectionPath
+			m["menu"].(map[string]any)["group"] = "Mine"
+		}, "is the Plugins section"},
 		{"can", func(m map[string]any) { m["menu"].(map[string]any)["can"] = "read" }, "menu.can"},
 		{"template", func(m map[string]any) { m["template"] = "wizard" }, "template"},
 		{"collection without columns", func(m map[string]any) { delete(m, "collection") }, "collection.columns"},

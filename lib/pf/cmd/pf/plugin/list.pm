@@ -8,9 +8,10 @@ pf::cmd::pf::plugin::list
 
  pfcmd plugin list
 
-The plugins installed on top of PacketFence: the version of their package
-(descriptor), of their tables in the database, their registration and the
-state of their admin UI code (ok, mismatch, missing, none).
+The plugins installed on top of PacketFence (the folders of
+conf/plugins.d): the version of their schema (db/VERSION, - without tables),
+of their tables in the database, their registration and the state of their
+admin UI code (ok, mismatch, missing, none).
 
 =cut
 
