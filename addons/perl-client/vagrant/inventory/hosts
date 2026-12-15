@@ -8,3 +8,11 @@ all:
       children:
         dev:
           hosts:
+            fbdeb13dev:
+              box: debian/trixie64
+              box_version: 13.20260519.1
+              mgmt_ip: 172.17.18.11
+              mgmt_netmask: 255.255.255.0
+              ansible_host: "{{ mgmt_ip }}"
+  vars:
+    tz: America/Toronto
