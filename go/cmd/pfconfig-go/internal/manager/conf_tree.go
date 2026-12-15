@@ -16,7 +16,7 @@ type (
 		ID       int
 	}
 	Graph struct {
-		ValueToID map[string]*Node // direct acces to Node by key
+		ValueToID map[string]*Node // direct access to Node by key
 		Nodes     []*Node          // access node by id, used internally
 	}
 )

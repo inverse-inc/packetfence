@@ -41,7 +41,7 @@ func arrayElement(request Request, data any) (map[string]any, error) {
 		return nil, ns.ErrExpectedNonNilData
 	}
 	if request.Index < 0 || request.Index >= len(conf.Values) {
-		return nil, fmt.Errorf("index '%d' out ouf bound", request.Index)
+		return nil, fmt.Errorf("index '%d' out of bound", request.Index)
 	}
 	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
@@ -151,6 +151,9 @@ func hashElement(request Request, data any) (map[string]any, error) {
 		"element": nil,
 	}
 	if len(query.Key) == 0 { // whole conf
+		if len(conf.Sections) == 0 {
+			return nil, fmt.Errorf("empty hash")
+		}
 		tmp["element"] = conf.Sections
 	} else { // section
 		section, ok := conf.Sections[query.Key]

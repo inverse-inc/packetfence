@@ -104,7 +104,7 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
 		m.lockReload.Lock()
 		defer m.lockReload.Unlock()
-		// conf could have beend updated in between
+		// conf could have been updated in between
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
 		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {
 			nodes := m.nsGraph.GetNodesFrom(query.Namespace)

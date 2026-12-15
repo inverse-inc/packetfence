@@ -150,6 +150,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
 		return sendResponse(m, client, request, nil)
 	}
+	data = append(data, '\n') // put the NL back for Perl compat
 	response, err := m.Process(ctx, request)
 	if err != nil {
 		if errors.Is(err, errors.ErrUnsupported) {
@@ -160,8 +161,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
 				return sendResponse(m, client, request, nil)
 			}
-			defer perlC.Close()       //nolint:errcheck
-			data = append(data, '\n') // put the NL back for Perl compat
+			defer perlC.Close() //nolint:errcheck
 			return proxyRequest(client.c, perlC, data)
 		}
 		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat
