@@ -68,6 +68,8 @@
           # - when running test suite one by one, previous logs and results are overriden
           # Venom will create one directory per test suite to store results
           VENOM_COMMON_FLAGS: '--output-dir={{ venom_dir }}/results/{{ item }}'
+          # Shorten manual cleanup without changing the scheduled task's window.
+          VENOM_MANUAL_NODE_CLEANUP_DELETE_WINDOW: '10s'
 
       # add inventory__group_environment to Ansible environment
       # useful to make env vars available for Venom
