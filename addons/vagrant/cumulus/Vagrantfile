@@ -338,8 +338,7 @@ vagrant_interface_rule
     
     device.vm.hostname = "node01" 
     
-    device.vm.box = inventory['all']['children']['nodes']['hosts']['node01']['box']
-    device.vm.box_version = inventory['all']['children']['nodes']['hosts']['node01']['box_version']
+    configure_support_box(device.vm, 'node01', inventory['all']['children']['nodes']['hosts']['node01'])
 
     device.vm.provider :libvirt do |v|
       #v.nic_model_type = 'e1000'
@@ -448,8 +447,7 @@ vagrant_interface_rule
 
     device.vm.hostname = "node02"
 
-    device.vm.box = inventory['all']['children']['nodes']['hosts']['node02']['box']
-    device.vm.box_version = inventory['all']['children']['nodes']['hosts']['node02']['box_version']
+    configure_support_box(device.vm, 'node02', inventory['all']['children']['nodes']['hosts']['node02'])
 
     device.vm.provider :libvirt do |v|
       #v.nic_model_type = 'e1000'
@@ -545,8 +543,7 @@ vagrant_interface_rule
 
     device.vm.hostname = "node03"
 
-    device.vm.box = inventory['all']['children']['nodes']['hosts']['node03']['box']
-    device.vm.box_version = inventory['all']['children']['nodes']['hosts']['node03']['box_version']
+    configure_support_box(device.vm, 'node03', inventory['all']['children']['nodes']['hosts']['node03'])
 
     device.vm.provider :libvirt do |v|
       #v.nic_model_type = 'e1000'

@@ -3,7 +3,7 @@
 # vagrant-build image with /dev/kvm and hands off to build-in-container.sh.
 set -o errexit -o nounset -o pipefail
 
-TARGET="${1:?usage: vagrant-in-docker.sh <make-target> (e.g. pfbox, pfadbox)}"
+TARGET="${1:?usage: vagrant-in-docker.sh <make-target> (e.g. pfbox)}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../../.." && pwd)"

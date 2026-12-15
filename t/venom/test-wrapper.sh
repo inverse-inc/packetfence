@@ -321,6 +321,24 @@ PY
         || die "failed to fetch box ${box_name} for ${vm}"
 }
 
+prefetch_support_box() {
+    [ "${USE_PREBUILT_TEST_BOXES:-no}" = yes ] || return 0
+    local vm=$1 box_name
+    case "${vm}" in
+        node01|node02|node03|wireless01) box_name=pfnode13dev ;;
+        ad) box_name=pfad13dev ;;
+        *) return 0 ;;
+    esac
+
+    local prefetch_script="${VENOM_ROOT_DIR}/../../ci/lib/vagrant/prefetch-base-box.sh"
+    if BOX_NAME="${box_name}" BOX_VERSION="" BOX_VERSION_SERIES="" \
+        "${prefetch_script}" >&2; then
+        printf 'inverse-inc/%s\n' "${box_name}"
+    else
+        echo "Could not prefetch ${box_name} for ${vm}; using debian/trixie64" >&2
+    fi
+}
+
 # start via libvirt without waiting; callers poll readiness with wait_for_ssh
 start_existing_vm() {
     local vm=$1
@@ -413,7 +431,10 @@ start_vm() {
             refresh_network_post_import "${vm}"
             baked_cluster_playbook cluster_readdress_baked.yml "${vm}"
         else
+            local support_box
+            support_box=$(prefetch_support_box "${vm}")
             ( cd ${VAGRANT_DIR} ; \
+              VAGRANT_SUPPORT_BOX_VM="${vm}" VAGRANT_SUPPORT_BOX="${support_box}" \
               VAGRANT_DOTFILE_PATH=${dotfile_path} \
                       vagrant up \
                       ${vm} \

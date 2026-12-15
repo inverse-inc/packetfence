@@ -9,9 +9,6 @@
       gather_subset:
         - "!all"
 
-  # Packer invokes this playbook directly, without linux_servers/apt_update.yml.
-  - import_tasks: ../tasks/apt_accept_eol_release.yml
-
   tasks:
   - name: Check if samba4ad configuration is there
     ansible.builtin.lineinfile:
@@ -28,60 +25,27 @@
         name: "{{ item }}"
         value: '1'
         sysctl_set: true
+        sysctl_file: /etc/sysctl.d/99-packetfence-test-ad.conf
       loop:
       - "net.ipv6.conf.all.disable_ipv6"
       - "net.ipv6.conf.default.disable_ipv6"
       - "net.ipv6.conf.lo.disable_ipv6"
       register: disable_ipv6
 
-    - name: Install prerequisites for Samba packages
-      ansible.builtin.apt:
-        name:
-          - gnupg
-          - lsb-release
-          - python3-pexpect
-        state: 'present'
-        update_cache: yes
-      register: samba_prerequisites
-      retries: 3
-      delay: 10
-      until: samba_prerequisites is succeeded
-
     - name: Reboot
       include_tasks: ./tasks/samba4ad_reboot_tasks.yml
       when: disable_ipv6.changed
-  
-    - name: Download file with check (sha256)
-      ansible.builtin.get_url:
-        url: http://samba.tranquil.it/tissamba-pubkey-2017.gpg
-        dest: /root/tissamba-pubkey.gpg
-        checksum: sha256:bd0f7140edd098031fcb36106b24a6837b067f1c847f72cf262fa012f14ce2dd
-  
-    - name: Add samba gpg
-      ansible.builtin.apt_key:
-        file: /root/tissamba-pubkey.gpg
-        state: present
-      
-    - name: add apt source
-      ansible.builtin.apt_repository:
-        repo: "deb https://samba.tranquil.it/debian/samba-4.16/ bullseye main"
-        state: present
-  
-    - name: update and upgrade
+
+    - name: Install Samba packages from Debian
       ansible.builtin.apt:
-        upgrade: yes
+        name: '{{ samba4ad__base_packages }}'
+        state: 'present'
         update_cache: yes
-      register: apt_result
+      register: samba_packages
       retries: 3
       delay: 10
-      until: apt_result is success
-  
-    - name: Install Samba packages
-      ansible.builtin.package:
-        name: '{{ item }}'
-        state: 'present'
-      loop: '{{ samba4ad__base_packages }}'
-  
+      until: samba_packages is succeeded
+
     - name: Stop and Mask Services
       ansible.builtin.systemd:
         enabled: no
@@ -130,19 +94,34 @@
       - 'prepend domain-name "{{ samba4ad__domain_name }}";'
       - "prepend domain-name-servers {{ samba4ad__mgmt_ip }}, 8.8.8.8;"
   
-    - name: Configure Samba
-      ansible.builtin.shell:
-        cmd: "{{ item }}"
-      loop:
-      - "samba-tool domain provision --realm={{ dns_domain_upper }} --domain {{ samba4ad__global_custom['workgroup'] }} --server-role=dc "
-
-    - name: Allow ntml auth in samba config
+    - name: Map the domain controller hostname to its management IP
       ansible.builtin.lineinfile:
         path: /etc/hosts
-        regexp: '^{{ samba4ad__mgmt_ip }}\s+ad.example.lan\s+ad'
+        regexp: '^\S+\s+ad\.example\.lan\s+ad$'
         line: "{{ samba4ad__mgmt_ip }} ad.example.lan ad"
- 
-    - name: Allow ntml auth in samba config
+
+    - name: Configure Samba
+      ansible.builtin.command:
+        argv:
+          - samba-tool
+          - domain
+          - provision
+          - '--realm={{ dns_domain_upper }}'
+          - '--domain={{ samba4ad__global_custom["workgroup"] }}'
+          - --server-role=dc
+          - --host-name=ad
+          - '--host-ip={{ samba4ad__mgmt_ip }}'
+          - --dns-forwarder=8.8.8.8
+
+    - name: Bind Samba to the management IP and loopback
+      ansible.builtin.blockinfile:
+        path: /etc/samba/smb.conf
+        insertafter: '^\[global\]$'
+        block: |
+          interfaces = lo {{ samba4ad__mgmt_ip }}
+          bind interfaces only = yes
+
+    - name: Allow NTLM authentication for test accounts
       ansible.builtin.lineinfile:
         path: /etc/samba/smb.conf
         regexp: '^\s*ntlm auth = yes'
@@ -180,6 +159,15 @@
         name: "{{ item }}"
       loop:
       - "samba-ad-dc" 
+
+    - name: Use the domain controller as the local DNS resolver
+      ansible.builtin.copy:
+        dest: /etc/resolv.conf
+        content: |
+          search {{ samba4ad__domain_name }}
+          nameserver {{ samba4ad__mgmt_ip }}
+          nameserver 8.8.8.8
+        mode: '0644'
 
     - name: Reboot
       include_tasks: ./tasks/samba4ad_reboot_tasks.yml

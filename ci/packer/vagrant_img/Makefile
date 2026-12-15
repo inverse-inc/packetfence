@@ -28,11 +28,6 @@ DEBIAN_BASE_BOX_VERSION ?= 13.20260519.1
 DEBIAN_BASE_BOX_URL ?= https://vagrantcloud.com/debian/boxes/trixie64/versions/$(DEBIAN_BASE_BOX_VERSION)/providers/libvirt/amd64/vagrant.box
 DEBIAN_BASE_BOX_CACHE_DIR ?= /tmp/packer-iso
 DEBIAN_BASE_BOX_FILE := $(DEBIAN_BASE_BOX_CACHE_DIR)/trixie64.img
-# debian/bullseye64 base box — used for the AD (Samba4) vagrant box build
-BULLSEYE_BASE_BOX_VERSION ?= 11.20241217.1
-BULLSEYE_BASE_BOX_URL ?= https://vagrantcloud.com/debian/boxes/bullseye64/versions/$(BULLSEYE_BASE_BOX_VERSION)/providers/libvirt/amd64/vagrant.box
-BULLSEYE_BASE_BOX_CACHE_DIR ?= /tmp/packer-iso
-BULLSEYE_BASE_BOX_FILE := $(BULLSEYE_BASE_BOX_CACHE_DIR)/bullseye64.img
 # Vagrant insecure key — downloaded from the official Vagrant repository
 VAGRANT_INSECURE_KEY_URL ?= https://raw.githubusercontent.com/hashicorp/vagrant/main/keys/vagrant
 VAGRANT_INSECURE_KEY_DIR := $(CURDIR)/provisioners/keys
@@ -68,19 +63,6 @@ download-base-image:
 		mv -f -- "$$work_dir/box.img" "$(DEBIAN_BASE_BOX_FILE)"; \
 	else \
 		echo "===> Base image already cached: $(DEBIAN_BASE_BOX_FILE)"; \
-	fi
-
-.PHONY: download-bullseye-base-image
-download-bullseye-base-image:
-	mkdir -p $(BULLSEYE_BASE_BOX_CACHE_DIR)
-	@if [ ! -f "$(BULLSEYE_BASE_BOX_FILE)" ]; then \
-		echo "===> Downloading debian/bullseye64 libvirt box v$(BULLSEYE_BASE_BOX_VERSION)..."; \
-		curl -fL "$(BULLSEYE_BASE_BOX_URL)" -o "$(BULLSEYE_BASE_BOX_CACHE_DIR)/bullseye64.box"; \
-		echo "===> Extracting QCOW2 from box..."; \
-		tar -xOf "$(BULLSEYE_BASE_BOX_CACHE_DIR)/bullseye64.box" box.img > "$(BULLSEYE_BASE_BOX_FILE)"; \
-		rm -f "$(BULLSEYE_BASE_BOX_CACHE_DIR)/bullseye64.box"; \
-	else \
-		echo "===> Bullseye base image already cached: $(BULLSEYE_BASE_BOX_FILE)"; \
 	fi
 
 .PHONY: pfbox
@@ -130,53 +112,28 @@ pfdeb13stable:
 	BUILD_NAME="$(STABLE_GROUP).qemu.debian-13" \
 	./vagrant-in-docker.sh pfbox
 
-# AD (Samba4) builds — use debian/bullseye64 base image, runs in-container
-.PHONY: pfadbox
-pfadbox: download-vagrant-key download-bullseye-base-image clean
-	PKR_VAR_output_dir="$(RESULT_DIR)/$(BOX_NAME)" \
-	PKR_VAR_ansible_group=$(ANSIBLE_GROUP) \
-	PKR_VAR_pfserver_name=$(BOX_NAME) \
-	PKR_VAR_box_version=$(BOX_VERSION) \
-	PKR_VAR_box_description="$(BOX_DESC)" \
-	PKR_VAR_pf_version=$(PF_MINOR_RELEASE) \
-	PKR_VAR_bullseye_disk_image_url="file://$(BULLSEYE_BASE_BOX_FILE)" \
-	PACKER_LOG=$(PACKER_LOG) \
-	PACKER_LOG_PATH=$(PACKER_LOG_PATH) \
-	packer validate -only="$(BUILD_NAME)" .
-
-	PKR_VAR_output_dir="$(RESULT_DIR)/$(BOX_NAME)" \
-	PKR_VAR_ansible_group=$(ANSIBLE_GROUP) \
-	PKR_VAR_pfserver_name=$(BOX_NAME) \
-	PKR_VAR_box_version=$(BOX_VERSION) \
-	PKR_VAR_box_description="$(BOX_DESC)" \
-	PKR_VAR_pf_version=$(PF_MINOR_RELEASE) \
-	PKR_VAR_bullseye_disk_image_url="file://$(BULLSEYE_BASE_BOX_FILE)" \
-	ANSIBLE_FORCE_COLOR=$(ANSIBLE_FORCE_COLOR) \
-	PACKER_LOG=$(PACKER_LOG) \
-	PACKER_LOG_PATH=$(PACKER_LOG_PATH) \
-	$(PACKER_WITH_ANSIBLE) build -only="$(BUILD_NAME)" .
-
-.PHONY: pfad11dev
-pfad11dev:
+# Optional Samba AD box for test labs.
+.PHONY: pfad13dev
+pfad13dev:
 	BOX_NAME=$@ \
 	BOX_VERSION="$(BOX_VERSION)" \
 	BOX_DESC="$(BOX_DESC)" \
 	RESULT_DIR="$(RESULT_DIR)" \
 	ANSIBLE_GROUP=ad_dev \
-	BUILD_NAME="ad_dev.qemu.bullseye-11" \
-	./vagrant-in-docker.sh pfadbox
+	BUILD_NAME="ad_dev.qemu.debian-13" \
+	./vagrant-in-docker.sh pfbox
 
 # Generic AD dev build — BOX_NAME must be provided externally (e.g. for branch builds)
-.PHONY: pfad11dev_generic
-pfad11dev_generic:
-	$(if $(BOX_NAME),,$(error BOX_NAME is required for pfad11dev_generic))
+.PHONY: pfad13dev_generic
+pfad13dev_generic:
+	$(if $(BOX_NAME),,$(error BOX_NAME is required for pfad13dev_generic))
 	BOX_NAME="$(BOX_NAME)" \
 	BOX_VERSION="$(BOX_VERSION)" \
 	BOX_DESC="$(BOX_DESC)" \
 	RESULT_DIR="$(RESULT_DIR)" \
 	ANSIBLE_GROUP=ad_dev \
-	BUILD_NAME="ad_dev.qemu.bullseye-11" \
-	./vagrant-in-docker.sh pfadbox
+	BUILD_NAME="ad_dev.qemu.debian-13" \
+	./vagrant-in-docker.sh pfbox
 
 # Dependency-only Debian 13 build — BOX_NAME selects the output namespace.
 .PHONY: pfdebian13dev_generic
@@ -193,30 +150,30 @@ pfdebian13_dependencies:
 	BUILD_NAME="$(DEV_GROUP).qemu.debian-13" \
 	./vagrant-in-docker.sh pfbox
 
-# Shared node+wireless box — bullseye base, reuses the generic pfadbox recipe.
+# Optional shared node and wireless box.
 # ANSIBLE_GROUP is unused by the node_box build (it sets groups directly) but the
 # pfserver_name var is required, so a value is still passed.
-.PHONY: pfnode11dev
-pfnode11dev:
+.PHONY: pfnode13dev
+pfnode13dev:
 	BOX_NAME=$@ \
 	BOX_VERSION="$(BOX_VERSION)" \
 	BOX_DESC="$(BOX_DESC)" \
 	RESULT_DIR="$(RESULT_DIR)" \
 	ANSIBLE_GROUP=nodes \
-	BUILD_NAME="node_box.qemu.bullseye-11" \
-	./vagrant-in-docker.sh pfadbox
+	BUILD_NAME="node_box.qemu.debian-13" \
+	./vagrant-in-docker.sh pfbox
 
 # Generic node+wireless build — BOX_NAME must be provided externally (branch/maintenance).
-.PHONY: pfnode11dev_generic
-pfnode11dev_generic:
-	$(if $(BOX_NAME),,$(error BOX_NAME is required for pfnode11dev_generic))
+.PHONY: pfnode13dev_generic
+pfnode13dev_generic:
+	$(if $(BOX_NAME),,$(error BOX_NAME is required for pfnode13dev_generic))
 	BOX_NAME="$(BOX_NAME)" \
 	BOX_VERSION="$(BOX_VERSION)" \
 	BOX_DESC="$(BOX_DESC)" \
 	RESULT_DIR="$(RESULT_DIR)" \
 	ANSIBLE_GROUP=nodes \
-	BUILD_NAME="node_box.qemu.bullseye-11" \
-	./vagrant-in-docker.sh pfadbox
+	BUILD_NAME="node_box.qemu.debian-13" \
+	./vagrant-in-docker.sh pfbox
 
 # Cleanup
 .PHONY: clean

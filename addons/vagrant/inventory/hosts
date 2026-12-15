@@ -17,24 +17,24 @@ all:
     nodes:
       hosts:
         node01:
-          box: inverse-inc/pfnode11dev
-          box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfnode11dev/metadata.json
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['node01']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['node01']['netmask'] }}"
           ansible_host: "{{ mgmt_ip }}"
           # only used when run outside Vagrant
           ansible_python_interpreter: '/usr/bin/python3'
         node02:
-          box: inverse-inc/pfnode11dev
-          box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfnode11dev/metadata.json
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['node02']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['node02']['netmask'] }}"
           ansible_host: "{{ mgmt_ip }}"
           # only used when run outside Vagrant
           ansible_python_interpreter: '/usr/bin/python3'
         node03:
-          box: inverse-inc/pfnode11dev
-          box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfnode11dev/metadata.json
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['node03']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['node03']['netmask'] }}"
           ansible_host: "{{ mgmt_ip }}"
@@ -44,8 +44,8 @@ all:
     wireless:
       hosts:
         wireless01:
-          box: inverse-inc/pfnode11dev
-          box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfnode11dev/metadata.json
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['wireless01']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['wireless01']['netmask'] }}"
           ansible_host: "{{ mgmt_ip }}"
@@ -60,8 +60,8 @@ all:
     linux_servers:
       hosts:
         linux01:
-          box: debian/bullseye64
-          box_version: 11.20241217.1
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['linux01']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['linux01']['netmask'] }}"
           ansible_host:  "{{ mgmt_ip }}"
@@ -69,8 +69,8 @@ all:
           cpus: 1
           memory: 512
         linux02:
-          box: debian/bullseye64
-          box_version: 11.20241217.1
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['linux02']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['linux02']['netmask'] }}"
           ansible_host:  "{{ mgmt_ip }}"
@@ -78,8 +78,8 @@ all:
           cpus: 1
           memory: 512
         ad:
-          box: inverse-inc/pfad11dev
-          box_url: https://packetfence-vagrant-box.us-ord-1.linodeobjects.com/pfad11dev/metadata.json
+          box: debian/trixie64
+          box_version: 13.20260519.1
           mgmt_ip: "{{ users_vars[dict_name]['vms']['ad']['ip'] }}"
           mgmt_netmask: "{{ users_vars[dict_name]['vms']['ad']['netmask'] }}"
           ansible_host:  "{{ mgmt_ip }}"

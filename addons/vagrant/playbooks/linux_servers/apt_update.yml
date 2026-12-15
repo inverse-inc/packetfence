@@ -12,6 +12,11 @@
 
   - name: AD Pretasks
     block:
+    - name: AD => Check whether the domain has been provisioned
+      ansible.builtin.stat:
+        path: /var/lib/samba/private/sam.ldb
+      register: samba_database
+
     - name: AD => Populate service facts
       ansible.builtin.service_facts:
 
@@ -24,6 +29,7 @@
       retries: 15
       delay: 20
       when:
+      - samba_database.stat.exists
       - "'samba-ad-dc.service' in services"
     when:
     - inventory_hostname == 'ad'

@@ -59,14 +59,9 @@ build {
 
 build {
   name    = "ad_dev"
-  sources = ["source.qemu.bullseye-11"]
+  sources = ["source.qemu.debian-13"]
 
-  # Fix DHCP/DNS for QEMU user-mode networking. The Samba playbook refreshes
-  # APT after applying the EOL Debian source configuration.
-  # resolv.conf is made immutable so reboots during Ansible provisioning
-  # don't lose DNS (dhclient at boot would overwrite it with QEMU's 10.0.2.3).
-  # Once Samba is provisioned, the guest must resolve its own KDC through the
-  # build-time management address; keep the public resolver as a fallback.
+  # Fix DHCP/DNS before the Samba playbook installs packages and configures local DNS.
   provisioner "shell" {
     execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
     inline = [
@@ -74,9 +69,7 @@ build {
       "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
       "ip link set \"$IFACE\" up",
       "dhclient -v \"$IFACE\" || true",
-      "rm -f /etc/resolv.conf",
-      "printf 'nameserver 10.0.2.15\\nnameserver 8.8.8.8\\n' > /etc/resolv.conf",
-      "chattr +i /etc/resolv.conf",
+      "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
     ]
   }
 
@@ -109,7 +102,7 @@ build {
 
 build {
   name    = "node_box"
-  sources = ["source.qemu.bullseye-11"]
+  sources = ["source.qemu.debian-13"]
 
   # Fix DHCP/DNS for QEMU user-mode networking before Ansible runs.
   provisioner "shell" {
@@ -134,7 +127,7 @@ build {
     extra_arguments = [
       "--skip-tags", "upgrade",
       "--extra-vars", "gitlab_buildpkg_tools__ppa_enabled=false",
-      "--extra-vars", "{\"gitlab_buildpkg_tools__deb_pkgs\":[\"wpasupplicant\",\"sscep\",\"rsync\"]}",
+      "--extra-vars", "{\"gitlab_buildpkg_tools__deb_pkgs\":[\"iputils-ping\",\"isc-dhcp-client\",\"wpasupplicant\",\"sscep\",\"rsync\"]}",
     ]
     use_proxy = false
   }

@@ -3,7 +3,7 @@
 # packer box build via make, then optional upload to Linode Object Storage.
 set -o errexit -o nounset -o pipefail
 
-TARGET="${1:?usage: build-in-container.sh <make-target> (e.g. pfbox, pfadbox)}"
+TARGET="${1:?usage: build-in-container.sh <make-target> (e.g. pfbox)}"
 
 IMG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
