@@ -3,6 +3,7 @@
 Description=PacketFence Config Go Service
 After=network.target packetfence-redis-cache.service
 Wants=packetfence-redis-cache.service
+PartOf=packetfence-config.service
 
 [Service]
 Type=notify
