@@ -2,7 +2,9 @@ import json
 import socket
 
 
-def pfconfig_request(payload, host="127.0.0.1", port=44444, timeout=5.0):
+def pfconfig_request(
+    payload, host="containers-gateway.internal", port=44444, timeout=5.0
+):
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     address = (host, port)
     with sock:

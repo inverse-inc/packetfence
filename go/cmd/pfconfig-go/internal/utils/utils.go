@@ -28,7 +28,7 @@ var trueFalseValues = map[string]bool{
 	"":         false,
 }
 
-// IsEnabled retur true if [s] is an "enabled/true" value in PF
+// IsEnabled return true if [s] is an "enabled/true" value in PF
 func IsEnabled(s string) bool {
 	if v, ok := trueFalseValues[strings.ToLower(strings.TrimSpace(s))]; ok {
 		return v

@@ -55,7 +55,7 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 	var err error
 	s.logger.InfoContext(ctx, fmt.Sprintf("Starting server on %s socket...", s.NetConf.Proto))
 	if s.NetConf.Proto == "tcp" {
-		s.Listener, err = net.Listen("tcp", s.NetConf.Host+":"+s.NetConf.Port)
+		s.Listener, err = net.Listen("tcp", "0.0.0.0:"+s.NetConf.Port)
 		if err != nil {
 			s.logger.ErrorContext(ctx, err.Error())
 			return err
@@ -154,7 +154,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 			response = nil
 		}
 		// log any other error and continue with the reply
-		s.logger.InfoContext(ctx, "non fatal error during query process", "err", err.Error())
+		// s.logger.InfoContext(ctx, "non fatal error during query process", "err", err.Error())
 	}
 	// also proxy the 'expire' method to Perl pfconfig
 	if request.Method == "expire" {
@@ -213,6 +213,7 @@ func sendResponse(client *Client, request manager.Request, response any) error {
 }
 
 func (s *Server) getPerlPfConfigConn() (net.Conn, error) {
+	return net.Dial("unix", s.NetConf.PerlSocket)
 	switch s.NetConf.Proto {
 	case "unix":
 		return net.Dial("unix", s.NetConf.PerlSocket)
