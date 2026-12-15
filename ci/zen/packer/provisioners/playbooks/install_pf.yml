@@ -19,5 +19,7 @@
     - role: packetfence_common
       tags: common
 
-    - role: packetfence_install
+  tasks:
+    - name: Install PacketFence on Debian 13
+      ansible.builtin.import_tasks: ../../../../../addons/vagrant/playbooks/tasks/install_pf_trixie.yml
       tags: install

@@ -6,6 +6,7 @@ set -o errexit -o nounset -o pipefail
 BUILD_NAME="${1:?usage: zen-in-docker.sh <build-name> (e.g. debian-13)}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "${SCRIPT_DIR}/../.." && pwd)"
 
 # CI sets the image ref; the default comes from containers/zen-builder/build-local.sh.
 : "${ZEN_BUILDER_IMAGE:=zen-builder:local-test}"
@@ -81,12 +82,13 @@ docker run --rm \
   -e RCLONE_ACCESS_KEY_ID \
   -e RCLONE_SECRET_ACCESS_KEY \
   -e RCLONE_LINODE_URL \
-  -v "${SCRIPT_DIR}":/zen \
-  -v "${SCRIPT_DIR}/../lib/ansible-galaxy-cache.sh":/zen/ansible-galaxy-cache.sh:ro \
+  -v "${SCRIPT_DIR}":/packetfence/ci/zen \
+  -v "${REPO_DIR}/ci/lib/ansible-galaxy-cache.sh":/packetfence/ci/lib/ansible-galaxy-cache.sh:ro \
+  -v "${REPO_DIR}/addons/vagrant/playbooks/tasks":/packetfence/addons/vagrant/playbooks/tasks:ro \
   -v "${GALAXY_CACHE}":/ansible-galaxy-cache \
   -v "${OVFTOOL_HOST_DIR}":/opt/vmware-ovftool:ro \
   -v "${NSS_DIR}/passwd":/etc/passwd:ro \
   -v "${NSS_DIR}/group":/etc/group:ro \
-  -w /zen \
+  -w /packetfence/ci/zen \
   "${ZEN_BUILDER_IMAGE}" \
-  /zen/build-in-container.sh "${BUILD_NAME}"
+  ./build-in-container.sh "${BUILD_NAME}"
