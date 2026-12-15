@@ -12,13 +12,14 @@ else
     SUDO="sudo"
 fi
 
-# Arguments
-REPO_DIR=${1:-./repo}
-PF_RELEASE_VERSION=${2:-15.1}
-
 # Get script directory
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PF_ROOT=$(cd "${SCRIPT_DIR}/../.." && pwd)
+
+# Arguments
+REPO_DIR=${1:-./repo}
+PF_RELEASE="${PF_RELEASE:-$(< "${PF_ROOT}/conf/pf-release")}"
+PF_RELEASE_VERSION="${2:-${PF_RELEASE_VERSION:-$(sed -E 's/.*\b([0-9]+\.[0-9]+)\.[0-9]+/\1/' <<< "${PF_RELEASE}")}}"
 
 source "${SCRIPT_DIR}/../debian-version.conf"
 
