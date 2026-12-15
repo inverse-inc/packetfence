@@ -197,7 +197,7 @@ if [ "$FB_NEEDED" = true ]; then
     echo "uid and gid for fingerbank have been applied."
 fi
 
-# conf/plugins.d stays root's (one folder per plugin package: its UI code, its SQL files)
+# conf/plugins.d stays root's (one folder per plugin: its address, its manifest, its UI code)
 # -h: logs/ is group-writable by pf, a symlink there must not re-own its target
 find "$PACKETFENCE/" -path "$PACKETFENCE/conf/plugins.d" -prune -o -path "$PACKETFENCE/logs" -prune -o '(' -type d -or -type f ')' -not -name pfcmd -print0 | xargs -0 -r chown -h pf:pf
 # The trailing slash also allows logs itself to point to a separate volume.

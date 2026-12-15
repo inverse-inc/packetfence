@@ -3,13 +3,10 @@ package uiplugins
 import (
 	"crypto/x509"
 	"io"
-	"net"
 	"net/http"
 	"net/http/httptest"
-	"strconv"
 	"strings"
 	"testing"
-	"time"
 )
 
 const pluginManifest = `{
@@ -76,12 +73,6 @@ func pluginHandler(seen *[]pluginRequest) http.Handler {
 		w.WriteHeader(http.StatusCreated)
 		w.Write([]byte(`{"ok":true}`))
 	})
-}
-
-func registrationOf(t *testing.T, name string, server *httptest.Server) Registration {
-	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
-	p, _ := strconv.Atoi(port)
-	return Registration{Name: name, Host: host, Port: p}
 }
 
 // the routing of the caddy api handler: /api/v1/plugin/<name>/<path>, the
@@ -257,7 +248,7 @@ func TestPluginTLS(t *testing.T) {
 			pool.AddCert(server.Certificate())
 		}
 		RootCAs = func(string) *x509.CertPool { return pool }
-		pluginTransport = newTransport(RootCAs("acme"), 30*time.Second)
+		pluginTransport = newTransport(RootCAs("acme"))
 		f := NewFetcher(nil)
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("GET", "/api/v1/plugin/acme/items", nil)

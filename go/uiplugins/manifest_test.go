@@ -40,7 +40,7 @@ const valid = `{
   "collection": {"columns": [{"key": "id", "label": {"en": "Id"}}]},
   "form": {"fields": [
     {"namespace": "id", "component": "BaseFormGroupInput", "validators": [{"fn": "required"}]},
-    {"namespace": "port", "component": "BaseFormGroupInputNumber", "validators": [{"fn": "isPort"}], "when": {"field": "id", "notEquals": ""}},
+    {"namespace": "port", "component": "BaseFormGroupInputNumber", "validators": [{"fn": "isPort"}], "when": {"field": "id", "equals": "acme"}},
     {"namespace": "tags", "component": "BaseFormGroupChosenMultiple", "validators": [{"fn": "unique"}, {"fn": "min", "args": [1]}]}
   ]}
 }`
@@ -128,17 +128,9 @@ func TestManifestValidate(t *testing.T) {
 		{"area", func(m map[string]any) { m["menu"].(map[string]any)["area"] = "reports" }, "menu.area"},
 		{"section of another area", func(m map[string]any) { m["menu"].(map[string]any)["section"] = "/status/x" }, "must be a path under /configuration/"},
 		{"section is the Plugins section", func(m map[string]any) { m["menu"].(map[string]any)["section"] = "/configuration/plugins" }, "is the Plugins section"},
-		{"section is the Plugins section, with a group", func(m map[string]any) {
-			m["menu"].(map[string]any)["section"] = PluginsSectionPath
-			m["menu"].(map[string]any)["group"] = "Mine"
-		}, "is the Plugins section"},
 		{"can", func(m map[string]any) { m["menu"].(map[string]any)["can"] = "read" }, "menu.can"},
 		{"template", func(m map[string]any) { m["template"] = "wizard" }, "template"},
 		{"collection without columns", func(m map[string]any) { delete(m, "collection") }, "collection.columns"},
-		{"collection on a resource", func(m map[string]any) {
-			m["template"] = "resource"
-			m["api"] = map[string]any{"item": "acme/settings"}
-		}, "only allowed with the collection template"},
 		{"unknown api method", func(m map[string]any) { m["api"].(map[string]any)["purge"] = "acme/items" }, "not a method"},
 		{"api path without id", func(m map[string]any) { m["api"].(map[string]any)["item"] = "acme/item" }, "needs the {id}"},
 		{"api path with id", func(m map[string]any) { m["api"].(map[string]any)["list"] = "acme/{id}/items" }, "cannot have an {id}"},
@@ -163,9 +155,6 @@ func TestManifestValidate(t *testing.T) {
 			field(m, 0)["validators"] = []any{map[string]any{"fn": "matches", "args": []any{"("}}}
 		}, "invalid regular expression"},
 		{"when unknown field", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "nope", "equals": 1} }, "another field"},
-		{"when two conditions", func(m map[string]any) {
-			field(m, 1)["when"] = map[string]any{"field": "id", "equals": 1, "in": []any{1}}
-		}, "exactly one"},
 		{"duplicate namespace", func(m map[string]any) { field(m, 1)["namespace"] = "id" }, "used twice"},
 		{"props override", func(m map[string]any) { field(m, 0)["props"] = map[string]any{"namespace": "x"} }, "not allowed"},
 		{"props rendered as HTML", func(m map[string]any) {
@@ -212,11 +201,20 @@ func TestManifestValidate(t *testing.T) {
 		{"nested quantifiers", func(m map[string]any) {
 			field(m, 0)["validators"] = []any{map[string]any{"fn": "matches", "args": []any{"^(a+)+$"}}}
 		}, "nested quantifiers"},
-		{"when empty in", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "id", "in": []any{}} }, "at least one value"},
-		{"when no operator", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "id"} }, "exactly one"},
-		{"fields and tabs", func(m map[string]any) {
-			m["form"].(map[string]any)["tabs"] = []any{map[string]any{"title": map[string]any{"en": "T"}, "fields": []any{map[string]any{"namespace": "x", "component": "BaseFormGroupInput"}}}}
-		}, "either fields or tabs"},
+		{"when no operator", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "id"} }, "when needs equals"},
+		// what the manifest had before and has no more
+		{"resource template", func(m map[string]any) {
+			m["template"] = "resource"
+			m["api"] = map[string]any{"item": "acme/settings"}
+			delete(m, "collection")
+		}, `template "resource" is not one of`},
+		{"form.tabs", func(m map[string]any) {
+			m["form"] = map[string]any{"tabs": []any{map[string]any{"title": map[string]any{"en": "T"}, "fields": []any{map[string]any{"namespace": "x", "component": "BaseFormGroupInput"}}}}}
+		}, `unknown field "tabs"`},
+		{"menu.group", func(m map[string]any) { m["menu"].(map[string]any)["group"] = "Mine" }, `unknown field "group"`},
+		{"menu.icon", func(m map[string]any) { m["menu"].(map[string]any)["icon"] = "plug" }, `unknown field "icon"`},
+		{"when.in", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "id", "in": []any{"a"}} }, `unknown field "in"`},
+		{"when.notEquals", func(m map[string]any) { field(m, 1)["when"] = map[string]any{"field": "id", "notEquals": ""} }, `unknown field "notEquals"`},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -308,7 +306,6 @@ func TestManifestIcons(t *testing.T) {
 	}
 	raw["icons"] = map[string]any{"bell": map[string]any{"width": 448, "height": 512, "paths": []any{"M224 512c35.3 0 64-28.7 64-64H160c0 35.3 28.7 64 64 64z", "M0 0h448v400H0z"}}}
 	raw["icon"] = "acme/bell"
-	raw["menu"].(map[string]any)["icon"] = "acme/bell"
 	b, _ := json.Marshal(raw)
 	m, err := ParseManifest(b)
 	if err != nil {

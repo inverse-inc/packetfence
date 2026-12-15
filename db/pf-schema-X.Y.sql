@@ -1284,29 +1284,64 @@ CREATE TABLE `chi_cache` (
 ) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
 
 --
--- Creating ui_plugin table: the registry of the admin UI plugins, one row per
--- plugin service (go/uiplugins, pf::ui_plugins)
+-- The storage of the admin UI plugins: a plugin reads and writes its own rows
+-- through the storage library. The rows are scoped by `plugin`.
 --
 
-CREATE TABLE `ui_plugin` (
-  `name` VARCHAR(63) NOT NULL,
-  `host` VARCHAR(253) NOT NULL,
-  `port` SMALLINT UNSIGNED NOT NULL,
-  PRIMARY KEY (`name`)
+--
+-- Creating plugin_data table: the rows of the plugins
+--
+
+CREATE TABLE `plugin_data` (
+  `plugin` varchar(63) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `owner` varchar(255) DEFAULT NULL,
+  `parent` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `key1` varchar(191) DEFAULT NULL,
+  `key2` varchar(191) DEFAULT NULL,
+  `data` JSON NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`plugin`,`type`,`id`),
+  KEY `plugin_data_owner` (`plugin`,`type`,`owner`,`updated_at`),
+  KEY `plugin_data_parent` (`plugin`,`type`,`parent`,`id`),
+  KEY `plugin_data_key1` (`plugin`,`type`,`key1`),
+  KEY `plugin_data_key2` (`plugin`,`type`,`key2`),
+  KEY `plugin_data_updated` (`plugin`,`type`,`updated_at`)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
 
 --
--- Creating plugin_version table: the schema versions of the packages that
--- add tables to the database, one row per version applied
--- (pfcmd plugin schema, pf::ui_plugins::schema)
+-- Creating plugin_search table: the text of the rows that are searched
 --
 
-CREATE TABLE `plugin_version` (
-  `name` VARCHAR(63) NOT NULL,
-  `id` INT NOT NULL,
-  `version` VARCHAR(11) NOT NULL,
-  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`name`, `id`)
+CREATE TABLE `plugin_search` (
+  `plugin` varchar(63) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `text` mediumtext NOT NULL,
+  PRIMARY KEY (`plugin`,`type`,`id`),
+  FULLTEXT KEY `plugin_search_text` (`text`)
+) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
+
+--
+-- Creating plugin_file table: the files of the plugins
+--
+
+CREATE TABLE `plugin_file` (
+  `plugin` varchar(63) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `type` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `id` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `parent` varchar(128) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+  `name` varchar(255) NOT NULL,
+  `mime` varchar(128) NOT NULL DEFAULT 'application/octet-stream',
+  `size` bigint NOT NULL,
+  `sha256` char(64) NOT NULL,
+  `content` mediumblob NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`plugin`,`type`,`id`),
+  KEY `plugin_file_parent` (`plugin`,`type`,`parent`),
+  KEY `plugin_file_sha` (`plugin`,`sha256`)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET = 'utf8mb4' COLLATE = 'utf8mb4_general_ci';
 
 --

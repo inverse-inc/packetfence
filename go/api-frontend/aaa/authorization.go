@@ -49,7 +49,9 @@ var pathAdminRolesMap = []adminRoleMapping{
 	// and the UI code of a bundle plugin by its exact shape: its handler checks
 	// the menu.can of the manifest.
 	adminRoleMapping{prefix: apiPrefix + "/plugins", role: ALLOW_ANY, exact: true},
-	adminRoleMapping{re: regexp.MustCompile(`^/api/v1/plugins/[a-z][a-z0-9_-]{0,62}/bundle\.js$`), role: ALLOW_ANY},
+	adminRoleMapping{re: regexp.MustCompile(`^/api/v1/plugins/[a-z][a-z0-9-]{0,62}/bundle\.js$`), role: ALLOW_ANY},
+	// erasing what a plugin stored (DELETE): SYSTEM_UPDATE
+	adminRoleMapping{re: regexp.MustCompile(`^/api/v1/plugins/[a-z][a-z0-9-]{0,62}/data$`), role: "SYSTEM", roleSuffix: "_UPDATE"},
 	adminRoleMapping{prefix: apiPrefix + "/plugin/", role: ALLOW_ANY},
 
 	adminRoleMapping{prefix: apiPrefix + "/preference/", role: ALLOW_ANY},

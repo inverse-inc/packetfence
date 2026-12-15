@@ -7,11 +7,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
-	"path/filepath"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/caddyserver/caddy/v2"
@@ -72,9 +69,6 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	for c.Next() {
 		for c.NextBlock(0) {
 			switch c.Val() {
-			case "no_auth_from_dir":
-				// removed: an api.conf that still has it says how to fix it
-				return c.Errf("no_auth_from_dir is removed: the public paths of a plugin are read from %s of its folder (%s/<name>/), with no directive. Remove this line and the import of api-aaa.conf.d: see conf/caddy-services/api.conf.example", PluginNoAuthFileName, uiplugins.PluginsConfDir)
 			case "no_auth":
 				args := c.RemainingArgs()
 
@@ -108,186 +102,25 @@ func (s *ApiAAAHandler) UnmarshalCaddyfile(c *caddyfile.Dispenser) error {
 	return nil
 }
 
-// noAuthEntry is a line of the file of the public paths of a plugin
-// (PluginNoAuthFileName): a path that skips authentication for one method
-type noAuthEntry struct {
-	Method string
-	Path   string
-}
+// the paths of the API of the plugins
+const pluginPathPrefix = "/api/v1/plugin/"
 
-// the methods a line of a PluginNoAuthFileName can name
-var noAuthMethods = map[string]bool{
-	http.MethodGet: true, http.MethodOptions: true, http.MethodPost: true,
-	http.MethodPut: true, http.MethodPatch: true, http.MethodDelete: true,
-}
-
-// readBarePathsFile reads a file of paths. A missing file is not an error
-// (no entry).
-//
-// A line is a path ("/api/v1/plugin/x/health": GET) or a method and a path
-// ("POST /api/v1/plugin/x/hook"). The path is exact, there is no pattern.
-// Blank lines and lines starting with # are skipped. Anything else is an
-// error that names the file and the line: more words, a method that is not
-// GET, OPTIONS, POST, PUT, PATCH or DELETE (upper case), a path that is not
-// one of a plugin (noAuthPathError). There is no comment at the end of a
-// line.
-//
-// The last line ends with a new line: a file that is still being copied could
-// end in the middle of a path, which would open a shorter path than the one
-// its package lists. Such a file is an error.
-// the largest file of public paths read
-const maxBarePathsFileSize = 64 << 10
-
-func readBarePathsFile(file string) ([]noAuthEntry, error) {
-	var entries []noAuthEntry
-	content, err := uiplugins.ReadFile(file, maxBarePathsFileSize)
-	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
-		}
-		return nil, fmt.Errorf("read %s: %w", file, err)
-	}
-	if len(content) > 0 && content[len(content)-1] != '\n' {
-		return nil, fmt.Errorf("%s: the last line does not end with a new line (a file being written?)", file)
-	}
-	for i, line := range strings.Split(string(content), "\n") {
-		line = strings.TrimSpace(line)
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		entry := noAuthEntry{Method: http.MethodGet, Path: line}
-		if fields := strings.Fields(line); len(fields) == 2 {
-			entry = noAuthEntry{Method: fields[0], Path: fields[1]}
-		} else if len(fields) != 1 {
-			return nil, fmt.Errorf("%s:%d: a line is a path, or a method and a path (got %q)", file, i+1, line)
-		}
-		if !noAuthMethods[entry.Method] {
-			return nil, fmt.Errorf("%s:%d: %q is not a method (GET, OPTIONS, POST, PUT, PATCH, DELETE)", file, i+1, entry.Method)
-		}
-		if reason := noAuthPathError(entry.Path); reason != "" {
-			return nil, fmt.Errorf("%s:%d: %s (got %q)", file, i+1, reason, entry.Path)
-		}
-		entries = append(entries, entry)
-	}
-	return entries, nil
-}
-
-// PluginNoAuthFileName is the file of the folder of a plugin
-// (uiplugins.PluginDir) that lists the paths of the plugin answered without a
-// login, written as the lines of readBarePathsFile: operator-facing endpoints
-// such as an install script, a health probe, a device-facing enrollment. The
-// package of the plugin installs it, so that the configuration of core names
-// no plugin.
-//
-// It is looked at (os.Stat) when a request for a path of the plugin comes
-// without being public otherwise, and read again when it changed
-// (uiplugins.FileState): adding, changing or removing it needs no restart. Its
-// paths are under /api/v1/plugin/<name>/, <name> being the folder: a plugin
-// opens no path of another one. A file with a line that is refused opens no
-// path at all and is logged, once for each version of the file; the other
-// plugins and api-frontend are not affected.
-const PluginNoAuthFileName = "api-no-auth.conf"
-
-type pluginNoAuthEntry struct {
-	state uiplugins.FileState
-	// by path, then by method
-	paths map[string]map[string]bool
-}
-
-var (
-	pluginNoAuthLock  sync.Mutex
-	pluginNoAuthCache = map[string]pluginNoAuthEntry{}
-)
-
-// pluginNoAuthPaths are the paths of a plugin answered without a login, by
-// path then by method: the PluginNoAuthFileName of its folder as it is now
-func pluginNoAuthPaths(name string) map[string]map[string]bool {
-	dir, ok := uiplugins.PluginDir(name)
-	if !ok {
-		return nil
-	}
-	file := filepath.Join(dir, PluginNoAuthFileName)
-	state := uiplugins.StateOf(file)
-	pluginNoAuthLock.Lock()
-	defer pluginNoAuthLock.Unlock()
-	if entry, found := pluginNoAuthCache[name]; found && entry.state == state {
-		return entry.paths
-	}
-	if !state.Exists {
-		// nothing kept for the names that were only asked for
-		delete(pluginNoAuthCache, name)
-		return nil
-	}
-	paths := map[string]map[string]bool{}
-	entries, err := readBarePathsFile(file)
-	if err == nil {
-		prefix := noAuthPathPrefix + name + "/"
-		for _, e := range entries {
-			if !strings.HasPrefix(e.Path, prefix) {
-				err = fmt.Errorf("%s: a path is under %s (got %q)", file, prefix, e.Path)
-				break
-			}
-			if paths[e.Path] == nil {
-				paths[e.Path] = map[string]bool{}
-			}
-			paths[e.Path][e.Method] = true
-		}
-	}
-	if err != nil {
-		paths = nil
-		log.LoggerWContext(context.Background()).Error("api-aaa: the public paths of the plugin " + name + " are ignored: " + err.Error())
-	} else {
-		log.LoggerWContext(context.Background()).Info(fmt.Sprintf("api-aaa: %d path(s) of the plugin %s without authentication read from %s", len(entries), name, file))
-	}
-	pluginNoAuthCache[name] = pluginNoAuthEntry{state: state, paths: paths}
-	return paths
-}
-
-// isPluginNoAuthPath tells whether a request is for a public path of a
-// plugin: one of the PluginNoAuthFileName of its folder, for this method,
-// compared with the path as the client wrote it (see isNoAuthPath)
+// isPluginNoAuthPath tells whether a request is for a public path of an
+// installed plugin: one the manifest of its folder lists in "public" for
+// this method (go/uiplugins IsPublic), compared with the path as the client
+// wrote it (see isNoAuthPath). The manifest is read from the folder and only
+// parsed again when it changes: installing or removing a plugin needs no
+// restart.
 func isPluginNoAuthPath(method string, u *url.URL) bool {
-	escaped := u.EscapedPath()
-	rest, found := strings.CutPrefix(escaped, noAuthPathPrefix)
+	rest, found := strings.CutPrefix(u.EscapedPath(), pluginPathPrefix)
 	if !found {
 		return false
 	}
-	name, _, found := strings.Cut(rest, "/")
+	name, sub, found := strings.Cut(rest, "/")
 	if !found {
 		return false
 	}
-	return pluginNoAuthPaths(name)[escaped][method]
-}
-
-// the only paths a PluginNoAuthFileName can open: the ones of a plugin
-const noAuthPathPrefix = "/api/v1/plugin/"
-
-// noAuthPathError tells why a path of a PluginNoAuthFileName is refused, ""
-// when it is accepted. A package opens paths of its own plugin, never one of
-// core: the path is under /api/v1/plugin/<name>/. It is written as a request
-// is matched (isNoAuthPath), in its clean form and with unreserved characters
-// only: no pattern ("*"), no query ("?"), no fragment ("#"), nothing encoded
-// ("%").
-func noAuthPathError(p string) string {
-	rest, found := strings.CutPrefix(p, noAuthPathPrefix)
-	if !found {
-		return "a path is under " + noAuthPathPrefix + "<name>/"
-	}
-	if name, sub, _ := strings.Cut(rest, "/"); name == "" || sub == "" {
-		return "a path is under " + noAuthPathPrefix + "<name>/"
-	}
-	for _, c := range p {
-		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
-		case strings.ContainsRune("/-._~", c):
-		default:
-			return fmt.Sprintf("a path is exact, of letters, digits, \"/\", \"-\", \".\", \"_\" and \"~\" only (not %q)", string(c))
-		}
-	}
-	if path.Clean(p) != p {
-		return "a path has no empty, \".\" or \"..\" part and no \"/\" at its end"
-	}
-	return ""
+	return uiplugins.IsPublic(name, method, "/"+sub)
 }
 
 func (m *ApiAAAHandler) Provision(_ caddy.Context) error {

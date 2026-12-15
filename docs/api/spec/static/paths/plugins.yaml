@@ -3,11 +3,10 @@
   get:
     summary: List the admin UI plugins the admin may use.
     description: |
-      The plugins registered in PacketFence whose manifest is reachable and
-      valid, and whose `menu.can` the admin roles satisfy. The admin UI calls
-      it after the login to add their pages. The list is empty without any
-      plugin, and when the registrations cannot be read. See the developer
-      guide, "Admin UI plugins".
+      The plugins installed on this server (a folder in `conf/plugins.d/`)
+      whose manifest is valid, and whose `menu.can` the admin roles satisfy.
+      The admin UI calls it after the login to add their pages. The list is
+      empty without any plugin. See the developer guide, "Admin UI plugins".
     operationId: api.v1.Plugins.list
     parameters: []
     responses:
@@ -36,9 +35,8 @@
   get:
     summary: Get the UI code of a bundle plugin.
     description: |
-      The ES module of a plugin of template `bundle`, as its package installed
-      it (`conf/plugins.d/<name>/bundle.js`, checked against the SHA-256 of
-      its descriptor, `plugin.conf` of the same folder). Requires the
+      The ES module of a plugin of template `bundle`: the
+      `conf/plugins.d/<name>/bundle.js` of its folder. Requires the
       `menu.can` of the plugin.
     operationId: api.v1.Plugins.bundle
     responses:
@@ -54,6 +52,48 @@
         $ref: '#/components/responses/PluginForbidden'
       '404':
         $ref: '#/components/responses/PluginNotFound'
+    tags:
+      - Plugins
+
+/api/v1/plugins/{name}/data:
+  description: Served by the api handler of api-frontend (go/plugin/caddy2/api)
+  parameters:
+    - $ref: '#/components/parameters/plugin_name'
+  delete:
+    summary: Erase what a plugin stored.
+    description: |
+      Deletes every row of the plugin in the storage tables of the plugins
+      (`plugin_data`, `plugin_search`, `plugin_file`). Removing a plugin
+      never erases what it stored: an administrator does it here, before or
+      after the folder of the plugin is removed. The plugin does not have to
+      be installed. It cannot be undone. Requires `SYSTEM_UPDATE`.
+    operationId: api.v1.Plugins.purge
+    responses:
+      '200':
+        description: Request successful. Response contains the number of rows deleted per table.
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                deleted:
+                  type: object
+                  additionalProperties:
+                    type: integer
+                status:
+                  type: integer
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/PluginNotFound'
+      '500':
+        description: The data could not be erased.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Message"
       '503':
         $ref: '#/components/responses/PluginsUnavailable'
     tags:
@@ -66,20 +106,17 @@
     hold several segments). What it accepts and answers is defined by the
     plugin.
 
-    A plugin of manifest pages (templates `collection` and `resource`) is
-    called only on the API methods its manifest declares (path and verb),
-    with the `can` of the method; its answer is JSON. A plugin of template
-    `bundle` is called on any path, with the admin role actions PLUGIN_READ
-    (GET, OPTIONS) or PLUGIN_WRITE (POST, PUT, PATCH, DELETE); an answer that
-    is not JSON is passed as a download. Both require the `menu.can` of the
-    plugin. A write is refused while the database is read-only.
+    A plugin of template `collection` is called only on the API methods its
+    manifest declares (path and verb), with the `can` of the method; its
+    answer is JSON. A plugin of template `bundle` is called on the paths of
+    its `bundle.routes`, with the `can` of the route; an answer that is not
+    JSON is passed as a download. Both require the `menu.can` of the plugin.
+    A write is refused while the database is read-only.
 
-    Public paths: a plugin package can list paths of its plugin in
-    `conf/plugins.d/<name>/api-no-auth.conf`, each for one method (GET
-    unless the line names another). The file is read when a request for the
-    plugin comes, without a restart. They are answered without a
-    login (no 401) for that method: nobody is identified, the `can` are not
-    checked, and the plugin receives empty identity headers. What such a
+    Public paths: the manifest of a plugin can list paths in `public`, each
+    for its methods (GET when none is named). They are answered without a
+    login (no 401) for those methods: nobody is identified, the `can` are
+    not checked, and the plugin receives empty identity headers. What such a
     path answers is the decision of the plugin.
   parameters:
     - $ref: '#/components/parameters/plugin_name'
@@ -103,8 +140,6 @@
         $ref: '#/components/responses/PluginNotFound'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins
   options:
@@ -121,8 +156,6 @@
         $ref: '#/components/responses/PluginNotFound'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins
   post:
@@ -148,8 +181,6 @@
         $ref: '#/components/responses/PluginRequestTooLarge'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins
   put:
@@ -175,8 +206,6 @@
         $ref: '#/components/responses/PluginRequestTooLarge'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins
   patch:
@@ -202,8 +231,6 @@
         $ref: '#/components/responses/PluginRequestTooLarge'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins
   delete:
@@ -220,7 +247,5 @@
         $ref: '#/components/responses/PluginNotFound'
       '502':
         $ref: '#/components/responses/PluginUnavailable'
-      '503':
-        $ref: '#/components/responses/PluginsUnavailable'
     tags:
       - Plugins

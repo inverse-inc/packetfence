@@ -178,7 +178,7 @@ sub parse_file {
 =head2 _is_plugin_file
 
 Is the file in the directory of the plugin folders (conf/plugins.d), at any
-depth (conf/plugins.d/<name>/plugin.conf, conf/plugins.d/<name>/db/install.sql)?
+depth (conf/plugins.d/<name>/plugin.conf, conf/plugins.d/<name>/bundle.js)?
 They are installed by the package manager and trusted as root's
 (go/uiplugins/bundle.go): fixpermissions must not give them to pf. The paths
 are canonicalized, so another spelling (//, ..) or a symlink pointing into the
@@ -283,7 +283,7 @@ Remove the permissions of others on the regular files under the given directorie
 as the Debian package does on the files in the configuration directory.
 Only the files owned by the pf user or the pf group are changed, so that pf can still read them.
 The plugins directory (conf/plugins.d) is left out with everything below it
-(the folder of each plugin, its db directory): it stays root's, as the package
+(the folder of each plugin, its files): it stays root's, as the package
 scripts leave it.
 
 =cut

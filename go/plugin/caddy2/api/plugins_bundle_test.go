@@ -2,15 +2,13 @@ package api
 
 import (
 	"context"
-	"crypto/sha256"
 	"database/sql"
-	"encoding/hex"
-	"net"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
-	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -29,21 +27,12 @@ const bundleManifest = `{
   "bundle": {"hostApi": 1, "mounts": ["page"], "routes": [{"path": "/*", "can": "read"}]}
 }`
 
-// GET /api/v1/plugins/<name>/bundle.js: the code of the package, to the
-// admins who satisfy menu.can, only when it matches its sha256
+// GET /api/v1/plugins/<name>/bundle.js: the code of the folder of the plugin,
+// to the admins who satisfy menu.can
 func TestPluginBundle(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(bundleManifest))
-	}))
-	defer server.Close()
-	host, port, _ := net.SplitHostPort(server.Listener.Addr().String())
-	p, _ := strconv.Atoi(port)
 	seen := []pluginRequest{}
-	acme := testPlugin(t, &seen) // a manifest plugin: no bundle
-	withRegistrations(t, func(context.Context, *sql.DB) (map[string]uiplugins.Registration, error) {
-		return map[string]uiplugins.Registration{"kit": {Name: "kit", Host: host, Port: p}, "acme": acme}, nil
-	})
+	testPlugin(t, &seen) // a manifest plugin: no bundle
+	installPlugin(t, "kit", bundleManifest, nil)
 	saved := pluginAdminActions
 	defer func() { pluginAdminActions = saved }()
 	pluginAdminActions = func(ctx context.Context, roles []string) map[string]bool {
@@ -52,16 +41,8 @@ func TestPluginBundle(t *testing.T) {
 		}
 		return map[string]bool{}
 	}
-
-	dir := t.TempDir()
-	savedDir := uiplugins.PluginsConfDir
-	uiplugins.PluginsConfDir = dir
-	defer func() { uiplugins.PluginsConfDir = savedDir }()
+	dir := pluginsDir(t)
 	code := []byte(`export default { hostApi: 1, mount () {} }`)
-	sum := sha256.Sum256(code)
-	os.MkdirAll(filepath.Join(dir, "kit"), 0755)
-	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), code, 0644)
-	os.WriteFile(filepath.Join(dir, "kit", uiplugins.DescriptorFileName), []byte("[bundle]\nsha256="+hex.EncodeToString(sum[:])+"\n"), 0644)
 
 	router := testRouter()
 	get := func(name, role string) *httptest.ResponseRecorder {
@@ -71,6 +52,11 @@ func TestPluginBundle(t *testing.T) {
 		router.ServeHTTP(w, r)
 		return w
 	}
+	// its manifest says "bundle" and there is no code: not a plugin
+	if w := get("kit", "reader"); w.Code != http.StatusNotFound {
+		t.Errorf("no bundle.js: %d", w.Code)
+	}
+	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), code, 0644)
 	if w := get("kit", "reader"); w.Code != 200 || w.Body.String() != string(code) ||
 		w.Header().Get("Content-Type") != "text/javascript; charset=utf-8" || w.Header().Get("X-Content-Type-Options") != "nosniff" {
 		t.Errorf("bundle: %d %v %q", w.Code, w.Header(), w.Body)
@@ -84,9 +70,52 @@ func TestPluginBundle(t *testing.T) {
 	if w := get("other", "reader"); w.Code != http.StatusNotFound {
 		t.Errorf("an unknown plugin: %d", w.Code)
 	}
-	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), append(code, []byte("alert(1)")...), 0644)
-	if w := get("kit", "reader"); w.Code != http.StatusNotFound {
-		t.Errorf("a changed bundle is served: %d", w.Code)
+	// the code is the file as it is now
+	changed := append(code, []byte("\n// changed")...)
+	os.WriteFile(filepath.Join(dir, "kit", uiplugins.BundleFileName), changed, 0644)
+	if w := get("kit", "reader"); w.Code != 200 || w.Body.String() != string(changed) {
+		t.Errorf("a changed bundle: %d %q", w.Code, w.Body)
+	}
+}
+
+// DELETE /api/v1/plugins/<name>/data: erases what a plugin stored, by name,
+// installed or not
+func TestPluginPurge(t *testing.T) {
+	pluginsDir(t)
+	router := testRouter()
+	saved, savedDB := purgePluginData, pluginPurgeDB
+	defer func() { purgePluginData, pluginPurgeDB = saved, savedDB }()
+	pluginPurgeDB = func(*APIHandler, context.Context) *sql.DB { return &sql.DB{} }
+	purged := []string{}
+	purgePluginData = func(ctx context.Context, database *sql.DB, name string) (map[string]int64, error) {
+		purged = append(purged, name)
+		return map[string]int64{"plugin_data": 3, "plugin_search": 1, "plugin_file": 0}, nil
+	}
+	del := func(name string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, httptest.NewRequest("DELETE", "/api/v1/plugins/"+name+"/data", nil))
+		return w
+	}
+	if w := del("kit"); w.Code != 200 || !strings.Contains(w.Body.String(), `"plugin_data":3`) {
+		t.Errorf("purge: %d %s", w.Code, w.Body)
+	}
+	for _, name := range []string{"Kit", "ki_t", "regular", "k%20t"} {
+		if w := del(name); w.Code != http.StatusNotFound {
+			t.Errorf("purge of %q: %d", name, w.Code)
+		}
+	}
+	if len(purged) != 1 || purged[0] != "kit" {
+		t.Errorf("purged %v", purged)
+	}
+	purgePluginData = func(context.Context, *sql.DB, string) (map[string]int64, error) {
+		return nil, errors.New("Error 1290: read-only at 10.0.0.1")
+	}
+	if w := del("kit"); w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "10.0.0.1") {
+		t.Errorf("failed purge: %d %s", w.Code, w.Body)
+	}
+	pluginPurgeDB = func(*APIHandler, context.Context) *sql.DB { return nil }
+	if w := del("kit"); w.Code != http.StatusServiceUnavailable {
+		t.Errorf("no database: %d", w.Code)
 	}
 }
 

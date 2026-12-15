@@ -362,21 +362,3 @@ func TestOwnActionsManifestPage(t *testing.T) {
 }
 
 // two plugins whose actions would have the same names: one is kept
-func TestDropActionClashes(t *testing.T) {
-	registrations := map[string]Registration{}
-	for _, name := range []string{"kit", "kit-a", "kit_a", "kita", "kit-a-b", "kit_a_b", "kit-a_b"} {
-		registrations[name] = Registration{Name: name, Host: "127.0.0.1", Port: 1}
-	}
-	dropped := DropActionClashes(registrations)
-	if want := []string{"kit-a_b", "kit_a", "kit_a_b"}; !reflect.DeepEqual(dropped, want) {
-		t.Errorf("dropped %v, want %v", dropped, want)
-	}
-	for _, name := range []string{"kit", "kit-a", "kita", "kit-a-b"} {
-		if _, found := registrations[name]; !found {
-			t.Errorf("%s was dropped", name)
-		}
-	}
-	if len(registrations) != 4 {
-		t.Errorf("kept %v", registrations)
-	}
-}

@@ -1,6 +1,6 @@
-// Package uiplugins implements the admin UI plugins: the registration of a
-// plugin service (the ui_plugin table), the validation of the manifest it
-// serves, and the proxy to its API.
+// Package uiplugins implements the admin UI plugins: the plugins installed in
+// conf/plugins.d, the validation of their manifest, and the proxy to their
+// API.
 //
 // See the Developers Guide, "Admin UI plugins".
 package uiplugins

@@ -484,13 +484,22 @@ func TestUiPluginsAllowedToAnyAdmin(t *testing.T) {
 	// the list is matched exactly: a path that only starts with it falls to
 	// the SYSTEM role
 	// the UI code of a bundle plugin: any admin, the handler checks menu.can
-	for _, path := range []string{"/api/v1/plugins/acme/bundle.js", "/api/v1/plugins/a-b_c/bundle.js"} {
+	for _, path := range []string{"/api/v1/plugins/acme/bundle.js", "/api/v1/plugins/a-b-c/bundle.js"} {
 		if res, err := m.isAuthorizedAdminActions(ctx, "GET", path, map[string]bool{"NODES_READ": true}); !res {
 			t.Errorf("%s was not authorized to any admin: %v", path, err)
 		}
 	}
+	// erasing what a plugin stored: SYSTEM_UPDATE, whatever the method
+	for _, method := range []string{"DELETE", "GET"} {
+		if res, _ := m.isAuthorizedAdminActions(ctx, method, "/api/v1/plugins/acme/data", map[string]bool{"NODES_READ": true, "SYSTEM_READ": true, "SYSTEM_DELETE": true}); res {
+			t.Errorf("%s /api/v1/plugins/acme/data was authorized without SYSTEM_UPDATE", method)
+		}
+	}
+	if res, err := m.isAuthorizedAdminActions(ctx, "DELETE", "/api/v1/plugins/acme/data", map[string]bool{"SYSTEM_UPDATE": true}); !res {
+		t.Errorf("DELETE /api/v1/plugins/acme/data was not authorized with SYSTEM_UPDATE: %v", err)
+	}
 	for _, path := range []string{"/api/v1/pluginsX", "/api/v1/plugins/../config/admin_roles", "/api/v1/plugins/x",
-		"/api/v1/plugins/Acme/bundle.js", "/api/v1/plugins/acme/bundle.jsx", "/api/v1/plugins/../bundle.js", "/api/v1/plugins/a/b/bundle.js"} {
+		"/api/v1/plugins/Acme/bundle.js", "/api/v1/plugins/a_b/bundle.js", "/api/v1/plugins/acme/bundle.jsx", "/api/v1/plugins/../bundle.js", "/api/v1/plugins/a/b/bundle.js"} {
 		if res, _ := m.isAuthorizedAdminActions(ctx, "GET", path, map[string]bool{"NODES_READ": true}); res {
 			t.Errorf("%s was authorized to any admin", path)
 		}

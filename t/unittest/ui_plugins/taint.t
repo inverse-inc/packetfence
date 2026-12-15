@@ -6,16 +6,14 @@ taint
 
 =head1 DESCRIPTION
 
-unit test for pf::ui_plugins::packages and pf::ui_plugins::schema in taint
-mode, as pfcmd runs them: the names and files they get from the command line
-are untainted once checked, before they reach the package manager, the mysql
-client or the filesystem.
+unit test for pf::ui_plugins and pf::ui_plugins::packages in taint mode, as
+pfcmd runs them: the names of the folders and what is read from their files
+are untainted once checked, before they are printed or used in file names.
 
 =cut
 
 use strict;
 use warnings;
-
 # no setup_test_config: these functions read no configuration, and
 # PERL5LIB is ignored in taint mode
 use lib qw(/usr/local/pf/lib /usr/local/pf/lib_perl/lib/perl5);
@@ -23,8 +21,8 @@ use lib qw(/usr/local/pf/lib /usr/local/pf/lib_perl/lib/perl5);
 use Test::More;
 use File::Temp qw(tempdir);
 use Scalar::Util qw(tainted);
+use pf::ui_plugins;
 use pf::ui_plugins::packages;
-use pf::ui_plugins::schema;
 
 my $dir = tempdir(CLEANUP => 1);
 
@@ -43,45 +41,47 @@ sub from_outside {
 ok(${^TAINT}, 'taint mode');
 ok(tainted(from_outside('acme')), 'a value from outside is tainted');
 
-my $name = pf::ui_plugins::schema::check_name(from_outside('acme'));
-is($name, 'acme', 'check_name returns the name');
-ok(!tainted($name), 'check_name: untainted');
-eval { pf::ui_plugins::schema::check_name(from_outside('../acme')) };
-like($@, qr/invalid name/, 'check_name: refused');
-
-for my $what ('acme', 'packetfence-plugin-acme') {
-    my @command = pf::ui_plugins::packages::install_command(from_outside($what), package_manager => 'apt-get');
-    is_deeply(\@command, [qw(apt-get install -y packetfence-plugin-acme)], "install $what");
-    ok(!grep({ tainted($_) } @command), "install $what: untainted");
-}
-
-open(my $fh, '>', "$dir/-acme_1.0-1_all.deb") or die $!;
-close($fh);
-chdir($dir) or die $!;
-my @command = pf::ui_plugins::packages::install_command(from_outside('-acme_1.0-1_all.deb'), package_manager => 'apt-get');
-is_deeply(\@command, [qw(apt-get install -y ./-acme_1.0-1_all.deb)], 'install a file: never read as an option');
-ok(!grep({ tainted($_) } @command), 'install a file: untainted');
-
-@command = pf::ui_plugins::packages::uninstall_command(from_outside('acme'), package_manager => 'apt-get', purge => 1);
-is_deeply(\@command, [qw(apt-get purge -y packetfence-plugin-acme)], 'purge');
-ok(!grep({ tainted($_) } @command), 'purge: untainted');
+my $name = pf::ui_plugins::valid_name(from_outside('acme'));
+is($name, 'acme', 'valid_name returns the name');
+ok(!tainted($name), 'valid_name: untainted');
+is(pf::ui_plugins::valid_name(from_outside('../acme')), undef, 'valid_name: refused');
+my $folder = pf::ui_plugins::folder(from_outside('acme'), "$dir/plugins.d");
+ok(!tainted($folder), 'folder: untainted');
 
 # what pfcmd plugin list prints comes from the names of the folders and from
 # their files: untainted once checked (a tainted width in the format of
 # printf is fatal in taint mode)
 mkdir("$dir/plugins.d") or die $!;
-mkdir("$dir/plugins.d/$_") or die $! for qw(acme acme/db other);
-open($fh, '>', "$dir/plugins.d/acme/db/VERSION") or die $!;
-print $fh "1.2\n";
-close($fh);
+mkdir("$dir/plugins.d/$_") or die $! for qw(acme other bad);
+sub write_file {
+    my ($file, $content) = @_;
+    open(my $fh, '>', "$dir/plugins.d/$file") or die $!;
+    print $fh $content;
+    close($fh);
+}
+write_file('acme/plugin.conf', "host=acme.example\nport=8443\n");
+write_file('acme/manifest.json', '{"id":"acme"}');
+write_file('acme/bundle.js', '');
+write_file('acme/ca.pem', '');
+write_file('bad/plugin.conf', "host=x y\nport=1\n");
+write_file('bad/manifest.json', '{');
+
 my @names = pf::ui_plugins::packages::names("$dir/plugins.d");
-is_deeply(\@names, [qw(acme other)], 'names');
+is_deeply(\@names, [qw(acme bad other)], 'names');
 ok(!grep({ tainted($_) } @names), 'names: untainted');
-my $descriptor = pf::ui_plugins::schema::descriptor('acme', "$dir/plugins.d");
-is($descriptor->{version}, '1.2', 'the version of db/VERSION');
-ok(!tainted($descriptor->{version}), 'the version of db/VERSION: untainted');
+
+my ($address, $error) = pf::ui_plugins::address('acme', "$dir/plugins.d");
+is_deeply($address, { host => 'acme.example', port => 8443 }, 'the address of plugin.conf');
+ok(!tainted($address->{host}) && !tainted($address->{port}), 'the address of plugin.conf: untainted');
+($address, $error) = pf::ui_plugins::address('bad', "$dir/plugins.d");
+is($error, 'invalid host', 'an invalid plugin.conf');
+ok(!tainted($error), 'the reason: untainted');
+
 my $list = pf::ui_plugins::packages::list(conf_dir => "$dir/plugins.d");
-my $printed = eval { sprintf('%-' . length($list->[0]{name} . $list->[0]{version}) . 's', 'x') };
+is(scalar @$list, 3, 'list');
+my @values = map { my $p = $_; map { $p->{$_} // '-' } qw(name address manifest ui ca) } @$list;
+ok(!grep({ tainted($_) } @values), 'the listed values: untainted');
+my $printed = eval { sprintf('%-' . length(join('', @values)) . 's', 'x') };
 is($@, '', 'the listed values can size a format');
 
 done_testing();

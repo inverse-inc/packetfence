@@ -24,8 +24,8 @@ import (
 //
 // The key of a plugin is ProxyKey(name): the HMAC-SHA256 of
 // "packetfence ui plugin proxy <name>" with the system init key of
-// PacketFence, the same on every node of a cluster. The package of a plugin
-// gets it from pf::ui_plugins::proxy_key. A plugin refuses a request without
+// PacketFence, the same on every node of a cluster. A plugin computes it from
+// the system init key it is given. A plugin refuses a request without
 // a valid signature, or older than SignatureMaxAge. A signed request can be
 // sent again within that time (there is no nonce), but not with other
 // identity headers or another body.

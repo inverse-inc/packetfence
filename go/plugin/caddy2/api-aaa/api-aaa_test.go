@@ -15,7 +15,6 @@ import (
 	"syscall"
 	"testing"
 
-	"github.com/caddyserver/caddy/v2/caddyconfig/caddyfile"
 	"github.com/caddyserver/caddy/v2/caddytest"
 	"github.com/caddyserver/caddy/v2/modules/caddyhttp"
 	"github.com/inverse-inc/go-utils/log"
@@ -226,30 +225,56 @@ func withPluginsConfDir(t testing.TB) string {
 	return uiplugins.PluginsConfDir
 }
 
-// writePluginNoAuth installs the file of the public paths of a plugin, as a
-// package does: moved in place in its folder
-func writePluginNoAuth(t testing.TB, name, content string) string {
+// installPlugin writes the folder of a plugin, as a package does (files
+// moved in place): its plugin.conf and a manifest with these public paths,
+// each "<path>" (GET) or "<METHOD> <path>", the path on the plugin service.
+// It gives the file of the manifest.
+func installPlugin(t testing.TB, name string, public ...string) string {
+	t.Helper()
+	entries := []string{}
+	for _, line := range public {
+		if method, path, found := strings.Cut(line, " "); found {
+			entries = append(entries, fmt.Sprintf(`{"methods": [%q], "path": %q}`, method, path))
+		} else {
+			entries = append(entries, fmt.Sprintf(`{"path": %q}`, line))
+		}
+	}
+	manifest := fmt.Sprintf(`{
+  "manifestVersion": 1,
+  "id": %q,
+  "title": {"en": "A plugin"},
+  "menu": {"area": "configuration", "can": "read system"},
+  "template": "collection",
+  "collection": {"columns": [{"key": "id", "label": {"en": "Id"}}]},
+  "api": {"list": "items", "item": "items/{id}"},
+  "form": {"fields": [{"namespace": "id", "component": "BaseFormGroupInput"}]},
+  "public": [%s]
+}`, name, strings.Join(entries, ", "))
+	writePluginFile(t, name, uiplugins.DescriptorFileName, "host=127.0.0.1\nport=1\n")
+	return writePluginFile(t, name, uiplugins.ManifestFileName, manifest)
+}
+
+func writePluginFile(t testing.TB, name, file, content string) string {
 	t.Helper()
 	dir := filepath.Join(uiplugins.PluginsConfDir, name)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	tmp := filepath.Join(dir, ".api-no-auth.conf.tmp")
+	tmp := filepath.Join(dir, "."+file+".tmp")
 	if err := os.WriteFile(tmp, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	file := filepath.Join(dir, PluginNoAuthFileName)
-	if err := os.Rename(tmp, file); err != nil {
+	if err := os.Rename(tmp, filepath.Join(dir, file)); err != nil {
 		t.Fatal(err)
 	}
-	return file
+	return filepath.Join(dir, file)
 }
 
 // a public path of a plugin skips authentication for its methods only, and
 // is exact
 func TestIsNoAuthPathByMethod(t *testing.T) {
 	withPluginsConfDir(t)
-	writePluginNoAuth(t, "reports", "/api/v1/plugin/reports/health\nPOST /api/v1/plugin/reports/hook\nPUT /api/v1/plugin/reports/hook\n")
+	installPlugin(t, "reports", "/health", "POST /hook", "PUT /hook")
 	h := &ApiAAAHandler{
 		NoAuthPaths: map[string]bool{"/api/v1/pki/acme/*": true},
 	}
@@ -283,114 +308,6 @@ func TestIsNoAuthPathByMethod(t *testing.T) {
 	}
 }
 
-func TestReadBarePathsFile_HappyPath(t *testing.T) {
-	withPluginsConfDir(t)
-	file := writePluginNoAuth(t, "reports", "# a path alone: GET\n/api/v1/plugin/reports/health\n  POST /api/v1/plugin/reports/hook  \n\n# trailing blank + comment OK\nOPTIONS\t/api/v1/plugin/reports/hook\r\n")
-
-	got, err := readBarePathsFile(file)
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	want := map[noAuthEntry]bool{
-		{"GET", "/api/v1/plugin/reports/health"}:   true,
-		{"POST", "/api/v1/plugin/reports/hook"}:    true,
-		{"OPTIONS", "/api/v1/plugin/reports/hook"}: true,
-	}
-	if len(got) != len(want) {
-		t.Fatalf("got %d entries, want %d; got=%v", len(got), len(want), got)
-	}
-	for _, e := range got {
-		if !want[e] {
-			t.Errorf("unexpected entry %+v", e)
-		}
-	}
-}
-
-func TestReadBarePathsFile_MissingFileIsNotError(t *testing.T) {
-	got, err := readBarePathsFile(filepath.Join(t.TempDir(), "does-not-exist", PluginNoAuthFileName))
-	if err != nil {
-		t.Fatalf("missing file should NOT be an error: %v", err)
-	}
-	if len(got) != 0 {
-		t.Fatalf("missing file should yield zero paths; got %v", got)
-	}
-}
-
-func TestReadBarePathsFile_BadLineRefused(t *testing.T) {
-	withPluginsConfDir(t)
-	for _, line := range []string{
-		"/api/v1/plugin/x/foo bar",             // not a method
-		"GET /api/v1/plugin/x/foo # a comment", // more words
-		"post /api/v1/plugin/x/foo",            // a method is upper case
-		"HEAD /api/v1/plugin/x/foo",            // not a method of a no_auth path
-		"POST api/v1/plugin/x/foo",             // not a path
-		"api/v1/plugin/x/foo",                  // not a path
-		"GET,POST /api/v1/plugin/x/foo",        // one method a line
-		// only a path of a plugin, never one of core
-		"POST /api/v1/users",
-		"/api/v1/config/base/general",
-		"/api/v1/plugins/x/bundle.js",
-		"/api/v1/plugin/x",
-		"/api/v1/plugin/x/",
-		"/api/v1/plugin//health",
-		"/api/v1/plugin/x/../../users",
-		"/api/v1/plugin/x/./health",
-		"/api/v1/plugin/x//health",
-		"/api/v1/plugin/x/health/",
-		// exact: no pattern, no query, nothing encoded
-		"/api/v1/plugin/x/*",
-		"/api/v1/plugin/x/health?probe",
-		"/api/v1/plugin/x/health#top",
-		"/api/v1/plugin/x/items%2Fpublic",
-		"/api/v1/plugin/x/a\\b",
-	} {
-		file := writePluginNoAuth(t, "x", "# valid\n/api/v1/plugin/x/ok\n"+line+"\n")
-		_, err := readBarePathsFile(file)
-		if err == nil {
-			t.Errorf("%q: expected an error", line)
-			continue
-		}
-		if !strings.Contains(err.Error(), PluginNoAuthFileName+":3") {
-			t.Errorf("%q: the error does not name the file and the line: %v", line, err)
-		}
-		// and the file opens no path at all, not even its valid ones
-		h := &ApiAAAHandler{}
-		if h.isNoAuthPath("GET", requestURL(t, "/api/v1/plugin/x/ok")) {
-			t.Errorf("%q: a path of a refused file is public", line)
-		}
-	}
-	// a file whose last line is not ended: being written
-	file := writePluginNoAuth(t, "x", "/api/v1/plugin/x/ok\n/api/v1/plugin/x/he")
-	if _, err := readBarePathsFile(file); err == nil {
-		t.Error("a file whose last line is not ended is accepted")
-	}
-}
-
-// the public paths of the plugins are not a matter of the Caddyfile: the
-// directive that read them from a directory when api-frontend started is gone
-func TestNoAuthFromDirRefused(t *testing.T) {
-	for input, valid := range map[string]bool{
-		"api-aaa {\n\tno_auth /api/v1/pki/acme/*\n}\n":                               true,
-		"api-aaa {\n\tno_auth /api/v1/pki/acme/*\n\tno_auth_from_dir no-auth.d\n}\n": false,
-	} {
-		tokens, err := caddyfile.Tokenize([]byte(input), filepath.Join(t.TempDir(), "api.conf"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		h := &ApiAAAHandler{}
-		err = h.UnmarshalCaddyfile(caddyfile.NewDispenser(tokens))
-		if (err == nil) != valid {
-			t.Errorf("%q: %v", input, err)
-		}
-		// the error says what replaces the directive
-		if err != nil && (!strings.Contains(err.Error(), "no_auth_from_dir is removed") || !strings.Contains(err.Error(), "api.conf.example") || !strings.Contains(err.Error(), PluginNoAuthFileName)) {
-			t.Errorf("%q: the error does not say how to fix it: %v", input, err)
-		}
-	}
-}
-
-// a request let through on a no_auth path is marked for the handlers after
-// api-aaa, an authenticated one is not
 func TestApiAAAMarksNoAuth(t *testing.T) {
 	h := *apiAAA
 	h.NoAuthPaths = map[string]bool{"/api/v1/pki/acme/*": true}
@@ -413,7 +330,7 @@ func TestApiAAAMarksNoAuth(t *testing.T) {
 
 	// a public path of a plugin, for its method, as it is written
 	withPluginsConfDir(t)
-	writePluginNoAuth(t, "x", "/api/v1/plugin/x/items/public\n")
+	installPlugin(t, "x", "/items/public")
 	called, marked = false, false
 	req, _ = http.NewRequest("GET", "/api/v1/plugin/x/items/public", nil)
 	if err := h.ServeHTTP(httptest.NewRecorder(), req, next); err != nil || !called || !marked {
@@ -454,10 +371,10 @@ func TestApiAAAMarksNoAuth(t *testing.T) {
 	}
 }
 
-// The public paths of a plugin are the api-no-auth.conf of its folder, as it
-// is when the request comes: the file is added, changed, broken and removed
-// while the same handler (the same process) answers, nothing is restarted and
-// the Caddyfile is not read again.
+// The public paths of a plugin are the ones of the manifest of its folder, as
+// it is when the request comes: the folder is added, changed, broken and
+// removed while the same handler (the same process) answers, nothing is
+// restarted and the Caddyfile is not read again.
 func TestPluginNoAuthWithoutRestart(t *testing.T) {
 	withPluginsConfDir(t)
 
@@ -488,54 +405,51 @@ func TestPluginNoAuthWithoutRestart(t *testing.T) {
 			t.Logf("%s: %s %s: %d", step, method, target, got)
 		}
 	}
-	write := func(name, content string) { t.Helper(); writePluginNoAuth(t, name, content) }
 	const health, hook, other = "/api/v1/plugin/acme/health", "/api/v1/plugin/acme/hook", "/api/v1/plugin/other/health"
 
 	expect("no folder", "GET", health, http.StatusUnauthorized)
 
-	write("acme", "# the public paths of acme\n"+health+"\n")
-	expect("file added", "GET", health, http.StatusOK)
-	expect("file added", "POST", health, http.StatusUnauthorized)
-	expect("file added", "GET", hook, http.StatusUnauthorized)
-	expect("file added", "GET", "/api/v1/plugin/acme/%68ealth", http.StatusUnauthorized)
-	expect("file added", "GET", other, http.StatusUnauthorized)
+	installPlugin(t, "acme", "/health")
+	expect("folder added", "GET", health, http.StatusOK)
+	expect("folder added", "POST", health, http.StatusUnauthorized)
+	expect("folder added", "GET", hook, http.StatusUnauthorized)
+	expect("folder added", "GET", "/api/v1/plugin/acme/%68ealth", http.StatusUnauthorized)
+	// the paths of a manifest are the ones of its own plugin
+	expect("folder added", "GET", other, http.StatusUnauthorized)
+	expect("folder added", "GET", "/api/v1/config/health", http.StatusUnauthorized)
 
-	write("acme", health+"\nPOST "+hook+"\n")
-	expect("file changed", "GET", health, http.StatusOK)
-	expect("file changed", "POST", hook, http.StatusOK)
-	expect("file changed", "GET", hook, http.StatusUnauthorized)
+	installPlugin(t, "acme", "/health", "POST /hook")
+	expect("manifest changed", "GET", health, http.StatusOK)
+	expect("manifest changed", "POST", hook, http.StatusOK)
+	expect("manifest changed", "GET", hook, http.StatusUnauthorized)
 
-	// a path of another plugin, or of core: the whole file is ignored, the
-	// handler still answers and the other plugins keep their paths
-	write("other", other+"\n")
-	write("acme", health+"\n"+other+"\n")
-	expect("path of another plugin", "GET", health, http.StatusUnauthorized)
-	expect("path of another plugin", "GET", other, http.StatusOK)
-	write("acme", health+"\n/api/v1/config/roles\n")
-	expect("path of core", "GET", health, http.StatusUnauthorized)
-	expect("path of core", "GET", "/api/v1/config/roles", http.StatusUnauthorized)
-	write("acme", health+"\nthis is not a line\n")
-	expect("bad line", "GET", health, http.StatusUnauthorized)
-	expect("bad line", "GET", other, http.StatusOK)
+	// a manifest that is refused opens nothing, the handler still answers
+	// and the other plugins keep their paths
+	installPlugin(t, "other", "/health")
+	installPlugin(t, "acme", "/health", "/a/../../other/health")
+	expect("a path out of the plugin", "GET", health, http.StatusUnauthorized)
+	expect("a path out of the plugin", "GET", other, http.StatusOK)
+	installPlugin(t, "acme", "/health", "/hook/*")
+	expect("a pattern", "GET", health, http.StatusUnauthorized)
 
-	// a file cut in the middle of its last path, as a copy in progress
-	write("acme", health+"\n/api/v1/plugin/acme/hoo")
-	expect("file cut", "GET", "/api/v1/plugin/acme/hoo", http.StatusUnauthorized)
-	expect("file cut", "GET", health, http.StatusUnauthorized)
-
-	write("acme", health+"\n")
-	expect("file repaired", "GET", health, http.StatusOK)
+	// a file cut, as a copy in progress
+	file := installPlugin(t, "acme", "/health")
+	whole, _ := os.ReadFile(file)
+	writePluginFile(t, "acme", uiplugins.ManifestFileName, string(whole[:len(whole)-10]))
+	expect("manifest cut", "GET", health, http.StatusUnauthorized)
+	installPlugin(t, "acme", "/health")
+	expect("manifest repaired", "GET", health, http.StatusOK)
 
 	// replaced by a file of the same size and the same modification time (a
 	// package, cp -p): the path that was removed is not public anymore
-	file := filepath.Join(uiplugins.PluginsConfDir, "acme", PluginNoAuthFileName)
 	before, err := os.Stat(file)
 	if err != nil {
 		t.Fatal(err)
 	}
 	const healtz = "/api/v1/plugin/acme/healtz"
+	current, _ := os.ReadFile(file)
 	tmp := file + ".tmp"
-	if err := os.WriteFile(tmp, []byte(healtz+"\n"), 0o644); err != nil {
+	if err := os.WriteFile(tmp, []byte(strings.Replace(string(current), `"/health"`, `"/healtz"`, 1)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Chtimes(tmp, before.ModTime(), before.ModTime()); err != nil {
@@ -561,8 +475,17 @@ func TestPluginNoAuthWithoutRestart(t *testing.T) {
 	if err := os.Remove(file); err != nil {
 		t.Fatal(err)
 	}
-	write("acme", health+"\n")
-	expect("file back", "GET", health, http.StatusOK)
+	installPlugin(t, "acme", "/health")
+	expect("manifest back", "GET", health, http.StatusOK)
+
+	// without its plugin.conf the folder is not a plugin
+	conf := filepath.Join(uiplugins.PluginsConfDir, "acme", uiplugins.DescriptorFileName)
+	if err := os.Remove(conf); err != nil {
+		t.Fatal(err)
+	}
+	expect("no plugin.conf", "GET", health, http.StatusUnauthorized)
+	installPlugin(t, "acme", "/health", "POST /hook")
+	expect("plugin.conf back", "GET", health, http.StatusOK)
 
 	if err := os.RemoveAll(filepath.Join(uiplugins.PluginsConfDir, "acme")); err != nil {
 		t.Fatal(err)
@@ -577,16 +500,16 @@ func TestPluginNoAuthWithoutRestart(t *testing.T) {
 }
 
 // the cost of a request, with nothing restarted: a path of core (no file is
-// looked at), a path of a plugin without a file, with one
+// looked at), a path of a plugin that is not installed, of one that is
 func BenchmarkIsNoAuthPath(b *testing.B) {
 	withPluginsConfDir(b)
-	writePluginNoAuth(b, "acme", "/api/v1/plugin/acme/health\nPOST /api/v1/plugin/acme/hook\n")
+	installPlugin(b, "acme", "/health", "POST /hook")
 	h := &ApiAAAHandler{NoAuthPaths: map[string]bool{"/api/v1/login": true, "/api/v1/pki/acme/*": true}}
 	for _, c := range []struct{ name, path string }{
 		{"core path", "/api/v1/config/roles"},
-		{"plugin without a file", "/api/v1/plugin/other/items"},
-		{"plugin with a file, public path", "/api/v1/plugin/acme/health"},
-		{"plugin with a file, other path", "/api/v1/plugin/acme/items"},
+		{"plugin not installed", "/api/v1/plugin/other/items"},
+		{"installed plugin, public path", "/api/v1/plugin/acme/health"},
+		{"installed plugin, other path", "/api/v1/plugin/acme/items"},
 	} {
 		u, _ := url.Parse(c.path)
 		b.Run(c.name, func(b *testing.B) {

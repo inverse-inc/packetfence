@@ -13481,6 +13481,26 @@ msgid ""
 "configuration here:"
 msgstr ""
 
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:14
+msgid "Erase stored data"
+msgstr ""
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:48
+msgid "Everything the plugin \"{title}\" stored in PacketFence is deleted. This cannot be undone."
+msgstr ""
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:49
+msgid "Erase stored data?"
+msgstr ""
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:51
+msgid "Erase"
+msgstr ""
+
+#: html/pfappserver/root/src/views/Configuration/_components/TheSectionPlugins.vue:59
+msgid "The stored data of the plugin \"{title}\" is erased."
+msgstr ""
+
 #: html/pfappserver/root/src/views/Configuration/_components/TheSectionPoliciesAccessControl.vue:5
 #: html/pfappserver/root/src/views/Configuration/_composables/useSections.js:7
 msgid "Policies and Access Control"

@@ -1,7 +1,7 @@
 /**
  * The composables of a plugin page, built from its manifest: what the
- * _composables/useCollection.js or useResource.js of a core view provide to
- * useViewCollectionItem / useViewResource and to the search.
+ * _composables/useCollection.js of a core view provides to
+ * useViewCollectionItem and to the search.
  */
 import { computed, toRefs } from '@vue/composition-api'
 import { pfSearchConditionType as conditionType } from '@/globals/pfSearch'
@@ -48,17 +48,6 @@ export const useCollection = plugin => {
       })
     },
     useRouter: useRouter(plugin),
-    useStore: useStore(plugin)
-  }
-}
-
-/**
- * useViewResource(resource, ...)
- */
-export const useResource = plugin => {
-  const { manifest } = plugin
-  return {
-    useTitle: () => computed(() => escape(translate(manifest.title))),
     useStore: useStore(plugin)
   }
 }

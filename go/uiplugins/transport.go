@@ -21,7 +21,7 @@ import (
 // writes it.
 //
 // It is looked at (os.Stat) each time the plugin is contacted, and read again
-// when its modification time or its size changed: adding, replacing or
+// when it changed (FileState): adding, replacing or
 // removing it needs no restart. The authorities of a plugin are trusted for
 // that plugin only.
 const CAFileName = "ca.pem"
@@ -54,17 +54,16 @@ var RootCAs = func(name string) *x509.CertPool {
 }
 
 // newTransport is a transport to the service of a plugin: no proxy from the
-// environment, short timeouts, the authorities of pool. It waits up to
-// responseHeaderTimeout for the headers of an answer.
-func newTransport(pool *x509.CertPool, responseHeaderTimeout time.Duration) *http.Transport {
+// environment, short connection timeouts, the authorities of pool. How long
+// an answer may take is the deadline of each request (Proxy).
+func newTransport(pool *x509.CertPool) *http.Transport {
 	return &http.Transport{
-		Proxy:                 nil,
-		DialContext:           (&net.Dialer{Timeout: 3 * time.Second}).DialContext,
-		TLSClientConfig:       &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12},
-		TLSHandshakeTimeout:   3 * time.Second,
-		ResponseHeaderTimeout: responseHeaderTimeout,
-		MaxIdleConnsPerHost:   4,
-		IdleConnTimeout:       90 * time.Second,
+		Proxy:               nil,
+		DialContext:         (&net.Dialer{Timeout: 3 * time.Second}).DialContext,
+		TLSClientConfig:     &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12},
+		TLSHandshakeTimeout: 3 * time.Second,
+		MaxIdleConnsPerHost: 4,
+		IdleConnTimeout:     90 * time.Second,
 	}
 }
 
@@ -79,21 +78,16 @@ func caStateOf(name string) FileState {
 	return StateOf(filepath.Join(dir, CAFileName))
 }
 
-// the transports of a plugin, built for a state of its CAFileName with the
-// authorities read then: the one of the manifest fetches and of the declared
-// API, and the one of the bundle plugins, whose calls may take up to
-// MaxPassthroughTimeout before answering (the context of the request bounds
-// each one to its bundle.timeout)
-type pluginTransports struct {
-	state       FileState
-	pool        *x509.CertPool
-	shared      *http.Transport
-	passthrough *http.Transport
+// the transport of a plugin, built for a state of its CAFileName with the
+// authorities read then
+type builtTransport struct {
+	state     FileState
+	transport *http.Transport
 }
 
 var (
 	transportsLock sync.Mutex
-	transports     = map[string]*pluginTransports{}
+	transports     = map[string]builtTransport{}
 )
 
 // pluginTransport replaces the transports in the tests
@@ -101,81 +95,39 @@ var pluginTransport http.RoundTripper
 
 // transportFor is the transport to the service of a plugin: one pool of idle
 // connections per plugin, with the authorities of its CAFileName as it is
-// now. When the file changed (FileState), the transports of the plugin are
-// built again and the idle connections of the previous ones closed: a
+// now. When the file changed (FileState), the transport of the plugin is
+// built again and the idle connections of the previous one closed: a
 // connection accepted with an authority that was removed is not used again.
 // The file is read without the lock of the transports: reading the file of a
 // plugin never holds the requests to the other plugins.
-func transportFor(name string, passthrough bool) http.RoundTripper {
+func transportFor(name string) http.RoundTripper {
 	if pluginTransport != nil {
 		return pluginTransport
 	}
 	state := caStateOf(name)
 	transportsLock.Lock()
-	t := transports[name]
-	if t == nil || t.state != state {
-		transportsLock.Unlock()
-		pool := RootCAs(name)
-		transportsLock.Lock()
-		// unless another request did it meanwhile
-		if t = transports[name]; t == nil || t.state != state {
-			if t != nil {
-				for _, previous := range []*http.Transport{t.shared, t.passthrough} {
-					if previous != nil {
-						previous.CloseIdleConnections()
-					}
-				}
-			}
-			t = &pluginTransports{state: state, pool: pool}
-			transports[name] = t
-		}
+	t, found := transports[name]
+	transportsLock.Unlock()
+	if found && t.state == state {
+		return t.transport
 	}
+	built := builtTransport{state: state, transport: newTransport(RootCAs(name))}
+	transportsLock.Lock()
 	defer transportsLock.Unlock()
-	if passthrough {
-		if t.passthrough == nil {
-			t.passthrough = newTransport(t.pool, MaxPassthroughTimeout*time.Second)
-		}
-		return t.passthrough
+	// unless another request did it meanwhile
+	if t, found = transports[name]; found && t.state == state {
+		return t.transport
 	}
-	if t.shared == nil {
-		t.shared = newTransport(t.pool, 30*time.Second)
+	if found {
+		t.transport.CloseIdleConnections()
 	}
-	return t.shared
+	transports[name] = built
+	return built.transport
 }
 
-type pluginNameKey struct{}
-
-// withPluginName names, in the context of a request, the plugin it is sent to
-// (roundTripper)
-func withPluginName(ctx context.Context, name string) context.Context {
-	return context.WithValue(ctx, pluginNameKey{}, name)
-}
-
-// roundTripper sends a request through the transport of its plugin
-// (transportFor): the one of name, or the one named in the context of the
-// request (withPluginName)
-type roundTripper struct {
-	name        string
-	passthrough bool
-}
+// roundTripper sends a request through the transport of a plugin
+type roundTripper struct{ name string }
 
 func (rt roundTripper) RoundTrip(r *http.Request) (*http.Response, error) {
-	name := rt.name
-	if name == "" {
-		name, _ = r.Context().Value(pluginNameKey{}).(string)
-	}
-	return transportFor(name, rt.passthrough).RoundTrip(r)
-}
-
-var errRedirect = errors.New("a plugin service cannot redirect")
-
-// newClient is the client of the manifest fetches, on the transport of the
-// plugin named in the context of each request:
-// its own timeout, redirects are refused
-func newClient(timeout time.Duration) *http.Client {
-	return &http.Client{
-		Timeout:       timeout,
-		Transport:     roundTripper{},
-		CheckRedirect: func(*http.Request, []*http.Request) error { return errRedirect },
-	}
+	return transportFor(rt.name).RoundTrip(r)
 }

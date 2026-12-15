@@ -212,11 +212,6 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	} else {
 		m.setSQLDB(sqlHandle)
 	}
-	// the plugin actions are computed now, in the background (a wait of 0
-	// returns at once): the first request of an admin with the role ALL does
-	// not wait for it. After the handle is set: started before, it would open
-	// a pool of its own (pluginDB), left open when the one above replaces it
-	pluginActions.get(ctx, m.pluginDB, 0)
 	NewAdminApiAuditLog(ctx, DBP).AddToRouter(router)
 	NewAuthLog(ctx, DBP).AddToRouter(router)
 	NewDnsAuditLog(ctx, DBP).AddToRouter(router)

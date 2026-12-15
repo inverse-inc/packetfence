@@ -51,53 +51,34 @@ func TestPluginCAWithoutRestart(t *testing.T) {
 	seen := []pluginRequest{}
 	server := httptest.NewTLSServer(pluginHandler(&seen))
 	defer server.Close()
-	savedPlain, savedDir := plainHTTP, PluginsConfDir
-	defer func() { plainHTTP, PluginsConfDir = savedPlain, savedDir }()
+	savedPlain := plainHTTP
+	defer func() { plainHTTP = savedPlain }()
 	plainHTTP = func(string) bool { return false }
-	PluginsConfDir = t.TempDir()
+	pluginsDir(t)
 
 	registrations := map[string]Registration{"acme": registrationOf(t, "acme", server)}
 	f := NewFetcher(nil)
-	// a failed fetch is tried again at once in this test (5 seconds otherwise:
-	// errorTTL, as for a plugin that is starting)
-	f.TTL = time.Millisecond
 	call := func() int {
 		w := httptest.NewRecorder()
 		r := httptest.NewRequest("GET", "/api/v1/plugin/acme/items", nil)
 		router(f, registrations)(w, withActions(r, "SYSLOG_READ"))
 		return w.Code
 	}
-	// the manifest is refreshed in the background: the answer follows the
-	// file after a few requests, not a restart
+	// the answer follows the file at once, not a restart
 	expect := func(step string, want int) {
 		t.Helper()
-		got := 0
-		for deadline := time.Now().Add(5 * time.Second); time.Now().Before(deadline); time.Sleep(20 * time.Millisecond) {
-			if got = call(); got == want {
-				t.Logf("%s: %d", step, got)
-				return
-			}
+		if got := call(); got != want {
+			t.Fatalf("%s: got %d, expected %d", step, got, want)
 		}
-		t.Fatalf("%s: got %d, expected %d", step, got, want)
+		t.Logf("%s: %d", step, want)
 	}
 	write := func(name string, content []byte) {
 		t.Helper()
-		dir := filepath.Join(PluginsConfDir, name)
-		if err := os.MkdirAll(dir, 0755); err != nil {
-			t.Fatal(err)
-		}
-		// as an install does: a file moved in place
-		tmp := filepath.Join(dir, ".ca.pem.tmp")
-		if err := os.WriteFile(tmp, content, 0644); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.Rename(tmp, filepath.Join(dir, CAFileName)); err != nil {
-			t.Fatal(err)
-		}
+		writePluginFile(t, name, CAFileName, content)
 	}
 	trusted := certPEM(server.Certificate().Raw)
 
-	expect("no folder", http.StatusBadGateway)
+	expect("no ca.pem", http.StatusBadGateway)
 	write("other", trusted)
 	expect("ca.pem of another plugin only", http.StatusBadGateway)
 	write("acme", trusted)
@@ -153,17 +134,15 @@ func TestPluginCAWithoutRestart(t *testing.T) {
 	}
 	write("acme", trusted)
 	expect("ca.pem repaired", http.StatusCreated)
-	if err := os.RemoveAll(filepath.Join(PluginsConfDir, "acme")); err != nil {
+	if err := os.Remove(caFile); err != nil {
 		t.Fatal(err)
 	}
-	expect("folder removed", http.StatusBadGateway)
+	expect("ca.pem removed", http.StatusBadGateway)
 }
 
 // the cost, for each request sent to a plugin, of looking at its ca.pem
 func BenchmarkTransportFor(b *testing.B) {
-	saved := PluginsConfDir
-	defer func() { PluginsConfDir = saved }()
-	PluginsConfDir = b.TempDir()
+	pluginsDir(b)
 	server := httptest.NewTLSServer(http.NotFoundHandler())
 	defer server.Close()
 	dir := filepath.Join(PluginsConfDir, "acme")
@@ -172,7 +151,7 @@ func BenchmarkTransportFor(b *testing.B) {
 	for _, name := range []string{"acme", "other"} {
 		b.Run(name, func(b *testing.B) {
 			for i := 0; i < b.N; i++ {
-				transportFor(name, false)
+				transportFor(name)
 			}
 		})
 	}

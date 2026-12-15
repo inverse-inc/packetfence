@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/http"
+	"path"
 	"regexp"
 	"regexp/syntax"
 	"slices"
@@ -23,10 +25,8 @@ const PluginsSectionPath = "/configuration/plugins"
 type Menu struct {
 	Area    string `json:"area"`
 	Section string `json:"section,omitempty"`
-	Group   string `json:"group,omitempty"`
 	Before  string `json:"before,omitempty"`
 	After   string `json:"after,omitempty"`
-	Icon    string `json:"icon,omitempty"`
 	Can     *Can   `json:"can,omitempty"`
 }
 
@@ -42,10 +42,8 @@ type Collection struct {
 }
 
 type When struct {
-	Field     string `json:"field"`
-	Equals    any    `json:"equals,omitempty"`
-	NotEquals any    `json:"notEquals,omitempty"`
-	In        []any  `json:"in,omitempty"`
+	Field  string `json:"field"`
+	Equals any    `json:"equals,omitempty"`
 }
 
 type Validator struct {
@@ -66,19 +64,12 @@ type Field struct {
 	Validators  []Validator    `json:"validators,omitempty"`
 }
 
-type Tab struct {
-	Title  Text    `json:"title"`
-	Can    *Can    `json:"can,omitempty"`
-	Fields []Field `json:"fields"`
-}
-
 type Form struct {
 	Fields []Field `json:"fields,omitempty"`
-	Tabs   []Tab   `json:"tabs,omitempty"`
 }
 
-// Manifest describes the admin UI page of a plugin, see
-// docs/ui-plugins/manifest.schema.json
+// Manifest describes the admin UI page of a plugin, see the Developers Guide,
+// "Admin UI plugins"
 type Manifest struct {
 	ManifestVersion int                 `json:"manifestVersion"`
 	ID              string              `json:"id"`
@@ -95,6 +86,84 @@ type Manifest struct {
 	Collection *Collection             `json:"collection,omitempty"`
 	Form       Form                    `json:"form"`
 	Bundle     *Bundle                 `json:"bundle,omitempty"`
+	// the paths of the API of the plugin answered without a login
+	Public []PublicPath `json:"public,omitempty"`
+}
+
+// PublicPath is a path of the API of a plugin that is answered with no login
+// (eg: a script a host downloads): api-aaa lets it through, and the plugin
+// gets it with no identity, signed.
+//
+//	{"path": "/install.sh"}
+//	{"methods": ["POST"], "path": "/hook"}
+//
+// The path is the one on the plugin service ("/install.sh" is
+// /api/v1/plugin/<name>/install.sh), exact: no pattern, nothing encoded, of
+// letters, digits, "/", "-", ".", "_" and "~". No methods: GET.
+type PublicPath struct {
+	Methods []string `json:"methods,omitempty"`
+	Path    string   `json:"path"`
+}
+
+// the most public paths of a manifest
+const maxPublicPaths = 32
+
+// IsPublic tells if a method and a path under /api/v1/plugin/<name>, as the
+// client wrote it, is a public path of the manifest
+func (m *Manifest) IsPublic(method, sub string) bool {
+	for _, p := range m.Public {
+		if p.Path != sub {
+			continue
+		}
+		if len(p.Methods) == 0 {
+			return method == http.MethodGet
+		}
+		if slices.Contains(p.Methods, method) {
+			return true
+		}
+	}
+	return false
+}
+
+// publicPathError tells why a public path is refused, "" when it is accepted:
+// it is written as a request is matched, in its clean form and with
+// unreserved characters only (no pattern, no query, nothing encoded)
+func publicPathError(p string) string {
+	if !strings.HasPrefix(p, "/") || p == "/" {
+		return "a path starts with \"/\" and names something under it"
+	}
+	for _, c := range p {
+		switch {
+		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+		case strings.ContainsRune("/-._~", c):
+		default:
+			return fmt.Sprintf("a path is exact, of letters, digits, \"/\", \"-\", \".\", \"_\" and \"~\" only (not %q)", string(c))
+		}
+	}
+	if path.Clean(p) != p {
+		return "a path has no empty, \".\" or \"..\" part and no \"/\" at its end"
+	}
+	return ""
+}
+
+func (m *Manifest) validatePublic() error {
+	if len(m.Public) > maxPublicPaths {
+		return fmt.Errorf("public: at most %d", maxPublicPaths)
+	}
+	for i, p := range m.Public {
+		if reason := publicPathError(p.Path); reason != "" {
+			return fmt.Errorf("public[%d]: %q: %s", i, p.Path, reason)
+		}
+		if p.Methods != nil && len(p.Methods) == 0 {
+			return fmt.Errorf("public[%d]: methods is empty (none: GET)", i)
+		}
+		for _, method := range p.Methods {
+			if !slices.Contains(ProxyMethods, method) {
+				return fmt.Errorf("public[%d]: %q is not one of %v", i, method, ProxyMethods)
+			}
+		}
+	}
+	return nil
 }
 
 // Bundle is the page of a plugin that ships its own UI code (template
@@ -374,9 +443,6 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 	if m.Menu.Section == PluginsSectionPath {
 		return fmt.Errorf("menu.section %q is the Plugins section: every plugin of the area is listed there, a menu.section is a second link in another section", m.Menu.Section)
 	}
-	if m.Menu.Group != "" && m.Menu.Section == "" {
-		return errors.New("menu.group needs a menu.section")
-	}
 	if err := m.validateActions(c); err != nil {
 		return err
 	}
@@ -387,17 +453,17 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 	if err := m.Menu.Can.Validate(c, m.Actions); err != nil {
 		return fmt.Errorf("menu.can: %w", err)
 	}
-	if m.Menu.Icon != "" && !iconRe.MatchString(m.Menu.Icon) {
-		return fmt.Errorf("invalid menu.icon %q", m.Menu.Icon)
-	}
 	if !slices.Contains(c.Templates, m.Template) {
 		return fmt.Errorf("template %q is not one of %v", m.Template, c.Templates)
+	}
+	if err := m.validatePublic(); err != nil {
+		return err
 	}
 	if m.IsBundle() {
 		if m.Bundle == nil {
 			return errors.New("a bundle needs bundle")
 		}
-		if len(m.API) > 0 || m.Collection != nil || len(m.Form.Fields) > 0 || len(m.Form.Tabs) > 0 {
+		if len(m.API) > 0 || m.Collection != nil || len(m.Form.Fields) > 0 {
 			return errors.New("a bundle has no api, collection or form: its API is passed through, its page is its own")
 		}
 		if m.Bundle.Timeout < 0 || m.Bundle.Timeout > MaxPassthroughTimeout {
@@ -431,25 +497,22 @@ func (m *Manifest) Validate(c *Catalog, id string) error {
 	if m.Bundle != nil {
 		return fmt.Errorf("bundle is only allowed with the bundle template")
 	}
-	if m.Template == "collection" {
-		if m.Collection == nil || len(m.Collection.Columns) == 0 {
-			return errors.New("a collection needs collection.columns")
+	// not a bundle: a collection
+	if m.Collection == nil || len(m.Collection.Columns) == 0 {
+		return errors.New("a collection needs collection.columns")
+	}
+	for i, col := range m.Collection.Columns {
+		if !validNamespace(col.Key) {
+			return fmt.Errorf("collection.columns[%d]: invalid key %q", i, col.Key)
 		}
-		for i, col := range m.Collection.Columns {
-			if !validNamespace(col.Key) {
-				return fmt.Errorf("collection.columns[%d]: invalid key %q", i, col.Key)
-			}
-			if err := col.Label.validate(fmt.Sprintf("collection.columns[%d].label", i), true); err != nil {
-				return err
-			}
+		if err := col.Label.validate(fmt.Sprintf("collection.columns[%d].label", i), true); err != nil {
+			return err
 		}
-		for i, f := range m.Collection.SearchFields {
-			if !validNamespace(f) {
-				return fmt.Errorf("collection.searchFields[%d]: invalid field %q", i, f)
-			}
+	}
+	for i, f := range m.Collection.SearchFields {
+		if !validNamespace(f) {
+			return fmt.Errorf("collection.searchFields[%d]: invalid field %q", i, f)
 		}
-	} else if m.Collection != nil {
-		return fmt.Errorf("collection is only allowed with the collection template")
 	}
 	if err := m.validateAPI(c); err != nil {
 		return err
@@ -497,35 +560,16 @@ func (m *Manifest) validateAPI(c *Catalog) error {
 	if _, found := m.API["item"]; !found {
 		return errors.New("api.item is required")
 	}
-	if m.Template == "collection" {
-		_, list := m.API["list"]
-		_, search := m.API["search"]
-		if !list && !search {
-			return errors.New("a collection needs api.list or api.search")
-		}
+	_, list := m.API["list"]
+	_, search := m.API["search"]
+	if !list && !search {
+		return errors.New("a collection needs api.list or api.search")
 	}
 	return nil
 }
 
 func (f *Form) validate(c *Catalog, own map[string]PluginAction) error {
-	if len(f.Fields) > 0 && len(f.Tabs) > 0 {
-		return errors.New("form has either fields or tabs, not both")
-	}
 	fields := f.Fields
-	for i, tab := range f.Tabs {
-		if err := tab.Title.validate(fmt.Sprintf("form.tabs[%d].title", i), true); err != nil {
-			return err
-		}
-		if tab.Can != nil {
-			if err := tab.Can.Validate(c, own); err != nil {
-				return fmt.Errorf("form.tabs[%d].can: %w", i, err)
-			}
-		}
-		if len(tab.Fields) == 0 {
-			return fmt.Errorf("form.tabs[%d] has no fields", i)
-		}
-		fields = append(fields, tab.Fields...)
-	}
 	if len(fields) == 0 {
 		return errors.New("form has no fields")
 	}
@@ -571,17 +615,8 @@ func (f *Field) validate(c *Catalog, own map[string]PluginAction, namespaces map
 		if !namespaces[f.When.Field] || f.When.Field == f.Namespace {
 			return fmt.Errorf("when.field %q must be another field of the form", f.When.Field)
 		}
-		set := 0
-		if f.When.In != nil && len(f.When.In) == 0 {
-			return errors.New("when.in needs at least one value")
-		}
-		for _, b := range []bool{f.When.Equals != nil, f.When.NotEquals != nil, f.When.In != nil} {
-			if b {
-				set++
-			}
-		}
-		if set != 1 {
-			return errors.New("when needs exactly one of equals, notEquals or in")
+		if f.When.Equals == nil {
+			return errors.New("when needs equals")
 		}
 	}
 	for i, v := range f.Validators {
@@ -772,7 +807,7 @@ const (
 )
 
 // validateIcons checks the icons the manifest ships, and that an icon of the
-// plugin it names ("<id>/<name>": icon, menu.icon, bundle.navbar.icon) is one
+// plugin it names ("<id>/<name>": icon, bundle.navbar.icon) is one
 // of them
 func (m *Manifest) validateIcons() error {
 	if len(m.Icons) > maxIcons {
@@ -794,7 +829,7 @@ func (m *Manifest) validateIcons() error {
 			}
 		}
 	}
-	names := map[string]string{"icon": m.Icon, "menu.icon": m.Menu.Icon}
+	names := map[string]string{"icon": m.Icon}
 	if m.Bundle != nil && m.Bundle.Navbar != nil {
 		names["bundle.navbar.icon"] = m.Bundle.Navbar.Icon
 	}

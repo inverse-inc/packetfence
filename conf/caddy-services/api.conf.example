@@ -58,11 +58,11 @@
 			# EST (RFC 7030) is device-facing too: enrollments use HTTP
 			# Basic against the profile's EST credentials, checked in pfpki.
 			no_auth /api/v1/pki/est/*
-			# The public paths of a UI plugin are not listed here: its
-			# package installs them in the folder of the plugin,
-			# conf/plugins.d/<name>/api-no-auth.conf, which api-aaa reads
-			# when a request for the plugin comes (no restart). See the
-			# Developers Guide, "Admin UI plugins".
+			# The public paths of a UI plugin are not listed here: they
+			# are the "public" of its manifest (conf/plugins.d/<name>/
+			# manifest.json), which api-aaa reads when a request for the
+			# plugin comes (no restart). See the Developers Guide,
+			# "Admin UI plugins".
 			session_backend {$PF_SESSION_BACKEND:db} mem
 		}
 

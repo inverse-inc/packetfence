@@ -748,19 +748,19 @@ func (f *Fetcher) watchWebSocket(ctx context.Context, cancel context.CancelFunc,
 	}
 }
 
-// Proxy passes a request to the plugin service of a registration: path is the
+// Proxy passes a request to the service of an installed plugin: path is the
 // path on the plugin service, URL encoded (ProxyPath), identity the admin
-// api-aaa checked. The request
-// is checked with Allowed against the manifest of the plugin, from the cache
-// of the Fetcher. A request to a public path of the plugin (an Anonymous
-// identity) is checked with AllowedPublic instead: the plugin gets empty
-// identity headers, signed, and never a token. The plugin gets the identity headers (its X-PacketFence-*
-// headers are only these), never the admin token. Its answer must be JSON:
-// it is passed with fixed headers. A plugin whose manifest is unavailable,
-// that does not answer, or answers something else is a 502.
+// api-aaa checked. The request is checked with Allowed against the manifest
+// of the plugin (the manifest.json of its folder). A request to a public
+// path of the plugin (an Anonymous identity) is checked with AllowedPublic
+// instead: the plugin gets empty identity headers, signed, and never a
+// token. The plugin gets the identity headers (its X-PacketFence-* headers
+// are only these), never the admin token. Its answer must be JSON: it is
+// passed with fixed headers. A plugin whose manifest is refused, that does
+// not answer, or answers something else is a 502.
 //
-// A bundle plugin (template "bundle", accepted only when its package
-// installed a bundle, see BundleInstalled) is passed through: any path, checked
+// A bundle plugin (template "bundle", with the bundle.js of its folder) is
+// passed through: any path, checked
 // with AllowedPassthrough, any content type, for up to its bundle.timeout. A
 // write (IsWrite) is refused while readOnly says the database is read-only.
 //
@@ -785,10 +785,10 @@ func (f *Fetcher) Proxy(w http.ResponseWriter, r *http.Request, registration Reg
 		return
 	}
 	timeout := maxProxyDuration
-	allowed, answer, rt := Allowed, checkAnswer, http.RoundTripper(roundTripper{name: name})
+	allowed, answer, rt := Allowed, checkAnswer, roundTripper{name: name}
 	if manifest.IsBundle() {
 		timeout = manifest.PassthroughTimeout()
-		allowed, answer, rt = AllowedPassthrough, checkPassthroughAnswer, roundTripper{name: name, passthrough: true}
+		allowed, answer = AllowedPassthrough, checkPassthroughAnswer
 	}
 	webSocket := IsWebSocket(r)
 	if webSocket {

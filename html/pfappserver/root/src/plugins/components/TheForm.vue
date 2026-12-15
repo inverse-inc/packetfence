@@ -5,17 +5,8 @@
     :schema="schema"
     :isLoading="isLoading"
   >
-    <b-tabs v-if="tabs.length">
-      <base-form-tab v-for="(tab, index) in tabs" :key="index" :title="t(tab.title)" :active="index === 0">
-        <template v-for="field in tab.fields">
-          <component v-if="isVisible(field)" :key="field.namespace" :is="components[field.component]" v-bind="bind(field)" />
-        </template>
-      </base-form-tab>
-    </b-tabs>
-    <template v-else>
-      <template v-for="field in fields">
-        <component v-if="isVisible(field)" :key="field.namespace" :is="components[field.component]" v-bind="bind(field)" />
-      </template>
+    <template v-for="field in fields">
+      <component v-if="isVisible(field)" :key="field.namespace" :is="components[field.component]" v-bind="bind(field)" />
     </template>
   </base-form>
 </template>
@@ -25,11 +16,11 @@
  * manifest `form` with the core components only (../registry.js).
  */
 import { computed } from '@vue/composition-api'
-import { BaseForm, BaseFormTab } from '@/components/new/'
+import { BaseForm } from '@/components/new/'
 import { useFormMetaSchema } from '@/composables/useMeta'
 import i18n from '@/utils/locale'
 import { components } from '../registry'
-import { canOf, escapeHtml, formSchema, isFieldVisible, translate, usePlugin } from '../'
+import { escapeHtml, formSchema, isFieldVisible, translate, usePlugin } from '../'
 
 export const props = {
   pluginId: {
@@ -67,8 +58,6 @@ export const setup = props => {
   const t = text => translate(text, i18n.locale)
 
   const fields = computed(() => (manifest.value && manifest.value.form.fields) || [])
-  // a tab whose can the admin does not have is not shown
-  const tabs = computed(() => ((manifest.value && manifest.value.form.tabs) || []).filter(tab => canOf(manifest.value)(tab.can)))
   // the manifest validators, merged with the meta of the API OPTIONS like the core forms
   const schema = computed(() => manifest.value && useFormMetaSchema(computed(() => props.meta || {}), computed(() => formSchema(manifest.value))))
 
@@ -86,11 +75,9 @@ export const setup = props => {
   return {
     manifest,
     fields,
-    tabs,
     schema,
     isVisible,
     bind,
-    t,
     components
   }
 }
@@ -100,8 +87,7 @@ export default {
   name: 'the-form',
   inheritAttrs: false,
   components: {
-    BaseForm,
-    BaseFormTab
+    BaseForm
   },
   props,
   setup

@@ -76,19 +76,19 @@ func TestBundleManifest(t *testing.T) {
 		t.Fatalf("timeout %s", m.PassthroughTimeout())
 	}
 	for name, manifest := range map[string]string{
-		"no bundle":            bundleManifest[:strings.Index(bundleManifest, `"bundle":`)] + `"description": {"en": "x"}}`,
-		"no hostApi":           strings.Replace(bundleManifest, `"hostApi": 1, `, ``, 1),
-		"hostApi 2":            strings.Replace(bundleManifest, `"hostApi": 1`, `"hostApi": 2`, 1),
-		"no mounts":            strings.Replace(bundleManifest, `"mounts": ["page", "navbar-panel"]`, `"mounts": []`, 1),
-		"unknown mount":        strings.Replace(bundleManifest, `"page", "navbar-panel"`, `"page", "sidebar"`, 1),
-		"mount twice":          strings.Replace(bundleManifest, `"page", "navbar-panel"`, `"page", "page", "navbar-panel"`, 1),
-		"no navbar":            strings.Replace(bundleManifest, `"navbar": {"icon": "toolbox"}, `, ``, 1),
-		"navbar no panel":      strings.Replace(bundleManifest, `["page", "navbar-panel"]`, `["page"]`, 1),
-		"bad icon":             strings.Replace(bundleManifest, `"toolbox"`, `"Tool Box"`, 1),
-		"an api":               strings.Replace(bundleManifest, `"bundle":`, `"api": {"item": "x"}, "bundle":`, 1),
-		"a form":               strings.Replace(bundleManifest, `"bundle":`, `"form": {"fields": [{"namespace": "a", "component": "BaseFormGroupInput"}]}, "bundle":`, 1),
-		"a long timeout":       strings.Replace(bundleManifest, `"timeout": 2`, `"timeout": 301`, 1),
-		"bundle on a resource": strings.Replace(pluginManifest, `"template": "collection"`, `"template": "collection", "bundle": {}`, 1),
+		"no bundle":              bundleManifest[:strings.Index(bundleManifest, `"bundle":`)] + `"description": {"en": "x"}}`,
+		"no hostApi":             strings.Replace(bundleManifest, `"hostApi": 1, `, ``, 1),
+		"hostApi 2":              strings.Replace(bundleManifest, `"hostApi": 1`, `"hostApi": 2`, 1),
+		"no mounts":              strings.Replace(bundleManifest, `"mounts": ["page", "navbar-panel"]`, `"mounts": []`, 1),
+		"unknown mount":          strings.Replace(bundleManifest, `"page", "navbar-panel"`, `"page", "sidebar"`, 1),
+		"mount twice":            strings.Replace(bundleManifest, `"page", "navbar-panel"`, `"page", "page", "navbar-panel"`, 1),
+		"no navbar":              strings.Replace(bundleManifest, `"navbar": {"icon": "toolbox"}, `, ``, 1),
+		"navbar no panel":        strings.Replace(bundleManifest, `["page", "navbar-panel"]`, `["page"]`, 1),
+		"bad icon":               strings.Replace(bundleManifest, `"toolbox"`, `"Tool Box"`, 1),
+		"an api":                 strings.Replace(bundleManifest, `"bundle":`, `"api": {"item": "x"}, "bundle":`, 1),
+		"a form":                 strings.Replace(bundleManifest, `"bundle":`, `"form": {"fields": [{"namespace": "a", "component": "BaseFormGroupInput"}]}, "bundle":`, 1),
+		"a long timeout":         strings.Replace(bundleManifest, `"timeout": 2`, `"timeout": 301`, 1),
+		"bundle on a collection": strings.Replace(pluginManifest, `"template": "collection"`, `"template": "collection", "bundle": {}`, 1),
 	} {
 		id := "kit"
 		if strings.Contains(manifest, `"acme"`) {
@@ -108,28 +108,20 @@ func TestBundleManifest(t *testing.T) {
 	}
 }
 
-// withBundles is PluginsConfDir with the folder of a package that installed a
-// bundle for each name (its descriptor), until the end of the test
+// withBundles is PluginsConfDir with the UI code of each name in its folder,
+// until the end of the test
 func withBundles(t *testing.T, names ...string) string {
-	dir := t.TempDir()
-	saved := PluginsConfDir
-	PluginsConfDir = dir
-	t.Cleanup(func() { PluginsConfDir = saved })
+	dir := pluginsDir(t)
 	for _, name := range names {
 		installBundle(t, dir, name)
 	}
 	return dir
 }
 
-// installBundle writes the descriptor of a bundle in the folder of a plugin
+// installBundle writes the UI code of a plugin in its folder
 func installBundle(t *testing.T, dir, name string) {
 	t.Helper()
-	if err := os.MkdirAll(filepath.Join(dir, name), 0755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, name, DescriptorFileName), []byte("[bundle]\nsha256="+strings.Repeat("0", 64)+"\n"), 0644); err != nil {
-		t.Fatal(err)
-	}
+	writePluginFile(t, name, BundleFileName, []byte("export default {}\n"))
 }
 
 func TestPassthroughProxy(t *testing.T) {
@@ -276,9 +268,8 @@ func TestManifestProxyReadOnly(t *testing.T) {
 	}
 }
 
-// a plugin service that answers the template "bundle" while its package
-// installed no bundle on the server: not passed through, never given the
-// admin token, not listed
+// a plugin whose manifest has the template "bundle" while its folder has no
+// bundle.js: not passed through, never given the admin token, not listed
 func TestBundleNeedsPackage(t *testing.T) {
 	dir := withBundles(t)
 	seen := []pluginRequest{}
@@ -308,8 +299,7 @@ func TestBundleNeedsPackage(t *testing.T) {
 		t.Error("no bundle installed: a manifest")
 	}
 
-	// the package installs its bundle: accepted at once (the manifest is
-	// cached, the descriptor is read at each use)
+	// its code is put in its folder: accepted at once
 	installBundle(t, dir, "kit")
 	if w := do(); w.Code != http.StatusOK || len(seen) != 1 || seen[0].Header.Get(AdminTokenHeader) != "Bearer admin-token" {
 		t.Errorf("bundle installed: %d %v", w.Code, seen)
