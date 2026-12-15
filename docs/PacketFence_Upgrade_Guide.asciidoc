@@ -45,7 +45,7 @@ supported when changing operating systems.
 
 |16.0 and later
 |Debian 13 (trixie)
-|**Yes** - from Debian 12 or RHEL 8 to Debian 13
+|**Yes** - export from Debian 12 or RHEL 8 and import into a fresh installation on Debian 13
 
 |14.0 - 15.2
 |Debian 12 (bookworm), RHEL 8
@@ -57,9 +57,14 @@ supported when changing operating systems.
 
 |===
 
-*RHEL 8*: Systems on RHEL 8 can perform in-place PacketFence upgrades up to
-15.2. PacketFence 16.0 and later run on Debian 13 only, so RHEL 8 systems must
-migrate to Debian 13 with the export/import procedure.
+*Migrating to PacketFence 16.0*: On Debian 12 or RHEL 8, export your existing
+PacketFence installation, then import it into a fresh PacketFence installation
+on Debian 13. Follow the
+<<PacketFence_Installation_Guide.asciidoc#_exportimport_mechanism,Export/Import Mechanism>>
+in the Installation Guide. The in-place upgrade script requires Debian 13
+when the target is PacketFence 16.0 or later.
+
+Systems on RHEL 8 can perform in-place PacketFence upgrades up to 15.2.
 
 === Specific Upgrades
 

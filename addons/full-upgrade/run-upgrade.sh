@@ -79,35 +79,12 @@ function upgrade_packetfence_package() {
   apt_upgrade_packetfence_package $include_os_update
 }
 
-# The published file names come from OS_SUPPORTED in ci/lib/common/functions.sh,
-# which ci/lib/release/publish-to-website.sh iterates at release time. Derive the
-# Debian major from os-release instead of hardcoding it, so a Debian 13 host asks
-# for latest-stable-Debian-13.txt rather than the Debian 12 file.
-function find_latest_stable() {
-  OS="Debian-$(deb_version_id)"
-  curl -fsS https://packages.packetfence.com/downloads/PacketFence/latest-stable-$OS.txt
-}
-
-UPGRADE_TO="${UPGRADE_TO:-}"
-function set_upgrade_to() {
-  if [ -z "$UPGRADE_TO" ]; then
-    latest_stable=`find_latest_stable`
-    if prompt "The latest stable PacketFence version is $latest_stable, enter 'y' to upgrade to this version or 'n' to specify the version manually"; then
-      UPGRADE_TO="$latest_stable"
-    else
-      echo -n "Please enter the PacketFence version to which you wish to upgrade: "
-      read UPGRADE_TO
-    fi
-  fi
-}
-
 function install_gpg_key(){
   apt install gnupg sudo curl
   curl -fsSL https://packages.packetfence.com/downloads/GPG_PUBLIC_KEY | gpg --dearmor --yes -o /etc/apt/keyrings/packetfence.gpg
 }
 
 function apt_upgrade_packetfence_package() {
-  set_upgrade_to
   install_gpg_key
   # One suite per codename in the repo, so take it from the host rather than
   # hardcoding: a trixie box pointed at the bookworm suite installs the wrong
@@ -210,6 +187,8 @@ function hook_if_exists() {
 }
 
 cd /usr/local/pf/
+
+set_upgrade_to
 
 hook_if_exists do-upgrade-start.sh
 

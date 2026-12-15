@@ -83,6 +83,28 @@ function deb_version_id() {
   ( . /etc/os-release && echo "${VERSION_ID%%.*}" )
 }
 
+function set_upgrade_to() {
+  if [ -z "${UPGRADE_TO:-}" ]; then
+    local latest_stable
+    # The release publisher maintains a separate stable marker for each Debian major version.
+    latest_stable=$(curl -fsS "https://packages.packetfence.com/downloads/PacketFence/latest-stable-Debian-$(deb_version_id).txt")
+    if prompt "The latest stable PacketFence version is $latest_stable, enter 'y' to upgrade to this version or 'n' to specify the version manually"; then
+      UPGRADE_TO="$latest_stable"
+    else
+      echo -n "Please enter the PacketFence version to which you wish to upgrade: "
+      read UPGRADE_TO
+    fi
+  fi
+
+  if [[ "$UPGRADE_TO" =~ ^([0-9]+)\.[0-9]+($|[.+~-]) ]] &&
+    [ "${BASH_REMATCH[1]}" -ge 16 ] && [ "$(deb_codename)" != trixie ]; then
+    echo "PacketFence $UPGRADE_TO requires Debian 13 (trixie)." >&2
+    echo "Export the existing installation and import it into a fresh PacketFence installation on Debian 13." >&2
+    echo "See the Export/Import Mechanism in the PacketFence Installation Guide." >&2
+    return 1
+  fi
+}
+
 function is_enabled() {
   [ "$1" = "yes" ] || [ "$1" = "enabled" ]
 }
