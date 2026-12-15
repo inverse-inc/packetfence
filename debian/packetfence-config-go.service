@@ -1,1 +1,1 @@
-conf/systemd/packetfence-config-go.service
+../conf/systemd/packetfence-config-go.service
