@@ -54,13 +54,18 @@ download-vagrant-key:
 
 .PHONY: download-base-image
 download-base-image:
-	mkdir -p $(DEBIAN_BASE_BOX_CACHE_DIR)
-	@if [ ! -f "$(DEBIAN_BASE_BOX_FILE)" ]; then \
+	mkdir -p "$(DEBIAN_BASE_BOX_CACHE_DIR)"
+	@set -eu; \
+	if [ ! -s "$(DEBIAN_BASE_BOX_FILE)" ] || ! qemu-img check -q -f qcow2 "$(DEBIAN_BASE_BOX_FILE)"; then \
+		work_dir=$$(mktemp -d "$(DEBIAN_BASE_BOX_CACHE_DIR)/trixie64.XXXXXX"); \
+		trap 'rm -rf -- "$$work_dir"' EXIT; \
+		trap 'exit 1' HUP INT TERM; \
 		echo "===> Downloading debian/trixie64 libvirt box v$(DEBIAN_BASE_BOX_VERSION)..."; \
-		curl -fL "$(DEBIAN_BASE_BOX_URL)" -o "$(DEBIAN_BASE_BOX_CACHE_DIR)/trixie64.box"; \
+		curl -fL "$(DEBIAN_BASE_BOX_URL)" -o "$$work_dir/trixie64.box"; \
 		echo "===> Extracting QCOW2 from box..."; \
-		tar -xOf "$(DEBIAN_BASE_BOX_CACHE_DIR)/trixie64.box" box.img > "$(DEBIAN_BASE_BOX_FILE)"; \
-		rm -f "$(DEBIAN_BASE_BOX_CACHE_DIR)/trixie64.box"; \
+		tar -xOf "$$work_dir/trixie64.box" box.img > "$$work_dir/box.img"; \
+		qemu-img check -q -f qcow2 "$$work_dir/box.img"; \
+		mv -f -- "$$work_dir/box.img" "$(DEBIAN_BASE_BOX_FILE)"; \
 	else \
 		echo "===> Base image already cached: $(DEBIAN_BASE_BOX_FILE)"; \
 	fi
