@@ -29,7 +29,14 @@ installations.
   to the database backup compatibility requirements below. To migrate from an
   older version, first migrate to an intermediate release that supports the
   original export, then create a new export.
-* If using mariabd-backup and wanting to jump to Debian 12 (packetfence 14.0 or later), it will be necessary to:
+* For a migration to Debian 13, prefer a logical SQL export when the
+  destination's `mariadb-backup` is incompatible with the source server version.
+  MariaDB requires a tool compatible with the source version for both taking
+  and preparing a physical backup. If an intermediate migration is needed,
+  PacketFence 15.2 on Debian 12 can provide a new logical export for PacketFence 16.0.
+  Before migrating, verify that the export archive contains a
+  `packetfence-db-dump-*.sql.gz` file for a logical export.
+* If using `mariadb-backup` and wanting to jump to Debian 12 (PacketFence 14.0 or later), it will be necessary to:
 ** be at least on Packetfence version 11.0
 ** follow these steps in order to backup the database with the right
   <<PacketFence_Installation_Guide.html#_export_db_with_mariadb-backup_installed_to_packetFence_14.0_on_debian_12,mariadb-backup version>>.
