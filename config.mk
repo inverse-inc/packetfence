@@ -47,7 +47,6 @@ SRC_TESTDIR= $(SRC_ROOT_DIR)/t
 SRC_RELATIVE_TESTDIR = t
 SRC_RELATIVE_CILIBDIR = ci/lib
 SRC_ADDONSDIR = $(SRC_ROOT_DIR)/addons
-SRC_FULL_IMPORTDIR = $(SRC_ADDONSDIR)/full-import
 SRC_FULL_UPGRADEDIR = $(SRC_ADDONSDIR)/full-upgrade
 SRC_FUNCTIONSDIR = $(SRC_ADDONSDIR)/functions
 SRC_DOCKERDIR = $(SRC_ROOT_DIR)/docker
@@ -163,13 +162,6 @@ files_to_include = $(shell find $(SRC_ROOT_DIR)/* \
 
 # all directories and files to include in packetfence-test package
 pf_test_files_to_include = $(shell find $(SRC_TESTDIR) \
-	-maxdepth 0)
-
-# all directories and files to include in packetfence-export package
-# reflect source tree layout
-pf_export_files_to_include = $(shell find $(SRC_FULL_IMPORTDIR)/ \
-	$(SRC_FUNCTIONSDIR)/ \
-	$(SRC_ADDONSDIR)/exportable-backup.sh \
 	-maxdepth 0)
 
 # all directories and files to include in packetfence-upgrade package

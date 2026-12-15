@@ -533,25 +533,24 @@ class ConfigurationTest(unittest.TestCase):
             result = Path(folder)
             for n in ('8', '9'):
                 (result/'centos'/n).mkdir(parents=True)
-                for prefix in ('packetfence-release', 'packetfence-upgrade', 'packetfence-export'):
+                for prefix in ('packetfence-release', 'packetfence-upgrade'):
                     (result/'centos'/n/f'{prefix}-16.0.0-1.el{n}.noarch.rpm').write_text('x')
                 (result/'centos'/n/'packetfence-16.0.0-1.el8.src.rpm').write_text('x')
             (result/'debian'/'bookworm').mkdir(parents=True)
-            for prefix in ('packetfence-upgrade', 'packetfence-export', 'packetfence-ci-lib'):
+            for prefix in ('packetfence-upgrade', 'packetfence-ci-lib'):
                 (result/'debian'/'bookworm'/f'{prefix}_16.0.0_all.deb').write_text('x')
             planned = {(snapshot, name) for snapshot, _, name in module.plan(result, '16.0', {})}
             self.assertEqual(planned, {
                 ('rhel8', 'packetfence-release-16.0.el8.noarch.rpm'), ('rhel8', 'packetfence-upgrade-16.0.el8.noarch.rpm'),
-                ('rhel8', 'packetfence-export-16.0.el8.noarch.rpm'), ('rhel9', 'packetfence-release-16.0.el9.noarch.rpm'),
-                ('rhel9', 'packetfence-upgrade-16.0.el9.noarch.rpm'), ('rhel9', 'packetfence-export-16.0.el9.noarch.rpm'),
-                ('debian', 'packetfence-upgrade_16.0.deb'), ('debian', 'packetfence-export_16.0.deb'),
+                ('rhel9', 'packetfence-release-16.0.el9.noarch.rpm'), ('rhel9', 'packetfence-upgrade-16.0.el9.noarch.rpm'),
+                ('debian', 'packetfence-upgrade_16.0.deb'),
                 ('debian', 'packetfence-ci-lib_16.0.deb')})
             # Architecture: all, no dependencies: a second Debian release adds no second copy.
             (result/'debian'/'trixie').mkdir()
-            for prefix in ('packetfence-upgrade', 'packetfence-export', 'packetfence-ci-lib'):
+            for prefix in ('packetfence-upgrade', 'packetfence-ci-lib'):
                 (result/'debian'/'trixie'/f'{prefix}_16.0.0_all.deb').write_text('x')
             debs = [(name, source.parent.name) for snapshot, source, name in module.plan(result, '16.0', {}) if snapshot == 'debian']
-            self.assertEqual(sorted(debs), [('packetfence-ci-lib_16.0.deb', 'bookworm'), ('packetfence-export_16.0.deb', 'bookworm'),
+            self.assertEqual(sorted(debs), [('packetfence-ci-lib_16.0.deb', 'bookworm'),
                                             ('packetfence-upgrade_16.0.deb', 'bookworm')])
             shutil.rmtree(result/'debian'/'trixie')
             shutil.rmtree(result/'centos'/'9')
@@ -563,8 +562,7 @@ class ConfigurationTest(unittest.TestCase):
             with mock.patch.dict(os.environ, config['deploy_branches_pulp']['variables']):
                 module.main(['--release', '16.0', '--result', str(result), '--stage', str(stage)])
             self.assertEqual(sorted(str(p.relative_to(stage)) for p in stage.rglob('*.*')), [
-                'debian/packetfence-ci-lib_branches.deb', 'debian/packetfence-export_branches.deb',
-                'debian/packetfence-upgrade_branches.deb', 'rhel8/packetfence-export-branches.el8.noarch.rpm',
+                'debian/packetfence-ci-lib_branches.deb', 'debian/packetfence-upgrade_branches.deb',
                 'rhel8/packetfence-release-branches.el8.noarch.rpm', 'rhel8/packetfence-upgrade-branches.el8.noarch.rpm'])
             # No feature branch file lands in the debian/ and RHEL<N>/ roots any more.
             for rule in config['.deploy_pkg_rules']['rules']:
@@ -821,8 +819,7 @@ class ConfigurationTest(unittest.TestCase):
                 (public/path).parent.mkdir(parents=True, exist_ok=True)
                 (public/path).write_text('x')
             for path in ('centos/8/packetfence-release-2.4.1.el8.noarch.rpm', 'centos/8/packetfence-upgrade-16.0.0.el8.noarch.rpm',
-                         'centos/8/packetfence-export-16.0.0.el8.noarch.rpm', 'debian/bookworm/packetfence-upgrade_16.0.0_all.deb',
-                         'debian/bookworm/packetfence-export_16.0.0_all.deb', 'debian/bookworm/packetfence-ci-lib_16.0.0_all.deb'):
+                         'debian/bookworm/packetfence-upgrade_16.0.0_all.deb', 'debian/bookworm/packetfence-ci-lib_16.0.0_all.deb'):
                 (result/path).parent.mkdir(parents=True, exist_ok=True)
                 (result/path).write_text('x')
             calls = Path(folder)/'calls'
@@ -840,10 +837,9 @@ class ConfigurationTest(unittest.TestCase):
                 self.assertEqual({k: call['marker'][k] for k in ('branch', 'slug', 'pipeline', 'release')},
                                  {'branch': 'feature/x', 'slug': 'feature-x', 'pipeline': 42, 'release': '16.0'})
             self.assertEqual(deb['files'], ['GPG_PUBLIC_KEY', 'dists/bookworm/InRelease', 'packetfence-ci-lib_branches.deb',
-                                            'packetfence-export_branches.deb', 'packetfence-upgrade_branches.deb',
+                                            'packetfence-upgrade_branches.deb',
                                             'pipeline.json', 'pool/main/p/packetfence_16.0.0_all.deb'])
-            self.assertEqual(rpm['files'], ['GPG_PUBLIC_KEY', 'packetfence-export-branches.el8.noarch.rpm',
-                                            'packetfence-release-branches.el8.noarch.rpm',
+            self.assertEqual(rpm['files'], ['GPG_PUBLIC_KEY', 'packetfence-release-branches.el8.noarch.rpm',
                                             'packetfence-upgrade-branches.el8.noarch.rpm', 'pipeline.json',
                                             'x86_64/RPMS/packetfence-16.0.0.el8.noarch.rpm',
                                             'x86_64/RPMS/packetfence-release-2.4.1.el8.noarch.rpm', 'x86_64/repodata/repomd.xml'])

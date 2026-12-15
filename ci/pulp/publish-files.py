@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Publish packetfence-release/-export/-upgrade/-ci-lib into the debian/ and RHEL<N>/ file snapshots.
+"""Publish packetfence-release/-upgrade/-ci-lib into the debian/ and RHEL<N>/ file snapshots.
 
 Published names follow the context (devel, maintenance, release, branches) through the *_DEST_NAME
 variables .deploy_pkg_rules sets, which may carry a {release} (and {n}, the EL version, for an RPM)
@@ -22,10 +22,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / 'vendor'))
 from pulp_publish import API, Pulp  # noqa: E402
 
 RPM_FILES = (('packetfence-release', 'PKG_DEST_NAME', 'packetfence-release-{release}.el{n}.noarch.rpm'),
-             ('packetfence-upgrade', 'PF_UPGRADE_RPM_DEST_NAME', 'packetfence-upgrade-{release}.el{n}.noarch.rpm'),
-             ('packetfence-export', 'PF_EXPORT_RPM_DEST_NAME', 'packetfence-export-{release}.el{n}.noarch.rpm'))
+             ('packetfence-upgrade', 'PF_UPGRADE_RPM_DEST_NAME', 'packetfence-upgrade-{release}.el{n}.noarch.rpm'))
 DEB_FILES = (('packetfence-upgrade', 'PF_UPGRADE_DEB_DEST_NAME', 'packetfence-upgrade_{release}.deb'),
-             ('packetfence-export', 'PF_EXPORT_DEB_DEST_NAME', 'packetfence-export_{release}.deb'),
              ('packetfence-ci-lib', 'PF_CI_LIB_DEB_DEST_NAME', 'packetfence-ci-lib_{release}.deb'))
 LABEL = 'akainverse_'
 

@@ -1511,9 +1511,7 @@ deploy_branches_pulp:
     # Names inside branches/X.Y/<pipeline>/ (ci/pulp/publish-files.py --stage).
     PKG_DEST_NAME: packetfence-release-branches.el{n}.noarch.rpm
     PF_UPGRADE_RPM_DEST_NAME: packetfence-upgrade-branches.el{n}.noarch.rpm
-    PF_EXPORT_RPM_DEST_NAME: packetfence-export-branches.el{n}.noarch.rpm
     PF_UPGRADE_DEB_DEST_NAME: packetfence-upgrade_branches.deb
-    PF_EXPORT_DEB_DEST_NAME: packetfence-export_branches.deb
     PF_CI_LIB_DEB_DEST_NAME: packetfence-ci-lib_branches.deb
   rules:
     # Its packages pull this pipeline's images: none built, nothing kept.

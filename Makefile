@@ -388,20 +388,6 @@ ci_lib_install:
             install -v -m 0644 $$file -D $(DESTDIR)$(PF_PREFIX)/$$file ; \
 	done
 
-# packetfence-export package
-.PHONY: distclean-packetfence-export
-distclean-packetfence-export:
-	rm -rf packetfence-export-$(PF_PATCH_RELEASE).tar
-
-.PHONY: dist-packetfence-export
-dist-packetfence-export: distclean-packetfence-export
-	mkdir -p packetfence-export-$(PF_PATCH_RELEASE)
-	# preserve, recursive and symlinks
-	cp -pRH $(pf_export_files_to_include) packetfence-export-$(PF_PATCH_RELEASE)
-	tar c --exclude-from=$(SRC_ROOT_DIR)/dist_ignore \
-	-f packetfence-export-$(PF_PATCH_RELEASE).tar packetfence-export-$(PF_PATCH_RELEASE)
-	rm -rf packetfence-export-$(PF_PATCH_RELEASE)
-
 # packetfence-upgrade package
 .PHONY: distclean-packetfence-upgrade
 distclean-packetfence-upgrade:
