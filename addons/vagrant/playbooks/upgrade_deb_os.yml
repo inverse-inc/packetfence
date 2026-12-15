@@ -20,6 +20,31 @@
     - import_tasks: tasks/disable_apt_services.yml
       tags: apt_services
 
+    - name: Check whether BIOS GRUB is installed
+      ansible.builtin.command: dpkg-query -W -f=${db:Status-Status} grub-pc
+      register: grub_pc_status
+      changed_when: false
+      failed_when: grub_pc_status.rc not in [0, 1]
+      check_mode: false
+
+    # A cloned box can retain an install device from the original VM.
+    - name: Set the GRUB install device for this VM
+      when: grub_pc_status.stdout == 'installed'
+      block:
+        - name: Detect the disk containing the GRUB boot files
+          ansible.builtin.command: grub-probe --target=disk /boot/grub
+          register: grub_boot_disk
+          changed_when: false
+          failed_when: grub_boot_disk.rc != 0 or not (grub_boot_disk.stdout is match('^/dev/[^\s]+$'))
+          check_mode: false
+
+        - name: Preseed the detected boot disk for grub-pc
+          ansible.builtin.debconf:
+            name: grub-pc
+            question: grub-pc/install_devices
+            vtype: multiselect
+            value: '{{ grub_boot_disk.stdout }}'
+
     - name: update to latest OS version (Deb)
       apt:
         name: '*'
