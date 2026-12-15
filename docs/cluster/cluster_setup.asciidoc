@@ -30,14 +30,15 @@ predictable network interface names:
 [options="compact"]
 * link:https://wiki.debian.org/NetworkInterfaceNames[Debian-based systems]
 
-==== sysctl.conf
+==== Cluster sysctl settings
 
 Configure each server to allow services to bind on IP addresses not currently
 configured. This enables faster service failover.
 
 Disable IPv6.
 
-On *all the servers*, add following lines in [filename]`/etc/sysctl.conf`:
+On *all the servers*, add the following lines to
+[filename]`/etc/sysctl.d/99-packetfence-cluster.conf` so they are applied at boot:
 
 ----
 net.ipv4.ip_nonlocal_bind = 1
@@ -48,7 +49,7 @@ and run:
 
 [source,bash]
 ----
-sysctl -p
+sysctl -p /etc/sysctl.d/99-packetfence-cluster.conf
 reboot
 ----
 
