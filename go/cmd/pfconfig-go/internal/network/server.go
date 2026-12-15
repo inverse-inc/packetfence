@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/Sereal/Sereal/Go/sereal"
+	"github.com/coreos/go-systemd/daemon"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/manager"
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
@@ -73,8 +74,25 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 			return err
 		}
 	}
-	go func() { <-ctx.Done(); s.Listener.Close() }()
+	go func() { <-ctx.Done(); s.Listener.Close() }() //nolint:errcheck
 	s.logger.InfoContext(ctx, "... now listening on "+s.Listener.Addr().Network()+" socket "+s.Listener.Addr().String())
+	_, _ = daemon.SdNotify(false, "READY=1")
+	defer daemon.SdNotify(false, "STOPPING=1") //nolint:errcheck
+	go func() {
+		interval, err := daemon.SdWatchdogEnabled(false)
+		if err != nil || interval == 0 {
+			return
+		}
+		for {
+			_, _ = daemon.SdNotify(false, "WATCHDOG=1")
+			select {
+			case <-ctx.Done():
+				return
+			default:
+				time.Sleep(interval / 2)
+			}
+		}
+	}()
 	if err := s.listenAndServe(ctx, manager); err != nil {
 		if !errors.Is(err, net.ErrClosed) {
 			s.logger.ErrorContext(ctx, "server stopped", "err", err.Error())
@@ -130,7 +148,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
-		return sendResponse(client, request, nil)
+		return sendResponse(m, client, request, nil)
 	}
 	response, err := m.Process(ctx, request)
 	if err != nil {
@@ -140,7 +158,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 			if err2 != nil {
 				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
-				return sendResponse(client, request, nil)
+				return sendResponse(m, client, request, nil)
 			}
 			defer perlC.Close()       //nolint:errcheck
 			data = append(data, '\n') // put the NL back for Perl compat
@@ -148,7 +166,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		}
 		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat
 			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
-			return sendResponse(client, request, nil)
+			return sendResponse(m, client, request, nil)
 		}
 		if errors.Is(err, manager.ErrMethodNotSupported) { // perl compat
 			response = nil
@@ -162,7 +180,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		// log but ignore errors here, we still need to send the response to client
 		go func() { _ = s.processExpire(ctx, data) }()
 	}
-	return sendResponse(client, request, response)
+	return sendResponse(m, client, request, response)
 }
 
 func (s *Server) processExpire(ctx context.Context, data []byte) error {
@@ -184,7 +202,7 @@ func (s *Server) processExpire(ctx context.Context, data []byte) error {
 	return nil
 }
 
-func sendResponse(client *Client, request manager.Request, response any) error {
+func sendResponse(m *manager.Manager, client *Client, request manager.Request, response any) error {
 	if request.Encoding == "json" {
 		if response == nil {
 			tmp := make(map[string]any, 1)
@@ -193,7 +211,7 @@ func sendResponse(client *Client, request manager.Request, response any) error {
 		}
 		if request.NoLastTouchCache == 0 {
 			tmp := response.(map[string]any)
-			tmp["last_touch_cache"] = time.Now().Unix() // TODO: update on touch cache
+			tmp["last_touch_cache"] = m.LastTouchCache()
 			response = tmp
 		}
 		if err := sendJSONData(client.c, response); err != nil {
@@ -214,12 +232,4 @@ func sendResponse(client *Client, request manager.Request, response any) error {
 
 func (s *Server) getPerlPfConfigConn() (net.Conn, error) {
 	return net.Dial("unix", s.NetConf.PerlSocket)
-	switch s.NetConf.Proto {
-	case "unix":
-		return net.Dial("unix", s.NetConf.PerlSocket)
-	case "tcp":
-		return net.Dial("tcp", s.NetConf.Host+":"+s.NetConf.PerlPort)
-	default:
-		return nil, errors.ErrUnsupported
-	}
 }

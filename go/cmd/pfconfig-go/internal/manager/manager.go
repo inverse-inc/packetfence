@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
@@ -33,12 +34,13 @@ type Request struct {
 }
 
 type Manager struct {
-	logger     *slog.Logger
-	namespaces map[string]*ns.NamespaceInfos // read only, done at startup
-	cache      *cache.ShardedCache[string, any]
-	nsGraph    *Graph
-	pfFolder   string // folder path of pf (usually /usr/local/pf/)
-	lockReload sync.RWMutex
+	logger         *slog.Logger
+	namespaces     map[string]*ns.NamespaceInfos
+	cache          *cache.ShardedCache[string, any]
+	nsGraph        *Graph
+	pfFolder       string
+	lockReload     sync.RWMutex
+	lastTouchCache atomic.Int64
 }
 
 type Query struct {
@@ -189,10 +191,15 @@ func (m *Manager) expire(request Request) (any, error) {
 	}
 	m.lockReload.Lock()
 	defer m.lockReload.Unlock()
+	m.lastTouchCache.Store(time.Now().Unix())
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
 	return map[string]string{"status": "OK."}, nil
+}
+
+func (m *Manager) LastTouchCache() int64 {
+	return m.lastTouchCache.Load()
 }
 
 func (m *Manager) Process(ctx context.Context, request Request) (any, error) {
