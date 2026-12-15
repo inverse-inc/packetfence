@@ -128,6 +128,11 @@ func (f *Fetcher) Registrations(ctx context.Context) map[string]Registration {
 		}
 	}
 	f.lock.Unlock()
+	// the connections to the services of the plugins that are gone
+	pruneTransports(func(name string) bool {
+		_, found := plugins[name]
+		return found || invalid[name] != nil
+	})
 	return plugins
 }
 

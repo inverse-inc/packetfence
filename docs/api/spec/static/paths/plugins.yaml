@@ -67,6 +67,10 @@
       never erases what it stored: an administrator does it here, before or
       after the folder of the plugin is removed. The plugin does not have to
       be installed. It cannot be undone. Requires `SYSTEM_UPDATE`.
+
+      The rows are deleted in batches. A plugin that stored a lot is not
+      erased in one call: the answer then has `complete` false, and the call
+      is made again until it is true.
     operationId: api.v1.Plugins.purge
     responses:
       '200':
@@ -77,9 +81,13 @@
               type: object
               properties:
                 deleted:
+                  description: The rows this call deleted, by table.
                   type: object
                   additionalProperties:
                     type: integer
+                complete:
+                  description: False when rows of the plugin are left, call again.
+                  type: boolean
                 status:
                   type: integer
       '401':

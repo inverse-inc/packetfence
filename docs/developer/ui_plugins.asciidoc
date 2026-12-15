@@ -227,7 +227,8 @@ A `path` is the one on the plugin service (`/health` is
 `/api/v1/plugin/<name>/health`): a plugin can only open paths of its own. It
 is exact, and public for its `methods` only (`GET`, `OPTIONS`, `POST`, `PUT`,
 `PATCH`, `DELETE`; `GET` without `methods`): any other method on it needs a
-login, with the `can` of the manifest. It is written in its clean form, with
+login, with the `can` of the manifest. A path is listed once, with all its
+methods. It is written in its clean form, with
 letters, digits, `/`, `-`, `.`, `_` and `~` only: no pattern (`*`), no query,
 nothing encoded. A request is compared with it as the client wrote it, so
 `/api/v1/plugin/<name>/items%2Fpublic` is not the public
@@ -686,7 +687,8 @@ WebSockets on `/api/v1/plugin/<name>/<path>`
   extended by the messages, only by the admin using the admin UI), the admin
   roles no longer give `menu.can` or the `can` of the route (the roles of the
   session, with the actions they have now: an admin role that was edited
-  since), the manifest no longer has `websockets`. As for the API calls, an account that is disabled
+  since), the manifest no longer has `websockets`, or the plugin was removed, is
+  reached at another address or has a refused manifest. As for the API calls, an account that is disabled
   keeps its session until it expires
 * it is only opened for an identified admin: a request nobody is identified
   on is refused (403), there is no session to check again nor an admin to
@@ -840,8 +842,10 @@ DELETE /api/v1/plugins/<name>/data
 ----
 
 It deletes every row of the plugin in the three tables, needs `SYSTEM_UPDATE`,
-and cannot be undone. The plugin does not have to be installed. The Plugins
-page of Configuration has a button for it.
+and cannot be undone. The plugin does not have to be installed. The rows are
+deleted in batches: when the answer has `"complete": false`, rows are left
+and the call is made again. The Plugins page of Configuration has a button
+for it, which repeats the call.
 
 === pfcmd plugin list
 

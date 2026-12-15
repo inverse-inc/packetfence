@@ -27,7 +27,6 @@ import (
 	"strconv"
 	"strings"
 	"sync"
-	"syscall"
 )
 
 // PluginsConfDir holds one folder per plugin (PluginDir), a variable for the
@@ -79,10 +78,7 @@ func StateOf(file string) FileState {
 		return FileState{}
 	}
 	state := FileState{Exists: true, Size: info.Size(), ModTime: info.ModTime().UnixNano()}
-	if sys, ok := info.Sys().(*syscall.Stat_t); ok {
-		state.Inode = sys.Ino
-		state.Ctime = sys.Ctim.Nano()
-	}
+	state.Inode, state.Ctime = fileIdentity(info)
 	return state
 }
 
@@ -181,8 +177,9 @@ func parseDescriptor(b []byte) (Registration, error) {
 		case "host":
 			r.Host = value
 		case "port":
+			// 1 to 5 digits, as pf::ui_plugins::address: no sign, no space
 			port, err := strconv.Atoi(value)
-			if err != nil {
+			if err != nil || len(value) > 5 || strings.Trim(value, "0123456789") != "" {
 				return r, fmt.Errorf("line %d: invalid port %q", n, value)
 			}
 			r.Port = port

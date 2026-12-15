@@ -55,7 +55,10 @@ export default {
         if (!confirmed)
           return
         this.erasing = id
-        return apiCall.delete(['plugins', id, 'data'])
+        // a plugin that stored a lot is erased in several calls
+        const erase = () => apiCall.delete(['plugins', id, 'data'])
+          .then(response => ((response.data && response.data.complete === false) ? erase() : response))
+        return erase()
           .then(() => this.$store.dispatch('notification/info', { message: i18n.t('The stored data of the plugin "{title}" is erased.', { title }) }))
           .finally(() => { this.erasing = null })
       }).catch(() => {}) // a failed call is shown by the API client

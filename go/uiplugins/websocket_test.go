@@ -7,6 +7,8 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -396,4 +398,86 @@ func TestWebSocketLimits(t *testing.T) {
 	second.Close()
 	other.Close()
 	none()
+}
+
+// what was checked to open a WebSocket is checked again with the plugin as it
+// is now: one whose folder is gone, or whose manifest is refused, is closed
+func TestWebSocketOverWhenPluginRemoved(t *testing.T) {
+	dir := withBundles(t, "kit")
+	seen := []http.Header{}
+	var lock sync.Mutex
+	kit := webSocketPlugin(t, "kit", true, &seen, &lock)
+	defer kit.Close()
+	l := newLogs()
+	f := l.fetcher()
+	registration := registrationOf(t, "kit", kit)
+	manifest := f.Manifest(context.Background(), registration)
+	if manifest == nil {
+		t.Fatal("no manifest")
+	}
+	identity := Identity{Username: "admin", Actions: map[string]bool{"PLUGIN_KIT_READ": true, "PLUGIN_KIT_WRITE": true}}
+	over := func() string {
+		return f.webSocketOver(context.Background(), registration, manifest, "/term/1", identity, func(context.Context) bool { return false })
+	}
+	if why := over(); why != "" {
+		t.Fatalf("installed: closed: %s", why)
+	}
+	// reached elsewhere now: the open one goes to the previous address
+	writePluginFile(t, "kit", DescriptorFileName, []byte("host=127.0.0.1\nport=1\n"))
+	if over() == "" {
+		t.Error("another address: kept open")
+	}
+	installPlugin(t, "kit", kit, "")
+	if why := over(); why != "" {
+		t.Errorf("same address again: closed: %s", why)
+	}
+	writePluginFile(t, "kit", ManifestFileName, []byte(`{"manifestVersion": 1, "id": "kit"}`))
+	if over() == "" {
+		t.Error("refused manifest: kept open")
+	}
+	l.takeErrors()
+	if err := os.RemoveAll(filepath.Join(dir, "kit")); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 3; i++ {
+		if over() == "" {
+			t.Error("folder removed: kept open")
+		}
+	}
+	if errors := l.takeErrors(); len(errors) != 0 {
+		t.Errorf("folder removed: logged %q", errors)
+	}
+}
+
+// the transports of the plugins that are gone are released
+func TestTransportsReleased(t *testing.T) {
+	dir := pluginsDir(t)
+	server := httptest.NewServer(http.NotFoundHandler())
+	defer server.Close()
+	installPlugin(t, "acme", server, pluginManifest)
+	f := NewFetcher(nil)
+	has := func() bool {
+		transportsLock.Lock()
+		defer transportsLock.Unlock()
+		_, found := transports["acme"]
+		return found
+	}
+	transportFor("acme")
+	f.Registrations(context.Background())
+	if !has() {
+		t.Error("installed: no transport kept")
+	}
+	// a folder that is refused keeps it: the plugin may be repaired
+	writePluginFile(t, "acme", DescriptorFileName, []byte("host=\n"))
+	f.Registrations(context.Background())
+	if !has() {
+		t.Error("refused plugin.conf: transport released")
+	}
+	if err := os.RemoveAll(filepath.Join(dir, "acme")); err != nil {
+		t.Fatal(err)
+	}
+	f.Registrations(context.Background())
+	if has() {
+		t.Error("folder removed: transport kept")
+	}
 }

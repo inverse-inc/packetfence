@@ -231,12 +231,27 @@ func withPluginsConfDir(t testing.TB) string {
 // It gives the file of the manifest.
 func installPlugin(t testing.TB, name string, public ...string) string {
 	t.Helper()
-	entries := []string{}
+	// one entry per path, with all its methods
+	paths, methods := []string{}, map[string][]string{}
 	for _, line := range public {
-		if method, path, found := strings.Cut(line, " "); found {
-			entries = append(entries, fmt.Sprintf(`{"methods": [%q], "path": %q}`, method, path))
+		method, path, found := strings.Cut(line, " ")
+		if !found {
+			method, path = "", line
+		}
+		if _, seen := methods[path]; !seen {
+			paths = append(paths, path)
+			methods[path] = nil
+		}
+		if method != "" {
+			methods[path] = append(methods[path], method)
+		}
+	}
+	entries := []string{}
+	for _, path := range paths {
+		if len(methods[path]) == 0 {
+			entries = append(entries, fmt.Sprintf(`{"path": %q}`, path))
 		} else {
-			entries = append(entries, fmt.Sprintf(`{"path": %q}`, line))
+			entries = append(entries, fmt.Sprintf(`{"methods": ["%s"], "path": %q}`, strings.Join(methods[path], `", "`), path))
 		}
 	}
 	manifest := fmt.Sprintf(`{

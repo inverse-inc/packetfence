@@ -74,6 +74,9 @@ func TestParseDescriptor(t *testing.T) {
 		"host=acme\nport=8080\nsha256=00\n",
 		"[bundle]\nhost=acme\nport=8080\n",
 		"host acme\nport 8080\n",
+		"host=acme\nport=+8080\n",
+		"host=acme\nport=080800\n",
+		"host=acme\nport=8080 #\n",
 	} {
 		if got, err := parseDescriptor([]byte(content)); err == nil {
 			t.Errorf("%q accepted: %+v", content, got)
@@ -362,6 +365,8 @@ func TestPublicPaths(t *testing.T) {
 		`[{"path": "/a", "methods": []}]`,
 		`[{"path": "/a", "methods": ["HEAD"]}]`,
 		`[{"path": "/a", "methods": ["get"]}]`,
+		`[{"path": "/a"}, {"methods": ["POST"], "path": "/a"}]`,
+		`[{"path": "/a", "methods": ["POST", "POST"]}]`,
 		`[` + strings.Repeat(`{"path": "/a"},`, maxPublicPaths) + `{"path": "/a"}]`,
 	} {
 		m, err := ParseManifest([]byte(strings.Replace(pluginManifest, `"template": "collection",`, `"template": "collection", "public": `+bad+`,`, 1)))

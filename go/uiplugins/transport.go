@@ -131,3 +131,17 @@ type roundTripper struct{ name string }
 func (rt roundTripper) RoundTrip(r *http.Request) (*http.Response, error) {
 	return transportFor(rt.name).RoundTrip(r)
 }
+
+// pruneTransports closes and forgets the transports of the plugins that keep
+// does not hold: a removed plugin leaves no connection and no certificate
+// pool behind
+func pruneTransports(keep func(name string) bool) {
+	transportsLock.Lock()
+	defer transportsLock.Unlock()
+	for name, t := range transports {
+		if !keep(name) {
+			t.transport.CloseIdleConnections()
+			delete(transports, name)
+		}
+	}
+}

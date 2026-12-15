@@ -678,8 +678,14 @@ func (f *Fetcher) releaseWebSocket(username string) {
 // manifest is the current one), or the database became read-only and the
 // route also takes writes.
 func (f *Fetcher) webSocketOver(ctx context.Context, registration Registration, manifest *Manifest, path string, identity Identity, readOnly func(context.Context) bool) string {
-	if current := f.Manifest(ctx, registration); current != nil {
-		manifest = current
+	// the plugin as it is now: removed (its folder is gone) or refused, it
+	// has no WebSocket
+	current, found := f.Registration(ctx, registration.Name)
+	if !found || current != registration {
+		return "the plugin is not installed anymore, or is reached elsewhere"
+	}
+	if manifest = f.Manifest(ctx, registration); manifest == nil {
+		return "the manifest of the plugin is refused"
 	}
 	if !manifest.IsBundle() || manifest.Bundle == nil || !manifest.Bundle.WebSockets {
 		return "the plugin has no WebSockets anymore"

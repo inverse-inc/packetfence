@@ -2,9 +2,9 @@ Plugin:
   type: object
   properties:
     id:
-      description: The name of the plugin: the one of its folder in `conf/plugins.d/`.
+      description: The name of the plugin, the one of its folder in `conf/plugins.d/`.
       type: string
     manifest:
-      description: The manifest of the plugin: the `manifest.json` of its folder (see the developer guide, "Admin UI plugins").
+      description: The manifest of the plugin, the `manifest.json` of its folder (see the developer guide, "Admin UI plugins").
       type: object
       additionalProperties: true

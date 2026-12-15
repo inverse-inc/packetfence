@@ -18,6 +18,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -191,6 +192,29 @@ var pluginPathActions = aaa.PathActions()
 // path of the API (pluginPathActions), is left out: none is PLUGIN_<ID>_...,
 // should one be added.
 func computePluginActions(ctx context.Context) []pluginAction {
+	pluginActionsLock.Lock()
+	defer pluginActionsLock.Unlock()
+	if time.Now().Before(pluginActionsExpire) {
+		return pluginActionsKept
+	}
+	pluginActionsKept = readPluginActions(ctx)
+	pluginActionsExpire = time.Now().Add(pluginActionsTTL)
+	return pluginActionsKept
+}
+
+// The actions are asked for each request of an admin with the role ALL: they
+// are kept for a few seconds, so that such a request does not list the
+// folders and the admin role actions of core each time. The actions of a
+// plugin that was just installed are held by these admins that much later.
+const pluginActionsTTL = 5 * time.Second
+
+var (
+	pluginActionsLock   sync.Mutex
+	pluginActionsKept   []pluginAction
+	pluginActionsExpire time.Time
+)
+
+func readPluginActions(ctx context.Context) []pluginAction {
 	core := pluginCoreActions(ctx)
 	actions := []pluginAction{}
 	// sorted by plugin id; the prefix of the actions of a plugin is its own
@@ -329,40 +353,63 @@ var pluginSessionRoleActions = func(session *aaa.TokenInfo, ctx context.Context)
 	return session.AdminActions(ctx)
 }
 
-// the tables of the storage of the plugins (db/pf-schema): each row is the
-// one of the plugin named in its "plugin" column
-var pluginStorageTables = []string{"plugin_data", "plugin_search", "plugin_file"}
+// the tables of the storage of the plugins (db/pf-schema), each row is the
+// one of the plugin named in its "plugin" column, and how many rows of each
+// are deleted at once: a row of plugin_file holds up to 7 MiB, and a Galera
+// cluster refuses a transaction above wsrep_max_ws_size (2 GiB by default)
+var pluginStorageTables = []struct {
+	name  string
+	batch int
+}{
+	{"plugin_file", 20},
+	{"plugin_search", 1000},
+	{"plugin_data", 1000},
+}
+
+// how long one call may spend erasing the data of a plugin: under the time
+// haproxy-admin and the admin UI wait for an answer
+var pluginPurgeBudget = 30 * time.Second
 
 // purgePluginData erases the rows of a plugin in the tables of the storage,
-// in one transaction, and gives how many per table. A variable for the tests.
-var purgePluginData = func(ctx context.Context, database *sql.DB, name string) (map[string]int64, error) {
-	tx, err := database.BeginTx(ctx, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer tx.Rollback()
-	deleted := map[string]int64{}
+// in batches, each one its own transaction, until nothing is left or the
+// budget of the call is spent. It gives how many rows it deleted per table
+// and whether it erased everything: when not, the call is made again. A
+// variable for the tests.
+var purgePluginData = func(ctx context.Context, database *sql.DB, name string) (deleted map[string]int64, complete bool, err error) {
+	deleted = map[string]int64{}
+	deadline := time.Now().Add(pluginPurgeBudget)
 	for _, table := range pluginStorageTables {
-		res, err := tx.ExecContext(ctx, "DELETE FROM `"+table+"` WHERE `plugin` = ?", name)
-		if err != nil {
-			return nil, err
+		deleted[table.name] = 0
+		for {
+			res, err := database.ExecContext(ctx, "DELETE FROM `"+table.name+"` WHERE `plugin` = ? LIMIT "+strconv.Itoa(table.batch), name)
+			if err != nil {
+				return deleted, false, err
+			}
+			n, _ := res.RowsAffected()
+			deleted[table.name] += n
+			if n < int64(table.batch) {
+				break
+			}
+			if time.Now().After(deadline) {
+				return deleted, false, nil
+			}
 		}
-		deleted[table], _ = res.RowsAffected()
 	}
-	return deleted, tx.Commit()
+	return deleted, true, nil
 }
 
 // the database of pluginPurge, a variable for the tests
 var pluginPurgeDB = (*APIHandler).pluginDB
 
-// how long erasing the data of a plugin may take
+// how long a call that erases the data of a plugin may take in all
 const pluginPurgeTimeout = 60 * time.Second
 
 // DELETE /api/v1/plugins/<name>/data: erases what a plugin stored in the
 // tables of the storage. api-aaa asks for SYSTEM_UPDATE. It is by name and
 // not for the installed plugins only: removing a plugin never erases what it
 // stored, an administrator does it here, when they choose to, before or
-// after the folder is removed.
+// after the folder is removed. A plugin that stored a lot is erased in
+// several calls: the answer says "complete": false until nothing is left.
 func (h *APIHandler) pluginPurge(w http.ResponseWriter, r *http.Request, p httprouter.Params) {
 	ctx := r.Context()
 	name := p.ByName("name")
@@ -377,16 +424,17 @@ func (h *APIHandler) pluginPurge(w http.ResponseWriter, r *http.Request, p httpr
 	}
 	ctx, cancel := context.WithTimeout(ctx, pluginPurgeTimeout)
 	defer cancel()
-	deleted, err := purgePluginData(ctx, database, name)
+	deleted, complete, err := purgePluginData(ctx, database, name)
 	if err != nil {
-		log.LoggerWContext(ctx).Error(fmt.Sprintf("Unable to erase the data of the UI plugin %q: %s", name, err))
+		log.LoggerWContext(ctx).Error(fmt.Sprintf("Unable to erase the data of the UI plugin %q (deleted so far: %v): %s", name, deleted, err))
 		uiplugins.Error(w, http.StatusInternalServerError, fmt.Sprintf("Unable to erase the data of the plugin %q", name))
 		return
 	}
-	log.LoggerWContext(ctx).Info(fmt.Sprintf("Erased the data of the UI plugin %q: %v", name, deleted))
+	log.LoggerWContext(ctx).Info(fmt.Sprintf("Erased data of the UI plugin %q: %v, complete: %v", name, deleted, complete))
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(struct {
-		Deleted map[string]int64 `json:"deleted"`
-		Status  int              `json:"status"`
-	}{deleted, http.StatusOK})
+		Deleted  map[string]int64 `json:"deleted"`
+		Complete bool             `json:"complete"`
+		Status   int              `json:"status"`
+	}{deleted, complete, http.StatusOK})
 }

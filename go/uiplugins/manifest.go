@@ -150,16 +150,26 @@ func (m *Manifest) validatePublic() error {
 	if len(m.Public) > maxPublicPaths {
 		return fmt.Errorf("public: at most %d", maxPublicPaths)
 	}
+	seen := map[string]bool{}
 	for i, p := range m.Public {
 		if reason := publicPathError(p.Path); reason != "" {
 			return fmt.Errorf("public[%d]: %q: %s", i, p.Path, reason)
 		}
+		// one entry per path, with all its methods: which entry would
+		// decide for a path listed twice is not left to their order
+		if seen[p.Path] {
+			return fmt.Errorf("public[%d]: %q twice (list its methods in one entry)", i, p.Path)
+		}
+		seen[p.Path] = true
 		if p.Methods != nil && len(p.Methods) == 0 {
 			return fmt.Errorf("public[%d]: methods is empty (none: GET)", i)
 		}
-		for _, method := range p.Methods {
+		for j, method := range p.Methods {
 			if !slices.Contains(ProxyMethods, method) {
 				return fmt.Errorf("public[%d]: %q is not one of %v", i, method, ProxyMethods)
+			}
+			if slices.Contains(p.Methods[:j], method) {
+				return fmt.Errorf("public[%d]: %q twice", i, method)
 			}
 		}
 	}

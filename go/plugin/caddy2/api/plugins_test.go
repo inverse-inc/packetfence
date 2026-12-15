@@ -12,6 +12,7 @@ import (
 	"reflect"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/inverse-inc/packetfence/go/uiplugins"
 	"github.com/julienschmidt/httprouter"
@@ -246,6 +247,13 @@ func TestPluginActions(t *testing.T) {
 		return map[string]bool{"SYSLOG_READ": true, "SYSLOG_CREATE": true, "SYSLOG_UPDATE": true, "SYSTEM_READ": true}
 	}
 	t.Cleanup(func() { pluginCoreActions = savedCore })
+	forget := func() {
+		pluginActionsLock.Lock()
+		pluginActionsExpire = time.Time{}
+		pluginActionsLock.Unlock()
+	}
+	forget()
+	t.Cleanup(forget)
 	get := func() []pluginAction {
 		t.Helper()
 		w := httptest.NewRecorder()
@@ -274,6 +282,12 @@ func TestPluginActions(t *testing.T) {
 		t.Errorf("only core actions: %+v", got)
 	}
 
+	// kept for a few seconds: a plugin installed meanwhile shows after it
+	installPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {}}`, `"read"`), nil)
+	if got := get(); len(got) != 0 {
+		t.Errorf("within the time the actions are kept: %+v", got)
+	}
+	forget()
 	installPlugin(t, "gadgets", widgetsManifest("gadgets", `{"read": {"grantedBy": ["read system"]}, "manage": {}}`, `{"some": ["read", "read widgets"]}`), nil)
 	installPlugin(t, "widgets", widgetsManifest("widgets", `{"manage": {}}`, `"manage"`), nil)
 	// a plugin whose manifest is refused ships none

@@ -180,7 +180,7 @@ sub parse_file {
 Is the file in the directory of the plugin folders (conf/plugins.d), at any
 depth (conf/plugins.d/<name>/plugin.conf, conf/plugins.d/<name>/bundle.js)?
 They are installed by the package manager and trusted as root's
-(go/uiplugins/bundle.go): fixpermissions must not give them to pf. The paths
+(go/uiplugins/folder.go): fixpermissions must not give them to pf. The paths
 are canonicalized, so another spelling (//, ..) or a symlink pointing into the
 directory is caught too (chown follows symlinks).
 

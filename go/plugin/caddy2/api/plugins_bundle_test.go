@@ -87,28 +87,34 @@ func TestPluginPurge(t *testing.T) {
 	defer func() { purgePluginData, pluginPurgeDB = saved, savedDB }()
 	pluginPurgeDB = func(*APIHandler, context.Context) *sql.DB { return &sql.DB{} }
 	purged := []string{}
-	purgePluginData = func(ctx context.Context, database *sql.DB, name string) (map[string]int64, error) {
+	complete := false
+	purgePluginData = func(ctx context.Context, database *sql.DB, name string) (map[string]int64, bool, error) {
 		purged = append(purged, name)
-		return map[string]int64{"plugin_data": 3, "plugin_search": 1, "plugin_file": 0}, nil
+		return map[string]int64{"plugin_data": 3, "plugin_search": 1, "plugin_file": 0}, complete, nil
 	}
 	del := func(name string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, httptest.NewRequest("DELETE", "/api/v1/plugins/"+name+"/data", nil))
 		return w
 	}
-	if w := del("kit"); w.Code != 200 || !strings.Contains(w.Body.String(), `"plugin_data":3`) {
-		t.Errorf("purge: %d %s", w.Code, w.Body)
+	// not everything in one call: said so, the call is made again
+	if w := del("kit"); w.Code != 200 || !strings.Contains(w.Body.String(), `"plugin_data":3`) || !strings.Contains(w.Body.String(), `"complete":false`) {
+		t.Errorf("purge, first call: %d %s", w.Code, w.Body)
+	}
+	complete = true
+	if w := del("kit"); w.Code != 200 || !strings.Contains(w.Body.String(), `"complete":true`) {
+		t.Errorf("purge, last call: %d %s", w.Code, w.Body)
 	}
 	for _, name := range []string{"Kit", "ki_t", "regular", "k%20t"} {
 		if w := del(name); w.Code != http.StatusNotFound {
 			t.Errorf("purge of %q: %d", name, w.Code)
 		}
 	}
-	if len(purged) != 1 || purged[0] != "kit" {
+	if len(purged) != 2 || purged[0] != "kit" {
 		t.Errorf("purged %v", purged)
 	}
-	purgePluginData = func(context.Context, *sql.DB, string) (map[string]int64, error) {
-		return nil, errors.New("Error 1290: read-only at 10.0.0.1")
+	purgePluginData = func(context.Context, *sql.DB, string) (map[string]int64, bool, error) {
+		return nil, false, errors.New("Error 1290: read-only at 10.0.0.1")
 	}
 	if w := del("kit"); w.Code != http.StatusInternalServerError || strings.Contains(w.Body.String(), "10.0.0.1") {
 		t.Errorf("failed purge: %d %s", w.Code, w.Body)
