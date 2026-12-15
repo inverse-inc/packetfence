@@ -4,4 +4,4 @@ testcases:
   steps:
   - type: exec
     # delete windows + 10 seconds
-    script: 'sleep {{.node_cleanup.delete_window.interval}}{{.node_cleanup.delete_window.unit}} 10'
+    script: 'sleep "${VENOM_MANUAL_NODE_CLEANUP_DELETE_WINDOW:-{{.node_cleanup.delete_window.interval}}{{.node_cleanup.delete_window.unit}}}" 10'
