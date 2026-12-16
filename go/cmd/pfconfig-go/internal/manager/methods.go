@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
@@ -40,10 +41,19 @@ func arrayElement(request Request, data any) (map[string]any, error) {
 	if conf == nil {
 		return nil, ns.ErrExpectedNonNilData
 	}
-	if request.Index < 0 || request.Index >= len(conf.Values) {
-		return nil, fmt.Errorf("index '%d' out of bound", request.Index)
+	query, _ := ExtractQuery(request.Key) // already checked
+	if len(query.Key) == 0 {
+		return map[string]any{"element": conf.Values}, nil
+	} else {
+		index, err := strconv.ParseInt(query.Key, 10, 64)
+		if err != nil {
+			return nil, fmt.Errorf("invalid array key '%s'", query.Key)
+		}
+		if index < 0 || index >= int64(len(conf.Values)) {
+			return nil, fmt.Errorf("invalid array key '%s'", query.Key)
+		}
+		return map[string]any{"element": conf.Values[index]}, nil
 	}
-	return map[string]any{"element": conf.Values[request.Index]}, nil
 }
 
 func arrayIndexExists(request Request, data any) (map[string]any, error) {
@@ -55,7 +65,7 @@ func arrayIndexExists(request Request, data any) (map[string]any, error) {
 		return nil, ns.ErrExpectedNonNilData
 	}
 	result := 1
-	if request.Index < 0 || request.Index >= len(conf.Values) {
+	if request.Index < 0 || int(request.Index) >= len(conf.Values) {
 		result = 0
 	}
 	return map[string]any{"result": result}, nil
@@ -80,17 +90,16 @@ func nextKey(request Request, data any) (map[string]any, error) {
 	if conf == nil {
 		return nil, ns.ErrExpectedNonNilData
 	}
-	var nextKey any
+	var nextKey any = nil
 	if len(request.LastKey) == 0 {
-		if len(conf.SectionsOrdered) == 0 {
-			return map[string]any{"next_key": nil}, nil
+		if len(conf.SectionsOrdered) != 0 {
+			nextKey = conf.SectionsOrdered[0]
 		}
-		nextKey = conf.SectionsOrdered[0]
 	} else {
 		i := slices.Index(conf.SectionsOrdered, request.LastKey)
-		if i == -1 || i == len(conf.SectionsOrdered)-1 {
-			nextKey = nil
-		} else {
+		if i == len(conf.SectionsOrdered)-1 {
+			nextKey = nil // the end
+		} else { // -1 => 0 etc
 			nextKey = conf.SectionsOrdered[i+1]
 		}
 	}
@@ -138,7 +147,7 @@ func element(request Request, data any) (map[string]any, error) {
 	case *ns.HashData:
 		return map[string]any{"element": conf.Sections}, nil
 	default:
-		return nil, ns.ErrWrongType
+		return nil, ns.ErrInvalidType // error here = code issue
 	}
 }
 

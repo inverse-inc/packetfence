@@ -22,15 +22,15 @@ import (
 )
 
 type Request struct {
-	Method           string `json:"method,omitempty"`
-	Key              string `json:"key,omitempty"`      // NAME::SPACE[::SUBNAMESPACE][(overlay)][;KEY]
-	Encoding         string `json:"encoding,omitempty"` // "sereal" or "json"
-	LastKey          string `json:"last_key,omitempty"`
-	Namespace        string `json:"namespace,omitempty"`
-	Search           string `json:"search,omitempty"`
-	NoLastTouchCache int    `json:"no_last_touch_cache,omitempty"`
-	Light            int    `json:"light,omitempty"`
-	Index            int    `json:"index,omitempty"`
+	Method           string                `json:"method,omitempty"`
+	Key              string                `json:"key,omitempty"`      // NAME::SPACE[::SUBNAMESPACE][(overlay)][;KEY]
+	Encoding         string                `json:"encoding,omitempty"` // "sereal" or "json"
+	LastKey          string                `json:"last_key,omitempty"`
+	Namespace        string                `json:"namespace,omitempty"`
+	Search           string                `json:"search,omitempty"`
+	NoLastTouchCache utils.JSONAnyBool     `json:"no_last_touch_cache,omitempty"`
+	Light            utils.JSONAnyBool     `json:"light,omitempty"`
+	Index            utils.JSONIntOrString `json:"index,omitempty"`
 }
 
 type Manager struct {
@@ -183,12 +183,12 @@ func (m *Manager) reloadConfs(namespaces []string) error {
 	return nil
 }
 
-func (m *Manager) expire(request Request) (map[string]any, error) {
+func (m *Manager) expire(namespace string) (map[string]any, error) {
 	var nodes []string
-	if request.Namespace == "__all__" {
+	if namespace == "__all__" {
 		nodes = m.nsGraph.GetNodesKeys()
 	} else {
-		nodes = m.nsGraph.GetNodesFrom(request.Namespace)
+		nodes = m.nsGraph.GetNodesFrom(namespace)
 	}
 	m.lockReload.Lock()
 	defer m.lockReload.Unlock()
@@ -206,7 +206,11 @@ func (m *Manager) Process(ctx context.Context, request Request) (map[string]any,
 	// special treatment for expire and pull_expire
 	switch request.Method {
 	case "expire":
-		return m.expire(request)
+		_, supported := m.namespaces[request.Namespace]
+		if !supported && request.Namespace != "__all__" {
+			return nil, errors.ErrUnsupported
+		}
+		return m.expire(request.Namespace)
 	case "pull_expire":
 		return nil, errors.ErrUnsupported
 	}
@@ -222,10 +226,5 @@ func (m *Manager) Process(ctx context.Context, request Request) (map[string]any,
 	if err != nil {
 		return nil, err
 	}
-	data, err := m.dispatchMethod(request, nsCache)
-	if err != nil && errors.Is(err, ErrMethodNotSupported) {
-		m.logger.ErrorContext(ctx, fmt.Sprintf("method %s not supported", request.Method))
-		return nil, err
-	}
-	return data, err
+	return m.dispatchMethod(request, nsCache)
 }

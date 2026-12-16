@@ -8,11 +8,13 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"testing"
 	"time"
 
 	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/cache"
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/utils"
 )
 
 func TestExtractQuery(t *testing.T) {
@@ -124,8 +126,8 @@ func TestMethodNextKey(t *testing.T) {
 		t.Errorf("iteration: %v", seen)
 	}
 	out, _ := nextKey(Request{LastKey: "unknown"}, h)
-	if out["next_key"] != nil {
-		t.Error("unknown last key must end iteration")
+	if out["next_key"] != "s1" {
+		t.Error("unknown last key must reset iteration")
 	}
 	out, err := nextKey(Request{}, ns.NewEmptyHashData())
 	if err != nil || out["next_key"] != nil {
@@ -139,12 +141,12 @@ func TestMethodArray(t *testing.T) {
 	if err != nil || out["size"] != 2 {
 		t.Errorf("size %v %v", out, err)
 	}
-	out, err = arrayElement(Request{Index: 1}, a)
+	out, err = arrayElement(Request{Key: "conf;1"}, a)
 	if err != nil || out["element"] != "y" {
 		t.Errorf("element %v %v", out, err)
 	}
-	for _, idx := range []int{-1, 2, 100} {
-		if _, err = arrayElement(Request{Index: idx}, a); err == nil {
+	for _, idx := range []utils.JSONIntOrString{-1, 2, 100} {
+		if _, err = arrayElement(Request{Key: "conf;" + strconv.Itoa(int(idx))}, a); err == nil {
 			t.Errorf("index %d must fail", idx)
 		}
 		out, _ = arrayIndexExists(Request{Index: idx}, a)

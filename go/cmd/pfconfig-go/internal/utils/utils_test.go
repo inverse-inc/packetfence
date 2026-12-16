@@ -1,12 +1,15 @@
 package utils
 
 import (
+	"encoding/json"
 	"errors"
 	"os"
 	"path/filepath"
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/google/go-cmp/cmp"
 )
 
 func TestIsEnabled(t *testing.T) {
@@ -136,5 +139,32 @@ func TestNewErrWithHeader(t *testing.T) {
 	}
 	if err.Error() != "hdr: boom" {
 		t.Errorf("got %q", err.Error())
+	}
+}
+
+func TestJsonSpecialTypes(t *testing.T) {
+	type TestData struct {
+		A JSONAnyBool     `json:"A"`
+		B JSONIntOrString `json:"B"`
+	}
+	tests := []struct {
+		Req      string
+		Expected TestData
+	}{
+		{`{"A":true,"B":1}`, TestData{true, 1}},
+		{`{"A":false,"B":0}`, TestData{false, 0}},
+		{`{"A":"1","B":"-1"}`, TestData{true, -1}},
+		{`{"A":0,"B":"-1024"}`, TestData{false, -1024}},
+		{`{"A":"false","B":-38293}`, TestData{false, -38293}},
+	}
+	for _, toTest := range tests {
+		var data TestData
+		if err := json.Unmarshal(StringToBytes(toTest.Req), &data); err != nil {
+			t.Fatal(err)
+		}
+		if !cmp.Equal(toTest.Expected, data) {
+			t.Logf("diff expected: %s", cmp.Diff(toTest.Expected, data))
+			t.Fail()
+		}
 	}
 }

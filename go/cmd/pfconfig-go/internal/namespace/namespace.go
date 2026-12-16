@@ -13,12 +13,12 @@ var (
 	ErrExpectedArrayData  = errors.New("expected ArrayData")
 	ErrExpectedHashData   = errors.New("expected HashData")
 	ErrExpectedNonNilData = errors.New("expected non-nil data")
-	ErrWrongType          = errors.New("expected non-nil data")
+	ErrInvalidType        = errors.New("invalid data type")
 	ErrEmptyHash          = errors.New("empty hash")
 )
 
 var allErrors []error = []error{
-	ErrExpectedScalarData, ErrExpectedArrayData, ErrExpectedNonNilData, ErrExpectedHashData, ErrEmptyHash, ErrWrongType,
+	ErrExpectedScalarData, ErrExpectedArrayData, ErrExpectedNonNilData, ErrExpectedHashData, ErrEmptyHash, ErrInvalidType,
 }
 
 func IsErrorFromNamespace(err error) bool {

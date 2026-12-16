@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	retryOnAcceptFailure = 5
-	waitOnAcceptFailure  = time.Millisecond * 5
+	retryOnAcceptFailure = 6
+	waitOnAcceptFailure  = time.Millisecond * 10
 )
 
 type (
@@ -79,8 +79,9 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 	_, _ = daemon.SdNotify(false, "READY=1")
 	defer daemon.SdNotify(false, "STOPPING=1") //nolint:errcheck
 	go func() {
-		interval, err := daemon.SdWatchdogEnabled(false)
-		if err != nil || interval == 0 {
+		ticker := time.NewTicker(2000 * time.Millisecond)
+		defer ticker.Stop()
+		if interval, err := daemon.SdWatchdogEnabled(false); err != nil || interval == 0 {
 			return
 		}
 		for {
@@ -88,8 +89,8 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 			select {
 			case <-ctx.Done():
 				return
-			default:
-				time.Sleep(interval / 2)
+			case <-ticker.C:
+				continue
 			}
 		}
 	}()
@@ -150,7 +151,6 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
 		return sendResponse(m, client, request, nil)
 	}
-	data = append(data, '\n') // put the NL back for Perl compat
 	response, err := m.Process(ctx, request)
 	if err != nil {
 		if errors.Is(err, errors.ErrUnsupported) {
@@ -161,7 +161,8 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
 				return sendResponse(m, client, request, nil)
 			}
-			defer perlC.Close() //nolint:errcheck
+			defer perlC.Close()       //nolint:errcheck
+			data = append(data, '\n') // put the NL back for Perl compat
 			return proxyRequest(client.c, perlC, data)
 		}
 		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat
@@ -178,6 +179,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	if request.Method == "expire" {
 		s.logger.InfoContext(ctx, "proxy 'expire' after pfconfig-go has treated it")
 		// log but ignore errors here, we still need to send the response to client
+		data = append(data, '\n') // put the NL back for Perl compat
 		go func() { _ = s.processExpire(ctx, data) }()
 	}
 	return sendResponse(m, client, request, response)
@@ -203,12 +205,13 @@ func (s *Server) processExpire(ctx context.Context, data []byte) error {
 }
 
 func sendResponse(m *manager.Manager, client *Client, request manager.Request, response map[string]any) error {
-	if request.Encoding == "json" {
+	switch request.Encoding {
+	case "json":
 		if response == nil {
-			response = make(map[string]any, 1)
+			response = make(map[string]any, 2)
 			response["error"] = "No valid element was found for query"
 		}
-		if request.NoLastTouchCache == 0 {
+		if !request.NoLastTouchCache {
 			response["last_touch_cache"] = m.LastTouchCache()
 		}
 		if err := sendJSONData(client.c, response); err != nil {
@@ -221,11 +224,11 @@ func sendResponse(m *manager.Manager, client *Client, request manager.Request, r
 				return err
 			}
 		}
-	} else { // default is sereal if not explicit json, Perl compat
-		if response == nil {
-			response = make(map[string]any, 1)
-		}
-		if request.NoLastTouchCache == 0 {
+	default:
+		if !request.NoLastTouchCache {
+			if response == nil {
+				response = make(map[string]any, 1)
+			}
 			response["last_touch_cache"] = m.LastTouchCache()
 		}
 		return sendSerealData(client.serealEnc, client.c, response)

@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unsafe"
@@ -59,8 +60,7 @@ func LastFileUpdate(path string) (time.Time, error) {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			// TODO: if not exists, no need to update
-			return time.Now().Add(time.Hour * -24), nil
+			return time.Time{}, nil
 		}
 		return time.Now().UTC(), err
 	}
@@ -87,4 +87,32 @@ func RemoveIfExists[S ~[]E, E comparable](s S, v E) S {
 
 func NewErrWithHeader(s string, err error) error {
 	return fmt.Errorf("%s: %w", s, err)
+}
+
+type (
+	JSONAnyBool     bool
+	JSONIntOrString int
+)
+
+func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
+	asString := strings.ReplaceAll(string(data), "\"", "")
+	switch asString {
+	case "1", "true":
+		*j = true
+	case "0", "false":
+		*j = false
+	default:
+		return fmt.Errorf("jsonAnyBool unmarshal error: invalid input %s", asString)
+	}
+	return nil
+}
+
+func (j *JSONIntOrString) UnmarshalJSON(data []byte) error {
+	asString := strings.ReplaceAll(string(data), "\"", "")
+	i, err := strconv.ParseInt(asString, 10, 64)
+	if err != nil {
+		return fmt.Errorf("jsonIntOrString unmarshal error: invalid input %s", asString)
+	}
+	*j = JSONIntOrString(i) // note: we cast int64 to int
+	return nil
 }
