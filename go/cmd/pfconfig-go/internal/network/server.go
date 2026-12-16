@@ -222,6 +222,12 @@ func sendResponse(m *manager.Manager, client *Client, request manager.Request, r
 			}
 		}
 	} else { // default is sereal if not explicit json, Perl compat
+		if response == nil {
+			response = make(map[string]any, 1)
+		}
+		if request.NoLastTouchCache == 0 {
+			response["last_touch_cache"] = m.LastTouchCache()
+		}
 		return sendSerealData(client.serealEnc, client.c, response)
 	}
 	return nil

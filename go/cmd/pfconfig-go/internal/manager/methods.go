@@ -127,14 +127,19 @@ func keys(request Request, data any) (map[string]any, error) {
 
 // element returns the scalar requested
 func element(request Request, data any) (map[string]any, error) {
-	conf, ok := data.(*ns.ScalarData)
-	if !ok {
-		return nil, ns.ErrExpectedScalarData
-	}
-	if conf == nil {
+	if data == nil {
 		return nil, ns.ErrExpectedNonNilData
 	}
-	return map[string]any{"element": conf.Value}, nil
+	switch conf := data.(type) {
+	case *ns.ScalarData:
+		return map[string]any{"element": conf.Value}, nil
+	case *ns.ArrayData:
+		return map[string]any{"element": conf.Values}, nil
+	case *ns.HashData:
+		return map[string]any{"element": conf.Sections}, nil
+	default:
+		return nil, ns.ErrWrongType
+	}
 }
 
 // hashElement returns the hash requested as a map[string]any
@@ -151,9 +156,6 @@ func hashElement(request Request, data any) (map[string]any, error) {
 		"element": nil,
 	}
 	if len(query.Key) == 0 { // whole conf
-		if len(conf.Sections) == 0 {
-			return nil, fmt.Errorf("empty hash")
-		}
 		tmp["element"] = conf.Sections
 	} else { // section
 		section, ok := conf.Sections[query.Key]

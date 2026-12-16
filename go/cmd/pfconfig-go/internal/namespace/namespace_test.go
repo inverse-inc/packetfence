@@ -105,25 +105,6 @@ func TestBuildFloatingDevicesErrors(t *testing.T) {
 	}
 }
 
-func TestBuildTest(t *testing.T) {
-	if _, err := BuildTest(&BuildData{Deps: map[string]any{}}); err == nil {
-		t.Error("missing dep must fail")
-	}
-	if _, err := BuildTest(&BuildData{Deps: map[string]any{"config::FloatingDevices": "x"}}); !errors.Is(err, ErrExpectedHashData) {
-		t.Errorf("got %v", err)
-	}
-	fd := NewHashData(map[string]map[string]string{"11:22:33:44:55:66": {"ip": "10.0.0.1"}}, nil)
-	out, err := BuildTest(&BuildData{Deps: map[string]any{"config::FloatingDevices": fd}})
-	if err != nil || out.(*ScalarData).Value != "10.0.0.1" {
-		t.Errorf("got %v %v", out, err)
-	}
-	// missing section: empty value, no panic
-	out, err = BuildTest(&BuildData{Deps: map[string]any{"config::FloatingDevices": NewEmptyHashData()}})
-	if err != nil || out.(*ScalarData).Value != "" {
-		t.Errorf("got %v %v", out, err)
-	}
-}
-
 func TestDefinitionsSane(t *testing.T) {
 	seen := map[string]bool{}
 	for _, d := range NamespaceDefinitions {

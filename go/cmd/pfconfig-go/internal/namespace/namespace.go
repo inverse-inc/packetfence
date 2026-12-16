@@ -13,11 +13,12 @@ var (
 	ErrExpectedArrayData  = errors.New("expected ArrayData")
 	ErrExpectedHashData   = errors.New("expected HashData")
 	ErrExpectedNonNilData = errors.New("expected non-nil data")
+	ErrWrongType          = errors.New("expected non-nil data")
 	ErrEmptyHash          = errors.New("empty hash")
 )
 
 var allErrors []error = []error{
-	ErrExpectedScalarData, ErrExpectedArrayData, ErrExpectedNonNilData, ErrExpectedHashData, ErrEmptyHash,
+	ErrExpectedScalarData, ErrExpectedArrayData, ErrExpectedNonNilData, ErrExpectedHashData, ErrEmptyHash, ErrWrongType,
 }
 
 func IsErrorFromNamespace(err error) bool {
@@ -156,15 +157,5 @@ var NamespaceDefinitions = []NamespaceInfos{
 		ConfFile: new("pki_provider.conf"),
 		Build:    DefaultBuildFromConf,
 	},
-	{
-		Name:     "config::Stats",
-		ConfFile: new("stats.conf"),
-		Build:    DefaultBuildFromConf,
-	},
 	// TODO: Cron, Kafka, Report, Survey
-	{
-		Name:         "resource::Test", // TODO: for testing
-		Build:        BuildTest,
-		DepResources: []string{"config::FloatingDevices"},
-	},
 }

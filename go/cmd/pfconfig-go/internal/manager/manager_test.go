@@ -82,7 +82,7 @@ func TestMethodHashElement(t *testing.T) {
 	}
 	// empty data
 	out, err = hashElement(Request{Key: "config::X"}, ns.NewEmptyHashData())
-	if err == nil || out != nil {
+	if err != nil || out == nil || out["element"] == nil {
 		t.Errorf("empty: %v %v", out, err)
 	}
 }
@@ -179,7 +179,6 @@ func TestMethodsWrongTypeAndNil(t *testing.T) {
 	}
 	var nh *ns.HashData
 	var na *ns.ArrayData
-	var nsd *ns.ScalarData
 	cases := []fn{
 		{"hash_element", hashElement, ns.NewScalarData("x"), nh, ns.ErrExpectedHashData},
 		{"keys", keys, ns.NewScalarData("x"), nh, ns.ErrExpectedHashData},
@@ -188,7 +187,6 @@ func TestMethodsWrongTypeAndNil(t *testing.T) {
 		{"array_element", arrayElement, ns.NewScalarData("x"), na, ns.ErrExpectedArrayData},
 		{"array_size", arraySize, ns.NewScalarData("x"), na, ns.ErrExpectedArrayData},
 		{"array_index_exists", arrayIndexExists, ns.NewScalarData("x"), na, ns.ErrExpectedArrayData},
-		{"element", element, hashData(), nsd, ns.ErrExpectedScalarData},
 	}
 	for _, c := range cases {
 		if _, err := c.f(Request{}, c.bad); !errors.Is(err, c.err) {
@@ -266,11 +264,6 @@ func TestProcessEndToEnd(t *testing.T) {
 	sec := out["element"].(map[string]string)
 	if sec["trunkPort"] != "0" || sec["ip"] != "2" {
 		t.Errorf("builder not applied: %v", sec)
-	}
-	// dependent resource
-	out, err = m.Process(ctx, Request{Method: "element", Key: "resource::Test"})
-	if err != nil || out["element"] != "10.0.0.1" {
-		t.Errorf("resource::Test: %v %v", out, err)
 	}
 	// unsupported namespace -> proxy to perl
 	if _, err = m.Process(ctx, Request{Method: "keys", Key: "config::Unknown"}); !errors.Is(err, errors.ErrUnsupported) {

@@ -127,7 +127,6 @@ func (m *Manager) LoadConfigs() error {
 		return err
 	}
 	m.nsGraph = graph
-	m.lastTouchCache.Store(time.Now().Unix())
 	return m.reloadConfs(m.nsGraph.GetNodesKeys())
 }
 
@@ -180,6 +179,7 @@ func (m *Manager) reloadConfs(namespaces []string) error {
 			return err
 		}
 	}
+	m.lastTouchCache.Store(time.Now().Unix())
 	return nil
 }
 
@@ -192,7 +192,6 @@ func (m *Manager) expire(request Request) (map[string]any, error) {
 	}
 	m.lockReload.Lock()
 	defer m.lockReload.Unlock()
-	m.lastTouchCache.Store(time.Now().Unix())
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
