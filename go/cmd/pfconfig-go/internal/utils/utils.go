@@ -95,6 +95,10 @@ type (
 )
 
 func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
+	if len(data) == 0 {
+		*j = false
+		return nil
+	}
 	asString := strings.ReplaceAll(string(data), "\"", "")
 	switch asString {
 	case "1", "true":
@@ -108,6 +112,9 @@ func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
 }
 
 func (j *JSONIntOrString) UnmarshalJSON(data []byte) error {
+	if len(data) == 0 {
+		return errors.New("jsonIntOrString unmarshal error: empty input")
+	}
 	asString := strings.ReplaceAll(string(data), "\"", "")
 	i, err := strconv.ParseInt(asString, 10, 64)
 	if err != nil {
