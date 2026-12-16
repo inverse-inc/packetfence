@@ -109,9 +109,16 @@
           - '--realm={{ dns_domain_upper }}'
           - '--domain={{ samba4ad__global_custom["workgroup"] }}'
           - --server-role=dc
+          - --dns-backend=SAMBA_INTERNAL
           - --host-name=ad
           - '--host-ip={{ samba4ad__mgmt_ip }}'
-          - --dns-forwarder=8.8.8.8
+
+    - name: Set the Samba DNS forwarder
+      ansible.builtin.lineinfile:
+        path: /etc/samba/smb.conf
+        regexp: '^\s*dns forwarder\s*='
+        insertafter: '^\[global\]$'
+        line: '        dns forwarder = 8.8.8.8'
 
     - name: Bind Samba to the management IP and loopback
       ansible.builtin.blockinfile:
