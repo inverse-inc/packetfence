@@ -36,7 +36,7 @@ all:
 
 install-debian:
 	apt-get update -y
-	apt-get install -y libgtk2.0-0 libgtk-3-0 libgbm-dev libnotify-dev libgconf-2-4 libnss3 libxss1 libasound2 libxtst6 xauth xvfb
+	apt-get install -y libgtk-3-0 libgbm-dev libnotify-dev libnss3 libxss1 libasound2 libxtst6 xauth xvfb
 	wget -O- "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US" | tar -Jx -C /usr/local/
 	ln -sf /usr/local/firefox/firefox /usr/bin/firefox
 	firefox --version
