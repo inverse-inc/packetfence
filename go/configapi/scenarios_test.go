@@ -178,6 +178,10 @@ func replayScenarios(t *testing.T, dir string, divergences map[string]string, ne
 			continue
 		}
 
+		if os.IsNotExist(err) && name == "golden.json" {
+			t.Fatalf("%s: no golden.json: capture the Perl responses with testdata/capture.pl (see PORTING.md)", dir)
+		}
+
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -12,6 +12,8 @@ or the config forms use a feature: they tell what the next resources will need.
 - [ ] The other config resources: floating devices, maintenance tasks and SSL
       certificates are served in Go, the other 36 config controllers are still
       served by Perl.
+      `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
+      what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
 - [x] `POST <collection>/bulk_import`, with its async mode and its options.
 - [ ] Test the async `bulk_import` against the real pfqueue redis and

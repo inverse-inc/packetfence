@@ -70,6 +70,8 @@ Take the Perl resource apart first. These three Perl files are what has to be po
 * the store, `lib/pf/ConfigStore/<Thing>.pm`: `configFile`, `importConfigFile`, `default_section`, `pfconfigNamespace`, `cleanupAfterRead`, `cleanupBeforeCommit`;
 * the form, `html/pfappserver/lib/pfappserver/Form/Config/<Thing>.pm`: the fields, their types, and its `validate` method.
 
+<<Generating a Resource>> does this first pass: it generates the Go code below and lists what it could not port.
+
 The Go side of a resource has three parts: the `Schema` (the port of the form), the `Store` (the port of the store attributes) and the routes. Using floating devices as the example:
 
 === 1. Define the Schema
@@ -166,6 +168,25 @@ See <<Testing>>. Then compare the Go and Perl responses on a development server.
 === 6. Document
 
 Add a NEWS entry under Enhancements saying the endpoints are now served by Go.
+
+== Generating a Resource
+
+`addons/dev-helpers/gen-go-config-controller.pl` does the first pass of <<Moving a Resource to Go>>. It loads the Perl classes and inspects the live controller, store, forms and fields, and compares the OPTIONS meta Perl gives for each field with the one of the generated field. It needs the CPAN modules and pfconfig of a PacketFence server: copy the repository there (`lib`, `html/pfappserver/lib`, `html/captive-portal/lib`, `conf`, `go/file_paths`, `go/configapi`, `addons/dev-helpers`) and run it from that copy:
+
+----
+perl addons/dev-helpers/gen-go-config-controller.pl Config::Radiusd::OCSPProfiles
+----
+
+It writes, under `go/configapi` (`--out` to change it; existing files are kept unless `--force`):
+
+* `<name>.go`: the `Resource`, its `Store`, the `Schema` (or the schemas of each type of a `Subtype` controller), the `FieldsToMask` hook;
+* `<name>_test.go`: the replay of the fixtures (see <<Capturing the Perl responses>>), red until they are captured;
+* `testdata/<name>/scenarios.json`: starting scenarios (reads, create, a PATCH per field, PUT, DELETE, bulk actions, sort), and the `.defaults` file of the store;
+* `testdata/<name>/PORTING.md`: the next steps, and a checklist of what was not ported: extra routes, overridden controller and store methods, form methods (`validate`, `validate_<field>`, `default_<field>`, ...), unsupported field types and attributes, and the OPTIONS meta differences, each with its file and line and the Perl source.
+
+`--dry-run` prints the report only. `--summary` prints how much is left to port by hand for every config controller, the easiest first. The generated Go files are not formatted when `gofmt` is not on the server: run `gofmt -w` on them.
+
+Then work through `PORTING.md`: capture the Perl responses, run the test, and port until it passes.
 
 == Hooks
 

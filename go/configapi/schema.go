@@ -735,3 +735,5 @@ func isNullOrBroadcastMAC(mac string) bool {
 }
 
 func intPtr(i int) *int { return &i }
+
+func strPtr(s string) *string { return &s }
