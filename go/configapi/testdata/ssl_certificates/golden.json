@@ -1,0 +1,1758 @@
+{
+   "bulk_delete" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "mine",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "radius",
+                     "index" : 1,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 2,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[radius]\nca=/r-ca.pem\nintermediate=/i.pem\n\n[mine]\ncert=/m.crt\nkey=/m.key\nintermediate=/i.pem\nprivate_key_password=secret\n\n[x1]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/x1.key\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                        "id" : "x1",
+                        "intermediate" : "/i.pem",
+                        "key" : "/x1.key"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "errors" : [
+                        {
+                           "field" : "key",
+                           "message" : "Key field is required"
+                        },
+                        {
+                           "field" : "intermediate",
+                           "message" : "Intermediate field is required"
+                        }
+                     ],
+                     "item" : {
+                        "cert" : "/x2.crt",
+                        "id" : "x2"
+                     },
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "cert" : "/m.crt",
+                        "id" : "mine",
+                        "intermediate" : "/i.pem",
+                        "key" : "/m.key"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "ca" : "/r-ca.pem",
+                        "id" : "radius",
+                        "intermediate" : "/i.pem"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "x1",
+                  "intermediate" : "/i.pem",
+                  "key" : "/x1.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import_ignore_conflict" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "cert" : "/m.crt",
+                        "id" : "mine",
+                        "key" : "/m.key"
+                     },
+                     "message" : "Skip already exists",
+                     "status" : 409
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "cert" : "/n.crt",
+                        "id" : "new",
+                        "intermediate" : "/i.pem",
+                        "key" : "/n.key"
+                     },
+                     "message" : "Skip does not exists",
+                     "status" : 404
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import_new" : {
+      "file" : "[new]\nintermediate=/i.pem\nkey=/n.key\ncert=/n.crt\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "cert" : "/n.crt",
+                        "id" : "new",
+                        "intermediate" : "/i.pem",
+                        "key" : "/n.key"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/n.crt",
+                  "id" : "new",
+                  "intermediate" : "/i.pem",
+                  "key" : "/n.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[radius]\nca=/b-ca.pem\nintermediate=/i.pem\n\n[mine]\ncert=/b.crt\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "mine",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "radius",
+                     "index" : 1,
+                     "status" : 200
+                  },
+                  {
+                     "errors" : [
+                        {
+                           "field" : "key",
+                           "message" : "Key field is required"
+                        }
+                     ],
+                     "id" : "mine",
+                     "index" : 2,
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 3,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/b.crt",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_00" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "intermediate",
+                     "message" : "Intermediate field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_01" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\nintermediate=/i.pem\ncert=/c.crt\nkey=/c.key\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/c.crt",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_02" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\nkey= <<EOT\n-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49\n-----END PRIVATE KEY-----\nEOT\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nprivate_key_password=pw\nca= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49\n-----END PRIVATE KEY-----",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "pw"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_03" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\r\nMIIBszCCAVmgAwIBAgIU\r\nZm9vYmFy\r\n-----END CERTIFICATE-----\nEOT\nkey=/c.key\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_04" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\ncert=/c.crt\nkey=/c.key\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/c.crt",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_05" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "key",
+                     "message" : "Key field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_06" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "cert",
+                     "message" : "Cert field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_07" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_08" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_09" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "cert",
+                     "message" : "Cert field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_10" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\ncert=/c.crt\nkey=/c.key\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/c.crt",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_11" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\nintermediate=/i.pem\nkey=/c.key\ncert=/c.crt\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/c.crt",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_12" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "cert",
+                     "message" : "Field must contain a single value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_13" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\ncert=12\nkey=/c.key\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "12",
+                  "id" : "a",
+                  "intermediate" : "/i.pem",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_14" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a]\nkey=/c.key\ncert=/c.crt\nintermediate= <<EOT\nx\ny\nEOT\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "'a' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/c.crt",
+                  "id" : "a",
+                  "intermediate" : "x\ny",
+                  "key" : "/c.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_15" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_16" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_17" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "intermediate",
+                     "message" : "Intermediate field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_18" : {
+      "file" : "[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n\n[a b]\nintermediate=/i.pem\ncert=/c.crt\nkey=/c.key\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "a b",
+               "message" : "'a b' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (a) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca" : null,
+                     "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                     "id" : "mine",
+                     "intermediate" : "line one\nline two",
+                     "key" : "/usr/local/pf/conf/ssl/mine.key",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "private_key_password" : "secret"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca" : "/tmp/other-ca.pem",
+                     "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                     "default" : "yes",
+                     "id" : "radius",
+                     "key" : "/usr/local/pf/raddb/certs/server.key"
+                  },
+                  {
+                     "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                     "id" : "mine",
+                     "intermediate" : "line one\nline two",
+                     "key" : "/usr/local/pf/conf/ssl/mine.key",
+                     "private_key_password" : "secret"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                     "id" : "mine"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/tmp/other-ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : null,
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cert" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "intermediate" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "private_key_password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/ca.pem",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cert" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/server.crt",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "intermediate" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/server.key",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "private_key_password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca" : null,
+                     "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                     "id" : "mine",
+                     "intermediate" : "line one\nline two",
+                     "key" : "/usr/local/pf/conf/ssl/mine.key",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "private_key_password" : "secret"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete radius - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "message" : "Deleted mine successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (mine) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "patch_00" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert=/new.crt\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/new.crt",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_01" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nextra\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nextra",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_02" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "cert",
+                     "message" : "Cert field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_03" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "cert",
+                     "message" : "Cert field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_04" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\nca= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_05" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_06" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=x\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "x",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_07" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "mine",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_08" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "intermediate",
+                     "message" : "Intermediate field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/tmp/other-ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : null,
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_09" : {
+      "file" : "[radius]\nca=/tmp/new-ca.pem\nintermediate=/i.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "radius",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/tmp/new-ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_10" : {
+      "file" : "[radius]\nintermediate=/i.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "radius",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/usr/local/pf/raddb/certs/ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_11" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\nkey=/k\nintermediate=/i.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "radius",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/tmp/other-ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/k",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_12" : {
+      "file" : "[radius]\nintermediate=/i.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "radius",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/usr/local/pf/raddb/certs/ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_13" : {
+      "file" : "[radius]\nintermediate=/i.pem\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "radius",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/usr/local/pf/raddb/certs/ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_14" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "intermediate",
+                     "message" : "Intermediate field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_15" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "key",
+                     "message" : "Key field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+                  "id" : "mine",
+                  "intermediate" : "line one\nline two",
+                  "key" : "/usr/local/pf/conf/ssl/mine.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_16" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[mine]\ncert=/p.crt\nkey=/p.key\nintermediate=/i.pem\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : null,
+                  "cert" : "/p.crt",
+                  "id" : "mine",
+                  "intermediate" : "/i.pem",
+                  "key" : "/p.key",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "private_key_password" : "secret"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_missing" : {
+      "file" : "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "key",
+                     "message" : "Key field is required"
+                  },
+                  {
+                     "field" : "intermediate",
+                     "message" : "Intermediate field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "put_radius" : {
+      "file" : "[radius]\nca=/tmp/other-ca.pem\nintermediate=/i.pem\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/tmp/other-ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : "/i.pem",
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca" : "/usr/local/pf/raddb/certs/ca.pem",
+                     "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                     "default" : "yes",
+                     "id" : "radius",
+                     "key" : "/usr/local/pf/raddb/certs/server.key"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca" : "/usr/local/pf/raddb/certs/ca.pem",
+                  "cert" : "/usr/local/pf/raddb/certs/server.crt",
+                  "id" : "radius",
+                  "intermediate" : null,
+                  "key" : "/usr/local/pf/raddb/certs/server.key",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "private_key_password" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cert" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "intermediate" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "private_key_password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/ca.pem",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cert" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/server.crt",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "intermediate" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "/usr/local/pf/raddb/certs/server.key",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "private_key_password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[other]\ncert=/o\nkey=/o\n\n[mine]\ncert= <<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate= <<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "other"
+                  },
+                  {
+                     "id" : "mine"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

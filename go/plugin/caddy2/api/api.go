@@ -223,6 +223,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	// config files served in Go, their other routes go to the Perl API
 	configapi.NewFloatingDevices(DBP).AddToRouter(router)
 	configapi.NewMaintenanceTasks(DBP).AddToRouter(router)
+	configapi.NewSSLCertificates(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

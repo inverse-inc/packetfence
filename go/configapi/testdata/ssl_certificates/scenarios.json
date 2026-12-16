@@ -1,0 +1,1022 @@
+{
+ "bulk_delete": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/bulk_delete",
+    {
+     "items": [
+      "mine",
+      "radius",
+      "nope"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/bulk_import",
+    {
+     "items": [
+      {
+       "cert": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+       "id": "x1",
+       "intermediate": "/i.pem",
+       "key": "/x1.key"
+      },
+      {
+       "cert": "/x2.crt",
+       "id": "x2"
+      },
+      {
+       "cert": "/m.crt",
+       "id": "mine",
+       "intermediate": "/i.pem",
+       "key": "/m.key"
+      },
+      {
+       "ca": "/r-ca.pem",
+       "id": "radius",
+       "intermediate": "/i.pem"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/x1",
+    null
+   ]
+  ]
+ },
+ "bulk_import_ignore_conflict": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/bulk_import",
+    {
+     "ignoreUpdateIfExists": true,
+     "items": [
+      {
+       "cert": "/m.crt",
+       "id": "mine",
+       "key": "/m.key"
+      }
+     ]
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/bulk_import",
+    {
+     "ignoreInsertIfNotExists": true,
+     "items": [
+      {
+       "cert": "/n.crt",
+       "id": "new",
+       "intermediate": "/i.pem",
+       "key": "/n.key"
+      }
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import_new": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/bulk_import",
+    {
+     "ignoreInsertIfNotExists": false,
+     "items": [
+      {
+       "cert": "/n.crt",
+       "id": "new",
+       "intermediate": "/i.pem",
+       "key": "/n.key"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/new",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificates/bulk_update",
+    {
+     "items": [
+      {
+       "cert": "/b.crt",
+       "id": "mine"
+      },
+      {
+       "ca": "/b-ca.pem",
+       "id": "radius",
+       "intermediate": "/i.pem"
+      },
+      {
+       "id": "mine",
+       "key": ""
+      },
+      {
+       "cert": "/x",
+       "id": "nope"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "create_00": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_01": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_02": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+     "cert": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "-----BEGIN PRIVATE KEY-----\nMIGHAgEAMBMGByqGSM49\n-----END PRIVATE KEY-----",
+     "private_key_password": "pw"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_03": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "-----BEGIN CERTIFICATE-----\r\nMIIBszCCAVmgAwIBAgIU\r\nZm9vYmFy\r\n-----END CERTIFICATE-----",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_04": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "  /c.crt\n\n",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": " /c.key "
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_05": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "/i.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_06": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_07": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_08": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_09": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_10": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "ca": "",
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_11": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "ca": null,
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_12": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": [
+      "l1",
+      "l2"
+     ],
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_13": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": 12,
+     "id": "a",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_14": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "x\ny",
+     "junk": "y",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_15": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "radius",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_16": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "mine",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_17": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a",
+     "intermediate": "",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "create_18": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates",
+    {
+     "cert": "/c.crt",
+     "id": "a b",
+     "intermediate": "/i.pem",
+     "key": "/c.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/a",
+    null
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates?fields=id,cert",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/search",
+    {
+     "query": {
+      "field": "cert",
+      "op": "contains",
+      "value": "Zm9v"
+     }
+    }
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_00": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": "/new.crt"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_01": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nextra"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_02": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_03": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_04": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "ca": "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_05": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "private_key_password": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_06": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "intermediate": "x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_07": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "id": "renamed"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_08": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "ca": "/tmp/new-ca.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_09": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "ca": "/tmp/new-ca.pem",
+     "intermediate": "/i.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_10": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "ca": "/usr/local/pf/raddb/certs/ca.pem",
+     "intermediate": "/i.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_11": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "cert": "/usr/local/pf/raddb/certs/server.crt",
+     "intermediate": "/i.pem",
+     "key": "/k"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_12": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "ca": null,
+     "intermediate": "/i.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_13": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "ca": "",
+     "intermediate": "/i.pem"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "patch_14": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "intermediate": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_15": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "key": "  "
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "patch_16": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificate/nope",
+    {
+     "ca": "/x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/nope",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": "/p.crt",
+     "intermediate": "/i.pem",
+     "key": "/p.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/mine",
+    null
+   ]
+  ]
+ },
+ "put_missing": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/ssl_certificate/mine",
+    {
+     "cert": "/p.crt"
+    }
+   ]
+  ]
+ },
+ "put_radius": {
+  "file": "[radius]\nca=/tmp/other-ca.pem\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/ssl_certificate/radius",
+    {
+     "cert": "/usr/local/pf/raddb/certs/server.crt",
+     "intermediate": "/i.pem",
+     "key": "/usr/local/pf/raddb/certs/server.key"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificate/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/ssl_certificates",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/ssl_certificate/radius",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/ssl_certificate/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/ssl_certificates/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "radius"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[mine]\ncert=<<EOT\n-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIU\nZm9vYmFy\n-----END CERTIFICATE-----\nEOT\nkey=/usr/local/pf/conf/ssl/mine.key\nintermediate=<<EOT\nline one\nline two\nEOT\nprivate_key_password=secret\n[other]\ncert=/o\nkey=/o\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/ssl_certificates/sort_items",
+    {
+     "items": [
+      "other",
+      "mine"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/ssl_certificates?fields=id",
+    null
+   ]
+  ]
+ }
+}

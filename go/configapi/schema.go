@@ -17,7 +17,8 @@ type Action func(value string) (string, string)
 // Field is a field of a Schema, a port of the HTML::FormHandler field
 // attributes used by the Perl config forms
 type Field struct {
-	Name  string
+	Name string
+	// Label is in the required message, see label()
 	Label string
 	// Type is the OPTIONS type: "string", "integer"
 	Type     string
@@ -64,12 +65,22 @@ func (f *Field) requiredMessage() string {
 		return f.RequiredMessage
 	}
 
-	label := f.Label
-	if label == "" {
-		label = f.Name
+	return f.label() + " field is required"
+}
+
+// label is the label of the field, by default the one of HTML::FormHandler
+// (build_label): the name with spaces for the underscores, capitalized
+func (f *Field) label() string {
+	if f.Label != "" {
+		return f.Label
 	}
 
-	return label + " field is required"
+	label := strings.ReplaceAll(f.Name, "_", " ")
+	if label == "" {
+		return label
+	}
+
+	return strings.ToUpper(label[:1]) + label[1:]
 }
 
 // FieldError is an error of the validation of a field

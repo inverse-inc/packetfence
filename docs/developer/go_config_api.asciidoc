@@ -233,7 +233,7 @@ A `Schema` does three things:
 |===
 | Attribute | Meaning
 | `Name` | The parameter name in the file and the JSON key.
-| `Label` | Used in the default required message, `<Label> field is required`.
+| `Label` | Used in the default required message, `<Label> field is required`. Empty is the HTML::FormHandler default: the name capitalized, with spaces for the underscores (`private_key_password` is `Private key password`).
 | `Type` | The OPTIONS type: `string`, `integer`, ... (the type `pf::UnifiedApi::GenerateSpec::fieldType` gives the Perl field).
 | `Required` | A missing or empty value is an error.
 | `RequiredMessage` | Replaces the default required message (the `messages => { required => ... }` of the Perl field).
@@ -393,13 +393,13 @@ Cover each route with the exact Perl responses. Include the OPTIONS meta: `t/uni
 
 === Capturing the Perl responses
 
-For a large resource, capture the Perl responses as fixtures and replay them on Go. `go/configapi/testdata/maintenance_tasks` has the tools:
+For a large resource, capture the Perl responses as fixtures and replay them on Go. Each resource has a directory under `go/configapi/testdata` (see `maintenance_tasks` or `ssl_certificates`):
 
 . `make_scenarios.py` writes `scenarios.json`: the scenarios, each a starting config file and requests.
-. On a development server, against a Perl API (see <<Comparing with the Perl API>>), `capture.py <url> <config file>` replays them and writes `golden.json`, the responses and the file after each scenario. It restores the config file at the end; expire the namespace after.
-. `maintenance_tasks_test.go` replays the scenarios on Go and compares the status codes, the bodies (the `errors` lists sorted, Perl gives them in hash order) and the values of the file.
+. On a development server, against a Perl API (see <<Comparing with the Perl API>>), `perl ../capture.pl <url> <config file>`, run in that directory (only core Perl modules, it runs with the system perl), replays them and writes `golden.json`, the responses and the file after each scenario. It restores the config file at the end; expire the namespace after.
+. The Go test of the resource calls `replayScenarios` (`scenarios_test.go`): it replays the scenarios on Go and compares the status codes, the bodies (the `errors` lists sorted, Perl gives them in hash order) and the values of the file. `newFixtureEnv` serves the resource on a temp copy of its files.
 
-Where Perl has a bug, Go does what Perl meant: list the scenario in `mtDivergences` with the reason, and its Go results are in `overrides.json`. `MT_WRITE_OVERRIDES=1` rewrites that file from the Go results; review its diff. The test fails when a divergence no longer differs from Perl.
+Where Perl has a bug, Go does what Perl meant: list the scenario in the divergences of the test with the reason, and its Go results are in `overrides.json`. `WRITE_OVERRIDES=1` rewrites that file from the Go results; review its diff. The test fails when a divergence no longer differs from Perl.
 
 Restart the Perl API you compare with after a change of its pfconfig namespaces: it keeps them in memory.
 

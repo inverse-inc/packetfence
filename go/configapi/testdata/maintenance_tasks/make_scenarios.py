@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Writes scenarios.json: the requests replayed against the Perl API (capture.py,
+# Writes scenarios.json: the requests replayed against the Perl API (../capture.pl,
 # on a dev server) and against Go (maintenance_tasks_test.go)
 import json
 

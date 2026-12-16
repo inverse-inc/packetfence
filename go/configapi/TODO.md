@@ -9,8 +9,9 @@ or the config forms use a feature: they tell what the next resources will need.
 
 ## Endpoints and resources
 
-- [ ] The other config resources: floating devices and maintenance tasks are
-      served in Go, the other 37 config controllers are still served by Perl.
+- [ ] The other config resources: floating devices, maintenance tasks and SSL
+      certificates are served in Go, the other 36 config controllers are still
+      served by Perl.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
 - [x] `POST <collection>/bulk_import`, with its async mode and its options.
 - [ ] Test the async `bulk_import` against the real pfqueue redis and
@@ -122,6 +123,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       Perl dies on a string.
 - [ ] The cron `schedule` must also parse with `cron.ParseStandard`, as
       pfcron does: Go rejects the 6 field specs the Perl check allows.
+- [ ] SSL certificates mask `key` and `private_key_password` in the audit log
+      as well as `password`: Perl logs the private key and its password.
 
 ## Perl bugs found while comparing
 
@@ -138,4 +141,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
   - `bulk_update` of every `Subtype` resource answers 422 `Unable to create
     form`: the form is built from an item without type.
   - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
+- [ ] SSL certificates: `intermediate` is required, and `ssl.conf.defaults`
+      has none for `radius`, so `radius` can only be changed with an
+      `intermediate` in the request. Go does the same.
   - GET and PATCH of a task with an unknown type are 500s.
