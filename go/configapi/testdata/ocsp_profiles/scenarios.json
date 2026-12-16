@@ -1,0 +1,610 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope",
+                  "default"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles/bulk_import",
+            {
+               "items" : [
+                  {
+                     "id" : "configapi_test_import",
+                     "ocsp_enable" : "yes",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "yes",
+                     "ocsp_timeout" : "value",
+                     "ocsp_url" : "value",
+                     "ocsp_use_nonce" : "yes"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "no",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "value1",
+                     "ocsp_url" : "value1",
+                     "ocsp_use_nonce" : "no"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profiles/bulk_update",
+            {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "no",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "value1",
+                     "ocsp_url" : "value1",
+                     "ocsp_use_nonce" : "no"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "no",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "value1",
+                     "ocsp_url" : "value1",
+                     "ocsp_use_nonce" : "no"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            {
+               "id" : "configapi_test",
+               "ocsp_enable" : "yes",
+               "ocsp_override_cert_url" : "yes",
+               "ocsp_softfail" : "yes",
+               "ocsp_timeout" : "value",
+               "ocsp_url" : "value",
+               "ocsp_use_nonce" : "yes"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            {
+               "id" : "configapi_test",
+               "ocsp_enable" : "yes",
+               "ocsp_override_cert_url" : "yes",
+               "ocsp_softfail" : "yes",
+               "ocsp_timeout" : "value",
+               "ocsp_url" : "value",
+               "ocsp_use_nonce" : "yes"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            {
+               "ocsp_enable" : "yes",
+               "ocsp_override_cert_url" : "yes",
+               "ocsp_softfail" : "yes",
+               "ocsp_timeout" : "value",
+               "ocsp_url" : "value",
+               "ocsp_use_nonce" : "yes"
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profiles?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/radiusd/ocsp_profile/default",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_enable_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_enable" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_enable_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_enable" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_enable_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_enable" : "no"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_override_cert_url_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_override_cert_url" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_override_cert_url_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_override_cert_url" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_override_cert_url_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_override_cert_url" : "no"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_softfail_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_softfail" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_softfail_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_softfail" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_softfail_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_softfail" : "no"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_timeout_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_timeout" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_timeout_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_timeout" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_timeout_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_timeout" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_url_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_url" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_url_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_url" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_url_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_url" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_use_nonce_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_use_nonce" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_use_nonce_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_use_nonce" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ocsp_use_nonce_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_use_nonce" : "no"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {
+               "ocsp_enable" : "no",
+               "ocsp_override_cert_url" : "no",
+               "ocsp_softfail" : "no",
+               "ocsp_timeout" : "value1",
+               "ocsp_url" : "value1",
+               "ocsp_use_nonce" : "no"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            {}
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/configapi_test",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profiles?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/radiusd/ocsp_profiles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/default",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profile/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/radiusd/ocsp_profile/default",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/radiusd/ocsp_profile/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/radiusd/ocsp_profiles/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "default"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n\n[configapi_test2]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/radiusd/ocsp_profiles/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/radiusd/ocsp_profiles?fields=id",
+            null
+         ]
+      ]
+   }
+}

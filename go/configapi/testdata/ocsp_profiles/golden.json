@@ -1,0 +1,1322 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "default",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nocsp_override_cert_url=no\nocsp_use_nonce=no\nocsp_timeout=value1\nocsp_url=value1\n\n[configapi_test_import]\nocsp_timeout=value\nocsp_url=value\nocsp_softfail=yes\nocsp_enable=yes\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_import",
+                        "ocsp_enable" : "yes",
+                        "ocsp_override_cert_url" : "yes",
+                        "ocsp_softfail" : "yes",
+                        "ocsp_timeout" : "value",
+                        "ocsp_url" : "value",
+                        "ocsp_use_nonce" : "yes"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "id" : "configapi_test",
+                        "ocsp_enable" : "no",
+                        "ocsp_override_cert_url" : "no",
+                        "ocsp_softfail" : "no",
+                        "ocsp_timeout" : "value1",
+                        "ocsp_url" : "value1",
+                        "ocsp_use_nonce" : "no"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nocsp_override_cert_url=no\nocsp_use_nonce=no\nocsp_timeout=value1\nocsp_url=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "no",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value1",
+                  "ocsp_url" : "value1",
+                  "ocsp_use_nonce" : "no"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_timeout=value\nocsp_softfail=yes\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "0",
+                     "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "ocsp_use_nonce" : "yes"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "ocsp_enable" : "yes",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "yes",
+                     "ocsp_timeout" : "value",
+                     "ocsp_url" : "value",
+                     "ocsp_use_nonce" : "yes"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default",
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "0",
+                     "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "ocsp_use_nonce" : "yes"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "ocsp_enable" : "yes",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "yes",
+                     "ocsp_timeout" : "value",
+                     "ocsp_url" : "value",
+                     "ocsp_use_nonce" : "yes"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ocsp_enable" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_override_cert_url" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_softfail" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_timeout" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_url" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_use_nonce" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete default - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "patch_ocsp_enable_empty" : {
+      "file" : "[configapi_test]\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_enable_null" : {
+      "file" : "[configapi_test]\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_enable_value" : {
+      "file" : "[configapi_test]\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_override_cert_url_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_override_cert_url_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_override_cert_url_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=no\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "no",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_softfail_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_softfail_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_softfail_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_timeout_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "0",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_timeout_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "0",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_timeout_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value1\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value1",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_url_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_url_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_url_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value1",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_use_nonce_empty" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_use_nonce_null" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_use_nonce_value" : {
+      "file" : "[configapi_test]\nocsp_enable=yes\nocsp_use_nonce=no\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "yes",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "yes",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "no"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nocsp_override_cert_url=no\nocsp_use_nonce=no\nocsp_timeout=value1\nocsp_url=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "no",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value1",
+                  "ocsp_url" : "value1",
+                  "ocsp_use_nonce" : "no"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "value",
+                  "ocsp_url" : "value",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "0",
+                     "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "ocsp_use_nonce" : "yes"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default",
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "0",
+                     "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "ocsp_use_nonce" : "yes"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ocsp_enable" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_override_cert_url" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_softfail" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_timeout" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_url" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_use_nonce" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "default",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp_enable" : "no",
+                  "ocsp_override_cert_url" : "yes",
+                  "ocsp_softfail" : "no",
+                  "ocsp_timeout" : "0",
+                  "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                  "ocsp_use_nonce" : "yes"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ocsp_enable" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_override_cert_url" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_softfail" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_timeout" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_url" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp_use_nonce" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "yes",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp_enable" : "no",
+                     "ocsp_override_cert_url" : "yes",
+                     "ocsp_softfail" : "no",
+                     "ocsp_timeout" : "0",
+                     "ocsp_url" : "http://127.0.0.1:22225/api/v1/pki/ocsp",
+                     "ocsp_use_nonce" : "yes"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n\n[configapi_test]\nocsp_enable=yes\nocsp_override_cert_url=yes\nocsp_use_nonce=yes\nocsp_softfail=yes\nocsp_timeout=value\nocsp_url=value\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}
