@@ -417,7 +417,13 @@ sub analyze_field {
         $perl = {};
     }
 
-    delete $perl->{placeholder};
+    # without defaults, the placeholder is the static one of the field
+    # (element_attr, defaults tag), a password field has its own
+    my $placeholder = delete $perl->{placeholder};
+    if (defined $placeholder && !ref $placeholder && ($f->type_attr // '') ne 'password') {
+        $gf{placeholder} = $placeholder;
+    }
+
     $gf{type} = $perl->{type} // 'string';
     $gf{required} = $f->required ? 1 : 0;
     my $default_label = ucfirst(join(' ', split /_/, $name));
@@ -838,6 +844,7 @@ sub go_field {
     push @parts, "Type: " . go_str($gf->{type});
     push @parts, "Required: true" if $gf->{required};
     push @parts, "RequiredMessage: " . go_str($gf->{required_message}) if defined $gf->{required_message};
+    push @parts, "Placeholder: strPtr(" . go_str($gf->{placeholder}) . ")" if defined $gf->{placeholder};
     push @parts, "Integer: true" if $gf->{integer};
     push @parts, "MinValue: intPtr($gf->{min_value})" if defined $gf->{min_value};
     if (my $p = $gf->{pattern}) {

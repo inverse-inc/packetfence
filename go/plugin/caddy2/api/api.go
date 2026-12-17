@@ -230,6 +230,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewRadiusdFastProfiles(DBP).AddToRouter(router)
 	configapi.NewRadiusdTLSProfiles(DBP).AddToRouter(router)
 	configapi.NewRadiusdTeapProfiles(DBP).AddToRouter(router)
+	configapi.NewTemplateSwitches(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

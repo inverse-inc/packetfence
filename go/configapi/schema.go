@@ -30,6 +30,9 @@ type Field struct {
 	Integer bool
 	// MinValue is the OPTIONS min_value
 	MinValue *int
+	// Placeholder is the static OPTIONS placeholder (element_attr
+	// placeholder, defaults tag), used when no value is inherited
+	Placeholder *string
 	// Pattern is the OPTIONS pattern (option_pattern tag)
 	Pattern map[string]string
 	// Checkbox is a checkbox field: missing from the request, it is "0"
@@ -46,6 +49,10 @@ type Field struct {
 	// multiple): the value must be one of them, a missing value is undef
 	// (input_without_param ''). OPTIONS lists them in allowed.
 	Options func() []Option
+	// RadiusAttributes makes a Repeatable of pfappserver RadiusAttribute: a
+	// list of {type, value} objects in the API, "<type> = <value>" lines in
+	// the file
+	RadiusAttributes bool
 	// Obfuscated makes a pfappserver ObfuscatedText field: the value is
 	// encrypted in the file (pf_encrypt), decrypted in the items
 	Obfuscated bool
@@ -243,6 +250,14 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		raw, exists := params[f.Name]
+		if f.RadiusAttributes {
+			if v, ok := f.validateRadiusAttributes(raw, &errs); ok {
+				value[f.Name] = v
+			}
+
+			continue
+		}
+
 		if exists && f.Duration {
 			if v, ok := f.validateDuration(raw, &errs); ok {
 				value[f.Name] = v
@@ -359,6 +374,11 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 	for i := range s.Fields {
 		f := &s.Fields[i]
 		v, ok := item[f.Name]
+		if ok && f.RadiusAttributes {
+			out[f.Name] = formatRadiusAttributes(v)
+			continue
+		}
+
 		if !ok {
 			if !f.Defaulted {
 				out[f.Name] = nil
@@ -431,6 +451,10 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			"implied":     nil,
 		}
 
+		if m["placeholder"] == nil && f.Placeholder != nil {
+			m["placeholder"] = *f.Placeholder
+		}
+
 		if f.Obfuscated {
 			// field_placeholder of a field with the password type_attr
 			m["placeholder"] = "**************"
@@ -463,6 +487,12 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 		if f.Toggle != nil {
 			m["allowed"] = []map[string]string{{"text": f.Toggle.On, "value": f.Toggle.On}, {"text": f.Toggle.Off, "value": f.Toggle.Off}}
 			m["allow_custom"] = false
+		}
+
+		if f.RadiusAttributes {
+			m["type"] = "array"
+			m["default"] = []any{}
+			m["item"] = radiusAttributeMeta
 		}
 
 		if f.Duration {

@@ -1,0 +1,881 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "acceptRole": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "acceptVlan": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "acl_template": "value",
+        "bounce": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "cliAuthorizeRead": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "cliAuthorizeWrite": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "coa": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "description": "value",
+        "disconnect": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "id": "configapi_test_import",
+        "nasPortToIfindex": "value",
+        "radiusDisconnect": "coa",
+        "reject": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "snmpDisconnect": "enabled",
+        "voip": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ]
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "description",
+         "message": "Description field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "acceptRole": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "acceptVlan": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "acl_template": "value1",
+        "bounce": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "cliAuthorizeRead": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "cliAuthorizeWrite": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "coa": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "description": "value1",
+        "disconnect": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "id": "configapi_test",
+        "nasPortToIfindex": "value1",
+        "radiusDisconnect": "disconnect",
+        "reject": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ],
+        "snmpDisconnect": "disabled",
+        "voip": [
+         {
+          "type": "Tunnel-Type",
+          "value": "13"
+         },
+         {
+          "type": "Reply-Message",
+          "value": "a = b"
+         }
+        ]
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "acceptRole": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "acceptVlan": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "acl_template": "value",
+      "bounce": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "cliAuthorizeRead": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "cliAuthorizeWrite": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "coa": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "description": "value",
+      "disconnect": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "id": "configapi_test_import",
+      "nasPortToIfindex": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "radiusDisconnect": "coa",
+      "reject": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "snmpDisconnect": "enabled",
+      "voip": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ]
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\nsnmpDisconnect=disabled\nradiusDisconnect=disconnect\nnasPortToIfindex=value1\nacl_template=value1\nacceptVlan= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n\n[configapi_test_import]\nacceptRole= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptVlan= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacl_template=value\nbounce= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndescription=value\ndisconnect= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nnasPortToIfindex=value\nradiusDisconnect=coa\nreject= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nsnmpDisconnect=enabled\nvoip= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n"
+ },
+ "patch_acceptVlan_string_element": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "acceptRole": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "acceptVlan": [],
+      "acl_template": "value",
+      "bounce": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "cliAuthorizeRead": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "cliAuthorizeWrite": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "coa": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "description": "value",
+      "disconnect": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "id": "configapi_test",
+      "nasPortToIfindex": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "radiusDisconnect": "coa",
+      "reject": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ],
+      "snmpDisconnect": "enabled",
+      "voip": [
+       {
+        "type": "Tunnel-Type",
+        "value": "13"
+       },
+       {
+        "type": "Reply-Message",
+        "value": "a = b"
+       }
+      ]
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Type = 13",
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "AeroHive - Extreme Access Point",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "AeroHIVE::Access_Point",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": []
+      },
+      {
+       "acceptRole": [
+        "HP-User-Role = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Aruba Switch NG",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "User-Name = $last_accounting.username",
+        "NAS-IP-Address = $disconnectIp",
+        "Acct-Session-Id = $last_accounting.acctsessionid"
+       ],
+       "id": "Aruba::ArubaSwitchNG",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": [
+        "HP-Egress-VLAN-Name = 1${switch._voiceRole}"
+       ]
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Type = 13",
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "Aruba Wireless Controller",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Aruba::WirelessController",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": []
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Brocade Standard Switch (template based)",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Brocade::Switch",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = T:$switch._voiceVlan"
+       ]
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Standard Cisco Switch (template based)",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Cisco::Switch",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Cisco-AVPair = device-traffic-class=voice"
+       ]
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "Standard HP Switch (template based)",
+       "disconnect": [],
+       "id": "HP::Switch",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "snmpDisconnect": "enabled",
+       "voip": [
+        "Egress-VLAN-Name = 1${switch._voiceRole}"
+       ]
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Hostapd (template based)",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Hostapd_template",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ]
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "bounce": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp",
+        "Huawei-Ext-Specific = user-command=2"
+       ],
+       "cliAuthorizeRead": [
+        "Huawei-Exec-Privilege = 1"
+       ],
+       "cliAuthorizeWrite": [
+        "Huawei-Exec-Privilege = 15"
+       ],
+       "coa": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "description": "Huawei S5720",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Huawei::S5720",
+       "radiusDisconnect": "coaOrDisconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "snmpDisconnect": "disabled",
+       "voip": [
+        "Cisco-AVPair = device-traffic-class=voice"
+       ]
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "bounce": [],
+       "cliAuthorizeRead": [],
+       "cliAuthorizeWrite": [],
+       "coa": [],
+       "description": "Intelbras Switch",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Intelbras::Switch",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "snmpDisconnect": "disabled",
+       "voip": []
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "bounce": [],
+       "cliAuthorizeRead": [],
+       "cliAuthorizeWrite": [],
+       "coa": [],
+       "description": "Intelbras Access Point",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Intelbras::AP",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "snmpDisconnect": "disabled",
+       "voip": []
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Mist AP",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Juniper::Mist",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $switch._voiceVlan"
+       ]
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Meru Controller v2",
+       "disconnect": [
+        "Calling-Station-Id = $mac"
+       ],
+       "id": "Meru::MC_v2",
+       "radiusDisconnect": "disconnect"
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "SNMP Switch",
+       "disconnect": [],
+       "id": "PacketFence::SNMP",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "snmpDisconnect": "enabled",
+       "voip": []
+      },
+      {
+       "acceptRole": [
+        "Filter-Id = $role"
+       ],
+       "acceptVlan": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "description": "Standard Switch (template based)",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "PacketFence::Standard",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": [
+        "Tunnel-Medium-Type  = 6",
+        "Tunnel-Type = 13",
+        "Tunnel-Private-Group-Id = $switch._voiceVlan"
+       ]
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [],
+       "bounce": [],
+       "cliAuthorizeRead": [
+        "PaloAlto-Admin-Role = read_only_role"
+       ],
+       "cliAuthorizeWrite": [
+        "PaloAlto-Admin-Role = read_write_role"
+       ],
+       "coa": [],
+       "description": "Palo Alto PAN-OS (template based)",
+       "disconnect": [],
+       "id": "PaloAlto::PanOS",
+       "reject": [],
+       "snmpDisconnect": "disabled",
+       "voip": []
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Type = 13",
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "Ruckus SmartZone v2",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Ruckus::SmartZone_v2",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": []
+      },
+      {
+       "acceptRole": [],
+       "acceptVlan": [
+        "Tunnel-Type = 13",
+        "Tunnel-Medium-Type = 6",
+        "Tunnel-Private-Group-Id = $vlan"
+       ],
+       "coa": [],
+       "description": "Ruckus SmartZone",
+       "disconnect": [
+        "Calling-Station-Id = ${macToEUI48($mac)}",
+        "NAS-IP-Address = $disconnectIp"
+       ],
+       "id": "Ruckus::ZoneDirector",
+       "radiusDisconnect": "disconnect",
+       "reject": [
+        "Reply-Message = This node is not allowed to use this service"
+       ],
+       "voip": []
+      },
+      {
+       "acceptRole": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "acceptVlan": [],
+       "acl_template": "value",
+       "bounce": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "cliAuthorizeRead": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "cliAuthorizeWrite": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "coa": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "description": "value",
+       "disconnect": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "id": "configapi_test",
+       "nasPortToIfindex": "value",
+       "radiusDisconnect": "coa",
+       "reject": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ],
+       "snmpDisconnect": "enabled",
+       "voip": [
+        "Tunnel-Type = 13",
+        "Reply-Message = a = b"
+       ]
+      }
+     ],
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 18
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan=\nacceptRole= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= \u003c\u003cEOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n"
+ }
+}

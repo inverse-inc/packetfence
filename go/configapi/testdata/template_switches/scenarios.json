@@ -1,0 +1,2468 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope",
+            "AeroHIVE::Access_Point"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches/bulk_import",
+        {
+          "items": [
+            {
+              "acceptRole": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acceptVlan": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acl_template": "value",
+              "bounce": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeRead": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeWrite": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "coa": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "description": "value",
+              "disconnect": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "id": "configapi_test_import",
+              "nasPortToIfindex": "value",
+              "radiusDisconnect": "coa",
+              "reject": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "snmpDisconnect": "enabled",
+              "voip": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ]
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "acceptRole": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acceptVlan": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acl_template": "value1",
+              "bounce": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeRead": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeWrite": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "coa": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "description": "value1",
+              "disconnect": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "id": "configapi_test",
+              "nasPortToIfindex": "value1",
+              "radiusDisconnect": "disconnect",
+              "reject": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "snmpDisconnect": "disabled",
+              "voip": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switches/bulk_update",
+        {
+          "items": [
+            {
+              "acceptRole": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acceptVlan": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acl_template": "value1",
+              "bounce": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeRead": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeWrite": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "coa": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "description": "value1",
+              "disconnect": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "id": "configapi_test",
+              "nasPortToIfindex": "value1",
+              "radiusDisconnect": "disconnect",
+              "reject": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "snmpDisconnect": "disabled",
+              "voip": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ]
+            },
+            {
+              "acceptRole": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acceptVlan": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "acl_template": "value1",
+              "bounce": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeRead": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "cliAuthorizeWrite": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "coa": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "description": "value1",
+              "disconnect": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "id": "configapi_test",
+              "nasPortToIfindex": "value1",
+              "radiusDisconnect": "disconnect",
+              "reject": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ],
+              "snmpDisconnect": "disabled",
+              "voip": [
+                {
+                  "type": "Tunnel-Type",
+                  "value": "13"
+                },
+                {
+                  "type": "Reply-Message",
+                  "value": "a = b"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acl_template": "value",
+          "bounce": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "coa": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "description": "value",
+          "disconnect": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "id": "configapi_test",
+          "nasPortToIfindex": "value",
+          "radiusDisconnect": "coa",
+          "reject": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "snmpDisconnect": "enabled",
+          "voip": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acl_template": "value",
+          "bounce": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "coa": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "description": "value",
+          "disconnect": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "id": "configapi_test",
+          "nasPortToIfindex": "value",
+          "radiusDisconnect": "coa",
+          "reject": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "snmpDisconnect": "enabled",
+          "voip": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "create_id_generic": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "Generic"
+        }
+      ]
+    ]
+  },
+  "create_id_leading": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "::x"
+        }
+      ]
+    ]
+  },
+  "create_id_lower": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "cisco"
+        }
+      ]
+    ]
+  },
+  "create_id_module": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "Cisco::Catalyst_2960"
+        }
+      ]
+    ]
+  },
+  "create_id_nested": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "A::B::c_1"
+        }
+      ]
+    ]
+  },
+  "create_id_spaces": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "bad id"
+        }
+      ]
+    ]
+  },
+  "create_id_template": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "Template"
+        }
+      ]
+    ]
+  },
+  "create_id_vendor": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "Cisco"
+        }
+      ]
+    ]
+  },
+  "create_id_vendor_sub": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "description": "d",
+          "id": "Cisco::Mine"
+        }
+      ]
+    ]
+  },
+  "create_missing_description": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acl_template": "value",
+          "bounce": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "coa": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "disconnect": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "id": "configapi_test",
+          "nasPortToIfindex": "value",
+          "radiusDisconnect": "coa",
+          "reject": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "snmpDisconnect": "enabled",
+          "voip": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/template_switches",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "acl_template": "value",
+          "bounce": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "coa": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "description": "value",
+          "disconnect": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "nasPortToIfindex": "value",
+          "radiusDisconnect": "coa",
+          "reject": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ],
+          "snmpDisconnect": "enabled",
+          "voip": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/template_switches",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        null
+      ]
+    ]
+  },
+  "get_imported": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/Aruba::ArubaSwitchNG",
+        null
+      ]
+    ]
+  },
+  "options_collection": {
+    "file": "",
+    "steps": [
+      [
+        "OPTIONS",
+        "/api/v1/config/template_switches",
+        null
+      ]
+    ]
+  },
+  "patch_acceptRole_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptRole": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acceptRole_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptRole": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acceptRole_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_empty_parts": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": "",
+              "value": ""
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_extra_key": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "other": "x",
+              "type": "Tunnel-Type",
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_list_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": []
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_missing_type": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "value": "13"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_missing_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_null_element": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            null
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_object": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": {
+            "type": "Tunnel-Type",
+            "value": "13"
+          }
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_one": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_second_bad": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Tunnel-Type"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_spaces": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": " Tunnel-Type ",
+              "value": " 13 "
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_string": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": "Tunnel-Type = 13"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_string_element": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            "Tunnel-Type = 13"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_acceptVlan_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acl_template_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acl_template": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acl_template_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acl_template": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_acl_template_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acl_template": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_bounce_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "bounce": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_bounce_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "bounce": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_bounce_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "bounce": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeRead_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeRead": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeRead_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeRead": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeRead_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeWrite_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeWrite": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeWrite_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeWrite": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cliAuthorizeWrite_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_coa_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "coa": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_coa_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "coa": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_coa_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "coa": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "description": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "description": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "description": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disconnect_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "disconnect": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disconnect_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "disconnect": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disconnect_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "disconnect": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_imported": {
+    "file": "",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        null
+      ]
+    ]
+  },
+  "patch_imported_same": {
+    "file": "",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        {
+          "reject": [
+            {
+              "type": "Reply-Message",
+              "value": "This node is not allowed to use this service"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "patch_nasPortToIfindex_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "nasPortToIfindex": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_nasPortToIfindex_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "nasPortToIfindex": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_nasPortToIfindex_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "nasPortToIfindex": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_radiusDisconnect_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "radiusDisconnect": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_radiusDisconnect_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "radiusDisconnect": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_radiusDisconnect_unknown": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "radiusDisconnect": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_radiusDisconnect_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "radiusDisconnect": "disconnect"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_reject_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "reject": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_reject_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "reject": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_reject_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "reject": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_snmpDisconnect_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "snmpDisconnect": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_snmpDisconnect_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "snmpDisconnect": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_snmpDisconnect_other": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "snmpDisconnect": "yes"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_snmpDisconnect_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "snmpDisconnect": "disabled"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_voip_empty": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "voip": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_voip_null": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "voip": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_voip_value": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "voip": [
+            {
+              "type": "Tunnel-Type",
+              "value": "13"
+            },
+            {
+              "type": "Reply-Message",
+              "value": "a = b"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "acceptRole": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "acceptVlan": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "acl_template": "value1",
+          "bounce": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "cliAuthorizeRead": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "cliAuthorizeWrite": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "coa": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "description": "value1",
+          "disconnect": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "nasPortToIfindex": "value1",
+          "radiusDisconnect": "disconnect",
+          "reject": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ],
+          "snmpDisconnect": "disabled",
+          "voip": [
+            {
+              "type": "Tunnel-Private-Group-Id",
+              "value": "$vlan"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "description": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
+  "read_odd_values": {
+    "file": "[configapi_test]\ndescription=odd\nacceptVlan=Tunnel-Type=13\nacceptRole=\nreject=no equal sign\ncoa= <<EOT\nA = 1\n\nB=2\nEOT\nvoip=x,y\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ],
+      [
+        "PATCH",
+        "/api/v1/config/template_switch/configapi_test",
+        {
+          "description": "odd2"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/template_switches",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/template_switches",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/Aruba::ArubaSwitchNG",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/Aruba::WirelessController",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/Brocade::Switch",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/Cisco::Switch",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/template_switch/AeroHIVE::Access_Point",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/template_switch/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/template_switches/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "AeroHIVE::Access_Point"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n\n[configapi_test2]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switches/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switches?fields=id",
+        null
+      ]
+    ]
+  }
+}

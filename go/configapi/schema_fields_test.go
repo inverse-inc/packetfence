@@ -275,3 +275,80 @@ func TestSelectField(t *testing.T) {
 		t.Errorf("required allowed %s", got)
 	}
 }
+
+// A static placeholder (element_attr, defaults tag) is the OPTIONS
+// placeholder when no value is inherited (field_placeholder)
+func TestStaticPlaceholder(t *testing.T) {
+	s := &Schema{Fields: []Field{{Name: "tpl", Type: "string", Placeholder: strPtr("static")}}}
+	if got := s.Meta(nil, false)["tpl"].(map[string]any)["placeholder"]; got != "static" {
+		t.Errorf("placeholder %v, want the static one", got)
+	}
+
+	if got := s.Meta(map[string]any{"tpl": "inherited"}, false)["tpl"].(map[string]any)["placeholder"]; got != "inherited" {
+		t.Errorf("placeholder %v, want the inherited one", got)
+	}
+}
+
+// A Repeatable of RadiusAttribute: {type, value} objects in the API,
+// "<type> = <value>" lines in the file
+func TestRadiusAttributesField(t *testing.T) {
+	s := &Schema{Fields: []Field{{Name: "attrs", Type: "array", RadiusAttributes: true}}}
+	tests := []struct {
+		params string
+		value  string
+		errors string
+	}{
+		{`{"attrs":[{"type":"A","value":"1"},{"type":" B ","value":" x = y "}]}`, `{"attrs":["A = 1","B = x = y"]}`, ``},
+		{`{"attrs":[{"type":"A","value":1,"other":"x"}]}`, `{"attrs":"A = 1"}`, ``},
+		{`{"attrs":[]}`, `{"attrs":""}`, ``},
+		{`{}`, `{"attrs":""}`, ``},
+		{`{"attrs":null}`, `{"attrs":""}`, ``},
+		{`{"attrs":"A = 1"}`, `{"attrs":""}`, ``},
+		{`{"attrs":{"type":"A","value":"1"}}`, `{"attrs":""}`, ``},
+		{`{"attrs":[null,{"type":"","value":" "},"A = 1",{"type":"A","value":"1"}]}`, `{"attrs":"A = 1"}`, ``},
+		{`{"attrs":[{"type":"A","value":"1"},{"type":"A"},{"value":"1"}]}`, ``,
+			`[{"field":"attrs.1.value","message":"Value field is required"},{"field":"attrs.2.type","message":"Type field is required"}]`},
+	}
+
+	for _, tt := range tests {
+		value, errs := s.Validate(decode(t, tt.params).(map[string]any))
+		if tt.errors != "" {
+			if value != nil || !reflect.DeepEqual(toJSON(t, errs), decode(t, tt.errors)) {
+				t.Errorf("%s: errors %s, want %s", tt.params, asJSON(errs), tt.errors)
+			}
+
+			continue
+		}
+
+		if errs != nil || !reflect.DeepEqual(toJSON(t, value), decode(t, tt.value)) {
+			t.Errorf("%s: value %s errors %s, want %s", tt.params, asJSON(value), asJSON(errs), tt.value)
+		}
+	}
+
+	formats := []struct {
+		stored any
+		want   string
+	}{
+		{nil, `null`},
+		{"", `[]`},
+		{[]string{}, `[]`},
+		{"A = 1", `[{"type":"A","value":"1"}]`},
+		{[]string{"A=1", "", "B = x = y", "no equal sign", "C ="}, `[{"type":"A","value":"1"},{"type":"B","value":"x = y"},{"type":"no equal sign","value":null},{"type":"C","value":""}]`},
+	}
+
+	for _, tt := range formats {
+		item := configstore.Item{}
+		if tt.stored != nil {
+			item["attrs"] = tt.stored
+		}
+
+		if got := s.Format(item)["attrs"]; !reflect.DeepEqual(toJSON(t, got), decode(t, tt.want)) {
+			t.Errorf("Format %#v: %s, want %s", tt.stored, asJSON(got), tt.want)
+		}
+	}
+
+	meta := s.Meta(nil, false)["attrs"].(map[string]any)
+	if meta["type"] != "array" || !reflect.DeepEqual(meta["default"], []any{}) || meta["item"] == nil {
+		t.Errorf("meta %s", asJSON(meta))
+	}
+}

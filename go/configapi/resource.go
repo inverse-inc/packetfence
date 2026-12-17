@@ -304,8 +304,17 @@ func (res *Resource) inheritedPlaceholders(ctx context.Context, ss *configstore.
 // lists are removed
 func cleanupPlaceholder(p map[string]any) map[string]any {
 	for k, v := range p {
-		if l, ok := v.([]string); v == nil || (ok && len(l) == 0) {
+		switch l := v.(type) {
+		case nil:
 			delete(p, k)
+		case []string:
+			if len(l) == 0 {
+				delete(p, k)
+			}
+		case []any:
+			if len(l) == 0 {
+				delete(p, k)
+			}
 		}
 	}
 

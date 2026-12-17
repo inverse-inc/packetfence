@@ -11,8 +11,8 @@ or the config forms use a feature: they tell what the next resources will need.
 
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
       certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
-      FAST, TLS and TEAP profiles are served in Go, the other 30 config
-      controllers are still served by Perl.
+      FAST, TLS and TEAP profiles and template switches are served in Go, the
+      other 29 config controllers are still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
@@ -75,7 +75,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       `multiple`, option groups, `allow_custom`.
 - [x] `ObfuscatedText` (30): `Field.Obfuscated`.
 - [ ] `PathUpload`, `Path`, `file` (about 50).
-- [ ] `Repeatable` (16).
+- [ ] `Repeatable` (16): done for the `RadiusAttribute` lists
+      (`Field.RadiusAttributes`), not the others.
 - [ ] `Port` (20).
 - [ ] `Float` (5).
 - [ ] `FingerbankSelect`, `DynamicList`, `DynamicTable`, `Dynamic`, `NameVal`,
@@ -151,6 +152,9 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
   - `bulk_update` of every `Subtype` resource answers 422 `Unable to create
     form`: the form is built from an item without type.
   - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
+- [ ] Template switches (see `templateSwitchesDivergences`): `bulk_import`
+      writes the RADIUS attributes as `HASH(0x...)` lines, and a string
+      element of a list of RADIUS attributes is written as `=`.
 - [ ] SSL certificates: `intermediate` is required, and `ssl.conf.defaults`
       has none for `radius`, so `radius` can only be changed with an
       `intermediate` in the request. Go does the same.
