@@ -73,6 +73,8 @@ func ScepHandler(pfpki *types.Handler, w http.ResponseWriter, r *http.Request) {
 			// Todo Support CA password
 			// scepdepot.WithCAPass(*flCAPass),
 		)
+		// A request that was already served gets the same certificate.
+		signer = models.SCEPReplayMiddleware(*o, profileName, profile[0].SCEPDaysBeforeRenewal, signer)
 		if profile[0].CloudEnabled != 1 {
 			signer = scepserver.ChallengeMiddleware(profile[0].SCEPChallengePassword, signer)
 		}

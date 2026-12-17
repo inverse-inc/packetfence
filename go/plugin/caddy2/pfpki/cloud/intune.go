@@ -359,18 +359,7 @@ func (cl *Intune) SuccessReply(ctx context.Context, cert *x509.Certificate, data
 	req.Header.Set("api-version", msGraphApiVersion)
 	req.Header.Set("client-request-id", cl.TransactionID)
 	req.Header.Set("api-version", serviceVersion)
-	resp, err := cl.Client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	_, err = io.ReadAll(resp.Body)
-
-	if resp.StatusCode != 200 {
-		return errors.New("Unable to verify the scep request on intune")
-	}
-	return nil
+	return cl.notificationResult(req)
 }
 
 func (cl *Intune) FailureReply(ctx context.Context, cert *x509.Certificate, data []byte, message string) error {
@@ -397,15 +386,36 @@ func (cl *Intune) FailureReply(ctx context.Context, cert *x509.Certificate, data
 	req.Header.Set("api-version", msGraphApiVersion)
 	req.Header.Set("client-request-id", cl.TransactionID)
 	req.Header.Set("api-version", serviceVersion)
+	return cl.notificationResult(req)
+}
+
+// notificationResult sends a success or failure notification and reads
+// Intune's verdict. Intune answers HTTP 200 with a result code in the
+// body, like for validateRequest (Microsoft's reference client,
+// IntuneScepServiceClient.Post): any code other than Success means the
+// notification was not recorded.
+func (cl *Intune) notificationResult(req *http.Request) error {
 	resp, err := cl.Client.Do(req)
 	if err != nil {
 		return err
 	}
 	defer resp.Body.Close()
-	_, err = io.ReadAll(resp.Body)
-
-	if resp.StatusCode != 200 {
-		return errors.New("Unable to verify the scep request on intune")
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return err
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("intune: notification answered HTTP %d: %s", resp.StatusCode, string(body))
+	}
+	var result struct {
+		Code             string `json:"code"`
+		ErrorDescription string `json:"errorDescription"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return fmt.Errorf("intune: unreadable notification answer: %s", string(body))
+	}
+	if result.Code != "Success" {
+		return fmt.Errorf("intune: notification refused: %s: %s", result.Code, result.ErrorDescription)
 	}
 	return nil
 }

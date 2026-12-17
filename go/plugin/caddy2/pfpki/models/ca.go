@@ -706,15 +706,28 @@ func (c CA) Verify(m *scep.CSRReqMessage) (bool, error) {
 	return true, nil
 }
 
+// FailureNotify and SuccessNotify tell the cloud service (Intune) what
+// became of a SCEP request. The depot interface gives them no way to
+// fail the request, so a notification the service did not record is
+// logged: Intune then does not know about the certificate.
 func (c CA) FailureNotify(cert *x509.Certificate, m *scep.CSRReqMessage, message string) {
-	if c.Cloud != nil {
-		c.Cloud.FailureReply(c.Ctx, cert, m.CSR.Raw, message)
+	if c.Cloud == nil {
+		return
+	}
+	if err := c.Cloud.FailureReply(c.Ctx, cert, m.CSR.Raw, message); err != nil {
+		log.LoggerWContext(c.Ctx).Error(fmt.Sprintf(
+			"SCEP: failure notification for CN %q not recorded by the cloud service: %s", m.CSR.Subject.CommonName, err))
 	}
 }
 
 func (c CA) SuccessNotify(cert *x509.Certificate, m *scep.CSRReqMessage, message string) {
-	if c.Cloud != nil {
-		c.Cloud.SuccessReply(c.Ctx, cert, m.CSR.Raw, message)
+	if c.Cloud == nil {
+		return
+	}
+	if err := c.Cloud.SuccessReply(c.Ctx, cert, m.CSR.Raw, message); err != nil {
+		log.LoggerWContext(c.Ctx).Error(fmt.Sprintf(
+			"SCEP: success notification for CN %q (serial %s) not recorded by the cloud service: %s",
+			m.CSR.Subject.CommonName, cert.SerialNumber, err))
 	}
 }
 
