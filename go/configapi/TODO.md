@@ -10,8 +10,9 @@ or the config forms use a feature: they tell what the next resources will need.
 ## Endpoints and resources
 
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
-      certificates, RADIUS OCSP profiles, clouds, domains connectors and
-      RADIUS FAST profiles are served in Go, the other 32 config controllers are still served by Perl.
+      certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
+      FAST and TLS profiles are served in Go, the other 31 config controllers
+      are still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.

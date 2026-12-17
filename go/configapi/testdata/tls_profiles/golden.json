@@ -1,0 +1,2516 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "tls-common",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndh_file=value1\nca_path=value1\ncipher_list=value1\necdh_curve=value1\ndisable_tlsv1_2=no\ntls_min_version=1.1\ntls_max_version=1.1\n\n[configapi_test_import]\necdh_curve=value\ncipher_list=value\ndh_file=value\nca_path=value\ntls_max_version=1.0\ntls_min_version=1.0\ndisable_tlsv1_2=yes\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "ca_path" : "value",
+                        "certificate_profile" : "radius",
+                        "cipher_list" : "value",
+                        "dh_file" : "value",
+                        "disable_tlsv1_2" : "yes",
+                        "ecdh_curve" : "value",
+                        "id" : "configapi_test_import",
+                        "ocsp" : "default",
+                        "tls_max_version" : "1.0",
+                        "tls_min_version" : "1.0"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "ca_path" : "value1",
+                        "certificate_profile" : "radius",
+                        "cipher_list" : "value1",
+                        "dh_file" : "value1",
+                        "disable_tlsv1_2" : "no",
+                        "ecdh_curve" : "value1",
+                        "id" : "configapi_test",
+                        "ocsp" : "default",
+                        "tls_max_version" : "1.1",
+                        "tls_min_version" : "1.1"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ndh_file=value1\nca_path=value1\ncipher_list=value1\necdh_curve=value1\ndisable_tlsv1_2=no\ntls_min_version=1.1\ntls_max_version=1.1\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value1",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value1",
+                  "dh_file" : "value1",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.1",
+                  "tls_min_version" : "1.1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\ntls_min_version=1.0\ndisable_tlsv1_2=yes\ndh_file=value\ncipher_list=value\necdh_curve=value\ntls_max_version=1.0\nca_path=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "value",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "value",
+                     "dh_file" : "value",
+                     "disable_tlsv1_2" : "yes",
+                     "ecdh_curve" : "value",
+                     "id" : "configapi_test",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.0",
+                     "tls_min_version" : "1.0"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_invalid_options" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls_min_version",
+                     "message" : "'2' is not a valid value"
+                  },
+                  {
+                     "field" : "ocsp",
+                     "message" : "'nope' is not a valid value"
+                  },
+                  {
+                     "field" : "certificate_profile",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "value",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "value",
+                     "dh_file" : "value",
+                     "disable_tlsv1_2" : "yes",
+                     "ecdh_curve" : "value",
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.0",
+                     "tls_min_version" : "1.0"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "value",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "value",
+                     "dh_file" : "value",
+                     "disable_tlsv1_2" : "yes",
+                     "ecdh_curve" : "value",
+                     "id" : "configapi_test",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.0",
+                     "tls_min_version" : "1.0"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${cadir}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "certificate_profile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "radius",
+                           "value" : "radius"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "radius",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cipher_list" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "DEFAULT",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "dh_file" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${certdir}/dh",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "disable_tlsv1_2" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ecdh_curve" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "prime256v1",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_max_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_min_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete tls-common - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "delete_imported" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete tls-eap-fast - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete tls-common - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "get_imported" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "DEFAULT",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-common",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-eap-fast",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "options_collection" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "meta" : {
+                  "ca_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${cadir}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "certificate_profile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "radius",
+                           "value" : "radius"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "radius",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cipher_list" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "DEFAULT",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "dh_file" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${certdir}/dh",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "disable_tlsv1_2" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ecdh_curve" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "prime256v1",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ocsp" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_max_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_min_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_path_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_path_null" : {
+      "file" : "[configapi_test]\ndh_file=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_path_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value1\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value1",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_certificate_profile_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_certificate_profile_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_certificate_profile_unknown" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "certificate_profile",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_certificate_profile_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cipher_list_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "DEFAULT",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cipher_list_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "DEFAULT",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cipher_list_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value1\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value1",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dh_file_empty" : {
+      "file" : "[configapi_test]\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dh_file_null" : {
+      "file" : "[configapi_test]\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dh_file_value" : {
+      "file" : "[configapi_test]\ndh_file=value1\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value1",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_disable_tlsv1_2_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_disable_tlsv1_2_invalid" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=no\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_disable_tlsv1_2_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_disable_tlsv1_2_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=no\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ecdh_curve_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ecdh_curve_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ecdh_curve_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value1\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_imported_section" : {
+      "file" : "[tls-eap-fast]\ncipher_list=HIGH\ndisable_tlsv1_2=no\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "tls-eap-fast",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "HIGH",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-eap-fast",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_imported_section_to_default" : {
+      "file" : "[tls-eap-fast]\ncipher_list=DEFAULT\ndisable_tlsv1_2=no\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "tls-eap-fast",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "DEFAULT",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-eap-fast",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_unknown" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "ocsp",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ocsp_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_max_version_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_max_version_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_max_version_number" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.3\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.3",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_max_version_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.1",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_min_version_array" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls_min_version",
+                     "message" : "This field does not take multiple values"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_min_version_empty" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_min_version_null" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_min_version_unknown" : {
+      "file" : "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls_min_version",
+                     "message" : "'1.4' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.0"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_min_version_value" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\ndisable_tlsv1_2=yes\ntls_min_version=1.1\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "yes",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.0",
+                  "tls_min_version" : "1.1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ndh_file=value1\nca_path=value1\ncipher_list=value1\necdh_curve=value1\ndisable_tlsv1_2=no\ntls_min_version=1.1\ntls_max_version=1.1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value1",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value1",
+                  "dh_file" : "value1",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.1",
+                  "tls_min_version" : "1.1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "value",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "value",
+                  "dh_file" : "value",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  },
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                     "dh_file" : "${certdir}/dh",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-eap-fast",
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${cadir}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "certificate_profile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "radius",
+                           "value" : "radius"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "radius",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cipher_list" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "DEFAULT",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "dh_file" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${certdir}/dh",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "disable_tlsv1_2" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ecdh_curve" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "prime256v1",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ocsp" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_max_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_min_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "DEFAULT",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-common",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_path" : "${cadir}",
+                  "certificate_profile" : "radius",
+                  "cipher_list" : "ALL:!EXPORT:!eNULL:!SSLv2",
+                  "dh_file" : "${certdir}/dh",
+                  "disable_tlsv1_2" : "no",
+                  "ecdh_curve" : "prime256v1",
+                  "id" : "tls-eap-fast",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "ocsp" : "default",
+                  "tls_max_version" : "1.2",
+                  "tls_min_version" : "1.2"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${cadir}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "certificate_profile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "radius",
+                           "value" : "radius"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "radius",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cipher_list" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "DEFAULT",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "dh_file" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${certdir}/dh",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "disable_tlsv1_2" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ecdh_curve" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "prime256v1",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ocsp" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_max_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_min_version" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "1.0",
+                           "value" : "1.0"
+                        },
+                        {
+                           "text" : "1.1",
+                           "value" : "1.1"
+                        },
+                        {
+                           "text" : "1.2",
+                           "value" : "1.2"
+                        },
+                        {
+                           "text" : "1.3",
+                           "value" : "1.3"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1.2",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_path" : "${cadir}",
+                     "certificate_profile" : "radius",
+                     "cipher_list" : "DEFAULT",
+                     "dh_file" : "${certdir}/dh",
+                     "disable_tlsv1_2" : "no",
+                     "ecdh_curve" : "prime256v1",
+                     "id" : "tls-common",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "ocsp" : "default",
+                     "tls_max_version" : "1.2",
+                     "tls_min_version" : "1.2"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n\n[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "tls-common"
+                  },
+                  {
+                     "id" : "tls-eap-fast"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 4
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

@@ -5,10 +5,8 @@
 package configapi
 
 import (
-	"context"
 	"regexp"
 
-	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
 	"github.com/inverse-inc/packetfence/go/file_paths"
 	"gorm.io/gorm"
@@ -35,20 +33,7 @@ var tlsProfilesStore = &configstore.Store{
 // radiusdFastProfilesTlsOptions are the options of the tls field,
 // options_tls: the ids of the TLS profiles, the imported ones included
 func radiusdFastProfilesTlsOptions() []Option {
-	ss, err := tlsProfilesStore.Open(context.Background(), false)
-	if err != nil {
-		log.LoggerWContext(context.Background()).Error("Unable to read the TLS profiles: " + err.Error())
-		return nil
-	}
-	defer ss.Close()
-
-	ids := ss.IDs()
-	options := make([]Option, 0, len(ids))
-	for _, id := range ids {
-		options = append(options, Option{Value: id, Label: id})
-	}
-
-	return options
+	return storeIDOptions(tlsProfilesStore, "TLS profiles")
 }
 
 var hexadecimal = regexp.MustCompile(`^[0-9a-fA-F]+$`)

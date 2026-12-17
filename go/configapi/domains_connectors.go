@@ -5,9 +5,6 @@
 package configapi
 
 import (
-	"context"
-
-	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
 	"github.com/inverse-inc/packetfence/go/file_paths"
 	"gorm.io/gorm"
@@ -28,20 +25,7 @@ var connectorsStore = &configstore.Store{File: file_paths.CONNECTORS_CONFIG_FILE
 // connectorsDomainsConnectorsConnectorOptions are the options of the
 // connector field, options_connector: the ids of the connectors
 func connectorsDomainsConnectorsConnectorOptions() []Option {
-	ss, err := connectorsStore.Open(context.Background(), false)
-	if err != nil {
-		log.LoggerWContext(context.Background()).Error("Unable to read the connectors: " + err.Error())
-		return nil
-	}
-	defer ss.Close()
-
-	ids := ss.IDs()
-	options := make([]Option, 0, len(ids))
-	for _, id := range ids {
-		options = append(options, Option{Value: id, Label: id})
-	}
-
-	return options
+	return storeIDOptions(connectorsStore, "connectors")
 }
 
 // NewConnectorsDomainsConnectors is pf::UnifiedApi::Controller::Config::Connectors::DomainsConnectors

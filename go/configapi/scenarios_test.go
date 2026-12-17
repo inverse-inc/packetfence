@@ -14,6 +14,7 @@ import (
 
 	"github.com/inverse-inc/packetfence/go/admin_api_audit_log"
 	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
+	"github.com/inverse-inc/packetfence/go/configstore"
 	"github.com/julienschmidt/httprouter"
 )
 
@@ -28,6 +29,24 @@ import (
 // newFixtureEnv serves res on a temp copy of its config file, with content,
 // and the import file importFile of the fixtures directory dir (none when
 // empty)
+// pointStore points store, read by the options of a field, at file and
+// importFile of the fixtures directory dir until the end of the test
+func pointStore(t *testing.T, store *configstore.Store, dir, file, importFile string) {
+	t.Helper()
+	abs, err := filepath.Abs(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	saved := *store
+	store.File = filepath.Join(abs, file)
+	if importFile != "" {
+		store.ImportFile = filepath.Join(abs, importFile)
+	}
+
+	t.Cleanup(func() { *store = saved })
+}
+
 func newFixtureEnv(t *testing.T, res *Resource, dir, importFile, content string) *testEnv {
 	t.Helper()
 	tmp := t.TempDir()

@@ -1,9 +1,6 @@
 package configapi
 
-import (
-	"path/filepath"
-	"testing"
-)
+import "testing"
 
 // The fixtures in testdata/domains_connectors are the responses of the Perl API
 // (see replayScenarios).
@@ -13,14 +10,7 @@ const connectorsDomainsConnectorsFixtures = "testdata/domains_connectors"
 func newConnectorsDomainsConnectorsEnv(t *testing.T, content string) *testEnv {
 	t.Helper()
 	// the connectors of the options, the connectors.conf of the capture
-	file, err := filepath.Abs(filepath.Join(connectorsDomainsConnectorsFixtures, "connectors.conf"))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	saved := connectorsStore.File
-	connectorsStore.File = file
-	t.Cleanup(func() { connectorsStore.File = saved })
+	pointStore(t, connectorsStore, connectorsDomainsConnectorsFixtures, "connectors.conf", "")
 	return newFixtureEnv(t, NewConnectorsDomainsConnectors(nil), connectorsDomainsConnectorsFixtures, "", content)
 }
 

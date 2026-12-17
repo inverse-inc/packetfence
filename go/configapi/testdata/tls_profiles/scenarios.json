@@ -1,0 +1,995 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope",
+            "tls-common"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles/bulk_import",
+        {
+          "items": [
+            {
+              "ca_path": "value",
+              "certificate_profile": "radius",
+              "cipher_list": "value",
+              "dh_file": "value",
+              "disable_tlsv1_2": "yes",
+              "ecdh_curve": "value",
+              "id": "configapi_test_import",
+              "ocsp": "default",
+              "tls_max_version": "1.0",
+              "tls_min_version": "1.0"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "ca_path": "value1",
+              "certificate_profile": "radius",
+              "cipher_list": "value1",
+              "dh_file": "value1",
+              "disable_tlsv1_2": "no",
+              "ecdh_curve": "value1",
+              "id": "configapi_test",
+              "ocsp": "default",
+              "tls_max_version": "1.1",
+              "tls_min_version": "1.1"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profiles/bulk_update",
+        {
+          "items": [
+            {
+              "ca_path": "value1",
+              "certificate_profile": "radius",
+              "cipher_list": "value1",
+              "dh_file": "value1",
+              "disable_tlsv1_2": "no",
+              "ecdh_curve": "value1",
+              "id": "configapi_test",
+              "ocsp": "default",
+              "tls_max_version": "1.1",
+              "tls_min_version": "1.1"
+            },
+            {
+              "ca_path": "value1",
+              "certificate_profile": "radius",
+              "cipher_list": "value1",
+              "dh_file": "value1",
+              "disable_tlsv1_2": "no",
+              "ecdh_curve": "value1",
+              "id": "configapi_test",
+              "ocsp": "default",
+              "tls_max_version": "1.1",
+              "tls_min_version": "1.1"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles",
+        {
+          "ca_path": "value",
+          "certificate_profile": "radius",
+          "cipher_list": "value",
+          "dh_file": "value",
+          "disable_tlsv1_2": "yes",
+          "ecdh_curve": "value",
+          "id": "configapi_test",
+          "ocsp": "default",
+          "tls_max_version": "1.0",
+          "tls_min_version": "1.0"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles",
+        {
+          "ca_path": "value",
+          "certificate_profile": "radius",
+          "cipher_list": "value",
+          "dh_file": "value",
+          "disable_tlsv1_2": "yes",
+          "ecdh_curve": "value",
+          "id": "configapi_test",
+          "ocsp": "default",
+          "tls_max_version": "1.0",
+          "tls_min_version": "1.0"
+        }
+      ]
+    ]
+  },
+  "create_invalid_options": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles",
+        {
+          "certificate_profile": "nope",
+          "id": "configapi_test",
+          "ocsp": "nope",
+          "tls_min_version": "2"
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles",
+        {
+          "ca_path": "value",
+          "certificate_profile": "radius",
+          "cipher_list": "value",
+          "dh_file": "value",
+          "disable_tlsv1_2": "yes",
+          "ecdh_curve": "value",
+          "ocsp": "default",
+          "tls_max_version": "1.0",
+          "tls_min_version": "1.0"
+        }
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/tls_profile/tls-common",
+        null
+      ]
+    ]
+  },
+  "delete_imported": {
+    "file": "",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/tls_profile/tls-common",
+        null
+      ]
+    ]
+  },
+  "get_imported": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-common",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles",
+        null
+      ]
+    ]
+  },
+  "options_collection": {
+    "file": "",
+    "steps": [
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/tls_profiles",
+        null
+      ]
+    ]
+  },
+  "patch_ca_path_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ca_path": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ca_path_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ca_path": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ca_path_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ca_path": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_certificate_profile_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "certificate_profile": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_certificate_profile_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "certificate_profile": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_certificate_profile_unknown": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "certificate_profile": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_certificate_profile_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "certificate_profile": "radius"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cipher_list_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "cipher_list": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cipher_list_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "cipher_list": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cipher_list_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "cipher_list": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_dh_file_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "dh_file": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_dh_file_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "dh_file": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_dh_file_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "dh_file": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disable_tlsv1_2_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "disable_tlsv1_2": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disable_tlsv1_2_invalid": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "disable_tlsv1_2": "maybe"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disable_tlsv1_2_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "disable_tlsv1_2": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_disable_tlsv1_2_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "disable_tlsv1_2": "no"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ecdh_curve_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ecdh_curve": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ecdh_curve_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ecdh_curve": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ecdh_curve_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ecdh_curve": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_imported_section": {
+    "file": "",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        {
+          "cipher_list": "HIGH"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        null
+      ]
+    ]
+  },
+  "patch_imported_section_to_default": {
+    "file": "",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        {
+          "cipher_list": "DEFAULT"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        null
+      ]
+    ]
+  },
+  "patch_ocsp_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ocsp": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ocsp_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ocsp": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ocsp_unknown": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ocsp": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ocsp_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ocsp": "default"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_max_version_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_max_version": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_max_version_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_max_version": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_max_version_number": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_max_version": 1.3
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_max_version_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_max_version": "1.1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_min_version_array": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_min_version": [
+            "1.2"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_min_version_empty": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_min_version": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_min_version_null": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_min_version": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_min_version_unknown": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_min_version": "1.4"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_min_version_value": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "tls_min_version": "1.1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {
+          "ca_path": "value1",
+          "certificate_profile": "radius",
+          "cipher_list": "value1",
+          "dh_file": "value1",
+          "disable_tlsv1_2": "no",
+          "ecdh_curve": "value1",
+          "ocsp": "default",
+          "tls_max_version": "1.1",
+          "tls_min_version": "1.1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        {}
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/tls_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-common",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/tls-eap-fast",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profile/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/tls_profile/tls-common",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/tls_profile/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/radiusd/tls_profiles/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "tls-common"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n\n[configapi_test2]\ncertificate_profile=radius\ndh_file=value\nca_path=value\ncipher_list=value\necdh_curve=value\nocsp=default\ndisable_tlsv1_2=yes\ntls_min_version=1.0\ntls_max_version=1.0\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/tls_profiles/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/tls_profiles?fields=id",
+        null
+      ]
+    ]
+  }
+}
