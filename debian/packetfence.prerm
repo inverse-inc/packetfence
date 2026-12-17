@@ -16,27 +16,14 @@ set -e
 # for details, see http://www.debian.org/doc/debian-policy/ or
 # the debian-policy package
 
-DIST=$(lsb_release -c -s)
-
 case "$1" in
     upgrade|deconfigure)
     ;;
 
     remove)
-        if [ ${DIST} = "wheezy" ] || [ ${DIST} = "precise" ]; then
-            if [ -x "/etc/init.d/packetfence" ]; then
-                if [ -x "`which invoke-rc.d 2>/dev/null`" ]; then
-                    invoke-rc.d packetfence stop || exit $?
-                else
-                        /etc/init.d/packetfence stop || exit $?
-                fi
-            fi
-        fi
-        if [ ${DIST} = "jessie" ] || [ ${DIST} = "stretch" ] || [ ${DIST} = "bullseye" ] || [ ${DIST} = "bookworm" ] || [ ${DIST} = "trixie" ]; then
-            systemctl stop packetfence-haproxy-admin
-            systemctl set-default multi-user.target
-            systemctl isolate multi-user.target
-        fi
+        systemctl stop packetfence-haproxy-admin
+        systemctl set-default multi-user.target
+        systemctl isolate multi-user.target
     ;;
 
 # End automatically added sectio

@@ -211,9 +211,7 @@ sub write_network_persistent {
         return ($status, $status_msg);
     }
 
-    # Instantiate an object for the correct OS
-    ($status, $systemObj) = pfappserver::Model::Config::SystemFactory->getSystem();
-    return ($status, $systemObj) if ( is_error($status) );
+    $systemObj = pfappserver::Model::Config::System::Debian->new();
 
     # Write persistent network configurations
     ($status, $status_msg) = $systemObj->writeNetworkConfigs($interfaces_ref, $gateway, $gateway_interface, %options);
@@ -225,84 +223,6 @@ sub write_network_persistent {
 }
 
 
-package pfappserver::Model::Config::SystemFactory;
-
-
-=head2 NAME
-
-pfappserver::Model::Config::SystemFactory
-
-=head2 DESCRIPTION
-
-Moose class.
-
-=cut
-
-use Moose;
-use pf::log;
-use pf::util;
-
-=head1 METHODS
-
-=head2 _checkOs
-
-Checks running operating system
-
-=cut
-
-sub _checkOs {
-    my ( $self ) = @_;
-
-    return 'Debian';
-}
-
-=head2 getSystem
-
-Obtain a system object suited for your system.
-
-=cut
-
-sub getSystem {
-    my ( $self ) = @_;
-    my $logger = get_logger();
-
-    my $status_msg;
-
-    my $os = $self->_checkOs();
-
-    if (defined($os)) {
-        my $system = "pfappserver::Model::Config::System::$os";
-        my $systemObj = $system->new();
-        $logger->info("Instantiate a new object of type $os");
-        return ($STATUS::OK, $systemObj);
-    }
-
-    $status_msg = "This OS is not supported by PacketFence";
-    $logger->error("$status_msg | Cannot instantiate an object of this type");
-
-    return ($STATUS::NOT_IMPLEMENTED, $status_msg);
-}
-
-
-package pfappserver::Model::Config::System::Role;
-
-
-=head2 NAME
-
-pfappserver::Model::Config::System::Role
-
-=head2 DESCRIPTION
-
-Moose class implemeting roles.
-
-=cut
-
-use Moose::Role;
-use pf::log;
-
-requires qw(writeNetworkConfigs);
-
-
 package pfappserver::Model::Config::System::Debian;
 
 
@@ -312,7 +232,7 @@ pfappserver::Model::Config::System::Debian
 
 =head3 DESCRIPTION
 
-Moose class derivated from role for OS specific methods
+Moose class writing the Debian network configuration
 
 =cut
 
@@ -320,8 +240,6 @@ use Moose;
 
 use pf::util;
 use pf::log;
-
-with 'pfappserver::Model::Config::System::Role';
 
 our $_network_conf_dir    = "/etc/network/";
 our $_network_conf_file   = "interfaces";

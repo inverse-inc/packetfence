@@ -125,7 +125,7 @@ conf/unified_api_system_pass:
 	head -c 512 /dev/urandom | sha256sum | base64 | head -c 32 > $@
 
 conf/system_init_key:
-	hexdump -e '/1 "%x"' < /dev/urandom | head -c 32 > conf/system_init_key
+	(umask 0077; od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > conf/system_init_key)
 
 bin/pfcmd: src/pfcmd.c
 	$(CC) -O2 -g -std=c99  -Wall $< -o $@

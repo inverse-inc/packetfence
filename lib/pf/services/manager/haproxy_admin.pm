@@ -51,8 +51,6 @@ sub generateConfig {
     $tags{'template'} = $self->haproxy_config_template;
     $tags{'var_dir'} = $var_dir;
     $tags{'conf_dir'} = $var_dir.'/conf';
-    $tags{'bind-process'} = '';
-    my $bind_process = '';
     my $backend_static_uri = URI->new($Config{services_url}{'httpd_admin_dispatcher_static'});
     $tags{backend_static} = $backend_static_uri->host . ":" . $backend_static_uri->port;
 

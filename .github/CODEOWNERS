@@ -101,7 +101,7 @@
 #   /html/pfappserver/, /html/captive-portal/ — security-relevant but large and
 #       high-churn; assigning them to a three-person team would impede delivery
 #       without materially improving review quality. Owned by maintainers.
-#   /debian/, /rpm/, /ci/, /containers/ — packaging and build tooling changes on
+#   /debian/, /ci/, /containers/ — packaging and build tooling changes on
 #       every release; owned by maintainers. Signing itself is covered above via
 #       /.github/workflows/.
 #   /db/ — schema and migrations carry no direct authentication or cryptographic

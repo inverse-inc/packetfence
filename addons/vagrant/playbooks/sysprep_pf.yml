@@ -8,9 +8,9 @@
 # The next VM booted from the box must pull a fresh DHCP lease on its new MAC
 # so vagrant-libvirt's wait_till_up can discover its IP from the libvirt lease:
 #   - reset /etc/machine-id (NM derives the DHCP client-id from it; #851), and
-#   - ship the management NIC as DHCP. ifupdown boxes (Debian) bake eth0 in as a
-#     static address during provisioning, which leaves the clone with no lease;
-#     reset it. EL/NetworkManager boxes have no /etc/network/interfaces.
+#   - ship the management NIC as DHCP. Provisioning bakes eth0 into
+#     /etc/network/interfaces as a static address, which leaves the clone with no
+#     lease; reset it.
 
 - hosts: all
   name: Sysprep PF VM before packaging
@@ -84,8 +84,7 @@
 
     # vagrant-libvirt bakes the management NIC into /etc/network/interfaces as a
     # static address while provisioning; a repackaged box must hand it back as
-    # DHCP or the clone never gets a lease and wait_till_up times out. ifupdown
-    # boxes only — EL/NetworkManager boxes have no such file. vagrant rewrites
+    # DHCP or the clone never gets a lease and wait_till_up times out. vagrant rewrites
     # the private-network NICs (eth1+) itself on the next `vagrant up`.
     - name: Detect ifupdown interfaces file
       ansible.builtin.stat:
@@ -102,36 +101,6 @@
         printf '\nallow-hotplug eth0\niface eth0 inet dhcp\n' >> /etc/network/interfaces.new
         mv /etc/network/interfaces.new /etc/network/interfaces
       when: eni.stat.exists
-
-    # EL parity for the ifupdown reset: the bake freezes eth0 as BOOTPROTO=static,
-    # so the clone never DHCPs and vagrant finds no lease. Reset eth0 to DHCP.
-    - name: Detect EL ifcfg for the mgmt NIC
-      ansible.builtin.stat:
-        path: /etc/sysconfig/network-scripts/ifcfg-eth0
-      register: ifcfg_eth0
-
-    - name: Reset management NIC to DHCP (EL/ifcfg boxes)
-      ansible.builtin.copy:
-        dest: /etc/sysconfig/network-scripts/ifcfg-eth0
-        owner: root
-        group: root
-        mode: '0644'
-        content: |
-          DEVICE=eth0
-          ONBOOT=yes
-          BOOTPROTO=dhcp
-          NM_CONTROLLED=yes
-          TYPE=Ethernet
-      when: ifcfg_eth0.stat.exists
-
-    # Baked global GATEWAY + vagrant's ifcfg-eth1 rewrite (no DEFROUTE=no) routes
-    # the runner (192.168.121.1) out eth1, killing SSH; eth0 DHCP supplies the gw.
-    - name: Drop bake-time GATEWAY from /etc/sysconfig/network (EL boxes)
-      ansible.builtin.lineinfile:
-        path: /etc/sysconfig/network
-        regexp: '^GATEWAY='
-        state: absent
-      when: ifcfg_eth0.stat.exists
 
     # Boot without PF so vagrant gets eth0's DHCP lease before packetfence-iptables
     # can block it; the import step starts PF once the clone is reachable.

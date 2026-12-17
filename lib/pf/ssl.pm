@@ -39,8 +39,7 @@ use pf::file_paths qw(
     $radius_server_key
 );
 
-Readonly::Scalar our $DEB_CA_CERT_FILE => '/etc/ssl/certs/ca-certificates.crt';
-Readonly::Scalar our $OS_CA_CERT_FILE => get_ca_cert_file();
+Readonly::Scalar our $OS_CA_CERT_FILE => '/etc/ssl/certs/ca-certificates.crt';
 
 =head2 certs_map
 
@@ -543,16 +542,6 @@ sub install_to_file {
     }
 
     return @errors;
-}
-
-=head2 get_ca_cert_file
-
-Get the file for CA certificates
-
-=cut
-
-sub get_ca_cert_file {
-    return $DEB_CA_CERT_FILE;
 }
 
 =head1 AUTHOR

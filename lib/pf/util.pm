@@ -112,7 +112,6 @@ BEGIN {
         mac2dec
         expand_ordered_array
         make_node_id split_node_id
-        host_os_detection
         random_from_range
         extract
         ends_with
@@ -1965,14 +1964,6 @@ sub split_node_id {
     my ($node_id) = @_;
     my $mac = clean_mac(sprintf("%012x",$node_id & 0x0000FFFFFFFFFFFF));
     return (0, $mac);
-}
-
-=item host_os_detection -  check the os system of the host
-
-=cut
-
-sub host_os_detection {
-    return $ENV{HOST_OS} // 'debian';
 }
 
 =head2 random_from_range

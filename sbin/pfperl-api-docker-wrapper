@@ -13,8 +13,6 @@ args="$args --privileged -v /run/systemd/system:/run/systemd/system -v /var/run/
 # Use the host D-Bus broker because the host systemd PID is outside the container's PID namespace.
 args="$args -e SYSTEMCTL_FORCE_BUS=1"
 args="$args -v /usr/local/fingerbank/conf:/usr/local/fingerbank/conf"
-# if directory doesn't exist on host, Docker will create it
-args="$args -v /etc/sysconfig/:/etc/sysconfig"
 args="$args -v /etc/network:/etc/network"
 args="$args -v /etc/resolv.conf:/etc/resolv.conf"
 args="$args --network=host"

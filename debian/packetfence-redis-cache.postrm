@@ -18,25 +18,11 @@ set -e
 # for details, see http://www.debian.org/doc/debian-policy/ or
 # the debian-policy package
 
-DIST=$(lsb_release -c -s)
-
 case "$1" in
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
     ;;
 
     remove)
-        if [ ${DIST} = "wheezy" ] || [ ${DIST} = "precise" ]; then
-        #Stop packetfence-redis-cache
-            if [ -x /etc/init.d/packetfence-redis-cache ]; then
-                invoke-rc.d packetfence-redis-cache stop
-	    fi
-        # removing init scripts
-            if [ -e /etc/lsb-release ]; then
-                update-rc.d -f packetfence-redis-cache remove > /dev/null 2>&1
-            else
-                update-rc.d packetfence-redis-cache remove > /dev/null 2>&1
-            fi
-        fi
     ;;
     purge)
     ;;

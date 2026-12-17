@@ -17,8 +17,6 @@ set -e
 # for details, see http://www.debian.org/doc/debian-policy/ or
 # the debian-policy package
 
-DIST=$(lsb_release -c -s)
-
 setup_system_init_key() {
     # -s: also regenerate an empty key left by an earlier failed install
     if [ ! -s /usr/local/pf/conf/system_init_key ]; then
@@ -42,12 +40,7 @@ case "$1" in
 
         setup_system_init_key
 	/sbin/ldconfig
-        if [ ${DIST} = "jessie" ] || [ ${DIST} = "stretch" ] || [ ${DIST} = "bullseye" ] || [ ${DIST} = "bookworm" ] || [ ${DIST} = "trixie" ]; then
-	    systemctl enable packetfence-config
-        fi
-        if [ ${DIST} = "wheezy" ] || [ ${DIST} = "precise" ]; then
-            update-rc.d packetfence-config defaults 60 || exit 0
-        fi
+        systemctl enable packetfence-config
     ;;
 
     abort-upgrade|abort-remove|abort-deconfigure)
