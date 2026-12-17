@@ -24,6 +24,10 @@ then `cluster_recovery`.
 Each scenario ends by waiting for galera size 3 + `Synced` and running the
 `cluster_verify_all` suite.
 
+In B, D, and E, each node stops the application services, Galera autofix,
+and MariaDB. The scenario checks that MariaDB saved a clean sequence number,
+then stops pfconfig followed by its Redis cache before powering off the VM.
+
 F powers the peers off: after clean stops the survivor stays Primary.
 
 ## Mechanics verified against code
