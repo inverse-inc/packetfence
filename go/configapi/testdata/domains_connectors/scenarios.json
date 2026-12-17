@@ -1,0 +1,432 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors/bulk_import",
+    {
+     "items": [
+      {
+       "connector": "value",
+       "id": "configapi_test_import"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "connector": "value1",
+       "id": "configapi_test"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connectors/bulk_update",
+    {
+     "items": [
+      {
+       "connector": "value1",
+       "id": "configapi_test"
+      },
+      {
+       "connector": "value1",
+       "id": "configapi_test"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "value",
+     "id": "configapi_test"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connectors?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_connector_array": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": [
+      "conn1"
+     ],
+     "id": "configapi_test"
+    }
+   ]
+  ]
+ },
+ "create_connector_html": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "<b>'x'",
+     "id": "configapi_test"
+    }
+   ]
+  ]
+ },
+ "create_connector_invalid": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "nope",
+     "id": "configapi_test"
+    }
+   ]
+  ]
+ },
+ "create_connector_valid": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "conn2",
+     "id": "configapi_test"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "value",
+     "id": "configapi_test"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/domains_connectors",
+    {
+     "connector": "value"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/domains_connectors",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connectors?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_connector_empty": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_connector_invalid": {
+  "file": "[configapi_test]\nconnector=conn1\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": "nope"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_connector_null": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_connector_valid": {
+  "file": "[configapi_test]\nconnector=conn1\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": "conn2"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_connector_value": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/domains_connector/configapi_test",
+    {
+     "connector": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\nconnector=value\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/domains_connector/configapi_test",
+    {}
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_without_connector": {
+  "file": "[configapi_test]\nconnector=conn1\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/domains_connector/configapi_test",
+    {}
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/domains_connectors",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connectors?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/domains_connectors",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/domains_connector/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/domains_connectors/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "configapi_test"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\nconnector=value\n\n[configapi_test2]\nconnector=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/domains_connectors/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connectors?fields=id",
+    null
+   ]
+  ]
+ },
+ "valid_reads": {
+  "file": "[configapi_test]\nconnector=conn1\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/domains_connectors",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/domains_connector/configapi_test",
+    null
+   ]
+  ]
+ }
+}

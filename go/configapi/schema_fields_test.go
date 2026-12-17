@@ -223,3 +223,55 @@ func TestObfuscatedField(t *testing.T) {
 		t.Errorf("empty: %v", value["secret"])
 	}
 }
+
+// A Select field (HTML::FormHandler::Field::Select): the value must be one of
+// the options, a missing one is undef (its input_without_param is empty)
+func TestSelectField(t *testing.T) {
+	options := func() []Option { return []Option{{Value: "a", Label: "A"}, {Value: "<b>", Label: "B"}} }
+	s := &Schema{Fields: []Field{{Name: "pick", Type: "string", Options: options}}}
+	tests := []struct {
+		params string
+		value  string
+		errors string
+	}{
+		{`{"pick":"a"}`, `{"pick":"a"}`, ``},
+		{`{"pick":" a "}`, `{"pick":"a"}`, ``},
+		{`{"pick":""}`, `{"pick":null}`, ``},
+		{`{"pick":null}`, `{"pick":null}`, ``},
+		{`{}`, `{"pick":null}`, ``},
+		{`{"pick":"z"}`, ``, `[{"field":"pick","message":"'z' is not a valid value"}]`},
+		{`{"pick":"<x>"}`, ``, `[{"field":"pick","message":"'&lt;x&gt;' is not a valid value"}]`},
+		{`{"pick":["a"]}`, ``, `[{"field":"pick","message":"This field does not take multiple values"}]`},
+	}
+
+	for _, tt := range tests {
+		value, errs := s.Validate(decode(t, tt.params).(map[string]any))
+		if tt.errors != "" {
+			if value != nil || !reflect.DeepEqual(toJSON(t, errs), decode(t, tt.errors)) {
+				t.Errorf("%s: errors %s, want %s", tt.params, asJSON(errs), tt.errors)
+			}
+
+			continue
+		}
+
+		if errs != nil || !reflect.DeepEqual(toJSON(t, value), decode(t, tt.value)) {
+			t.Errorf("%s: value %s errors %s, want %s", tt.params, asJSON(value), asJSON(errs), tt.value)
+		}
+	}
+
+	meta := toJSON(t, s.Meta(nil, false)).(map[string]any)["pick"]
+	want := decode(t, `{"type":"string","required":false,"placeholder":null,"default":null,"implied":null,`+
+		`"allowed":[{"text":"A","value":"a"},{"text":"B","value":"<b>"}],"allow_custom":false}`)
+	if !reflect.DeepEqual(meta, want) {
+		t.Errorf("meta %s, want %s", asJSON(meta), asJSON(want))
+	}
+
+	// map_option drops the empty option of a required field
+	r := &Schema{Fields: []Field{{Name: "pick", Type: "string", Required: true, Options: func() []Option {
+		return []Option{{Value: "", Label: "None"}, {Value: "a", Label: "A"}}
+	}}}}
+	meta = toJSON(t, r.Meta(nil, false)).(map[string]any)["pick"]
+	if got := asJSON(meta.(map[string]any)["allowed"]); got != `[{"text":"A","value":"a"}]` {
+		t.Errorf("required allowed %s", got)
+	}
+}

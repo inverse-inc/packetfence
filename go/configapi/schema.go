@@ -42,6 +42,10 @@ type Field struct {
 	// in the API, "<interval><unit>" in the file. Its Actions run on that
 	// value (a validate_method).
 	Duration bool
+	// Options makes a Select field (HTML::FormHandler::Field::Select, not
+	// multiple): the value must be one of them, a missing value is undef
+	// (input_without_param ''). OPTIONS lists them in allowed.
+	Options func() []Option
 	// Obfuscated makes a pfappserver ObfuscatedText field: the value is
 	// encrypted in the file (pf_encrypt), decrypted in the items
 	Obfuscated bool
@@ -54,6 +58,31 @@ type Field struct {
 	// no value, inflated it is the OPTIONS default. nil is undef.
 	Default *string
 	Actions []Action
+}
+
+// Option is an option of a Select field
+type Option struct {
+	Value, Label string
+}
+
+// StaticOptions are the Options of a Select field with a fixed list
+func StaticOptions(options ...Option) func() []Option {
+	return func() []Option { return options }
+}
+
+// selectEntities is encode_entities for the ASCII characters it encodes
+var selectEntities = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&#39;")
+
+// validOption is the check of HTML::FormHandler::Field::Select: the error
+// message when value is not one of the options
+func (f *Field) validOption(value string) string {
+	for _, o := range f.Options() {
+		if o.Value == value {
+			return ""
+		}
+	}
+
+	return "'" + selectEntities.Replace(value) + "' is not a valid value"
 }
 
 // ToggleValues are the values of a Toggle field
@@ -233,6 +262,11 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 			raw, exists = nil, true
 		}
 
+		// the input_without_param of a Select is ''
+		if !exists && f.Options != nil {
+			raw, exists = "", true
+		}
+
 		input, kind := "", inputUndef
 		if exists {
 			input, kind = toInput(raw)
@@ -257,6 +291,11 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		if kind == inputMultiple {
+			if f.Options != nil {
+				errs.add(f.Name, "This field does not take multiple values")
+				continue
+			}
+
 			// Perl also runs the actions on the array ref, only this error is kept
 			errs.add(f.Name, "Field must contain a single value")
 			continue
@@ -275,6 +314,13 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 
 		if f.Toggle != nil {
 			v = f.Toggle.inflate(v)
+		}
+
+		if f.Options != nil {
+			if msg := f.validOption(v); msg != "" {
+				errs.add(f.Name, msg)
+				continue
+			}
 		}
 
 		if f.Obfuscated && v != "" {
@@ -396,6 +442,22 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 
 		if f.Pattern != nil {
 			m["pattern"] = f.Pattern
+		}
+
+		if f.Options != nil {
+			// map_options: the label is the text, the empty option of a
+			// required field is dropped
+			allowed := []map[string]string{}
+			for _, o := range f.Options() {
+				if o.Value == "" && f.Required {
+					continue
+				}
+
+				allowed = append(allowed, map[string]string{"text": o.Label, "value": o.Value})
+			}
+
+			m["allowed"] = allowed
+			m["allow_custom"] = false
 		}
 
 		if f.Toggle != nil {

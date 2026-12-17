@@ -100,6 +100,7 @@ my %KINDS = (
     'pfappserver::Form::Field::MACAddress' => 'mac',
     'pfappserver::Form::Field::IPAddress'  => 'ip',
     'pfappserver::Form::Field::ObfuscatedText' => 'obfuscated',
+    'HTML::FormHandler::Field::Select'     => 'select',
 );
 
 # the controller methods and the Go mechanism that replaces them
@@ -382,7 +383,7 @@ sub analyze {
         my $go = $name eq 'validate' ? 'Schema.CrossValidate'
           : $name =~ /^validate_/ ? 'the Actions of the field'
           : $name =~ /^default_/ ? 'Field.Defaulted and Hooks.SchemaFor'
-          : $name =~ /^options_/ ? 'the options of a Select field (not in Go yet)'
+          : $name =~ /^options_/ ? 'the Options function of its Select field'
           : 'nothing in Go yet';
         my $in = @subs == 1 ? $subs[0]{pkg} : scalar(@subs) . " forms (" . join(', ', map { $_->{pkg} } @subs) . "), the first one shown";
         $issue->(cat => 'form', what => "`$name` of $in: port it to $go", src => $subs[0]{src}, code => $subs[0]{code});
@@ -465,6 +466,28 @@ sub analyze_field {
     elsif ($kind eq 'obfuscated') {
         $gf{obfuscated} = 1;
     }
+    elsif ($kind eq 'select') {
+        my @options = eval { $f->_load_options; @{ $f->options || [] } };
+        if ($f->multiple) {
+            $gf{unsupported} = 1;
+            $issue->(cat => 'field', what => "$at: a multiple Select is not supported by the Go Schema; generated as a plain $gf{type} field");
+        }
+        elsif (grep { exists $_->{group} || exists $_->{options} } @options) {
+            $gf{unsupported} = 1;
+            $issue->(cat => 'field', what => "$at: a Select with option groups is not supported by the Go Schema; generated as a plain $gf{type} field");
+        }
+        elsif (eval { $f->has_options_method }) {
+            # the options are computed: a stub to port
+            $gf{options_func} = 1;
+            $issue->(cat => 'field', what => "$at: its options are computed (options_method, see the options_ method of the form): port them to the generated options function, it returns no option");
+        }
+        else {
+            $gf{options} = [map { [$_->{value} // '', $_->{label} // ''] } @options];
+            $issue->(cat => 'field', what => "$at: an option has no label, Go gives it an empty text") if grep { !defined $_->{label} } @options;
+        }
+
+        $issue->(cat => 'field', what => "$at: allow_custom is not supported in Go") if $f->get_tag('allow_custom');
+    }
     elsif ($kind eq 'mac') {
         $gf{actions} = 'MACAddressActions()';
     }
@@ -520,6 +543,7 @@ sub analyze_field {
     for my $k ($gf{inactive} ? () : sort keys %{ { %$perl, %$go } }) {
         next if $gf{duration} && ($k eq 'properties' || $k eq 'default');
         next if $gf{defaulted} && !defined $gf{default} && $k eq 'default';
+        next if $gf{options_func} && ($k eq 'allowed' || $k eq 'allow_custom');
         my ($p, $g) = map { $JSON->encode($_) } $perl->{$k}, $go->{$k};
         next if $p eq $g;
         $issue->(cat => 'meta', what => "$at: OPTIONS `$k` is $p in Perl, $g with the generated field");
@@ -560,6 +584,11 @@ sub go_meta {
     $m{pattern} = $gf->{pattern} if $gf->{pattern};
     if ($gf->{toggle}) {
         $m{allowed} = [map { { text => $_, value => $_ } } @{ $gf->{toggle} }];
+        $m{allow_custom} = JSON::PP::false;
+    }
+
+    if ($gf->{options}) {
+        $m{allowed} = [map { { text => $_->[1], value => $_->[0] } } grep { !($gf->{required} && $_->[0] eq '') } @{ $gf->{options} }];
         $m{allow_custom} = JSON::PP::false;
     }
 
@@ -796,6 +825,12 @@ sub go_ident {
     return $s;
 }
 
+# camel is the upper camel case of a name: client_secret is ClientSecret
+sub camel {
+    my ($s) = @_;
+    return join('', map { ucfirst } split /[^A-Za-z0-9]+/, $s);
+}
+
 sub go_field {
     my ($gf) = @_;
     my @parts = ("Name: " . go_str($gf->{name}));
@@ -818,6 +853,12 @@ sub go_field {
 
     push @parts, "Duration: true" if $gf->{duration};
     push @parts, "Obfuscated: true" if $gf->{obfuscated};
+    if ($gf->{options}) {
+        push @parts, "Options: StaticOptions(" . join(', ', map { "Option{Value: " . go_str($_->[0]) . ", Label: " . go_str($_->[1]) . "}" } @{ $gf->{options} }) . ")";
+    }
+    elsif ($gf->{options_func}) {
+        push @parts, "Options: $gf->{options_func}";
+    }
     push @parts, "FormatOnly: true" if $gf->{inactive};
     push @parts, "Defaulted: true" if $gf->{defaulted};
     push @parts, "Default: strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
@@ -840,6 +881,24 @@ sub render_go {
     push @store_fields, "DefaultSection: " . go_str($store->{default_section}) if $store->{default_section};
     push @store_fields, "PfconfigNamespace: " . go_str($store->{namespace});
     my $uses_paths = grep { /file_paths\./ } @store_fields;
+    # the options functions of the Select fields with computed options
+    my $options_funcs = '';
+    for my $type (sort keys %{ $info->{schemas} }) {
+        my $s = $info->{schemas}{$type};
+        for my $gf (grep { $_->{options_func} } @{ $s->{fields} }) {
+            my $name = $ident . camel($type) . camel($gf->{name}) . 'Options';
+            $gf->{options_func} = $name;
+            $options_funcs .= <<"EOF2";
+
+// $name are the options of the $gf->{name} field ($s->{form_class})
+func $name() []Option {
+	// TODO(gen): port the options_method of the field, see PORTING.md
+	return nil
+}
+EOF2
+        }
+    }
+
     my $schema_decl = '';
     my $schema_field;
     if ($info->{subtype}) {
@@ -908,7 +967,7 @@ import (
 $imports
 )
 
-$schema_decl$hooks
+$schema_decl$options_funcs$hooks
 // New$short is $info->{controller}
 // and $store->{class}
 func New$short(db **gorm.DB) *Resource {

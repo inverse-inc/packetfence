@@ -264,6 +264,7 @@ A `Schema` does three things:
 | `Checkbox` | A `Checkbox` field: missing from the request, its value is `"0"`.
 | `Toggle` | A pfappserver `Toggle` field (`EnabledDisabled` for `checkbox_value => 'enabled'`): a value is `On` when it is enabled (`isenabled`), `Off` otherwise. OPTIONS lists the two values in `allowed`.
 | `Duration` | A pfappserver `Duration` field: an `{interval, unit}` object in the API, `<interval><unit>` in the file. OPTIONS gives an `object` with its `properties`.
+| `Options` | A `Select` field (single value): the value must be one of the options (`'<value>' is not a valid value`), a missing one is undef like Perl's `input_without_param`. `StaticOptions(...)` for a fixed list; a function for an `options_method` (see `connectorsDomainsConnectorsConnectorOptions`). OPTIONS lists them in `allowed`, without the empty option of a required field.
 | `Obfuscated` | A pfappserver `ObfuscatedText` field: encrypted in the file (`pfcrypt.PfEncrypt`, the `PF_ENC[...]` of `pf_encrypt`, an encrypted value is kept as is), decrypted in the items (a plain value as is, `null` when it cannot be decrypted). OPTIONS gives the `**************` placeholder. The generator masks these fields in the audit log.
 | `FormatOnly` | An inactive field shown in the items (made active for `cleanup_item`): not validated, not in OPTIONS. The `description` of the maintenance tasks.
 | `Defaulted` | The field has a `default_method`: `Schema.WithDefaults(values)` gives it its `Default`.
