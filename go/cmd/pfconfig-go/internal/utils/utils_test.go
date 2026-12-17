@@ -14,8 +14,8 @@ import (
 
 func TestIsEnabled(t *testing.T) {
 	tests := map[string]bool{
-		"enabled": true, "ENABLED": true, " yes ": true, "Y": true, "y": true, "true": true, "True": true, "1": true, "enable": true,
-		"disabled": false, "no": false, "N": false, "0": false, "": false, "false": false, "disable": false,
+		"enabled": true, "ENABLED": true, " yes ": true, "Y": true, "y": true, "true": true, "True": true, "1": true,
+		"disabled": false, "no": false, "N": false, "0": false, "": false, "false": false,
 		"garbage": false, "2": false, "   ": false,
 	}
 	for in, want := range tests {

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"io"
 	"net"
+	"time"
 
 	"github.com/Sereal/Sereal/Go/sereal"
 )
@@ -18,6 +19,7 @@ var errJSONMarshal = errors.New("json marshall")
 // It returns as soon as the value is complete, so it does not depend on the
 // client closing or half-closing the connection.
 func readJSON(c net.Conn) ([]byte, error) {
+	_ = c.SetReadDeadline(time.Now().Add(socketTimeout))
 	dec := json.NewDecoder(io.LimitReader(c, maxRequestSize))
 	var raw json.RawMessage
 	if err := dec.Decode(&raw); err != nil {
@@ -30,11 +32,13 @@ func readJSON(c net.Conn) ([]byte, error) {
 }
 
 func drainReadData(c net.Conn) error {
+	_ = c.SetReadDeadline(time.Now().Add(socketTimeout))
 	_, err := io.Copy(io.Discard, c)
 	return err
 }
 
 func sendData(c net.Conn, data []byte) error {
+	_ = c.SetWriteDeadline(time.Now().Add(socketTimeout))
 	_, err := c.Write(data)
 	return err
 }
@@ -68,6 +72,8 @@ func proxyRequest(fromC, toC net.Conn, data []byte) error {
 		return err
 	}
 	// fast proxy
+	_ = toC.SetReadDeadline(time.Now().Add(socketTimeout))
+	_ = fromC.SetWriteDeadline(time.Now().Add(socketTimeout))
 	_, err = io.Copy(fromC, toC)
 	return err
 }

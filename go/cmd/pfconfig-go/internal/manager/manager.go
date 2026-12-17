@@ -52,7 +52,7 @@ type Query struct {
 
 var (
 	ErrInvalidQuery = errors.New("invalid query")
-	queryRegex      = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]*)\))?(?:;(.+))?$`)
+	queryRegex      = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]*)\))?(?:;([^;]+))?$`)
 )
 
 func ExtractQuery(s string) (Query, error) {

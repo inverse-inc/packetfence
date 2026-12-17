@@ -79,7 +79,7 @@ func isFlagPassed(name string) bool {
 
 // processArgs reads args from CLI and erase any args provided
 func processArgs(pfconfig *Pfconfig) error {
-	proto := flag.String("proto", "tcp", "Protocol for the server socket")
+	proto := flag.String("proto", "unix", "Protocol for the server socket")
 	port := flag.String("port", "44444", "Port for TCP server")
 	perlPort := flag.String("perl-port", "44441", "Port to TCP Perl pfconfig server")
 	host := flag.String("host", "127.0.0.1", "Host for TCP server")
@@ -108,12 +108,14 @@ func processArgs(pfconfig *Pfconfig) error {
 		pfconfig.NetConfig.PerlSocket = *perlSocket
 	}
 
-	if len(pfconfig.NetConfig.Socket) != 0 {
-		pfconfig.NetConfig.Socket = filepath.Clean(filepath.Join(pfFolder, pfconfig.NetConfig.Socket))
+	if pfconfig.NetConfig.Socket[0] != '/' {
+		pfconfig.NetConfig.Socket = filepath.Join(pfFolder, pfconfig.NetConfig.Socket)
 	}
-	if len(pfconfig.NetConfig.PerlSocket) != 0 {
-		pfconfig.NetConfig.PerlSocket = filepath.Clean(filepath.Join(pfFolder, pfconfig.NetConfig.PerlSocket))
+	if pfconfig.NetConfig.PerlSocket[0] != '/' {
+		pfconfig.NetConfig.PerlSocket = filepath.Join(pfFolder, pfconfig.NetConfig.PerlSocket)
 	}
+	pfconfig.NetConfig.Socket = filepath.Clean(pfconfig.NetConfig.Socket)
+	pfconfig.NetConfig.PerlSocket = filepath.Clean(pfconfig.NetConfig.PerlSocket)
 	return nil
 }
 

@@ -21,6 +21,7 @@ import (
 const (
 	retryOnAcceptFailure = 6
 	waitOnAcceptFailure  = time.Millisecond * 10
+	socketTimeout        = time.Second * 5
 )
 
 type (
@@ -128,9 +129,7 @@ func (s *Server) listenAndServe(ctx context.Context, m *manager.Manager) error {
 		retry = retryOnAcceptFailure
 		wg.Go(func() {
 			defer c.Close() //nolint:errcheck
-			serealEnc := sereal.NewEncoderV5()
-			serealEnc.PerlCompat = true
-			client := Client{c: c, serealEnc: serealEnc}
+			client := Client{c: c}
 			if err := s.processRequest(ctx, m, &client); err != nil {
 				s.logger.ErrorContext(ctx, "request", "addr", c.RemoteAddr(), "err", err.Error())
 				return
@@ -149,7 +148,13 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
+		client.serealEnc = sereal.NewEncoderV5()
+		client.serealEnc.PerlCompat = true
 		return sendResponse(m, client, request, nil)
+	}
+	if request.Encoding != "json" {
+		client.serealEnc = sereal.NewEncoderV5()
+		client.serealEnc.PerlCompat = true
 	}
 	response, err := m.Process(ctx, request)
 	if err != nil {
@@ -180,7 +185,9 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		s.logger.InfoContext(ctx, "proxy 'expire' after pfconfig-go has treated it")
 		// log but ignore errors here, we still need to send the response to client
 		data = append(data, '\n') // put the NL back for Perl compat
-		go func() { _ = s.processExpire(ctx, data) }()
+		var wg sync.WaitGroup
+		wg.Go(func() { _ = s.processExpire(ctx, data) })
+		wg.Wait()
 	}
 	return sendResponse(m, client, request, response)
 }

@@ -15,13 +15,11 @@ import (
 
 var trueFalseValues = map[string]bool{
 	"enabled":  true,
-	"enable":   true,
 	"yes":      true,
 	"y":        true,
 	"true":     true,
 	"1":        true,
 	"disabled": false,
-	"disable":  false,
 	"false":    false,
 	"no":       false,
 	"n":        false,
@@ -95,30 +93,44 @@ type (
 )
 
 func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
-	if len(data) == 0 {
-		*j = false
-		return nil
-	}
 	asString := strings.ReplaceAll(string(data), "\"", "")
 	switch asString {
-	case "1", "true":
-		*j = true
-	case "0", "false":
+	case "0", "false", "null", "", "0.0":
 		*j = false
+	case "true", "1", "1.0":
+		*j = true
 	default:
-		return fmt.Errorf("jsonAnyBool unmarshal error: invalid input %s", asString)
+		i, err := strconv.ParseInt(asString, 10, 64)
+		if err != nil {
+			*j = false
+		} else {
+			if i != 0 {
+				*j = true
+			} else {
+				*j = false
+			}
+		}
 	}
 	return nil
 }
 
 func (j *JSONIntOrString) UnmarshalJSON(data []byte) error {
 	if len(data) == 0 {
+		*j = 0
 		return errors.New("jsonIntOrString unmarshal error: empty input")
 	}
 	asString := strings.ReplaceAll(string(data), "\"", "")
+	if asString == "null" {
+		*j = JSONIntOrString(0)
+		return nil
+	}
 	i, err := strconv.ParseInt(asString, 10, 64)
 	if err != nil {
-		return fmt.Errorf("jsonIntOrString unmarshal error: invalid input %s", asString)
+		tmp, err := strconv.ParseFloat(asString, 64)
+		if err != nil {
+			return fmt.Errorf("jsonIntOrString unmarshal error: invalid input %s", asString)
+		}
+		i = int64(tmp)
 	}
 	*j = JSONIntOrString(i) // note: we cast int64 to int
 	return nil
