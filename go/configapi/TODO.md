@@ -11,8 +11,8 @@ or the config forms use a feature: they tell what the next resources will need.
 
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
       certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
-      FAST and TLS profiles are served in Go, the other 31 config controllers
-      are still served by Perl.
+      FAST, TLS and TEAP profiles are served in Go, the other 30 config
+      controllers are still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
@@ -121,6 +121,11 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 - [ ] The cluster check: Go uses the cluster servers in pfconfig, Perl
       `cluster.conf` (a valid management IP, or multi zone). Not tested on a
       cluster yet.
+- [ ] The pfconfig expire: Go asks the pfconfig daemon over its socket and
+      answers 500 when it fails (the file is written). Perl expires in its
+      own process (`pfconfig::manager->new->expire`) and ignores a failure.
+      Seen on pf-dev, whose pfconfig container predates `config::Teap`: every
+      Go write of a TEAP profile gave 500, Perl's 200.
 
 - [ ] `bulk_import` writes the validated values of the keys of an item, Perl
       writes the item as sent (a `Duration` object as `HASH(0x...)`).

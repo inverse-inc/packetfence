@@ -1,0 +1,933 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope",
+            "default"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_delete_used": {
+    "file": "[configapi_used]\ntls=tls-common\nidentity_types=user\nauthority_identity=used\ndefault_eap_type=tls\n\n[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles/bulk_delete",
+        {
+          "items": [
+            "configapi_used",
+            "configapi_test",
+            "default"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles/bulk_import",
+        {
+          "items": [
+            {
+              "authority_identity": "value",
+              "default_eap_type": "mschapv2",
+              "id": "configapi_test_import",
+              "identity_types": "machine,user",
+              "machine_eap_type": "mschapv2",
+              "tls": "tls-common",
+              "user_eap_type": "mschapv2"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "authority_identity": "value1",
+              "default_eap_type": "tls",
+              "id": "configapi_test",
+              "identity_types": "user,machine",
+              "machine_eap_type": "tls",
+              "tls": "tls-eap-fast",
+              "user_eap_type": "tls"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profiles/bulk_update",
+        {
+          "items": [
+            {
+              "authority_identity": "value1",
+              "default_eap_type": "tls",
+              "id": "configapi_test",
+              "identity_types": "user,machine",
+              "machine_eap_type": "tls",
+              "tls": "tls-eap-fast",
+              "user_eap_type": "tls"
+            },
+            {
+              "authority_identity": "value1",
+              "default_eap_type": "tls",
+              "id": "configapi_test",
+              "identity_types": "user,machine",
+              "machine_eap_type": "tls",
+              "tls": "tls-eap-fast",
+              "user_eap_type": "tls"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "default_eap_type": "mschapv2",
+          "id": "configapi_test",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "default_eap_type": "mschapv2",
+          "id": "configapi_test",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "create_invalid": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "bad value",
+          "default_eap_type": "peap",
+          "id": "configapi_test",
+          "identity_types": "both",
+          "tls": "nope"
+        }
+      ]
+    ]
+  },
+  "create_missing_authority_identity": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "default_eap_type": "mschapv2",
+          "id": "configapi_test",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "create_missing_default_eap_type": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "id": "configapi_test",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "create_missing_identity_types": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "default_eap_type": "mschapv2",
+          "id": "configapi_test",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "create_missing_tls": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "default_eap_type": "mschapv2",
+          "id": "configapi_test",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles",
+        {
+          "authority_identity": "value",
+          "default_eap_type": "mschapv2",
+          "identity_types": "machine,user",
+          "machine_eap_type": "mschapv2",
+          "tls": "tls-common",
+          "user_eap_type": "mschapv2"
+        }
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/default",
+        null
+      ]
+    ]
+  },
+  "delete_default_used": {
+    "file": "",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/default",
+        null
+      ]
+    ]
+  },
+  "delete_used": {
+    "file": "[configapi_used]\ntls=tls-common\nidentity_types=user\nauthority_identity=used\ndefault_eap_type=tls\n\n[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/configapi_used",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_used",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "get_default": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ]
+    ]
+  },
+  "options_collection": {
+    "file": "",
+    "steps": [
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_brace": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "a{b}"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_chars": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "A-z_0.9:x"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_long": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_max": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_quote": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "a\"b"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_spaces": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "a b"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "default_eap_type": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "default_eap_type": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_upper": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "default_eap_type": "TLS"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "default_eap_type": "tls"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_identity_types_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "identity_types": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_identity_types_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "identity_types": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_identity_types_unknown": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "identity_types": "user,user"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_identity_types_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "identity_types": "user,machine"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_machine_eap_type_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "machine_eap_type": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_machine_eap_type_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "machine_eap_type": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_machine_eap_type_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "machine_eap_type": "tls"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "tls": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "tls": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_unknown": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "tls": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "tls": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_user_eap_type_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "user_eap_type": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_user_eap_type_null": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "user_eap_type": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_user_eap_type_value": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "user_eap_type": "tls"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "value1",
+          "default_eap_type": "tls",
+          "identity_types": "user,machine",
+          "machine_eap_type": "tls",
+          "tls": "tls-eap-fast",
+          "user_eap_type": "tls"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        {
+          "authority_identity": "value1",
+          "default_eap_type": "tls",
+          "identity_types": "user,machine",
+          "tls": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/teap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profile/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/teap_profile/default",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/teap_profile/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/radiusd/teap_profiles/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "default"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n\n[configapi_test2]\ntls=tls-common\nidentity_types=machine,user\nauthority_identity=value\ndefault_eap_type=mschapv2\nuser_eap_type=mschapv2\nmachine_eap_type=mschapv2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/teap_profiles/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/teap_profiles?fields=id",
+        null
+      ]
+    ]
+  }
+}

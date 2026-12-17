@@ -63,6 +63,10 @@ type Store struct {
 	CleanupAfterRead func(id string, item Item)
 	// CleanupBeforeCommit is called on the values of a create or update (cleanupBeforeCommit)
 	CleanupBeforeCommit func(id string, item Item)
+	// CanDelete is an override of canDelete, checked by Remove before the
+	// default section and the standard items: the message when id cannot be
+	// removed, "" when it can
+	CanDelete func(ss *Session, id string) string
 }
 
 func (s *Store) lockDir() string {
@@ -449,9 +453,16 @@ func (ss *Session) CanDelete(id string) bool {
 	return !ss.IsDefault(id) && !ss.InImport(id)
 }
 
-// Remove deletes a section: ErrNotFound when it does not exist,
-// ErrCannotDelete for the default section and the standard items
+// Remove deletes a section: the message of the CanDelete hook of the store,
+// ErrNotFound when it does not exist, ErrCannotDelete for the default section
+// and the standard items
 func (ss *Session) Remove(id string) error {
+	if ss.store.CanDelete != nil {
+		if msg := ss.store.CanDelete(ss, id); msg != "" {
+			return errors.New(msg)
+		}
+	}
+
 	if !ss.CanDelete(id) {
 		return ErrCannotDelete
 	}

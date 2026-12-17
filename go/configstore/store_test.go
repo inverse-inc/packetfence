@@ -438,3 +438,27 @@ func TestReadInherited(t *testing.T) {
 		t.Errorf("ReadImported of a section not in the import file %v", got)
 	}
 }
+
+func TestCanDeleteHook(t *testing.T) {
+	s, _ := newTestStore(t, "[used]\nk=1\n[free]\nk=2\n")
+	s.CanDelete = func(ss *Session, id string) string {
+		if ss.Read(id, "")["k"] == "1" {
+			return "Used by " + id
+		}
+
+		return ""
+	}
+
+	ss := openWrite(t, s)
+	if err := ss.Remove("used"); err == nil || err.Error() != "Used by used" {
+		t.Errorf("Remove used: got %v, want the message of the hook", err)
+	}
+
+	if !ss.Exists("used") {
+		t.Errorf("used was removed")
+	}
+
+	if err := ss.Remove("free"); err != nil {
+		t.Errorf("Remove free: %s", err)
+	}
+}

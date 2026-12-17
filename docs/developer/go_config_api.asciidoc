@@ -320,6 +320,7 @@ A Text field has no action. To port another field type, read its Perl class (and
 | `DefaultSection` | The section the others inherit from (`default_section`), optional.
 | `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
 | `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
+| `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`).
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
 |===
 
