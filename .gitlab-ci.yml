@@ -82,8 +82,8 @@ variables:
   # Examples: configurator, mac_auth, configurator|pfappserver, .*_deb13
   # KEEP_VMS=yes preserves test VMs only when TEST_ONLY selects the job.
   TEST_ONLY: ""
-  # Heavy 3-VM cluster tests. Also run on TEST=yes (after the test stage passes);
-  # TEST_CLUSTER=yes forces them on their own.
+  # Heavy 3-VM cluster tests. Run after the test stage on TEST=yes or TEST=true.
+  # TEST_CLUSTER=yes or TEST_CLUSTER=true can also request a cluster-only run.
   TEST_CLUSTER: ""
   # Override with a tag assigned to a suitably sized cluster runner.
   CLUSTER_RUNNER_TAG: "test-cluster-shell-v7"
@@ -149,7 +149,7 @@ variables:
 # Requested tests need this pipeline's packages: they override BUILD_ARTIFACTS_PKG=no.
 .gated_by_build_artifacts_pkg:
   rules:
-    - if: '$BUILD_ARTIFACTS_PKG == "no" && $CI_COMMIT_TAG == null && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$BUILD_ARTIFACTS_PKG == "no" && $CI_COMMIT_TAG == null && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
 
 .gated_by_build_img_container:
@@ -163,9 +163,9 @@ variables:
 # images); the deploys keep .gated_by_build_img_container, so such a pipeline still publishes nothing.
 .gated_by_build_img_container_unless_tested:
   rules:
-    - if: '$BUILD_IMG_CONTAINER == "no" && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$BUILD_IMG_CONTAINER == "no" && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
-    - if: '$CI_COMMIT_MESSAGE =~ /build_img_container=no/ && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$CI_COMMIT_MESSAGE =~ /build_img_container=no/ && $TEST !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test=yes/ && $TEST_ONLY == "" && $TEST_CLUSTER !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
 
 .gated_by_build_img_docker:
@@ -182,8 +182,8 @@ variables:
 .gated_by_publish_ppa:
   rules:
     - if: '$CI_COMMIT_TAG'
-    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
 
 .gated_by_test_yes:
   rules:
@@ -192,7 +192,7 @@ variables:
 
 .gated_by_test_cluster_yes:
   rules:
-    - if: '$TEST_CLUSTER != "yes" && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
+    - if: '$TEST_CLUSTER !~ /^(yes|true)$/ && $CI_COMMIT_MESSAGE !~ /test_cluster=yes/'
       when: never
 
 .gated_by_build_pf_img_vagrant:
@@ -367,13 +367,13 @@ variables:
   rules:
     - if: '$TEST_CLUSTER == "no" || $CI_COMMIT_MESSAGE =~ /test_cluster=no/'
       when: never
-    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME == "devel" && $CI_PIPELINE_SOURCE != "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '( $CI_COMMIT_REF_NAME == "devel" || $CI_COMMIT_REF_NAME =~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/) && $CI_PIPELINE_SOURCE == "schedule" && $CI_COMMIT_TAG == null && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && ($CI_PIPELINE_SOURCE == "web" || $CI_PIPELINE_SOURCE == "api") && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-deb13-devel
-    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER == "yes" || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
+    - if: '$CI_COMMIT_REF_NAME != "devel" && $CI_COMMIT_REF_NAME !~ /^maintenance\/[[:digit:]]+\.[[:digit:]]+$/ && $CI_COMMIT_TAG == null && $CI_PIPELINE_SOURCE == "schedule" && ( $TEST =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test=yes/ || $TEST_ONLY != "" || $TEST_CLUSTER =~ /^(yes|true)$/ || $CI_COMMIT_MESSAGE =~ /test_cluster=yes/ )'
       variables:
         VAGRANT_COMMON_DOTFILE_PATH: /var/local/gitlab-runner/vagrant/vagrant-common-deb13-devel
 
@@ -572,7 +572,7 @@ variables:
   tags:
     - test-shell-v7
 
-# Cluster test family runs in its own stage (heavy 3-VM jobs, opt-in).
+# Cluster test family runs in its own stage after standalone tests.
 # Default to the cluster pool; allow a controlled run on a larger cluster host.
 # The selected runner still needs disk space and libvirt support for three PF VMs.
 .test_cluster_job:
@@ -620,17 +620,19 @@ variables:
   script:
     - make -e build_deb
 
-# Test jobs that opt INTO the per-pipeline baked vagrant box append one of
-# these to their `extends` list. The bake job dependency makes the test wait
-# for the box to be built; test-wrapper.sh downloads and registers it after
-# checking free space, and the env vars switch it into the baked-box
-# code path (skip site.yml on PF VM, skip configurator scenario).
+# test-wrapper.sh downloads the per-pipeline box and skips PF VM provisioning
+# and the configurator scenario when using it. Standalone tests can start as
+# soon as the bake succeeds. Cluster tests use stage ordering to wait for all
+# standalone tests when present.
 # pfappserver_* and *_pristine jobs intentionally don't extend these — they
 # exercise the full provisioning + configurator path. No standalone
 # configurator_<arch> test remains: the bake already runs the configurator suite.
 .test_job_vagrant_deb13:
+  extends: .baked_vagrant_deb13
   needs:
     - bake_img_vagrant_deb13
+
+.baked_vagrant_deb13:
   variables:
     USE_VAGRANT_BOX: "yes"
     VAGRANT_BOX_VERSION: "0.0.${CI_PIPELINE_ID}"
@@ -1001,10 +1003,9 @@ build_img_vagrant_devel_and_branches_debian_trixie:
 # BAKE_IMG JOBS
 ########################################
 # One bake job per arch. Produces the per-pipeline baked vagrant box that
-# test jobs (which extend .test_job_vagrant_<arch>) consume to skip site.yml
-# and the configurator wizard. Disabled for cluster/stable variants; only
-# the pfdeb13dev standalone is baked. Bake fires whenever any
-# baked-box-opted test job would run — reusing .test_rules.
+# test jobs consume to skip site.yml and the configurator wizard. Only the
+# pfdeb13dev standalone is baked. The bake runs when standalone or cluster
+# tests are requested.
 #
 # Bake jobs have no needs: they start only when every job of the earlier stages
 # (check .. publish, incl. both *_related image stages and publish_ppa, whose PPA
@@ -1323,7 +1324,7 @@ external_integrations_deb13:
     - .test_rules
     - .test_job_vagrant_deb13
 
-# Cluster test family (heavy 3-VM jobs) — test_cluster stage, opt-in via TEST_CLUSTER.
+# Cluster tests run after the test stage, or after the bake in a cluster-only pipeline.
 # cluster_configurator = the cluster analog of the configurator setup; more to follow.
 cluster_configurator_deb13:
   variables:
@@ -1332,7 +1333,7 @@ cluster_configurator_deb13:
     - .test_cluster_job
     - .test_script_job
     - .cluster_test_rules
-    - .test_job_vagrant_deb13
+    - .baked_vagrant_deb13
 
 # Recovery family (A-F): builds the cluster then runs cluster_recovery in the
 # same job/VMs. Slow (~1h+); same TEST_CLUSTER gate as the configurator jobs.
@@ -1347,7 +1348,7 @@ cluster_recovery_deb13:
     - .test_cluster_job
     - .test_script_job
     - .cluster_test_rules
-    - .test_job_vagrant_deb13
+    - .baked_vagrant_deb13
 
 ### release
 configurator_deb13_pristine:

@@ -62,7 +62,7 @@ Commit-message equivalents: `build_img_container=no`, `deploy_pkg=yes|true`. On 
 |---|---|---|---|
 | `TEST` | `yes`, `true` | unset | Runs the `test` stage and enables the preliminary Go check. On `devel` any non-schedule pipeline qualifies; `maintenance/X.Y` needs web/api/schedule. |
 | `TEST_ONLY` | `grep -E` pattern | `""` | Runs only the matching test jobs (`ci/lib/test/test-only-matches.sh`). A non-empty value counts as "tests requested" in every rule that checks `$TEST_ONLY != ""`. Filtering happens in the shell, not in the rules, so the jobs still start. |
-| `TEST_CLUSTER` | `yes`, `no` | `""` | `yes` forces the 3-VM cluster tests on their own; `no` opts out even when `TEST=yes`. |
+| `TEST_CLUSTER` | `yes`, `true`, `no` | `""` | `yes` or `true` requests the 3-VM cluster tests. If standalone tests are requested, cluster tests wait for them to pass. Otherwise, cluster tests start after the bake. `no` opts out even when `TEST=yes`. |
 | `KEEP_VMS` | `yes` | `no` | Keeps the test VMs, but only when `TEST_ONLY` selects that job — otherwise it is downgraded with a warning. |
 
 Message equivalents: `test=yes`, `test_cluster=yes`, `test_cluster=no`.

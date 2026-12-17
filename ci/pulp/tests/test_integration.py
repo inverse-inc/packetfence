@@ -375,6 +375,8 @@ class ConfigurationTest(unittest.TestCase):
                  ({'CI_COMMIT_REF_NAME': 'maintenance/15.2', 'CI_COMMIT_REF_SLUG': 'maintenance-15-2',
                    'CI_PIPELINE_SOURCE': 'push'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web'}, 'feature-x-p42'),
+                 ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web',
+                   'BUILD_IMG_CONTAINER': 'no', 'TEST_CLUSTER': 'true'}, 'feature-x-p42'),
                  ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'push'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'devel', 'CI_COMMIT_REF_SLUG': 'devel', 'BUILD_IMG_CONTAINER': 'no'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'v16.0.0', 'CI_COMMIT_TAG': 'v16.0.0'}, '')]
@@ -397,6 +399,34 @@ class ConfigurationTest(unittest.TestCase):
         self.assertNotIn(job, pipelines.included(env))
         self.assertNotIn(job, pipelines.included({**env, 'TEST': 'true', 'GO_CHECK': 'no'}))
         self.assertIn(job, pipelines.included({**env, 'GO_CHECK': 'yes'}))
+
+    def test_cluster_tests_follow_the_standalone_test_stage(self):
+        config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
+        pipelines = Pipelines(config)
+        cluster_jobs = {'cluster_configurator_deb13', 'cluster_recovery_deb13'}
+        bake = 'bake_img_vagrant_deb13'
+        env = {'CI_COMMIT_REF_NAME': 'feature/debian13', 'CI_PIPELINE_SOURCE': 'web', 'TEST_ONLY': ''}
+
+        for name in cluster_jobs:
+            job = merged(config, name)
+            self.assertEqual(job['stage'], 'test_cluster')
+            self.assertNotIn('needs', job)
+            self.assertEqual(job['variables']['USE_VAGRANT_BOX'], 'yes')
+        self.assertLess(config['stages'].index('test'), config['stages'].index('test_cluster'))
+
+        for value in ('yes', 'true'):
+            for switches in ({'TEST': value}, {'TEST': 'true', 'TEST_CLUSTER': value}):
+                with self.subTest(switches=switches):
+                    jobs = pipelines.included({**env, **switches})
+                    self.assertTrue((cluster_jobs | {bake, 'security_events_deb13'}) <= jobs)
+            switches = {'TEST_CLUSTER': value, 'BUILD_IMG_CONTAINER': 'no', 'BUILD_ARTIFACTS_PKG': 'no'}
+            with self.subTest(switches=switches):
+                jobs = pipelines.included({**env, **switches})
+                self.assertTrue({bake, 'pfdebian_trixie', 'build_artifacts_pkg_debian_trixie'} <= jobs)
+                test_jobs = {name for name in jobs if pipelines.jobs[name][2] in ('test', 'test_cluster')}
+                self.assertEqual(test_jobs, cluster_jobs)
+
+        self.assertTrue(cluster_jobs.isdisjoint(pipelines.included({**env, 'TEST': 'true', 'TEST_CLUSTER': 'no'})))
 
     def test_packages_pull_the_tag_their_images_keep(self):
         # A feature branch's images keep the pipeline tag; devel/maintenance get their branch tag.
