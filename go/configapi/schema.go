@@ -199,7 +199,7 @@ func (s *Schema) WithDefaults(defaults configstore.Item) *Schema {
 // posted => 1.
 // The value holds the fields with an input: nil for an empty one, so the
 // parameter is deleted. A field missing from params is not in the value,
-// except a checkbox.
+// except a Checkbox ("0") and a Toggle (nil).
 func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError) {
 	value := configstore.Item{}
 	var errs errorList
@@ -220,6 +220,13 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 
 		if !exists && f.Checkbox {
 			raw, exists = "0", true
+		}
+
+		// pfappserver::Form::Field::Toggle has an undef input_without_param:
+		// a Toggle missing from the request is undef, its parameter is
+		// deleted (a PUT removes it, a PATCH sends the merged item)
+		if !exists && f.Toggle != nil {
+			raw, exists = nil, true
 		}
 
 		input, kind := "", inputUndef

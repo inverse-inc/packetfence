@@ -43,16 +43,16 @@ func TestFieldsValidate(t *testing.T) {
 		{`{"rotate":"junk"}`, `{"rotate":"disabled"}`, ``},
 		{`{"rotate":null}`, `{"rotate":null}`, ``},
 		{`{"rotate":""}`, `{"rotate":null}`, ``},
-		{`{"window":{"interval":2,"unit":"D"}}`, `{"window":"2D"}`, ``},
-		{`{"window":{"interval":" 2 ","unit":"h","operator":"subtract"}}`, `{"window":"2h"}`, ``},
-		{`{"window":{"interval":0,"unit":"s"}}`, `{"window":"0s"}`, ``},
+		{`{"window":{"interval":2,"unit":"D"}}`, `{"rotate":null,"window":"2D"}`, ``},
+		{`{"window":{"interval":" 2 ","unit":"h","operator":"subtract"}}`, `{"rotate":null,"window":"2h"}`, ``},
+		{`{"window":{"interval":0,"unit":"s"}}`, `{"rotate":null,"window":"0s"}`, ``},
 		// one of the two: an empty value is written (the Perl deflate returns "")
-		{`{"window":{"interval":2}}`, `{"window":""}`, ``},
-		{`{"window":{"unit":"D"}}`, `{"window":""}`, ``},
-		{`{"window":{}}`, `{"window":null}`, ``},
-		{`{"window":{"interval":"","unit":null}}`, `{"window":null}`, ``},
-		{`{"window":null}`, `{"window":null}`, ``},
-		{`{"window":""}`, `{"window":null}`, ``},
+		{`{"window":{"interval":2}}`, `{"rotate":null,"window":""}`, ``},
+		{`{"window":{"unit":"D"}}`, `{"rotate":null,"window":""}`, ``},
+		{`{"window":{}}`, `{"rotate":null,"window":null}`, ``},
+		{`{"window":{"interval":"","unit":null}}`, `{"rotate":null,"window":null}`, ``},
+		{`{"window":null}`, `{"rotate":null,"window":null}`, ``},
+		{`{"window":""}`, `{"rotate":null,"window":null}`, ``},
 		{`{"window":{"interval":"x","unit":"D"}}`, ``,
 			`[{"field":"window.interval","message":"Value must be an integer Value must be a positive integer x does not match"}]`},
 		{`{"window":{"interval":-2,"unit":"D"}}`, ``,
@@ -64,15 +64,16 @@ func TestFieldsValidate(t *testing.T) {
 				`{"field":"window.interval","message":"Value must be an integer Value must be a positive integer x does not match"},` +
 				`{"field":"window.unit","message":"'Q' is not a valid value Q does not match"}]`},
 		// the stored form is accepted too (Perl dies on a string)
-		{`{"window":"2D"}`, `{"window":"2D"}`, ``},
-		{`{"window":" 10s "}`, `{"window":"10s"}`, ``},
+		{`{"window":"2D"}`, `{"rotate":null,"window":"2D"}`, ``},
+		{`{"window":" 10s "}`, `{"rotate":null,"window":"10s"}`, ``},
 		{`{"window":"2Q"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
 		{`{"window":"-2D"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
 		{`{"window":"2D3h"}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
 		{`{"window":[1,"D"]}`, ``, `[{"field":"window","message":"Value must be an object"}]`},
 		{`{"window":{"interval":[1],"unit":"D"}}`, ``, `[{"field":"window.interval","message":"Field must contain a single value"}]`},
-		// a FormatOnly field is ignored
-		{`{"description":"new"}`, `{}`, ``},
+		// a FormatOnly field is ignored; a Toggle missing from the request is
+		// undef (pfappserver::Form::Field::Toggle input_without_param)
+		{`{"description":"new"}`, `{"rotate":null}`, ``},
 	}
 
 	for _, tt := range tests {

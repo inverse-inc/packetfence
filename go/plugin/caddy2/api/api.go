@@ -224,6 +224,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewFloatingDevices(DBP).AddToRouter(router)
 	configapi.NewMaintenanceTasks(DBP).AddToRouter(router)
 	configapi.NewSSLCertificates(DBP).AddToRouter(router)
+	configapi.NewRadiusdOCSPProfiles(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil
