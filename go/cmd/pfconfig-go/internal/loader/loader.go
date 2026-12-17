@@ -70,8 +70,11 @@ func LoadConf(path string) (*Conf, error) {
 	timeRead := time.Now()
 	confFile, err = ini.LoadSources(
 		sources,
+		ini.IgnoreContinuation(true),
+		ini.PreserveSurroundingQuotes(true),
+		ini.IgnoreInlineComment(true),
 		ini.ValueMapping(perlExpand), // values
-		ini.NameMapping(perlExpand),  // section names
+		ini.NameMapping(perlExpand),  // struct map names
 		ini.AllowHeredocMultilineValues(true),
 		ini.DefaultSectionName(defaultIniSectionName), // some conf have [DEFAULT] sections, so use an other one
 	)
@@ -90,6 +93,7 @@ func LoadConf(path string) (*Conf, error) {
 			}
 			continue
 		}
+		sectionName = perlExpand(sectionName)
 		keys := section.Keys()
 		tmp := make(map[string]string, len(keys))
 		sectionsOrdered = append(sectionsOrdered, sectionName)

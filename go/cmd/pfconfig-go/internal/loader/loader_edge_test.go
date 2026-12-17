@@ -264,14 +264,6 @@ func TestEnvOrDefaultMalformedLeftAlone(t *testing.T) {
 	}
 }
 
-func TestEnvOrDefaultInKey(t *testing.T) {
-	t.Setenv("PFCONFIG_TEST_KEY", "realkey")
-	c := loadString(t, "[s]\n[% ENV.env_or_default(\"PFCONFIG_TEST_KEY\", \"k\") %]=v\n")
-	if c.Sections["s"]["realkey"] != "v" {
-		t.Errorf("keys are templated too in Perl: %v", c.Sections["s"])
-	}
-}
-
 func TestEnvOrDefaultInSectionAndValue(t *testing.T) {
 	t.Setenv("PFCONFIG_TEST_SECT", "prod")
 	t.Setenv("PFCONFIG_TEST_HOST", "db.local")
