@@ -227,6 +227,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewRadiusdOCSPProfiles(DBP).AddToRouter(router)
 	configapi.NewClouds(DBP).AddToRouter(router)
 	configapi.NewConnectorsDomainsConnectors(DBP).AddToRouter(router)
+	configapi.NewRadiusdFastProfiles(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

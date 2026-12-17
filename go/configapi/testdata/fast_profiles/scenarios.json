@@ -1,0 +1,559 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope",
+            "default"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles/bulk_import",
+        {
+          "items": [
+            {
+              "authority_identity": "value",
+              "id": "configapi_test_import",
+              "pac_opaque_key": "0123abcd",
+              "tls": "tls-common"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "authority_identity": "value1",
+              "id": "configapi_test",
+              "pac_opaque_key": "89abCDEF",
+              "tls": "tls-eap-fast"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profiles/bulk_update",
+        {
+          "items": [
+            {
+              "authority_identity": "value1",
+              "id": "configapi_test",
+              "pac_opaque_key": "89abCDEF",
+              "tls": "tls-eap-fast"
+            },
+            {
+              "authority_identity": "value1",
+              "id": "configapi_test",
+              "pac_opaque_key": "89abCDEF",
+              "tls": "tls-eap-fast"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles",
+        {
+          "authority_identity": "value",
+          "id": "configapi_test",
+          "pac_opaque_key": "0123abcd",
+          "tls": "tls-common"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles",
+        {
+          "authority_identity": "value",
+          "id": "configapi_test",
+          "pac_opaque_key": "0123abcd",
+          "tls": "tls-common"
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles",
+        {
+          "authority_identity": "value",
+          "pac_opaque_key": "0123abcd",
+          "tls": "tls-common"
+        }
+      ]
+    ]
+  },
+  "create_pac_opaque_key_not_hex": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles",
+        {
+          "id": "configapi_test",
+          "pac_opaque_key": "nothex",
+          "tls": "tls-common"
+        }
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/fast_profile/default",
+        null
+      ]
+    ]
+  },
+  "get_default": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles",
+        null
+      ]
+    ]
+  },
+  "options_collection": {
+    "file": "",
+    "steps": [
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/fast_profiles",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "authority_identity": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_null": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "authority_identity": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_authority_identity_value": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "authority_identity": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_not_hex": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": "xyz"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_null": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_prefix": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": "0x12"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_space": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": "01 23"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pac_opaque_key_value": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "pac_opaque_key": "89abCDEF"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_array": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "tls": [
+            "tls-common"
+          ]
+        }
+      ]
+    ]
+  },
+  "patch_tls_empty": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "tls": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_null": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "tls": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_unknown": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "tls": "tls-nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_value": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "tls": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {
+          "authority_identity": "value1",
+          "pac_opaque_key": "89abCDEF",
+          "tls": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        {}
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/fast_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profile/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/fast_profile/default",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/fast_profile/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/radiusd/fast_profiles/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "default"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n\n[configapi_test2]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/fast_profiles/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/fast_profiles?fields=id",
+        null
+      ]
+    ]
+  }
+}

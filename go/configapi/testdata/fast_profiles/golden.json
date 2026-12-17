@@ -1,0 +1,1090 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "default",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nauthority_identity=value1\npac_opaque_key=89abCDEF\n\n[configapi_test_import]\npac_opaque_key=0123abcd\nauthority_identity=value\ntls=tls-common\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "authority_identity" : "value",
+                        "id" : "configapi_test_import",
+                        "pac_opaque_key" : "0123abcd",
+                        "tls" : "tls-common"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "authority_identity" : "value1",
+                        "id" : "configapi_test",
+                        "pac_opaque_key" : "89abCDEF",
+                        "tls" : "tls-eap-fast"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nauthority_identity=value1\npac_opaque_key=89abCDEF\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "89abCDEF",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\npac_opaque_key=0123abcd\nauthority_identity=value\ntls=tls-common\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  },
+                  {
+                     "authority_identity" : "value",
+                     "id" : "configapi_test",
+                     "pac_opaque_key" : "0123abcd",
+                     "tls" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_pac_opaque_key_not_hex" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pac_opaque_key",
+                     "message" : "pac_opaque_key must be hexadecimal"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  },
+                  {
+                     "authority_identity" : "value",
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "pac_opaque_key" : "0123abcd",
+                     "tls" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  },
+                  {
+                     "authority_identity" : "value",
+                     "id" : "configapi_test",
+                     "pac_opaque_key" : "0123abcd",
+                     "tls" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "authority_identity" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1234",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pac_opaque_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0123456789abcdef0123456789ABCDEF",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-eap-fast",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete default - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "get_default" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "1234",
+                  "id" : "default",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "options_collection" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "meta" : {
+                  "authority_identity" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1234",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "pac_opaque_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0123456789abcdef0123456789ABCDEF",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-eap-fast",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_authority_identity_empty" : {
+      "file" : "[configapi_test]\ntls=tls-common\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "1234",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_authority_identity_null" : {
+      "file" : "[configapi_test]\ntls=tls-common\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "1234",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_authority_identity_value" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value1\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_empty" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_not_hex" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pac_opaque_key",
+                     "message" : "pac_opaque_key must be hexadecimal"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_null" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_prefix" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pac_opaque_key",
+                     "message" : "pac_opaque_key must be hexadecimal"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_space" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pac_opaque_key",
+                     "message" : "pac_opaque_key must be hexadecimal"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pac_opaque_key_value" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=89abCDEF\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "89abCDEF",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_array" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls",
+                     "message" : "This field does not take multiple values"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "patch_tls_empty" : {
+      "file" : "[configapi_test]\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_null" : {
+      "file" : "[configapi_test]\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_unknown" : {
+      "file" : "[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls",
+                     "message" : "'tls-nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_value" : {
+      "file" : "[configapi_test]\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nauthority_identity=value1\npac_opaque_key=89abCDEF\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "89abCDEF",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pac_opaque_key" : "0123abcd",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "authority_identity" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1234",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "pac_opaque_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0123456789abcdef0123456789ABCDEF",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-eap-fast",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "authority_identity" : "1234",
+                  "id" : "default",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                  "tls" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "authority_identity" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "1234",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pac_opaque_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "0123456789abcdef0123456789ABCDEF",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-eap-fast",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "authority_identity" : "1234",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "pac_opaque_key" : "0123456789abcdef0123456789ABCDEF",
+                     "tls" : "tls-eap-fast"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n\n[configapi_test]\ntls=tls-common\nauthority_identity=value\npac_opaque_key=0123abcd\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}
