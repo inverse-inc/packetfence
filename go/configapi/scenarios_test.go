@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/inverse-inc/packetfence/go/admin_api_audit_log"
+	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
 	"github.com/julienschmidt/httprouter"
 )
 
@@ -69,9 +70,19 @@ func readFixture(t *testing.T, dir, name string) any {
 	return decode(t, string(b))
 }
 
-// normalize sorts the errors lists: Perl gives them in hash order
+// encrypted is the value an encrypted value (pf_encrypt) compares as: the IV
+// is random and the server key is not the one of the tests. The decrypted
+// values (GET) are compared.
+const encrypted = "PF_ENC[...]"
+
+// normalize sorts the errors lists: Perl gives them in hash order. The
+// encrypted values are the same.
 func normalize(v any) any {
 	switch v := v.(type) {
+	case string:
+		if strings.HasPrefix(v, pfcrypt.PREFIX) {
+			return encrypted
+		}
 	case map[string]any:
 		for k, e := range v {
 			v[k] = normalize(e)
@@ -128,6 +139,10 @@ func parseIni(content string) map[string]map[string]string {
 				}
 
 				v = strings.Join(vals, "\n")
+			}
+
+			if strings.HasPrefix(v, pfcrypt.PREFIX) {
+				v = encrypted
 			}
 
 			section[k] = v

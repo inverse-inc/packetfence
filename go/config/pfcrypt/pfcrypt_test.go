@@ -75,3 +75,10 @@ func TestPerl(t *testing.T) {
 	}
 
 }
+
+func TestPfDecryptInvalidIV(t *testing.T) {
+	// a value with an IV of another size is an error, not a panic
+	if _, err := PfDecrypt(PREFIX + "data:AAAA,iv:AAAA,tag:AAAA,ad:]"); err == nil {
+		t.Error("no error for an invalid IV")
+	}
+}

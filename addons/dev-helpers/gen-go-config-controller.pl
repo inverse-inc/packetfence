@@ -99,6 +99,7 @@ my %KINDS = (
     'pfappserver::Form::Field::Duration'   => 'duration',
     'pfappserver::Form::Field::MACAddress' => 'mac',
     'pfappserver::Form::Field::IPAddress'  => 'ip',
+    'pfappserver::Form::Field::ObfuscatedText' => 'obfuscated',
 );
 
 # the controller methods and the Go mechanism that replaces them
@@ -388,6 +389,17 @@ sub analyze {
     }
 
     $info{schemas} = \%schemas;
+
+    # the encrypted fields are masked in the audit log too, Perl only masks
+    # the fields of fields_to_mask
+    my %mask = map { $_ => 1 } @{ $info{mask} };
+    my @secrets = sort grep { !$mask{$_}++ } map { $_->{name} } grep { $_->{obfuscated} } map { @{ $_->{fields} } } values %schemas;
+    if (@secrets) {
+        push @{ $info{mask} }, @secrets;
+        $issue->(cat => 'controller', what => "the ObfuscatedText fields " . join(', ', map { "`$_`" } @secrets)
+          . " are masked in the audit log by the generated FieldsToMask, Perl logs them in clear: say so in NEWS");
+    }
+
     return \%info;
 }
 
@@ -450,12 +462,19 @@ sub analyze_field {
             $issue->(cat => 'field', what => "$at: Duration $a is not supported in Go") if $f->$a;
         }
     }
+    elsif ($kind eq 'obfuscated') {
+        $gf{obfuscated} = 1;
+    }
     elsif ($kind eq 'mac') {
         $gf{actions} = 'MACAddressActions()';
     }
     elsif ($kind eq 'ip') {
         my @accept = @{ $f->accept || [] };
         $gf{actions} = 'IPAddressActions(' . join(', ', map { go_str($_) } @accept) . ')';
+    }
+
+    if (!$gf{obfuscated} && eval { $f->type_attr eq 'password' }) {
+        $issue->(cat => 'meta', what => "$at: a password field: Perl gives it the placeholder \"**************\" in the OPTIONS, Go only for the Obfuscated fields");
     }
 
     $gf{pattern} = $perl->{pattern} if ref $perl->{pattern} eq 'HASH';
@@ -798,6 +817,7 @@ sub go_field {
     }
 
     push @parts, "Duration: true" if $gf->{duration};
+    push @parts, "Obfuscated: true" if $gf->{obfuscated};
     push @parts, "FormatOnly: true" if $gf->{inactive};
     push @parts, "Defaulted: true" if $gf->{defaulted};
     push @parts, "Default: strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
@@ -1017,7 +1037,7 @@ sub render_scenarios {
     ] };
     for my $t (@types) {
         my $suffix = $info->{subtype} ? "_$t" : '';
-        $S{"create$suffix"} = { file => '', steps => [["POST", $C, $item->($t, 0)], ["GET", "$R$id", undef]] };
+        $S{"create$suffix"} = { file => '', steps => [["POST", $C, $item->($t, 0)], ["GET", "$R$id", undef], ["GET", "$C?raw=1", undef]] };
     }
 
     for my $gf (grep { $_->{required} } $fields->($type)) {

@@ -152,6 +152,11 @@ func PfDecrypt(data string) ([]byte, error) {
 		return nil, fmt.Errorf("PfDerypt NewGCM: %w", err)
 	}
 
+	// gcm.Open panics on a nonce of another size
+	if len(ivPart.data) != gcm.NonceSize() {
+		return nil, fmt.Errorf("PfDerypt: invalid IV length %d", len(ivPart.data))
+	}
+
 	ciphertext := make([]byte, len(tagPart.data)+len(dataPart.data))
 	copy(ciphertext, dataPart.data)
 	copy(ciphertext[len(dataPart.data):], tagPart.data)

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
 	"github.com/inverse-inc/packetfence/go/configstore"
 )
 
@@ -41,6 +42,9 @@ type Field struct {
 	// in the API, "<interval><unit>" in the file. Its Actions run on that
 	// value (a validate_method).
 	Duration bool
+	// Obfuscated makes a pfappserver ObfuscatedText field: the value is
+	// encrypted in the file (pf_encrypt), decrypted in the items
+	Obfuscated bool
 	// FormatOnly fields are in the items but are not validated nor in the
 	// OPTIONS (inactive fields made active for cleanup_item)
 	FormatOnly bool
@@ -273,6 +277,17 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 			v = f.Toggle.inflate(v)
 		}
 
+		if f.Obfuscated && v != "" {
+			// an encrypted value is kept as is, as pf_encrypt
+			enc, err := pfcrypt.PfEncrypt([]byte(v))
+			if err != nil {
+				errs.add(f.Name, "Unable to encrypt the value")
+				continue
+			}
+
+			v = enc
+		}
+
 		value[f.Name] = v
 	}
 
@@ -328,6 +343,17 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 			continue
 		}
 
+		if s, isString := v.(string); isString && f.Obfuscated {
+			// pf_decrypt: a plain value as is, undef when it cannot be decrypted
+			if plain, err := pfcrypt.PfDecrypt(s); err == nil {
+				out[f.Name] = string(plain)
+			} else {
+				out[f.Name] = nil
+			}
+
+			continue
+		}
+
 		if s, isString := v.(string); isString && f.Integer && looksLikeNumberRe.MatchString(s) {
 			if n, err := strconv.ParseFloat(strings.TrimSpace(s), 64); err == nil {
 				out[f.Name] = int64(n)
@@ -357,6 +383,11 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			"placeholder": placeholders[f.Name],
 			"default":     f.metaDefault(),
 			"implied":     nil,
+		}
+
+		if f.Obfuscated {
+			// field_placeholder of a field with the password type_attr
+			m["placeholder"] = "**************"
 		}
 
 		if f.MinValue != nil {

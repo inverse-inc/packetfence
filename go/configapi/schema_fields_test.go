@@ -3,8 +3,10 @@ package configapi
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
 	"github.com/inverse-inc/packetfence/go/configstore"
 )
 
@@ -182,4 +184,42 @@ func TestFieldsMeta(t *testing.T) {
 	assertJSON(t, m["window"].(map[string]any)["default"], `{}`)
 	assertJSON(t, m["rotate"].(map[string]any)["default"], `"disabled"`)
 	assertJSON(t, m["batch"].(map[string]any)["default"], `null`)
+}
+
+// An Obfuscated field (pfappserver::Form::Field::ObfuscatedText) is encrypted
+// in the file and decrypted in the items
+func TestObfuscatedField(t *testing.T) {
+	s := &Schema{Fields: []Field{{Name: "secret", Type: "string", Obfuscated: true}}}
+	value, errs := s.Validate(map[string]any{"secret": " s3cret "})
+	if errs != nil {
+		t.Fatalf("errors %v", errs)
+	}
+
+	enc, _ := value["secret"].(string)
+	if !strings.HasPrefix(enc, pfcrypt.PREFIX) {
+		t.Fatalf("not encrypted: %q", enc)
+	}
+
+	if got := s.Format(configstore.Item{"secret": enc})["secret"]; got != "s3cret" {
+		t.Errorf("formatted %v, want s3cret", got)
+	}
+
+	// an encrypted value is kept as is (bulk_update sends the stored value)
+	if value, _ := s.Validate(map[string]any{"secret": enc}); value["secret"] != enc {
+		t.Errorf("encrypted again: %v", value["secret"])
+	}
+
+	// a plain stored value is shown as is, an undecryptable one is null
+	if got := s.Format(configstore.Item{"secret": "plain"})["secret"]; got != "plain" {
+		t.Errorf("plain: %v", got)
+	}
+
+	if got := s.Format(configstore.Item{"secret": pfcrypt.PREFIX + "data:AAAA,iv:AAAA,tag:AAAA,ad:]"})["secret"]; got != nil {
+		t.Errorf("undecryptable: %v, want nil", got)
+	}
+
+	// empty deletes, as for the other fields
+	if value, _ := s.Validate(map[string]any{"secret": ""}); value["secret"] != nil {
+		t.Errorf("empty: %v", value["secret"])
+	}
 }

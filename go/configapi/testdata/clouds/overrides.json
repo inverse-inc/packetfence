@@ -1,0 +1,97 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "client_id": "value",
+        "client_secret": "value",
+        "id": "configapi_test_import",
+        "tenant_id": "value",
+        "type": "Intune"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "client_id": "value1",
+        "client_secret": "value1",
+        "id": "configapi_test",
+        "tenant_id": "value1",
+        "type": "Intune"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "client_id": "value",
+      "client_secret": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "tenant_id": "value",
+      "type": "Intune"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=Intune\ntenant_id=value1\nclient_id=value1\nclient_secret=PF_ENC[data:etneQ8I9,iv:A7uSVVK2d7eR07nT,tag:29C3o7u5oEKbzhMze/vzXQ==,ad:]\n\n[configapi_test_import]\nclient_id=value\nclient_secret=PF_ENC[data:cA9atdU=,iv:9wCVtEFSysndBOhn,tag:btBl/c5h8iA31Ye59/gEaw==,ad:]\ntenant_id=value\ntype=Intune\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "client_id": "value1",
+      "client_secret": "value1",
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "tenant_id": "value1",
+      "type": "Intune"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=Intune\ntenant_id=value1\nclient_id=value1\nclient_secret=PF_ENC[data:bLTWTBrX,iv:gnKqwrsosc5PMN4h,tag:YKFjF0/nxY23ghLm2anNrA==,ad:]\n"
+ }
+}

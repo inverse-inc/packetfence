@@ -1,0 +1,506 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds/bulk_import",
+            {
+               "items" : [
+                  {
+                     "client_id" : "value",
+                     "client_secret" : "value",
+                     "id" : "configapi_test_import",
+                     "tenant_id" : "value",
+                     "type" : "Intune"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "client_id" : "value1",
+                     "client_secret" : "value1",
+                     "id" : "configapi_test",
+                     "tenant_id" : "value1",
+                     "type" : "Intune"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/clouds/bulk_update",
+            {
+               "items" : [
+                  {
+                     "client_id" : "value1",
+                     "client_secret" : "value1",
+                     "id" : "configapi_test",
+                     "tenant_id" : "value1",
+                     "type" : "Intune"
+                  },
+                  {
+                     "client_id" : "value1",
+                     "client_secret" : "value1",
+                     "id" : "configapi_test",
+                     "tenant_id" : "value1",
+                     "type" : "Intune"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_Intune" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "client_secret" : "value",
+               "id" : "configapi_test",
+               "tenant_id" : "value",
+               "type" : "Intune"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/clouds?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "client_secret" : "value",
+               "id" : "configapi_test",
+               "tenant_id" : "value",
+               "type" : "nope"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "client_secret" : "value",
+               "id" : "configapi_test",
+               "tenant_id" : "value",
+               "type" : "Intune"
+            }
+         ]
+      ]
+   },
+   "create_missing_client_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_secret" : "value",
+               "id" : "configapi_test",
+               "tenant_id" : "value",
+               "type" : "Intune"
+            }
+         ]
+      ]
+   },
+   "create_missing_client_secret" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "id" : "configapi_test",
+               "tenant_id" : "value",
+               "type" : "Intune"
+            }
+         ]
+      ]
+   },
+   "create_missing_tenant_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "client_secret" : "value",
+               "id" : "configapi_test",
+               "type" : "Intune"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/clouds",
+            {
+               "client_id" : "value",
+               "client_secret" : "value",
+               "tenant_id" : "value",
+               "type" : "Intune"
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/clouds",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/clouds?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_id_empty" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_id" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_id_null" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_id" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_id_value" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_id" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_secret_empty" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_secret" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_secret_null" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_secret" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_secret_value" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_secret" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_tenant_id_empty" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "tenant_id" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_tenant_id_null" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "tenant_id" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_tenant_id_value" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "tenant_id" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_id" : "value1",
+               "client_secret" : "value1",
+               "tenant_id" : "value1",
+               "type" : "Intune"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/cloud/configapi_test",
+            {
+               "client_id" : "value1",
+               "client_secret" : "value1",
+               "tenant_id" : "value1",
+               "type" : "Intune"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/configapi_test",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/clouds",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/clouds?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/clouds",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/clouds?type=Intune",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/clouds?type=nope",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/cloud/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/cloud/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/clouds/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n\n[configapi_test2]\ntype=Intune\ntenant_id=value\nclient_id=value\nclient_secret=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/clouds/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/clouds?fields=id",
+            null
+         ]
+      ]
+   }
+}

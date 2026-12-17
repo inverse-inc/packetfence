@@ -10,8 +10,8 @@ or the config forms use a feature: they tell what the next resources will need.
 ## Endpoints and resources
 
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
-      certificates and RADIUS OCSP profiles are served in Go, the other 35
-      config controllers are still served by Perl.
+      certificates, RADIUS OCSP profiles and clouds are served in Go, the
+      other 34 config controllers are still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
@@ -70,7 +70,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 (without `with_operator` and `with_time_only`).
 
 - [ ] `Select` (about 140 uses): `options`, `options_method` (88), `multiple`.
-- [ ] `ObfuscatedText` (30).
+- [x] `ObfuscatedText` (30): `Field.Obfuscated`.
 - [ ] `PathUpload`, `Path`, `file` (about 50).
 - [ ] `Repeatable` (16).
 - [ ] `Port` (20).
