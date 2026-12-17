@@ -3,6 +3,7 @@ testcases:
 - name: enable_wpa_supplicant_on_wireless01
   steps:
     - type: ssh
+      privatekey: '{{.ssh_private_key}}'
       host: '{{.wireless01_mgmt_ip}}'
       user: '{{.ssh_user}}'
       command:  |

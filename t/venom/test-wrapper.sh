@@ -534,6 +534,11 @@ start_and_provision_other_vm() {
 
 run_tests() {
     log_subsection "Configure VM for tests and run tests"
+    if [ -n "${INT_TEST_VM_NAMES}" ]; then
+        ( cd "${VAGRANT_DIR}"
+          run_ansible_galaxy_once "${VAGRANT_DIR}/requirements.yml"
+          ansible-playbook playbooks/venom_ssh.yml -l "${ANSIBLE_VM_LIST}" )
+    fi
     # Select the scenario dependencies; provisioning uses a separate cache.
     run_ansible_galaxy_once ${VENOM_ROOT_DIR}/requirements.yml
 

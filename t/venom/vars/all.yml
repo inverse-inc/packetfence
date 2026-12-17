@@ -11,6 +11,7 @@ nodes_test_suite_dir: '{{.test_suites_dir}}/nodes'
 
 # ssh executor variables
 ssh_user: vagrant
+ssh_private_key: /root/.ssh/packetfence_venom_ed25519
 
 # pfserver variables
 pfserver_webadmin_url: 'https://{{.pfserver_mgmt_ip}}:1443'

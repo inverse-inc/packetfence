@@ -5,6 +5,7 @@ input:
   user: "{{.ssh_user}}"
 steps:
 - type: ssh
+  privatekey: '{{.ssh_private_key}}'
   host: '{{.input.host}}'
   user: '{{.input.user}}'
   command: |
