@@ -51,7 +51,7 @@ We follow coordinated disclosure:
 **In scope:**
 
 - Source code in this repository
-- PacketFence release packages (RPM and DEB) and container images built from this repository
+- PacketFence release packages (DEB) and container images built from this repository
 
 **Out of scope:**
 

@@ -171,14 +171,14 @@ interfaces of the servers must be configured, and must be able to see,
 for each server:
 
 |===
-|In `/etc/sysconfig/network-scripts/`|
-|One Management Interface|ifcfg-*YourFirstInterfaceName*
+|In `/etc/network/interfaces`|
+|One Management Interface|*YourFirstInterfaceName*
 
-|One Secondary Interface|ifcfg-*YourSecondInterfaceName*
+|One Secondary Interface|*YourSecondInterfaceName*
 
-|One Registration Interface|ifcfg-*YourSecondInterfaceName*.*YourRegistrationVLANID*
+|One Registration Interface|*YourSecondInterfaceName*.*YourRegistrationVLANID*
 
-|One Isolation Interface|ifcfg-*YourSecondInterfaceName*.*YourIsolationVLANID*
+|One Isolation Interface|*YourSecondInterfaceName*.*YourIsolationVLANID*
 |===
 
 

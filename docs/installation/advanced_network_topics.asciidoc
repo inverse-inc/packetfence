@@ -119,11 +119,11 @@ properly configure the switch in order to perform port mirroring (network span)
 and sets the proper interface parameters to the operating system and in
 [filename]`/usr/local/pf/conf/pf.conf`.
 
-`/etc/sysconfig/network-scripts/ifcfg-eth2`:
+Bring the interface up without an address in [filename]`/etc/network/interfaces`:
 
-  DEVICE=eth2
-  ONBOOT=yes
-  BOOTPROTO=none
+  auto eth2
+  iface eth2 inet manual
+      up ip link set dev $IFACE up
 
 Add to [filename]`/usr/local/pf/conf/pf.conf`:
 
@@ -147,15 +147,13 @@ On the network side ensure that the VLAN reaches from your client to the DHCP
 infrastructure to the PacketFence server.
 
 First configure an operating system VLAN interface in PacketFence like the
-example below [filename]`/etc/sysconfig/network-scripts/ifcfg-eth0.1010`:
+example below in [filename]`/etc/network/interfaces`:
 
   # Engineering VLAN
-  DEVICE=eth0.1010
-  ONBOOT=yes
-  BOOTPROTO=static
-  IPADDR=10.0.101.4
-  NETMASK=255.255.255.0
-  VLAN=yes
+  auto eth0.1010
+  iface eth0.1010 inet static
+      address 10.0.101.4
+      netmask 255.255.255.0
 
 Then specify `type=dhcp-listener` in `/usr/local/pf/conf/pf.conf` within the
 VLANs using DHCP:
