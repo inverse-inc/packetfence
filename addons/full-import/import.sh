@@ -27,7 +27,7 @@ prepare_import() {
 
     trap cleanup EXIT
 
-    cp -a $dump_path $extract_dir/export.tgz
+    cp -a -- "$dump_path" "$extract_dir/export.tgz"
 
     pushd $extract_dir/
 
@@ -63,12 +63,42 @@ prepare_import() {
         exit 1
     fi
 
-    main_splitter
-    db_dump=`ls packetfence-db-dump-*`
-    echo "Found compressed database dump '$db_dump'"
-    gunzip $db_dump
-    db_dump=`ls packetfence-db-dump-*`
-    echo "Uncompressed database dump '$db_dump'"
+    local installed_version
+    if ! installed_version=$(grep -Eo '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release); then
+        echo "Unable to determine the installed PacketFence version." >&2
+        exit 1
+    fi
+    if dpkg --compare-versions "$pf_version_in_export" gt "$installed_version"; then
+        echo "Cannot import PacketFence $pf_version_in_export into older PacketFence $installed_version." >&2
+        exit 1
+    fi
+    if [ "$do_restore_as_is" -eq 1 ] && dpkg --compare-versions "$pf_version_in_export" ne "$installed_version"; then
+        echo "--restore-as-is requires a PacketFence $installed_version export. Omit it to migrate this PacketFence $pf_version_in_export export." >&2
+        exit 1
+    fi
+
+    if [ "$do_full_import" -eq 1 ] || [ "$do_db_import" -eq 1 ]; then
+        main_splitter
+        local dumps=(packetfence-db-dump-*)
+        if [ "${#dumps[@]}" -ne 1 ] || [ ! -f "${dumps[0]}" ]; then
+            echo "The export must contain exactly one compressed database dump." >&2
+            exit 1
+        fi
+        case "${dumps[0]}" in
+            *.sql.gz)
+                if [ ! -f grants.sql ]; then
+                    echo "The SQL export is missing grants.sql." >&2
+                    exit 1
+                fi
+                ;;
+            *.xbstream.gz) ;;
+            *) echo "Unsupported database dump format: ${dumps[0]}" >&2; exit 1 ;;
+        esac
+        echo "Found compressed database dump '${dumps[0]}'"
+        gunzip -- "${dumps[0]}"
+        db_dump=${dumps[0]%.gz}
+        echo "Uncompressed database dump '$db_dump'"
+    fi
 
     main_splitter
     echo "Stopping PacketFence services"
@@ -277,7 +307,7 @@ fi
 #############################################################################
 ### Import process
 #############################################################################
-prepare_import $EXPORT_FILE
+prepare_import "$EXPORT_FILE"
 
 case "$do_full_import" in
     1)    import_db ; import_config ;;
