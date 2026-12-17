@@ -284,11 +284,11 @@ class ConfigurationTest(unittest.TestCase):
             self.assertNotIn('leaked-key', str(stopped.exception.code))
         script = (ROOT/'ci/pulp/publish-dependency.sh').read_text()
         self.assertIn('[[ -z ${GITHUB_ACTIONS:-} ]] || echo "::add-mask::$PULP_PASSWORD"', script)
-        # Signing reads this commit's psono.py, never a file the runner's workspace kept.
+        # Debian signing reads this commit's psono.py from a single job.
         sign = (ROOT/'.github/workflows/reusable_sign_packages.yml').read_text()
         self.assertNotIn(':/root', sign)
-        self.assertEqual(sign.count('python3 /tmp/psono.py --secret_id='), 2)
-        self.assertEqual(sign.count('/contents/addons/packetfence-perl/psono.py?ref=%s'), 2)
+        self.assertEqual(sign.count('python3 /tmp/psono.py --secret_id='), 1)
+        self.assertEqual(sign.count('/contents/addons/packetfence-perl/psono.py?ref=%s'), 1)
         # Nowhere else either: every psono.py call takes the key from its environment.
         found = subprocess.run(['git', 'grep', '-l', '-e', '--api_key_', '--', '.', ':!ChangeLog', ':!ci/pulp/tests'],
                                cwd=ROOT, capture_output=True, text=True)
@@ -312,7 +312,7 @@ class ConfigurationTest(unittest.TestCase):
     def test_service_images_are_promoted_whenever_packages_are_published(self):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         service = config['.build_img_service_rules']['rules']
-        for name in ('pfdebian', 'pfdebian_related', 'radiusd', 'radiusd_related'):
+        for name in ('pfdebian_trixie', 'pfdebian_related', 'radiusd', 'radiusd_related'):
             self.assertIn({'reference': ['.build_img_service_rules', 'rules']}, config[name]['rules'])
         for rule in service:
             if rule['if'] != '$CI_COMMIT_TAG':  # every branch: devel, maintenance/X.Y, feature branches
@@ -345,17 +345,17 @@ class ConfigurationTest(unittest.TestCase):
     def test_service_images_build_from_the_builder_branch_tag(self):
         # Service images get a pipeline tag (IMAGE_TAG); pfbuild-* builders only have their branch tag.
         wrong = sorted(str(p.relative_to(ROOT)) for p in (ROOT/'containers').glob('*/Dockerfile')
-                       if any(l.startswith('FROM') and '/pfbuild-' in l and '${IMAGE_TAG}' in l
-                              for l in p.read_text().splitlines()))
-        self.assertEqual(wrong, [], 'use FROM .../pfbuild-*:${BUILDER_TAG} (with ARG BUILDER_TAG)')
+                       if any(line.startswith(('FROM ', 'ARG ')) and '/pfbuild-' in line and '${IMAGE_TAG}' in line
+                              for line in p.read_text().splitlines()))
+        self.assertEqual(wrong, [], 'use ${BUILDER_TAG} for pfbuild-* image references')
         # kanikobuild passes only the DOCKFILE_VARS as build arguments: without it, BUILDER_TAG is empty.
         passed = re.search(r"^DOCKFILE_VARS='([^']*)'", (ROOT/'containers/kaniko_vars').read_text(), re.M).group(1).split()
         self.assertIn('BUILDER_TAG', passed)
         for script in ('containers/systemd-service', 'addons/dev-helpers/build-local-container.sh'):  # local builds
             self.assertIn('--build-arg=BUILDER_TAG=', (ROOT/script).read_text(), script)
-        # pfdebian takes the dependencies from the package origin, not from the old inverse.ca host.
+        # pfdebian-trixie takes the dependencies from the package origin, not from the old inverse.ca host.
         self.assertIn('PF_PACKAGE_ORIGIN', passed)
-        self.assertNotIn('inverse.ca', (ROOT/'containers/pfdebian/Dockerfile').read_text())
+        self.assertNotIn('inverse.ca', (ROOT/'containers/pfdebian-trixie/Dockerfile').read_text())
         # Installers and shipped scripts read the package origin; nothing updates inverse.ca after this change.
         for pattern in ('ci/*installer*/*', 'ci/cd-iso/*', 'ci/dvd-usb-iso/*', 'addons/full-upgrade/*',
                         'addons/monit/monitoring-scripts/setup.sh'):
@@ -375,12 +375,58 @@ class ConfigurationTest(unittest.TestCase):
                  ({'CI_COMMIT_REF_NAME': 'maintenance/15.2', 'CI_COMMIT_REF_SLUG': 'maintenance-15-2',
                    'CI_PIPELINE_SOURCE': 'push'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web'}, 'feature-x-p42'),
+                 ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web',
+                   'BUILD_IMG_CONTAINER': 'no', 'TEST_CLUSTER': 'true'}, 'feature-x-p42'),
                  ({'CI_COMMIT_REF_NAME': 'feature/x', 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'push'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'devel', 'CI_COMMIT_REF_SLUG': 'devel', 'BUILD_IMG_CONTAINER': 'no'}, ''),
                  ({'CI_COMMIT_REF_NAME': 'v16.0.0', 'CI_COMMIT_TAG': 'v16.0.0'}, '')]
         for env, expected in cases:
             result = subprocess.run(['sh', str(helper)], env={**base, **env}, capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout.strip()), (0, expected), env)
+
+    def test_full_tests_enable_the_preliminary_go_check(self):
+        config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
+        pipelines = Pipelines(config)
+        job = 'pre_ci_go_check_debian_trixie'
+        env = {'CI_COMMIT_REF_NAME': 'feature/x', 'CI_PIPELINE_SOURCE': 'web', 'TEST_ONLY': ''}
+        self.assertEqual(config[job]['image'], 'debian:13-slim')
+        self.assertEqual(pipelines.jobs[job][2], 'check')
+        self.assertNotIn('build_toolchain_images', {need['job'] for need in pipelines.jobs[job][1]})
+        for value in ('true', 'yes'):
+            jobs = pipelines.included({**env, 'TEST': value})
+            self.assertIn(job, jobs)
+            self.assertIn('bake_img_vagrant_deb13', jobs)
+        self.assertNotIn(job, pipelines.included(env))
+        self.assertNotIn(job, pipelines.included({**env, 'TEST': 'true', 'GO_CHECK': 'no'}))
+        self.assertIn(job, pipelines.included({**env, 'GO_CHECK': 'yes'}))
+
+    def test_cluster_tests_follow_the_standalone_test_stage(self):
+        config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
+        pipelines = Pipelines(config)
+        cluster_jobs = {'cluster_configurator_deb13', 'cluster_recovery_deb13'}
+        bake = 'bake_img_vagrant_deb13'
+        env = {'CI_COMMIT_REF_NAME': 'feature/debian13', 'CI_PIPELINE_SOURCE': 'web', 'TEST_ONLY': ''}
+
+        for name in cluster_jobs:
+            job = merged(config, name)
+            self.assertEqual(job['stage'], 'test_cluster')
+            self.assertNotIn('needs', job)
+            self.assertEqual(job['variables']['USE_VAGRANT_BOX'], 'yes')
+        self.assertLess(config['stages'].index('test'), config['stages'].index('test_cluster'))
+
+        for value in ('yes', 'true'):
+            for switches in ({'TEST': value}, {'TEST': 'true', 'TEST_CLUSTER': value}):
+                with self.subTest(switches=switches):
+                    jobs = pipelines.included({**env, **switches})
+                    self.assertTrue((cluster_jobs | {bake, 'security_events_deb13'}) <= jobs)
+            switches = {'TEST_CLUSTER': value, 'BUILD_IMG_CONTAINER': 'no', 'BUILD_ARTIFACTS_PKG': 'no'}
+            with self.subTest(switches=switches):
+                jobs = pipelines.included({**env, **switches})
+                self.assertTrue({bake, 'pfdebian_trixie', 'build_artifacts_pkg_debian_trixie'} <= jobs)
+                test_jobs = {name for name in jobs if pipelines.jobs[name][2] in ('test', 'test_cluster')}
+                self.assertEqual(test_jobs, cluster_jobs)
+
+        self.assertTrue(cluster_jobs.isdisjoint(pipelines.included({**env, 'TEST': 'true', 'TEST_CLUSTER': 'no'})))
 
     def test_packages_pull_the_tag_their_images_keep(self):
         # A feature branch's images keep the pipeline tag; devel/maintenance get their branch tag.
@@ -517,25 +563,24 @@ class ConfigurationTest(unittest.TestCase):
             result = Path(folder)
             for n in ('8', '9'):
                 (result/'centos'/n).mkdir(parents=True)
-                for prefix in ('packetfence-release', 'packetfence-upgrade', 'packetfence-export'):
+                for prefix in ('packetfence-release', 'packetfence-upgrade'):
                     (result/'centos'/n/f'{prefix}-16.0.0-1.el{n}.noarch.rpm').write_text('x')
                 (result/'centos'/n/'packetfence-16.0.0-1.el8.src.rpm').write_text('x')
             (result/'debian'/'bookworm').mkdir(parents=True)
-            for prefix in ('packetfence-upgrade', 'packetfence-export', 'packetfence-ci-lib'):
+            for prefix in ('packetfence-upgrade', 'packetfence-ci-lib'):
                 (result/'debian'/'bookworm'/f'{prefix}_16.0.0_all.deb').write_text('x')
             planned = {(snapshot, name) for snapshot, _, name in module.plan(result, '16.0', {})}
             self.assertEqual(planned, {
                 ('rhel8', 'packetfence-release-16.0.el8.noarch.rpm'), ('rhel8', 'packetfence-upgrade-16.0.el8.noarch.rpm'),
-                ('rhel8', 'packetfence-export-16.0.el8.noarch.rpm'), ('rhel9', 'packetfence-release-16.0.el9.noarch.rpm'),
-                ('rhel9', 'packetfence-upgrade-16.0.el9.noarch.rpm'), ('rhel9', 'packetfence-export-16.0.el9.noarch.rpm'),
-                ('debian', 'packetfence-upgrade_16.0.deb'), ('debian', 'packetfence-export_16.0.deb'),
+                ('rhel9', 'packetfence-release-16.0.el9.noarch.rpm'), ('rhel9', 'packetfence-upgrade-16.0.el9.noarch.rpm'),
+                ('debian', 'packetfence-upgrade_16.0.deb'),
                 ('debian', 'packetfence-ci-lib_16.0.deb')})
             # Architecture: all, no dependencies: a second Debian release adds no second copy.
             (result/'debian'/'trixie').mkdir()
-            for prefix in ('packetfence-upgrade', 'packetfence-export', 'packetfence-ci-lib'):
+            for prefix in ('packetfence-upgrade', 'packetfence-ci-lib'):
                 (result/'debian'/'trixie'/f'{prefix}_16.0.0_all.deb').write_text('x')
             debs = [(name, source.parent.name) for snapshot, source, name in module.plan(result, '16.0', {}) if snapshot == 'debian']
-            self.assertEqual(sorted(debs), [('packetfence-ci-lib_16.0.deb', 'bookworm'), ('packetfence-export_16.0.deb', 'bookworm'),
+            self.assertEqual(sorted(debs), [('packetfence-ci-lib_16.0.deb', 'bookworm'),
                                             ('packetfence-upgrade_16.0.deb', 'bookworm')])
             shutil.rmtree(result/'debian'/'trixie')
             shutil.rmtree(result/'centos'/'9')
@@ -547,8 +592,7 @@ class ConfigurationTest(unittest.TestCase):
             with mock.patch.dict(os.environ, config['deploy_branches_pulp']['variables']):
                 module.main(['--release', '16.0', '--result', str(result), '--stage', str(stage)])
             self.assertEqual(sorted(str(p.relative_to(stage)) for p in stage.rglob('*.*')), [
-                'debian/packetfence-ci-lib_branches.deb', 'debian/packetfence-export_branches.deb',
-                'debian/packetfence-upgrade_branches.deb', 'rhel8/packetfence-export-branches.el8.noarch.rpm',
+                'debian/packetfence-ci-lib_branches.deb', 'debian/packetfence-upgrade_branches.deb',
                 'rhel8/packetfence-release-branches.el8.noarch.rpm', 'rhel8/packetfence-upgrade-branches.el8.noarch.rpm'])
             # No feature branch file lands in the debian/ and RHEL<N>/ roots any more.
             for rule in config['.deploy_pkg_rules']['rules']:
@@ -805,8 +849,7 @@ class ConfigurationTest(unittest.TestCase):
                 (public/path).parent.mkdir(parents=True, exist_ok=True)
                 (public/path).write_text('x')
             for path in ('centos/8/packetfence-release-2.4.1.el8.noarch.rpm', 'centos/8/packetfence-upgrade-16.0.0.el8.noarch.rpm',
-                         'centos/8/packetfence-export-16.0.0.el8.noarch.rpm', 'debian/bookworm/packetfence-upgrade_16.0.0_all.deb',
-                         'debian/bookworm/packetfence-export_16.0.0_all.deb', 'debian/bookworm/packetfence-ci-lib_16.0.0_all.deb'):
+                         'debian/bookworm/packetfence-upgrade_16.0.0_all.deb', 'debian/bookworm/packetfence-ci-lib_16.0.0_all.deb'):
                 (result/path).parent.mkdir(parents=True, exist_ok=True)
                 (result/path).write_text('x')
             calls = Path(folder)/'calls'
@@ -824,10 +867,9 @@ class ConfigurationTest(unittest.TestCase):
                 self.assertEqual({k: call['marker'][k] for k in ('branch', 'slug', 'pipeline', 'release')},
                                  {'branch': 'feature/x', 'slug': 'feature-x', 'pipeline': 42, 'release': '16.0'})
             self.assertEqual(deb['files'], ['GPG_PUBLIC_KEY', 'dists/bookworm/InRelease', 'packetfence-ci-lib_branches.deb',
-                                            'packetfence-export_branches.deb', 'packetfence-upgrade_branches.deb',
+                                            'packetfence-upgrade_branches.deb',
                                             'pipeline.json', 'pool/main/p/packetfence_16.0.0_all.deb'])
-            self.assertEqual(rpm['files'], ['GPG_PUBLIC_KEY', 'packetfence-export-branches.el8.noarch.rpm',
-                                            'packetfence-release-branches.el8.noarch.rpm',
+            self.assertEqual(rpm['files'], ['GPG_PUBLIC_KEY', 'packetfence-release-branches.el8.noarch.rpm',
                                             'packetfence-upgrade-branches.el8.noarch.rpm', 'pipeline.json',
                                             'x86_64/RPMS/packetfence-16.0.0.el8.noarch.rpm',
                                             'x86_64/RPMS/packetfence-release-2.4.1.el8.noarch.rpm', 'x86_64/repodata/repomd.xml'])
@@ -862,36 +904,14 @@ class ConfigurationTest(unittest.TestCase):
             result = subprocess.run(['bash', '-c', script], cwd=work, env=full, capture_output=True, text=True)
             self.assertEqual((result.returncode, calls.read_text()), (0, 'imported\n'), result.stderr)
 
-    def test_only_a_feature_build_ships_the_packetfence_branches_repository(self):
-        # The Makefile names the pipeline only when CI sets it (feature branches, .context_rules), and the spec
-        # writes [packetfence-branches] only then, pointing at that pipeline's folder (extra_vars_branches.yml).
-        makefile = (ROOT/'Makefile').read_text()
-        self.assertIn('$(if $(PF_BRANCHES_PIPELINE),echo "%pf_branches_pipeline $(PF_BRANCHES_PIPELINE)"', makefile)
-        self.assertNotIn('pf_branches_dir', makefile)
-        spec = (ROOT/'rpm/packetfence-release.spec').read_text()
-        stanza = spec[spec.index('%if 0%{?pf_branches_pipeline:1}'):]
-        stanza = stanza[:stanza.index('%endif')]
-        self.assertIn('[packetfence-branches]', stanza)
-        self.assertIn('/branches/%{pf_minor_release}/%{pf_branches_pipeline}/\\$basearch', stanza)
-        # Served by the package origin CI publishes to (Pulp), not inverse.ca (no branches/X.Y/<pipeline>/ there).
-        self.assertIn('baseurl=%{pf_package_origin}/downloads/PacketFence/RHEL', stanza)
-        self.assertIn('%{!?pf_package_origin:%global pf_package_origin https://packages.packetfence.com}', spec)
-        self.assertIn('$(if $(PF_PACKAGE_ORIGIN),echo "%pf_package_origin $(PF_PACKAGE_ORIGIN)"', makefile)
-        self.assertEqual(spec.count('[packetfence-branches]'), 1)
-        # Every repository of packetfence-release on the origin CI publishes to, none on inverse.ca.
-        self.assertEqual(spec.count('baseurl=%{pf_package_origin}/downloads/PacketFence/RHEL'), 3)
-        self.assertNotIn('inverse.ca/downloads', spec)
+    def test_only_a_feature_build_names_its_pipeline(self):
+        # CI names the pipeline only for feature branches (.context_rules): the installers and test VMs then add
+        # that pipeline's branches/X.Y/<pipeline>/ folder (deployed-repo.sh, extra_vars_branches.yml).
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         branches = [r for r in config['.context_rules']['rules'] if r.get('variables', {}).get('CONTEXT') == 'branches']
         self.assertEqual([r['variables']['PF_BRANCHES_PIPELINE'] for r in branches], ['$CI_PIPELINE_ID'])
         self.assertFalse([r for r in config['.context_rules']['rules']
                           if r.get('variables', {}).get('CONTEXT') != 'branches' and 'PF_BRANCHES_PIPELINE' in r.get('variables', {})])
-        if shutil.which('make'):
-            for pipeline, wanted in (('42', '%pf_branches_pipeline 42'), ('', None)):
-                dry = subprocess.run(['make', '-s', '-n', '-C', str(ROOT), 'rpm/.rpmmacros'] +
-                                     ([f'PF_BRANCHES_PIPELINE={pipeline}'] if pipeline else []), capture_output=True, text=True)
-                lines = [l for l in dry.stdout.splitlines() if 'pf_branches' in l]
-                self.assertEqual([wanted in l for l in lines] if wanted else lines, [True] if wanted else [])
 
     def test_zen_is_built_from_the_deployed_repository(self):
         # Zen installs what users install: debian/X.Y, or a feature branch's deployed branches/X.Y/<pipeline>/.
@@ -910,10 +930,11 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(arms, [None, None, None, '$CI_PIPELINE_ID'])  # tag, devel, maintenance, feature
         if shutil.which('make'):
             for pipeline in ('', '42'):
-                dry = subprocess.run(['make', '-n', '-C', str(zen), 'zen-deb12', 'PF_MINOR_RELEASE=15.2',
+                dry = subprocess.run(['make', '-n', '-C', str(zen), 'zen-deb13', 'PF_MINOR_RELEASE=15.2',
                                       f'PF_BRANCHES_PIPELINE={pipeline}'], capture_output=True, text=True)
                 self.assertIn(f'PF_BRANCHES_PIPELINE="{pipeline}"', dry.stdout)
                 self.assertIn('../lib/common/deployed-repo.sh --check 15.2', dry.stdout)
+                self.assertIn('DEBIAN_CODENAME="trixie"', dry.stdout)
                 self.assertIn(f'PKR_VAR_pf_branches_pipeline="{pipeline}"', dry.stdout)
 
     def deployed_repo(self, *args, pipeline='', origin='', published=True):
@@ -975,7 +996,7 @@ class ConfigurationTest(unittest.TestCase):
             if condition in deploy_gate:
                 self.assertNotIn('TEST', condition)
             else:  # a build: tests requested build this pipeline's images and packages
-                self.assertIn('$TEST != "yes"', condition)
+                self.assertIn('$TEST !~ /^(yes|true)$/', condition)
                 self.assertIn('$CI_COMMIT_MESSAGE !~ /test=yes/', condition)
                 if '$TEST_ONLY != ""' in text:
                     self.assertIn('$TEST_ONLY == ""', condition)
@@ -998,6 +1019,7 @@ class ConfigurationTest(unittest.TestCase):
         base = {'PATH': os.environ['PATH'], 'CI_PIPELINE_ID': '42', 'CI_COMMIT_REF_NAME': 'feature/x',
                 'CI_COMMIT_REF_SLUG': 'feature-x', 'CI_PIPELINE_SOURCE': 'web'}
         for env, expected in (({'BUILD_IMG_CONTAINER': 'no'}, ''), ({'BUILD_IMG_CONTAINER': 'no', 'TEST': 'yes'}, 'feature-x-p42'),
+                              ({'BUILD_IMG_CONTAINER': 'no', 'TEST': 'true'}, 'feature-x-p42'),
                               ({'CI_COMMIT_MESSAGE': 'fix\n\nbuild_img_container=no test=yes'}, 'feature-x-p42')):
             result = subprocess.run(['sh', str(helper)], env={**base, **env}, capture_output=True, text=True)
             self.assertEqual(result.stdout.strip(), expected, env)
@@ -1101,7 +1123,7 @@ class ConfigurationTest(unittest.TestCase):
         config = yaml.load((ROOT/'.gitlab-ci.yml').read_text(), Loader=GitLabLoader)
         rules = [r for r in config['build_toolchain_images']['rules'] if 'changes' in r]
         self.assertEqual(len(rules), 1)
-        for source in ('containers/publish-ppa/**/*', 'containers/pfbuild-bookworm/**/*', 'containers/pfbuild-centos-8/**/*',
+        for source in ('containers/publish-ppa/**/*', 'containers/pfbuild-trixie/**/*',
                        'containers/signing-packages/**/*', 'ci/scripts/generate-pages.sh'):
             self.assertIn(source, rules[0]['changes'])
         self.assertEqual(rules[0]['variables']['IMAGE_TAG'], 'latest')
@@ -1197,7 +1219,7 @@ class ConfigurationTest(unittest.TestCase):
                 return Response(201)
 
         with tempfile.TemporaryDirectory() as folder:
-            for name in ('api-frontend', 'pfcmd', 'pfdebian', 'radiusd', 'zz-last'):
+            for name in ('api-frontend', 'pfcmd', 'pfdebian-trixie', 'radiusd', 'zz-last'):
                 (Path(folder)/name).mkdir()
                 (Path(folder)/name/'Dockerfile').write_text('FROM x')
             env = {'KNK_REGISTRY_URL': 'ghcr.io/inverse-inc/packetfence', 'KNK_REGISTRY_USER': 'u', 'KNK_REGISTRY_PASSWORD': 'p',
@@ -1219,12 +1241,17 @@ class ConfigurationTest(unittest.TestCase):
         pin = subprocess.run(['sh', str(helper), '--preferences'], env={**env, 'PF_BRANCHES_PIPELINE': '42'},
                              capture_output=True, text=True, check=True).stdout
         self.assertEqual(pin, 'Package: packetfence*\nPin: release a=bookworm-gitlab\nPin-Priority: 900\n')
+        pin = subprocess.run(['sh', str(helper), '--preferences'],
+                             env={**env, 'PF_BRANCHES_PIPELINE': '42', 'DEBIAN_CODENAME': 'trixie'},
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(pin, 'Package: packetfence*\nPin: release a=trixie-gitlab\nPin-Priority: 900\n')
         self.assertEqual(subprocess.run(['sh', str(helper), '--preferences'], env=env, capture_output=True,
                                         text=True, check=True).stdout, '')
         for path in ('ci/cd-iso/postinst-debian-installer.sh', 'ci/dvd-usb-iso/postinst-offline.sh',
                      'ci/dvd-usb-iso/create-local-repo.sh', 'ci/zen/packer/provisioners/playbooks/install_pf.yml'):
             self.assertIn('/etc/apt/preferences.d/packetfence.pref', (ROOT/path).read_text(), path)
-        self.assertIn('Pin: release a=bookworm-gitlab', (ROOT/'ci/zen/packer/provisioners/playbooks/install_pf.yml').read_text())
+        self.assertIn('Pin: release a={{ ansible_facts.distribution_release }}-gitlab',
+                      (ROOT/'ci/zen/packer/provisioners/playbooks/install_pf.yml').read_text())
 
     def test_github_dependency_packages_go_to_the_package_origin(self):
         # packetfence-perl and perl-client: no rsync to web.inverse.ca any more, and no secret on a command line.
@@ -1243,7 +1270,8 @@ class ConfigurationTest(unittest.TestCase):
         self.assertEqual(feature.returncode, 0, feature.stderr)
         self.assertIn('feature/x is not published', feature.stdout)
         os_list = re.search(r"^OS_SUPPORTED='(.*)'$", (ROOT/'ci/lib/common/functions.sh').read_text(), re.M).group(1).split()
-        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('rhel8', 'RHEL-8')):
+        self.assertIn('Debian-13', os_list)  # GitHub builds debian13 only: it must reach the Pulp step
+        for image, os_name in (('debian11', 'Debian-11'), ('debian12', 'Debian-12'), ('debian13', 'Debian-13'), ('rhel8', 'RHEL-8')):
             result = subprocess.run(['bash', str(script), image, '/nonexistent.pkg'], env=env, capture_output=True, text=True)
             if os_name in os_list:  # supported: needs the Pulp account, refused here before any network access
                 self.assertEqual(result.returncode, 1, image)

@@ -11,6 +11,7 @@ nodes_test_suite_dir: '{{.test_suites_dir}}/nodes'
 
 # ssh executor variables
 ssh_user: vagrant
+ssh_private_key: /root/.ssh/packetfence_venom_ed25519
 
 # pfserver variables
 pfserver_webadmin_url: 'https://{{.pfserver_mgmt_ip}}:1443'
@@ -712,7 +713,7 @@ cli_login_radius.sources.id: cli_login_radius_source
 cli_login_radius.sources.radius_machine.id:
 cli_login_radius.sources.access_duration: 5D
 cli_login_radius.sources.desc: "Test for radius cli"
-cli_login_radius.sources.host: "127.0.0.1"
+cli_login_radius.sources.host: "containers-gateway.internal"
 cli_login_radius.sources.port: 1820
 cli_login_radius.sources.realms: ""
 cli_login_radius.sources.secret: testing123
@@ -833,7 +834,6 @@ html.pfappserver_dir: '{{.pfserver_root_dir}}/t/html/pfappserver'
 # VirtualSwitch package download (requires authentication via GitLab env vars)
 # CI_VIRTUALSWITCH_USER and CI_VIRTUALSWITCH_PASSWORD must be set in GitLab CI/CD variables
 virtualswitch.package.deb_version: "2.6.41-1"
-virtualswitch.package.rpm_version: "2.6.41-1.el8"
 
 # VirtualSwitch network setup (created by virtualswitch-namespace service)
 # The namespace service creates: bridge vswitchbr, veth-host, veth-ns

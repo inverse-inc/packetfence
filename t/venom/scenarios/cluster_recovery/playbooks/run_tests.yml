@@ -89,11 +89,15 @@
       when: "'A' in recovery_scenarios"
 
 ########################################################################
-# B) Simultaneous clean (ACPI) shutdown
+# B) Simultaneous clean service shutdown before powering off the VMs
 ########################################################################
 - hosts: 'pf[123]*dev'
   name: "B1 — clean-stop all nodes at the same time"
   become: True
+  # Wait for each shutdown step on all nodes. A failed check on one node
+  # must keep the other nodes from advancing to power-off.
+  strategy: linear
+  any_errors_fatal: true
   vars:
     recovery_scenarios: ['A', 'B', 'C', 'D', 'E', 'F']
   tasks:

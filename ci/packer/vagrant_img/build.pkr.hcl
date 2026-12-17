@@ -1,33 +1,16 @@
 build {
   name = "dev"
-  sources = [
-    "source.qemu.el-8",
-    "source.qemu.debian-12"
-  ]
+  sources = ["source.qemu.debian-13"]
 
   # Fix DHCP/DNS for QEMU user-mode networking.
   provisioner "shell" {
-    only = ["qemu.debian-12"]
+    only = ["qemu.debian-13"]
     execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
     inline = [
       "set -eux",
       "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
       "ip link set \"$IFACE\" up",
       "dhclient -v \"$IFACE\" || true",
-      "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
-    ]
-  }
-
-  # Same fix for EL 8 — generic/rhel8 ships NetworkManager rather than
-  # isc-dhcp-client, so fall back to nmcli when dhclient is absent.
-  provisioner "shell" {
-    only = ["qemu.el-8"]
-    execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
-    inline = [
-      "set -eux",
-      "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
-      "ip link set \"$IFACE\" up",
-      "if command -v dhclient >/dev/null 2>&1; then dhclient -v \"$IFACE\" || true; elif command -v nmcli >/dev/null 2>&1; then nmcli device connect \"$IFACE\" || true; fi",
       "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
     ]
   }
@@ -48,37 +31,13 @@ build {
   }
 
   provisioner "file" {
-    only = ["qemu.el-8"]
-    source = "${var.pfroot_dir}/rpm/packetfence.spec"
-    destination = "${var.spec_file_path}"
+    source      = "${var.pfroot_dir}/debian/control"
+    destination = "/tmp/packetfence-control"
   }
 
   provisioner "shell" {
-    only = ["qemu.el-8"]
-    execute_command = "echo 'vagrant' | {{.Vars}} sudo -S -E bash '{{.Path}}'"
-    script = "${var.pfroot_dir}/addons/dev-helpers/centos-chroot/install-packages-from-spec.sh"
-    environment_vars = [
-      "SPEC=${var.spec_file_path}"
-    ]
-  }
-
-  provisioner "shell" {
-    only = ["qemu.debian-12"]
-    execute_command = "echo 'vagrant' | {{.Vars}} sudo -S -E bash '{{.Path}}'"
-    script = "${var.pfroot_dir}/addons/dev-helpers/debian/install-pf-dependencies.sh"
-  }
-
-  # Ship the box unregistered: the build-time RHEL subscription goes stale once
-  # this build's consumer is reaped, leaving published boxes unable to reach
-  # entitled repos. Runtime provisioning re-registers per dev/CI.
-  provisioner "shell" {
-    only = ["qemu.el-8"]
-    execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
-    inline = [
-      "set -eux",
-      "subscription-manager unregister || true",
-      "subscription-manager clean || true",
-    ]
+    execute_command = "echo 'vagrant' | {{.Vars}} sudo -S -E bash '{{.Path}}' /tmp/packetfence-control"
+    script          = "${var.pfroot_dir}/addons/dev-helpers/debian/install-pf-dependencies.sh"
   }
 
   # Local .box output picked up by upload-to-linode.sh (Linode Object Storage
@@ -100,14 +59,9 @@ build {
 
 build {
   name    = "ad_dev"
-  sources = ["source.qemu.bullseye-11"]
+  sources = ["source.qemu.debian-13"]
 
-  # Fix DHCP/DNS for QEMU user-mode networking. The Samba playbook refreshes
-  # APT after applying the EOL Debian source configuration.
-  # resolv.conf is made immutable so reboots during Ansible provisioning
-  # don't lose DNS (dhclient at boot would overwrite it with QEMU's 10.0.2.3).
-  # Once Samba is provisioned, the guest must resolve its own KDC through the
-  # build-time management address; keep the public resolver as a fallback.
+  # Fix DHCP/DNS before the Samba playbook installs packages and configures local DNS.
   provisioner "shell" {
     execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
     inline = [
@@ -115,9 +69,7 @@ build {
       "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
       "ip link set \"$IFACE\" up",
       "dhclient -v \"$IFACE\" || true",
-      "rm -f /etc/resolv.conf",
-      "printf 'nameserver 10.0.2.15\\nnameserver 8.8.8.8\\n' > /etc/resolv.conf",
-      "chattr +i /etc/resolv.conf",
+      "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
     ]
   }
 
@@ -150,7 +102,7 @@ build {
 
 build {
   name    = "node_box"
-  sources = ["source.qemu.bullseye-11"]
+  sources = ["source.qemu.debian-13"]
 
   # Fix DHCP/DNS for QEMU user-mode networking before Ansible runs.
   provisioner "shell" {
@@ -175,7 +127,7 @@ build {
     extra_arguments = [
       "--skip-tags", "upgrade",
       "--extra-vars", "gitlab_buildpkg_tools__ppa_enabled=false",
-      "--extra-vars", "{\"gitlab_buildpkg_tools__deb_pkgs\":[\"wpasupplicant\",\"sscep\",\"rsync\"]}",
+      "--extra-vars", "{\"gitlab_buildpkg_tools__deb_pkgs\":[\"iputils-ping\",\"isc-dhcp-client\",\"wpasupplicant\",\"sscep\",\"rsync\"]}",
     ]
     use_proxy = false
   }
@@ -197,31 +149,16 @@ build {
 
 build {
   name = "stable"
-  sources = [
-    "source.qemu.el-8",
-    "source.qemu.debian-12"
-  ]
+  sources = ["source.qemu.debian-13"]
 
   provisioner "shell" {
-    only = ["qemu.debian-12"]
+    only = ["qemu.debian-13"]
     execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
     inline = [
       "set -eux",
       "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
       "ip link set \"$IFACE\" up",
       "dhclient -v \"$IFACE\" || true",
-      "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
-    ]
-  }
-
-  provisioner "shell" {
-    only = ["qemu.el-8"]
-    execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
-    inline = [
-      "set -eux",
-      "IFACE=$(ip -o link show | awk -F': ' '/^[0-9]+: e/{print $2; exit}')",
-      "ip link set \"$IFACE\" up",
-      "if command -v dhclient >/dev/null 2>&1; then dhclient -v \"$IFACE\" || true; elif command -v nmcli >/dev/null 2>&1; then nmcli device connect \"$IFACE\" || true; fi",
       "echo 'nameserver 8.8.8.8' > /etc/resolv.conf",
     ]
   }
@@ -239,19 +176,6 @@ build {
     extra_arguments  = ["--skip-tags", "upgrade"]
     inventory_directory = "${var.provisioner_dir}/inventory"
     use_proxy = false
-  }
-
-  # Ship the box unregistered: the build-time RHEL subscription goes stale once
-  # this build's consumer is reaped, leaving published boxes unable to reach
-  # entitled repos. Runtime provisioning re-registers per dev/CI.
-  provisioner "shell" {
-    only = ["qemu.el-8"]
-    execute_command = "echo 'vagrant' | sudo -S -E bash '{{.Path}}'"
-    inline = [
-      "set -eux",
-      "subscription-manager unregister || true",
-      "subscription-manager clean || true",
-    ]
   }
 
   # Local .box output picked up by upload-to-linode.sh (Linode Object Storage

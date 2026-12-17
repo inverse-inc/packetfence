@@ -18,6 +18,8 @@ on:
 jobs:
   git_checkout:
     runs-on: package-build
+    outputs:
+      pfbuild_tag: ${{ steps.pfbuild_tag.outputs.tag }}
     steps:
       # This runner's workspace can still hold root-owned files from a container
       # job that ran before ci/runner-hooks was installed on it (see
@@ -41,15 +43,34 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # GitLab's build_toolchain_images tags pfbuild-debian-trixie "latest" on devel
+      # only and with the branch slug elsewhere (CI_COMMIT_REF_SLUG), so a branch
+      # that devel's image can't build yet (feature/debian13) has no "latest".
+      - name: Pick the pfbuild-debian-trixie tag
+        id: pfbuild_tag
+        env:
+          BRANCH_NAME: ${{ inputs._BRANCH_NAME }}
+        run: |
+          tag=latest
+          if [ "$BRANCH_NAME" != devel ]; then
+            slug=$(printf '%s' "$BRANCH_NAME" | tr 'A-Z' 'a-z' | tr -c 'a-z0-9' '-' | sed 's/-\+/-/g; s/^-//; s/-$//' | cut -c1-63 | sed 's/-$//')
+            if docker manifest inspect "ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie:$slug" >/dev/null 2>&1; then
+              tag=$slug
+            else
+              echo "No pfbuild-debian-trixie:$slug, using latest"
+            fi
+          fi
+          echo "Using pfbuild-debian-trixie:$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   build_package:
     runs-on: package-build
     needs: git_checkout
     container:
-      # Per-distro build image: signing-packages is debian:bookworm with signing
-      # tooling only, so 'make build_rpm' died there on a missing yum. These are
-      # the images the GitLab pipeline builds packages with (.gitlab-ci.yml:38-39),
-      # tagged with PFBUILD_DEFAULT_DEV_TAG.
-      image: ghcr.io/inverse-inc/packetfence/${{ inputs._IMAGE_TYPE == 'rhel8' && 'pfbuild-centos-8' || 'pfbuild-debian-bookworm' }}:latest
+      # The build image the GitLab pipeline builds packages with
+      # (PFBUILD_DEB_IMG in .gitlab-ci.yml), with the tag git_checkout picked.
+      # signing-packages carries signing tooling only.
+      image: ghcr.io/inverse-inc/packetfence/pfbuild-debian-trixie:${{ needs.git_checkout.outputs.pfbuild_tag }}
       credentials:
         username: ${{ vars.USER_GITHUB }}
         password: ${{ secrets.TOKEN_GITHUB }}
@@ -75,11 +96,7 @@ jobs:
         shell: bash
         run: |
           python3 -c 'import nacl, requests' 2>/dev/null && exit 0
-          if command -v dnf >/dev/null; then
-            dnf install -y python3-pynacl python3-requests
-          else
-            apt-get update -qq && apt-get install -y --no-install-recommends python3 python3-nacl python3-requests
-          fi
+          apt-get update -qq && apt-get install -y --no-install-recommends python3 python3-nacl python3-requests
 
       # The Psono key stays in this step; the Fingerbank key, masked, goes on to the build.
       - name: Fingerbank API key from Psono
@@ -103,8 +120,8 @@ jobs:
           echo "${EXECUTION_DIRECTORY}/addons"
           ls -la "${EXECUTION_DIRECTORY}/addons"
           cd "${EXECUTION_DIRECTORY}"/addons/perl-client/
-          set -e &&  make SHELL='sh' -e ${{ inputs._IMAGE_TYPE == 'rhel8' && 'build_rpm' || 'build_deb'}}
-          ls -la "${EXECUTION_DIRECTORY}"/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bullseye' || inputs._IMAGE_TYPE == 'debian12' && 'debian/bookworm'}}
+          set -e &&  make SHELL='sh' -e build_deb
+          ls -la "${EXECUTION_DIRECTORY}"/addons/perl-client/result/debian/trixie
         env:
           # Consumed by the package version suffix in addons/perl-client/vars.mk,
           # which mirrors config.mk's GitLab-flavoured variables. CI_COMMIT_TIMESTAMP
@@ -118,16 +135,15 @@ jobs:
         uses: actions/upload-artifact@v4.4.3
         with:
           name: ${{ env.ARTIFACTORY_NAME }}
-#          path:  /__w/packetfence/packetfence/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bookworm'}}/${{ env.PACKAGE_NAME }}
-          path:  /mnt/packetfence/addons/perl-client/result/${{ inputs._IMAGE_TYPE == 'rhel8' && 'centos/8' || inputs._IMAGE_TYPE == 'debian11' && 'debian/bullseye' || inputs._IMAGE_TYPE == 'debian12' && 'debian/bookworm'}}/${{ env.PACKAGE_NAME }}
+#          path:  /__w/packetfence/packetfence/addons/perl-client/result/debian/trixie/${{ env.PACKAGE_NAME }}
+          path:  /mnt/packetfence/addons/perl-client/result/debian/trixie/${{ env.PACKAGE_NAME }}
           overwrite: true
         env:
-          PACKAGE_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'fingerbank-*.noarch.rpm' || inputs._IMAGE_TYPE == 'debian11' && 'fingerbank*.deb' || inputs._IMAGE_TYPE == 'debian12' && 'fingerbank*.deb' }}
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
+          PACKAGE_NAME: 'fingerbank*.deb'
+          ARTIFACTORY_NAME: package-deb13
           PATH: "${GITHUB_WORKSPACE}"
 
       - name: Clean directory
         if: always()
         run: |
           rm -rf "${EXECUTION_DIRECTORY}"
-          rm -rf  ${HOME}/rpmbuild

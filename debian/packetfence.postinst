@@ -21,14 +21,14 @@ set -e
 LC_CTYPE=C
 export LC_CTYPE
 
-DIST=$(lsb_release -c -s)
-
 setup_system_init_key() {
-    if [ ! -f /usr/local/pf/conf/system_init_key ]; then
+    # -s: also regenerate an empty key left by an earlier failed install
+    if [ ! -s /usr/local/pf/conf/system_init_key ]; then
         if [ ! -d /usr/local/pf/conf ]; then
             mkdir -p /usr/local/pf/conf
         fi
-        (umask 0077; hexdump -e '/1 "%x"' < /dev/urandom | head -c 32 > /usr/local/pf/conf/system_init_key)
+        # od (coreutils) is always there; hexdump may not be unpacked yet
+        (umask 0077; od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > /usr/local/pf/conf/system_init_key)
     fi
 }
 
@@ -140,17 +140,11 @@ case "$1" in
 
             if [ -e "/etc/init.d/"$service ] ; then
                 invoke-rc.d $service stop  > /dev/null 2>&1
-                if [ -e /etc/lsb-release ]; then
-                    update-rc.d -f $service remove > /dev/null 2>&1
-                else
-                    update-rc.d $service remove > /dev/null 2>&1
-                fi
+                update-rc.d $service remove > /dev/null 2>&1
             fi
-            if [ ${DIST} = "jessie" ] || [ ${DIST} = "stretch" ] || [ ${DIST} = "bullseye" ]  || [ ${DIST} = "bookworm" ]; then
-                if [ -e "/lib/systemd/system/"$service".service" ] ; then
-                    systemctl stop $service
-                    systemctl disable $service
-                fi
+            if [ -e "/lib/systemd/system/"$service".service" ] ; then
+                systemctl stop $service
+                systemctl disable $service
             fi
 
         done
@@ -275,18 +269,7 @@ case "$1" in
             echo "Skipping some steps which will be run at next boot"
         fi
 
-        if [ ${DIST} = "stretch" ]; then
-            set +e
-            /usr/bin/mysql -uroot -e "update mysql.user set plugin='' where User='root'"
-            /usr/bin/mysql -uroot -e "flush privileges"
-            set -e
-        fi
-        if [ ${DIST} = "bullseye" ] && [ "$DEBIAN_ISO_INSTALLER" = "no" ]; then
-            set +e
-            /usr/bin/mysql -uroot -e "set password for 'root'@'localhost' = password('')"
-            set -e
-        fi
-        if [ ${DIST} = "bookworm" ] && [ "$DEBIAN_ISO_INSTALLER" = "no" ]; then
+        if [ "$DEBIAN_ISO_INSTALLER" = "no" ]; then
             set +e
             /usr/bin/mysql -uroot -e "set password for 'root'@'localhost' = password('')"
             if /usr/bin/mysql -uroot -ss -e "SHOW GRANTS FOR 'PUBLIC';" > /dev/null 2>&1; then

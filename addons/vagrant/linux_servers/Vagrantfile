@@ -24,9 +24,7 @@ Vagrant.configure("2") do |config|
     config.vm.graceful_halt_timeout = 120
 
     config.vm.define server, autostart: false do |srv|
-      srv.vm.box = details['box']
-      srv.vm.box_version = details['box_version'] if details['box_version']
-      srv.vm.box_url     = details['box_url']     if details['box_url']
+      configure_support_box(srv.vm, server, details)
       srv.vm.hostname = server
 
       # mgmt
@@ -46,7 +44,8 @@ Vagrant.configure("2") do |config|
         v.memory = details['memory']
       end
 
-      if server == 'ad'
+      # Only prebuilt AD boxes need their build-time IP rewritten.
+      if server == 'ad' && srv.vm.box != 'debian/trixie64'
         # Non-interactive flags prevent dpkg conffile prompts from hanging `vagrant up`.
         srv.vm.provision "upgrade-os", type: "shell" do |s|
           s.env = { "DEBIAN_FRONTEND" => "noninteractive" }
@@ -57,13 +56,9 @@ Vagrant.configure("2") do |config|
         # Reconfigure Samba4 DC with actual management IP (replaces QEMU build-time IP 10.0.2.15).
         srv.vm.provision "reconfigure-ad-ip", type: "shell", run: "once" do |s|
           s.privileged = true
+          s.env = { 'ACTUAL_IP' => user_vars['vms'][server]['ip'] }
           s.inline = <<-SHELL
             set -e
-            ACTUAL_IP=$(ip -4 addr show eth1 2>/dev/null | grep -oP '(?<=inet )\\d+(\\.\\d+){3}' | head -1)
-            if [ -z "$ACTUAL_IP" ]; then
-              echo "ERROR: could not detect management IP on eth1"
-              exit 1
-            fi
             echo "==> Reconfiguring Samba4 DC to ${ACTUAL_IP}"
 
             printf '127.0.0.1 localhost\\n127.0.1.1 ad.example.lan ad\\n%s ad.example.lan ad\\n' "${ACTUAL_IP}" > /etc/hosts
@@ -72,10 +67,11 @@ Vagrant.configure("2") do |config|
             chattr -i /etc/resolv.conf 2>/dev/null || true
             printf 'nameserver %s\\nnameserver 8.8.8.8\\n' "${ACTUAL_IP}" > /etc/resolv.conf
 
-            # Pin samba to eth1 so its internal dns refresh doesn't register eth0 (libvirt mgmt).
+            # Restrict Samba DNS registration to the management IP.
             if ! grep -q '^\\s*bind interfaces only' /etc/samba/smb.conf; then
-              sed -i '/^\\[global\\]/a\\        interfaces = lo eth1\\n        bind interfaces only = yes' /etc/samba/smb.conf
+              sed -i "/^\\[global\\]/a\\        interfaces = lo ${ACTUAL_IP}\\n        bind interfaces only = yes" /etc/samba/smb.conf
             fi
+            sed -i -E "s|^[[:space:]]*interfaces[[:space:]]*=.*|        interfaces = lo ${ACTUAL_IP}|" /etc/samba/smb.conf
 
             systemctl restart samba-ad-dc
             AUTH="-UAdministrator%VagrantPass1"

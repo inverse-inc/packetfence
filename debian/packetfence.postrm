@@ -18,21 +18,11 @@ set -e
 # for details, see http://www.debian.org/doc/debian-policy/ or
 # the debian-policy package
 
-DIST=$(lsb_release -c -s)
-
 case "$1" in
     upgrade|failed-upgrade|abort-install|abort-upgrade|disappear)
     ;;
 
     remove)
-        if [ ${DIST} = "wheezy" ] || [ ${DIST} = "precise" ]; then
-            # removing init scripts
-            if [ -e /etc/lsb-release ]; then
-                update-rc.d -f packetfence remove > /dev/null 2>&1
-            else
-                update-rc.d packetfence remove > /dev/null 2>&1
-            fi
-        fi
     ;;
     purge)
         # purging all files

@@ -1,0 +1,35 @@
+---
+- name: Remove legacy APT source definitions
+  ansible.builtin.file:
+    path: '/etc/apt/sources.list.d/{{ item.name }}.list'
+    state: absent
+  loop: '{{ pf_apt_repositories }}'
+  loop_control:
+    label: '{{ item.name }}'
+
+- name: Install the Deb822 repository module dependencies
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - python3-debian
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Configure APT repositories with their signing keys
+  ansible.builtin.deb822_repository:
+    name: '{{ item.name }}'
+    uris: '{{ item.baseurl.split()[0] }}'
+    suites: '{{ item.baseurl.split()[1] }}'
+    components: '{{ item.baseurl.split()[2:] }}'
+    architectures: amd64
+    signed_by: '{{ item.gpgkey }}'
+  loop: '{{ pf_apt_repositories }}'
+  loop_control:
+    label: '{{ item.name }}'
+
+- name: Refresh APT and install the requested packages
+  ansible.builtin.apt:
+    name: '{{ pf_apt_packages | default(gitlab_buildpkg_tools__deb_pkgs) }}'
+    state: '{{ pf_apt_package_state | default("present") }}'
+    allow_downgrade: '{{ pf_apt_allow_downgrade | default(false) }}'
+    update_cache: true

@@ -3,12 +3,18 @@ pf_minor_release: '{{ lookup("env", "PF_MINOR_RELEASE") | default("99.9", true) 
 
 packetfence_install__configurator_status: 'enabled'
 
-packetfence_install__centos_release_rpm: "{{ packetfence_install__download_url }}/PacketFence/RHEL8/packetfence-release-{{ pf_minor_release }}.el8.noarch.rpm"
 # The deployed packages users install, on the package origin CI publishes to: debian/X.Y (devel,
 # maintenance/X.Y, tags); a feature branch's own branches/X.Y/<pipeline>/ (component main), dependencies from debian/X.Y.
 packetfence_install__package_origin: '{{ lookup("env", "PF_PACKAGE_ORIGIN") | default("https://packages.packetfence.com", true) }}'
 pf_branches_pipeline: '{{ lookup("env", "PF_BRANCHES_PIPELINE") }}'
-packetfence_install__deb:
-  repos: >-
-    {{ ([{'path': 'debian/branches/' ~ pf_minor_release ~ '/' ~ pf_branches_pipeline, 'component': 'main'}]
-        if pf_branches_pipeline else []) + ['debian/' ~ pf_minor_release] }}
+zen_apt_debian_url: '{{ packetfence_install__package_origin }}/downloads/PacketFence/debian'
+zen_apt_signing_key: '{{ packetfence_install__package_origin }}/downloads/GPG_PUBLIC_KEY'
+zen_apt_branch_repositories:
+  - name: packetfence-ppa
+    baseurl: '{{ zen_apt_debian_url }}/branches/{{ pf_minor_release }}/{{ pf_branches_pipeline }} trixie main'
+    gpgkey: '{{ zen_apt_signing_key }}'
+zen_apt_release_repositories:
+  - name: packetfence
+    baseurl: '{{ zen_apt_debian_url }}/{{ pf_minor_release }} trixie trixie'
+    gpgkey: '{{ zen_apt_signing_key }}'
+pf_install_repositories: '{{ (zen_apt_branch_repositories if pf_branches_pipeline else []) + zen_apt_release_repositories }}'

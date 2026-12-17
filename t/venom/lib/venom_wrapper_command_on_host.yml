@@ -6,4 +6,4 @@ input:
 steps:
 - type: exec
   script:  |
-    ssh {{.input.user}}@{{.input.host}} "cd /usr/local/pf/t/venom ; sudo /usr/local/pf/t/venom/venom-wrapper.sh {{.input.test_suite_path}}"
+    ssh -i '{{.ssh_private_key}}' -o IdentitiesOnly=yes {{.input.user}}@{{.input.host}} "cd /usr/local/pf/t/venom ; sudo /usr/local/pf/t/venom/venom-wrapper.sh {{.input.test_suite_path}}"

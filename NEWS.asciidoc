@@ -159,7 +159,8 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - Certificate chain validation rejects unrelated intermediates (#9424)
   - Certificates decoded as PEM first; undecodable RADIUS CAs skipped (#9515)
   - EAP, TLS, OCSP and FAST profiles are exported and imported (#9392)
-  - Backup and export — backup reports a mysqldump failure, imports and upgrades keep database client credentials, full-import supports MariaDB root passwords with spaces, and `exportable-backup.sh` ships in packetfence-export (#9431, #9542, #9485, #9516)
+  - Backup and export — backup reports a mysqldump failure, imports and upgrades keep database client credentials, and full-import supports MariaDB root passwords with spaces (#9431, #9542, #9485, #9516)
+  - Direct imports from PacketFence releases before 11 are unsupported. The standard `packetfence` package includes the backup and export scripts. The legacy `packetfence-export` package is no longer built for this release.
   - full-upgrade cleans up merged `.dpkg-dist`/`.rpmnew` files; `ntlm_auth_host=127.0.0.1` replaced in domain.conf (#9440, #9524)
   - Interfaces: unmanaged settings kept in `/etc/network/interfaces`; an interface without an IP persists on Debian (#9470, #9441)
   - Inline and fencing ports and interfaces are validated (#9462)

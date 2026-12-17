@@ -10,6 +10,14 @@
       gather_subset:
         - "!all"
 
+  - name: Configure the Node.js APT repository on Trixie
+    ansible.builtin.import_tasks: ../tasks/install_apt_repositories.yml
+    vars:
+      pf_apt_repositories: '{{ gitlab_buildpkg_tools__deb_deps_repos }}'
+    when: ansible_distribution_release == 'trixie'
+    tags: nodejs
+
   roles:
     - role: inverse_inc.gitlab_buildpkg_tools
+      when: ansible_distribution_release != 'trixie'
       tags: nodejs

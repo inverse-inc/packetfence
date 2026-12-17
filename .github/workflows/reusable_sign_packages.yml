@@ -18,7 +18,7 @@ on:
 
 jobs:
   sign_package_deb:
-    if: inputs._IMAGE_TYPE == 'debian11' || inputs._IMAGE_TYPE == 'debian12'
+    if: inputs._IMAGE_TYPE == 'debian13'
     runs-on: packetfence-perl-package-build
     container:
       # gpg, dpkg-sig, python3, pynacl, requests are pre-baked.
@@ -33,7 +33,7 @@ jobs:
           name: ${{ env.ARTIFACTORY_NAME }}
           path:  /mnt
         env:
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
+          ARTIFACTORY_NAME: package-deb13
 
       # This commit's psono.py alone, from GitHub's API: the job image has no git (a checkout would download the whole
       # repository), and the runner's workspace holds whatever an earlier job left there.
@@ -69,70 +69,5 @@ jobs:
           path:  /mnt/${{ env.PACKAGE_NAME }}
           overwrite: true
         env:
-          PACKAGE_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&   env.RPM_FORMAT_PACKAGE_NAME || env.DEB_FORMAT_PACKAGE_NAME }}
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
-          DEB_FORMAT_PACKAGE_NAME: "${{ inputs._PACKAGE_NAME }}*.deb"
-          RPM_FORMAT_PACKAGE_NAME: "${{ inputs._PACKAGE_NAME }}*.rpm"
-
-  sign_package_rpm:
-    runs-on: packetfence-perl-package-build
-    if: inputs._IMAGE_TYPE == 'rhel8'
-    container:
-      # rpm, python3, pynacl, requests are pre-baked.
-      image: ghcr.io/inverse-inc/packetfence/signing-packages:latest
-      credentials:
-        username: ${{ vars.USER_GITHUB }}
-        password: ${{ secrets.TOKEN_GITHUB }}
-    steps:
-      - name: Download artifactory ${{ inputs._IMAGE_TYPE }}
-        uses: actions/download-artifact@v4.1.7
-        with:
-          name: ${{ env.ARTIFACTORY_NAME }}
-          path: /mnt
-        env:
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
-
-      # This commit's psono.py alone, from GitHub's API: the job image has no git (a checkout would download the whole
-      # repository), and the runner's workspace holds whatever an earlier job left there.
-      - name: psono.py of this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          python3 -c 'import os, urllib.request as u;
-          r = u.Request("https://api.github.com/repos/%s/contents/addons/packetfence-perl/psono.py?ref=%s"
-          % (os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_SHA"]),
-          headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github.raw"});
-          open("/tmp/psono.py", "wb").write(u.urlopen(r, timeout=60).read())'
-
-      - name: Import private key ${{ inputs._IMAGE_TYPE }}
-        run: |
-          set -e && python3 /tmp/psono.py --secret_id=${{ vars.PSONO_GPG_PRIVATE_KEY_SECRET_ID }} --return_value=password_notes | gpg --pinentry-mode loopback --import
-        env:
-          PSONO_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
-          PSONO_API_KEY_SECRET_KEY: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}
-
-      - name: Check if the key was imported ${{ inputs._IMAGE_TYPE }}
-        run: |
-          gpg --batch --list-secret-keys --keyid-format LONG support@inverse.ca
-          gpg --batch --with-colons --list-secret-keys support@inverse.ca | grep -q '^sec:'
-
-      - name: Sign the package ${{ inputs._IMAGE_TYPE }}
-        run: rpm --define "__gpg /usr/bin/gpg" --define "_gpg_name support@inverse.ca" --define '_signature gpg' --addsign /mnt/${{ inputs._PACKAGE_NAME }}*.rpm
-
-      - name: Verify ${{ inputs._IMAGE_TYPE }} Package Signature
-        run: |
-          gpg  --batch --yes   --output /tmp/pubkey.pub --armor --export  support@inverse.ca && rpm --import /tmp/pubkey.pub
-          rpm -qpi /mnt/${{ inputs._PACKAGE_NAME }}**.rpm
-          rpm --checksig /mnt/${{ inputs._PACKAGE_NAME }}**.rpm
-
-      - name: Upload the package to artifactory ${{inputs._IMAGE_TYPE}}
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.ARTIFACTORY_NAME }}
-          path:  /mnt/${{ env.PACKAGE_NAME }}
-          overwrite: true
-        env:
-          PACKAGE_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&   env.RPM_FORMAT_PACKAGE_NAME || env.DEB_FORMAT_PACKAGE_NAME }}
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
-          DEB_FORMAT_PACKAGE_NAME: "${{ inputs._PACKAGE_NAME }}*.deb"
-          RPM_FORMAT_PACKAGE_NAME: "${{ inputs._PACKAGE_NAME }}*.rpm"
+          PACKAGE_NAME: "${{ inputs._PACKAGE_NAME }}*.deb"
+          ARTIFACTORY_NAME: package-deb13

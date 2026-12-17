@@ -12,22 +12,6 @@ source /usr/local/pf/addons/full-upgrade/configuration.functions
 # caller (do-upgrade.sh) already set it up
 setup_upgrade_log
 
-function get_libmariadb_dev() {
-    libmariadb_version=$(dpkg -l libmariadb-dev|grep '^ii'|cut -d ':' -f 2 | cut -d '+' -f 1)
-    if [ -n "${libmariadb_version}" ]; then
-        echo ${libmariadb_version}
-    else
-        # 1 = false
-        return 1
-    fi
-}
-
-function get_packages_to_remove() {
-    packages_to_remove='packetfence-captive-portal-javascript packetfence-doc packetfence-pfappserver-javascript'
-    dpkg -s ${packages_to_remove} &>/dev/null
-}
-
-
 function backup_git_commit_id() {
   if [ `cat /usr/local/pf/conf/git_commit_id` = "%{git_commit}" ]; then
     echo "Broken git_commit_id detected, will have to guess which commit ID this build is based on"
@@ -51,79 +35,19 @@ function backup_pf_release() {
   cp -a /usr/local/pf/conf/pf-release{,.preupgrade}
 }
 
-function upgrade_packetfence_package() {
-  local include_os_update=$1
-  canceled_update=no
-  if is_rpm_based; then
-    yum_upgrade_packetfence_package $include_os_update
-  elif is_deb_based; then
-    if get_packages_to_remove; then
-        echo "Packages to remove detected"
-        echo "OS upgrade can't be performed until ${packages_to_remove} are removed"
-        include_os_update=no
-        canceled_update=yes
-    else
-        echo "Unable to detect packages to remove"
-    fi
-    if get_libmariadb_dev; then
-        if dpkg --compare-versions "${libmariadb_version}" le "10.5.15"; then
-            echo "libmariadb-dev ${libmariadb_version} detected"
-            echo "OS upgrade can't be performed until libmariadb-dev is uninstalled"
-            include_os_update=no
-            canceled_update=yes
-        # cover fresh installations performed on Debian 11.6 before libmariadb-dev dependencies was removed
-        else
-            echo "libmariadb-dev ${libmariadb_version} detected"
-            echo "OS upgrade can occur"
-        fi
-    else
-        echo "Unable to detect a libmariadb-dev package, upgrade will continue"
-    fi
-    apt_upgrade_packetfence_package $include_os_update
-  else
-    echo "Unable to detect package manager to upgrade PacketFence"
-    exit 1
-  fi
-}
-
-function find_latest_stable() {
-  OS=""
-  if is_rpm_based; then
-    OS="RHEL-8"
-  elif is_deb_based; then
-    OS="Debian-12"
-  fi
-  curl -fsS https://packages.packetfence.com/downloads/PacketFence/latest-stable-$OS.txt
-}
-
-UPGRADE_TO="${UPGRADE_TO:-}"
-function set_upgrade_to() {
-  if [ -z "$UPGRADE_TO" ]; then
-    latest_stable=`find_latest_stable`
-    if prompt "The latest stable PacketFence version is $latest_stable, enter 'y' to upgrade to this version or 'n' to specify the version manually"; then
-      UPGRADE_TO="$latest_stable"
-    else
-      echo -n "Please enter the PacketFence version to which you wish to upgrade: "
-      read UPGRADE_TO
-    fi
-  fi
-}
-
 function install_gpg_key(){
-  if is_deb_based; then
-    apt install gnupg sudo curl
-    curl -fsSL https://packages.packetfence.com/downloads/GPG_PUBLIC_KEY | gpg --dearmor --yes -o /etc/apt/keyrings/packetfence.gpg
-  elif is_rpm_based; then
-    rpm --import https://packages.packetfence.com/downloads/GPG_PUBLIC_KEY
-  fi
+  apt install gnupg sudo curl
+  curl -fsSL https://packages.packetfence.com/downloads/GPG_PUBLIC_KEY | gpg --dearmor --yes -o /etc/apt/keyrings/packetfence.gpg
 }
 
 function apt_upgrade_packetfence_package() {
-  set_upgrade_to
   install_gpg_key
-  echo "deb [signed-by=/etc/apt/keyrings/packetfence.gpg] http://packages.packetfence.com/downloads/PacketFence/debian/$UPGRADE_TO bookworm bookworm" > /etc/apt/sources.list.d/packetfence.list
+  # One suite per codename in the repo, so take it from the host rather than
+  # hardcoding: a trixie box pointed at the bookworm suite installs the wrong
+  # packages, and this file is written onto the machine being upgraded.
+  echo "deb [signed-by=/etc/apt/keyrings/packetfence.gpg] http://packages.packetfence.com/downloads/PacketFence/debian/$UPGRADE_TO $(deb_codename) $(deb_codename)" > /etc/apt/sources.list.d/packetfence.list
   apt update
-  if is_enabled $1; then
+  if is_enabled "$1"; then
     apt-mark hold packetfence-upgrade
     DEBIAN_FRONTEND=noninteractive apt upgrade -q -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" -y
     apt-mark unhold packetfence-upgrade
@@ -131,28 +55,6 @@ function apt_upgrade_packetfence_package() {
     DEBIAN_FRONTEND=noninteractive apt install -q -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" packetfence -y
   fi
   DEBIAN_FRONTEND=noninteractive apt autoremove -q -y
-  # OS upgrade was requested initially but has been canceled
-  # We performed it now once packetfence packages have been upgraded
-  if is_enabled $canceled_update; then
-    apt-mark hold packetfence-upgrade
-    DEBIAN_FRONTEND=noninteractive apt upgrade -q -y -o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold" -y
-    apt-mark unhold packetfence-upgrade
-  fi
-}
-
-function yum_upgrade_packetfence_package() {
-  set_upgrade_to
-  install_gpg_key
-  # Through yum (its proxy settings apply); downgrade too: a target built earlier has a lower release number.
-  local release_rpm=https://packages.packetfence.com/downloads/PacketFence/RHEL8/packetfence-release-$UPGRADE_TO.el8.noarch.rpm
-  yum install -y "$release_rpm" || yum downgrade -y "$release_rpm" || yum reinstall -y "$release_rpm"
-  yum clean all --enablerepo=packetfence
-  yum_upgrade_mariadb_server
-  if is_enabled $1; then
-    yum update -y --enablerepo=packetfence --exclude=packetfence-upgrade --allowerasing
-  else
-    yum update packetfence -y --enablerepo=packetfence --allowerasing
-  fi
 }
 
 function download_pristine_file() {
@@ -212,14 +114,7 @@ function handle_pkgnew_file() {
 }
 
 function handle_pkgnew_files() {
-  if is_rpm_based; then
-    suffix=".rpmnew"
-  elif is_deb_based; then
-    suffix=".dpkg-dist"
-  else
-    echo "Unable to detect package manager to upgrade PacketFence"
-    exit 1
-  fi
+  suffix=".dpkg-dist"
 
   echo "Checking for any $suffix files to process"
 
@@ -241,6 +136,8 @@ function hook_if_exists() {
 }
 
 cd /usr/local/pf/
+
+set_upgrade_to
 
 hook_if_exists do-upgrade-start.sh
 
@@ -287,7 +184,7 @@ hook_if_exists do-upgrade-pre-package-upgrade.sh
 
 main_splitter
 echo "Performing upgrade of the packages"
-upgrade_packetfence_package $INCLUDE_OS_UPDATE
+apt_upgrade_packetfence_package "$INCLUDE_OS_UPDATE"
 
 hook_if_exists do-upgrade-post-package-upgrade.sh
 

@@ -56,7 +56,7 @@ cp -a $last_conf_dump $build_dir/
 # mysql/mysqldump arguments, as an array so a password with spaces or quotes is
 # passed as is. On the command line it also wins over a stale password of
 # ~/.my.cnf, which MYSQL_PWD does not. Expanded with ${a[@]+"${a[@]}"} so an
-# empty array works with nounset on bash < 4.4 (packetfence-export on old releases).
+# empty array works with nounset on bash < 4.4.
 mariadb_args=()
 
 if echo "$last_db_dump" | grep '\.sql.gz$' >/dev/null; then

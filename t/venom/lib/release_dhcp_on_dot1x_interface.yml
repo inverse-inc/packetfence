@@ -6,6 +6,7 @@ input:
   interface: "ens7"
 steps:
   - type: ssh
+    privatekey: '{{.ssh_private_key}}'
     host: '{{.input.host}}'
     user: '{{.input.user}}'
     # shutdown of interface will send a DHCPRELEASE: so IP will be removed from interface

@@ -8,11 +8,7 @@ export CLUSTER_CONF_PATH="/usr/local/pf/conf/cluster.conf"
 declare -A PF_IFACE_RENAMES
 
 function ipcalc_wrapper() {
-  if is_deb_based; then
-    ipcalc-ng $@
-  else
-    ipcalc $@
-  fi
+  ipcalc-ng $@
 }
 
 function get_config_files() {
@@ -26,6 +22,18 @@ function restore_config_files() {
   echo "Restoring configuration files"
   dump_dir="$1"
   files=`get_config_files`
+  # Older exports already contain these templates in the configuration dump.
+  # Restore user changes while keeping the defaults installed on the target.
+  local template source
+  for template in /usr/local/pf/conf/haproxy-{admin,portal,db}.conf; do
+    source="$dump_dir$template"
+    [ -f "$source" ] && [ -f "$source.example" ] || continue
+    cmp -s "$source" "$source.example" && continue
+    case " $files " in
+      *" $template "*) ;;
+      *) files+=" $template" ;;
+    esac
+  done
   for f in $files; do
     # cluster.conf is not restored here; handle_cluster_conf_restore decides its fate.
     if [ "$f" = "$CLUSTER_CONF_PATH" ]; then

@@ -32,17 +32,6 @@ function test_versions_since() {
   versions_since "10.3" | grep '^11.0 11.1' > /dev/null || failed_test "versions_since returns the right values for a minor version"
 }
 
-function test_os_detection() {
-  if ! is_rpm_based && ! is_deb_based; then
-    failed_test "Wasn't able to detect this is a deb or rpm operating system"
-  fi
-
-  if is_rpm_based && is_deb_based; then
-    failed_test "Detected that this is a deb and rpm operating system"
-  fi
-
-}
-
 function test_is_enabled() {
   is_enabled "yes" || failed_test "'yes' is a true value for is_enabled"
   is_enabled "enabled" || failed_test "'enabled' is a true value for is_enabled"
@@ -72,12 +61,32 @@ function test_is_enabled() {
   [[ "$ret" -eq 1 ]] || failed_test "'banana' is not a true value for is_enabled"
 }
 
+function test_set_upgrade_to() {
+  # 16.0 and later are only published for trixie: other hosts must migrate with export/import
+  function deb_codename() { echo bookworm; }
+  ret=0
+  UPGRADE_TO=16.0.0 set_upgrade_to 2> /dev/null || ret="$?"
+  [[ "$ret" -eq 1 ]] || failed_test "set_upgrade_to refuses 16.0 on a bookworm host"
+
+  ret=0
+  UPGRADE_TO=15.2.0 set_upgrade_to || ret="$?"
+  [[ "$ret" -eq 0 ]] || failed_test "set_upgrade_to accepts 15.2 on a bookworm host"
+
+  function deb_codename() { echo trixie; }
+  ret=0
+  UPGRADE_TO=16.0.0 set_upgrade_to || ret="$?"
+  [[ "$ret" -eq 0 ]] || failed_test "set_upgrade_to accepts 16.0 on a trixie host"
+
+  # restore the real deb_codename
+  source /usr/local/pf/addons/functions/helpers.functions
+}
+
 function run_helpers_tests() {
   echo "==> Starting helpers tests"
   test_versions_since
   test_prompt
-  test_os_detection
   test_is_enabled
+  test_set_upgrade_to
   echo "==> Completed helpers tests"
 }
 

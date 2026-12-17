@@ -6,9 +6,6 @@
 
   collections:
     - debops.debops
-    - debops.roles01
-    - debops.roles02
-    - debops.roles03
 
   vars:
     pipeline_id: '{{ lookup("env","CI_PIPELINE_ID") | default("123456789", true) }}'
@@ -27,23 +24,20 @@
     # redefine this variables to avoid confusion with official "packetfence" repositories
     gitlab_buildpkg_tools__deb_ppa:
       - name: 'packetfence-ppa'
-        baseurl: "{{ gitlab_buildpkg_tools__ppa_url_deb }} bookworm main"
+        baseurl: "{{ gitlab_buildpkg_tools__ppa_url_deb }} {{ ansible_distribution_release }} main"
         gpgkey: '{{ pf_repo_origin }}/downloads/GPG_PUBLIC_KEY'
 
     # added for local dev environment where we only want devel packages
     # **and** for dependencies in CI environment
     gitlab_buildpkg_tools__deb_deps_repos:
       - name: 'packetfence'
-        baseurl: '{{ pf_repo_origin }}/downloads/PacketFence/debian/{{ pf_minor_release }} bookworm {{ ansible_distribution_release }}'
-      - name: 'other-tools'
-        baseurl: '{{ pf_repo_origin }}/downloads/PacketFence/decommissioned/debian/13.2 bullseye bullseye'
-
-    # added for local dev environment
-    gitlab_buildpkg_tools__deb_keys:
-      - '{{ pf_repo_origin }}/downloads/GPG_PUBLIC_KEY'
+        baseurl: '{{ pf_repo_origin }}/downloads/PacketFence/debian/{{ pf_minor_release }} {{ ansible_distribution_release }} {{ ansible_distribution_release }}'
+        gpgkey: '{{ pf_repo_origin }}/downloads/GPG_PUBLIC_KEY'
 
     gitlab_buildpkg_tools__deb_pkgs:
       - packetfence-test
+      - iputils-ping
+      - isc-dhcp-client
       - wpasupplicant
       - sscep
       - rsync
@@ -51,20 +45,33 @@
     apt_preferences__list:
       - filename: 'packetfence-ppa.pref'
         package: 'packetfence*'
-        pin: 'release a=bullseye-gitlab,n=bullseye,c=main,b=amd64'
+        pin: 'release a={{ ansible_distribution_release }}-gitlab,n={{ ansible_distribution_release }},c=main,b=amd64'
         priority: '900'
         reason: 'always install packetfence packages from packetfence-ppa repository'
 
   pre_tasks:
-  - name: Gather min only
-    ansible.builtin.setup:
-      gather_subset:
-        - "!all"
+    - name: Gather min only
+      ansible.builtin.setup:
+        gather_subset:
+          - "!all"
 
-  - import_tasks: ../../tasks/apt_accept_eol_release.yml
+    - name: Remove the previous pipeline APT repository before refreshing APT
+      ansible.builtin.file:
+        path: '/etc/apt/sources.list.d/packetfence-ppa.{{ item }}'
+        state: absent
+      loop:
+        - list
+        - sources
+      tags: ci
 
   roles:
     - role: apt_preferences
 
-    - role: inverse_inc.gitlab_buildpkg_tools
+  tasks:
+    - name: Install packages from signed APT repositories
+      ansible.builtin.import_tasks: ../../tasks/install_apt_repositories.yml
+      vars:
+        pf_apt_repositories: >-
+          {{ gitlab_buildpkg_tools__deb_deps_repos +
+             (gitlab_buildpkg_tools__deb_ppa if gitlab_buildpkg_tools__ppa_enabled | bool else []) }}
       tags: ci

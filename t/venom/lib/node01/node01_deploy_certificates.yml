@@ -5,5 +5,5 @@ input:
 steps:
 - type: exec
   script: |
-    /usr/bin/rsync -avz --rsync-path="sudo rsync" -e "ssh -o StrictHostKeyChecking=no" {{.input.directory}}/* \
+    /usr/bin/rsync -avz --rsync-path="sudo rsync" -e "ssh -i {{.ssh_private_key}} -o IdentitiesOnly=yes -o StrictHostKeyChecking=no" {{.input.directory}}/* \
     {{.ssh_user}}@{{.node01_mgmt_ip}}:/etc/wpa_supplicant/eap_tls/

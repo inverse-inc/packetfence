@@ -10,7 +10,7 @@ function cleanup() {
   echo "Cleaning temporary directory"
   rm -fr $extract_dir
   if [ "$mariabackup_installed" = "true" ]; then
-      uninstall_mariabackup $pf_version_in_export
+      uninstall_mariabackup
   fi
 }
 
@@ -27,7 +27,7 @@ prepare_import() {
 
     trap cleanup EXIT
 
-    cp -a $dump_path $extract_dir/export.tgz
+    cp -a -- "$dump_path" "$extract_dir/export.tgz"
 
     pushd $extract_dir/
 
@@ -55,17 +55,50 @@ prepare_import() {
     fi
 
     main_splitter
-
-    db_dump=`ls packetfence-db-dump-*`
-    echo "Found compressed database dump '$db_dump'"
-    gunzip $db_dump
-    db_dump=`ls packetfence-db-dump-*`
-    echo "Uncompressed database dump '$db_dump'"
-
-    main_splitter
     echo "Get PF version in PacketFence export"
     pf_version_in_export=$(get_pf_version_in_export $extract_dir)
     echo "$pf_version_in_export"
+    if dpkg --compare-versions "$pf_version_in_export" lt 11.0; then
+        echo "PacketFence $pf_version_in_export exports cannot be imported directly. Use a PacketFence 11 or later installation to create a new export first." >&2
+        exit 1
+    fi
+
+    local installed_version
+    if ! installed_version=$(grep -Eo '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release); then
+        echo "Unable to determine the installed PacketFence version." >&2
+        exit 1
+    fi
+    if dpkg --compare-versions "$pf_version_in_export" gt "$installed_version"; then
+        echo "Cannot import PacketFence $pf_version_in_export into older PacketFence $installed_version." >&2
+        exit 1
+    fi
+    if [ "$do_restore_as_is" -eq 1 ] && dpkg --compare-versions "$pf_version_in_export" ne "$installed_version"; then
+        echo "--restore-as-is requires a PacketFence $installed_version export. Omit it to migrate this PacketFence $pf_version_in_export export." >&2
+        exit 1
+    fi
+
+    if [ "$do_full_import" -eq 1 ] || [ "$do_db_import" -eq 1 ]; then
+        main_splitter
+        local dumps=(packetfence-db-dump-*)
+        if [ "${#dumps[@]}" -ne 1 ] || [ ! -f "${dumps[0]}" ]; then
+            echo "The export must contain exactly one compressed database dump." >&2
+            exit 1
+        fi
+        case "${dumps[0]}" in
+            *.sql.gz)
+                if [ ! -f grants.sql ]; then
+                    echo "The SQL export is missing grants.sql." >&2
+                    exit 1
+                fi
+                ;;
+            *.xbstream.gz) ;;
+            *) echo "Unsupported database dump format: ${dumps[0]}" >&2; exit 1 ;;
+        esac
+        echo "Found compressed database dump '${dumps[0]}'"
+        gunzip -- "${dumps[0]}"
+        db_dump=${dumps[0]%.gz}
+        echo "Uncompressed database dump '$db_dump'"
+    fi
 
     main_splitter
     echo "Stopping PacketFence services"
@@ -84,10 +117,10 @@ import_db() {
         echo "The database uses mariabackup"
         # permit to remove mariabackup if everything goes well
         # or to uninstall it if a failure occurs during installation
-        if install_mariabackup $pf_version_in_export; then
+        if install_mariabackup; then
             mariabackup_installed=true
         else
-            uninstall_mariabackup $pf_version_in_export
+            uninstall_mariabackup
             exit 1
         fi
         import_mariabackup $db_dump
@@ -102,7 +135,6 @@ import_db() {
     else
         handle_devel_upgrade `egrep -o '[0-9]+\.[0-9]+\.[0-9]+$' /usr/local/pf/conf/pf-release | egrep -o '^[0-9]+\.[0-9]+'`
 
-        #TODO: check the version of the export, we want to support only 10.3.0 and above
         #TODO: check if galera is enabled and stop if its the case
 
         main_splitter
@@ -275,7 +307,7 @@ fi
 #############################################################################
 ### Import process
 #############################################################################
-prepare_import $EXPORT_FILE
+prepare_import "$EXPORT_FILE"
 
 case "$do_full_import" in
     1)    import_db ; import_config ;;

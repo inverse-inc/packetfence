@@ -38,7 +38,7 @@ sub get {
            utc_offset => utc_offset(),
            git_commit_id(),
            db_version => do {my $v = eval { pf::version::version_get_last_db_version() }; $v},
-           os => pf::util::host_os_detection(),
+           os => 'debian',
            send_anonymous_stats => (isenabled($Config{general}{send_anonymous_stats}) ? $self->json_true : $self->json_false),
            saas => (isenabled($ENV{PF_SAAS}) ? $self->json_true : $self->json_false),
         }

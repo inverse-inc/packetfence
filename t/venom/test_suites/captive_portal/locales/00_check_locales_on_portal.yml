@@ -3,6 +3,7 @@ testcases:
   - name: check_locales_on_portal
     steps:
       - type: ssh
+        privatekey: '{{.ssh_private_key}}'
         host: '{{.node01_mgmt_ip}}'
         user: '{{.ssh_user}}'
         command: |
