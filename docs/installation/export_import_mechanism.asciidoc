@@ -77,6 +77,10 @@ discovered automatically at export time (for example
 ** Standard certificates
 *** [filename]`/usr/local/pf/conf/ssl/*`
 *** [filename]`/usr/local/pf/raddb/certs/*`
+** Customized [filename]`haproxy-admin.conf`, [filename]`haproxy-portal.conf`
+and [filename]`haproxy-db.conf` templates. When an older export includes the
+shipped examples, the importer uses them to identify local changes and keep
+the target release's defaults for unchanged templates.
 
 NOTE: Because the [filename]`*.conf.defaults` files above are restored as-is,
 importing an older export can overwrite the default files shipped with the
@@ -183,8 +187,8 @@ and upgrades them to the running version when the export comes from an older one
 `-f, --file <archive>`:: Path to the export archive to import (mandatory).
 `--db`:: Import only the database.
 `--conf`:: Import only the configuration.
-`--restore-as-is`:: Restore the export exactly as it was backed up. Intended for
-restoring onto the *same* PacketFence version: no database, MariaDB or
+`--restore-as-is`:: Restore the export exactly as it was backed up. Requires
+the *same* PacketFence version: no database, MariaDB or
 configuration upgrade is performed, the backup's database host and port are kept,
 and no question is asked (fully non-interactive). This server's current
 [filename]`cluster.conf` is kept untouched (it is not reset nor overwritten from
