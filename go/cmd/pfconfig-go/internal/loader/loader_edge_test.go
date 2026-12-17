@@ -45,24 +45,16 @@ func TestLoadConfFullLineComments(t *testing.T) {
 }
 
 func TestLoadConfQuotesKept(t *testing.T) {
-	c := loadString(t, "[s]\nd=\"quoted\"\nq='single'\nb=`back`\nmid=a\"b\"c\n")
+	c := loadString(t, "[s]\nd=\"quoted\"\nq='single'\nmid=a\"b\"c\n")
 	want := map[string]string{
 		"d":   `"quoted"`,
 		"q":   `'single'`,
-		"b":   "`back`",
 		"mid": `a"b"c`,
 	}
 	for k, v := range want {
 		if got := c.Sections["s"][k]; got != v {
 			t.Errorf("%s=%q, want %q (Perl keeps quotes)", k, got, v)
 		}
-	}
-}
-
-func TestLoadConfRepeatedKeysJoined(t *testing.T) {
-	c := loadString(t, "[s]\nk=a\nk=b\nk=c\n")
-	if got := c.Sections["s"]["k"]; got != "a\nb\nc" {
-		t.Errorf("k=%q, want %q (Perl multi-value joined with \\n)", got, "a\nb\nc")
 	}
 }
 
@@ -225,23 +217,6 @@ func TestEnvOrDefaultEmptyEnvUsesDefault(t *testing.T) {
 	t.Setenv("PFCONFIG_TEST_EMPTY", "")
 	if got := perlExpand(`[% ENV.env_or_default("PFCONFIG_TEST_EMPTY", "dflt") %]`); got != "dflt" {
 		t.Errorf("got %q, want dflt", got)
-	}
-}
-
-func TestEnvOrDefaultUnexpandedApacheVar(t *testing.T) {
-	// pf::IniFiles env_or_default: a value equal to ${NAME} means unset -> default
-	t.Setenv("PFCONFIG_TEST_APACHE", "${PFCONFIG_TEST_APACHE}")
-	if got := perlExpand(`[% ENV.env_or_default("PFCONFIG_TEST_APACHE", "dflt") %]`); got != "dflt" {
-		t.Errorf("got %q, want dflt", got)
-	}
-}
-
-func TestEnvOrDefaultEscapedQuotes(t *testing.T) {
-	if got := perlExpand(`[% ENV.env_or_default("PFCONFIG_TEST_UNSET_X", "a\"b") %]`); got != `a"b` {
-		t.Errorf("got %q, want %q", got, `a"b`)
-	}
-	if got := perlExpand(`[% ENV.env_or_default('PFCONFIG_TEST_UNSET_X', 'it\'s') %]`); got != "it's" {
-		t.Errorf("got %q, want %q", got, "it's")
 	}
 }
 

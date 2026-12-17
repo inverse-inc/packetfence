@@ -147,7 +147,7 @@ func TestPerlExpand(t *testing.T) {
 		{`[% ENV.env_or_default('PF_TEST_SET','1') %]`, "fromenv"},
 		{`[% ENV.env_or_default("PF_TEST_SET",'1') %]`, "fromenv"},
 		{`[% ENV.env_or_default('PF_TEST_UNSET','') %]`, ""},
-		{`[% ENV.env_or_default('PF_TEST_EMPTY','1') %]`, ""},
+		{`[% ENV.env_or_default('PF_TEST_EMPTY','1') %]`, "1"},
 		{`[% ENV.env_or_default('PF_TEST_UNSET','it\'s') %]`, "it\\'s"},
 		{`a[% ENV.env_or_default('PF_TEST_UNSET','x') %]b[% ENV.env_or_default('PF_TEST_SET','y') %]c`, "axbfromenvc"},
 		{`[% ENV.env_or_default('PF_TEST_UNSET',"'\"a'b'") %]`, "'\\\"a'b'"},

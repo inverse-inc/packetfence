@@ -46,7 +46,7 @@ func perlExpand(value string) string {
 		if len(envVar) != 0 {
 			var ok bool
 			newVar, ok = os.LookupEnv(envVar)
-			if !ok {
+			if !ok || len(newVar) == 0 {
 				newVar = defaultVar
 			}
 		} else {
