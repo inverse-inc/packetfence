@@ -75,11 +75,20 @@
         # Copyright (C) Inverse inc.
         pidfile = /usr/local/pf/var/run/radiusd.pid
         $INCLUDE radiusd.conf
+        # The test source is called from httpd.aaa on PacketFence's Docker bridge.
+        clients cli_login_clients {
+            client packetfence_docker_bridge {
+                ipaddr = 100.64.0.0/24
+                secret = testing123
+                require_message_authenticator = yes
+            }
+        }
         listen {
-            ipaddr = 127.0.0.1
+            ipaddr = containers-gateway.internal
             port = 1820
             type = auth
             virtual_server = default
+            clients = cli_login_clients
         }
         listen {
             type = control
