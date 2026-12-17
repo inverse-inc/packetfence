@@ -52,6 +52,7 @@ type Query struct {
 
 var (
 	ErrInvalidQuery = errors.New("invalid query")
+	ErrNotInCache   = errors.New("namespace not in cache")
 	queryRegex      = regexp.MustCompile(`^(\w+(?:\:\:\w+)*)(?:\(([^;]*)\))?(?:;([^;]+))?$`)
 )
 
@@ -82,25 +83,22 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 		}
 		tmpNs.ControlFile = filepath.Clean(filepath.Join(pfFolder, loader.ControlFilesDir, tmpNs.Name+"()-control"))
 		m.namespaces[tmpNs.Name] = &tmpNs
+		m.lastTouchCache.Store(time.Now().Unix())
 	}
 	return &m
 }
 
-func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
+func (m *Manager) getCache(query Query) (any, error) {
 	m.lockReload.RLock()
 	nsCache, ok := m.cache.Get(query.CacheKey)
 	m.lockReload.RUnlock()
 	if !ok {
 		// TODO: new overlay or namespace not yet built
-		return nil, fmt.Errorf("no %s in cache", query.CacheKey)
+		return nil, ErrNotInCache
 	}
 	nsInfos := m.namespaces[query.Namespace] // already checked
-	lastConfigUpdate, err := utils.LastFileUpdate(nsInfos.ControlFile)
-	if err != nil {
-		m.logger.ErrorContext(ctx, "cannot get modified time", "file", nsInfos.ControlFile, "err", err.Error())
-		// treat it as expired
-	}
-	if err != nil || lastConfigUpdate.After(nsCache.InsertedAt) {
+	lastConfigUpdate := utils.LastFileUpdate(nsInfos.ControlFile)
+	if lastConfigUpdate.After(nsCache.InsertedAt) {
 		// TODO: improve lock perf, right now it lock everything, but it's 100% safe
 		m.lockReload.Lock()
 		defer m.lockReload.Unlock()
@@ -108,10 +106,11 @@ func (m *Manager) getCache(ctx context.Context, query Query) (any, error) {
 		doubleCheckCache, _ := m.cache.Get(query.CacheKey)
 		if lastConfigUpdate.After(doubleCheckCache.InsertedAt) {
 			nodes := m.nsGraph.GetNodesFrom(query.Namespace)
-			if err = m.reloadConfs(nodes); err != nil {
-				// critical error
-				return nil, err
+			if err := m.reloadConfs(nodes); err != nil {
+				// return last known value
+				return doubleCheckCache.Value, nil
 			}
+			m.lastTouchCache.Store(time.Now().Unix())
 		}
 		nsCache, _ = m.cache.Get(query.CacheKey)
 	}
@@ -126,18 +125,20 @@ func (m *Manager) LoadConfigs() error {
 	if err = graph.TopologicalOrder(); err != nil {
 		return err
 	}
+	m.lockReload.Lock()
+	defer m.lockReload.Unlock()
 	m.nsGraph = graph
 	return m.reloadConfs(m.nsGraph.GetNodesKeys())
 }
 
-func (m *Manager) loadNamespace(namespace string) error {
+func (m *Manager) loadNamespace(namespace string) (any, time.Time, error) {
 	nsInfos := m.namespaces[namespace] // key exists at this point (else fatal)
 	var conf any
 	var readAt time.Time
 	if nsInfos.Type() == ns.NamespaceConfig && nsInfos.ConfFile != nil {
 		confFile, err := loader.LoadConf(*nsInfos.ConfFile)
 		if err != nil {
-			return err
+			return nil, time.Time{}, err
 		}
 		conf = ns.NewHashData(confFile.Sections, confFile.SectionsOrdered)
 		readAt = confFile.ReadAt
@@ -155,31 +156,42 @@ func (m *Manager) loadNamespace(namespace string) error {
 			bd.Deps = make(map[string]any, len(nsInfos.DepResources))
 			for _, dep := range nsInfos.DepResources {
 				c, ok := m.cache.Get(dep + "()")
-
 				if !ok { // topological order ensure we have the dependencies
 					// (fatal) error here means bad namespace definition or cyclic dep, already checked before
-					return fmt.Errorf("no dependency %s in cache", dep)
+					return nil, time.Time{}, fmt.Errorf("no dependency %s in cache", dep)
 				}
 				bd.Deps[dep] = c.Value
 			}
 		}
 		data, err = nsInfos.Build(&bd)
 		if err != nil {
-			return err
+			return nil, time.Time{}, err
 		}
 	}
-	m.cache.SetWithTime(namespace+"()", data, readAt)
-	return nil
+	return data, readAt, nil
 }
 
 func (m *Manager) reloadConfs(namespaces []string) error {
+	// preload confs outside of the lock, only update if no error
+	newConfs := make(map[string]struct {
+		data   any
+		readAt time.Time
+	}, len(namespaces))
 	// sequential order is important
 	for _, key := range namespaces {
-		if err := m.loadNamespace(key); err != nil {
+		data, readAt, err := m.loadNamespace(key)
+		if err != nil {
 			return err
 		}
+		newConfs[key] = struct {
+			data   any
+			readAt time.Time
+		}{data, readAt}
 	}
-	m.lastTouchCache.Store(time.Now().Unix())
+	// update updated confs only if no errors
+	for key, data := range newConfs {
+		m.cache.SetWithTime(key+"()", data.data, data.readAt)
+	}
 	return nil
 }
 
@@ -195,6 +207,7 @@ func (m *Manager) expire(namespace string) (map[string]any, error) {
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
+	m.lastTouchCache.Store(time.Now().Unix())
 	return map[string]any{"status": "OK."}, nil
 }
 
@@ -222,7 +235,7 @@ func (m *Manager) Process(ctx context.Context, request Request) (map[string]any,
 		// if namespace not supported, proxy to Perl pfconfig
 		return nil, errors.ErrUnsupported
 	}
-	nsCache, err := m.getCache(ctx, query)
+	nsCache, err := m.getCache(query)
 	if err != nil {
 		return nil, err
 	}

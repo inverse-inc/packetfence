@@ -58,10 +58,7 @@ func TestNewValueFromType(t *testing.T) {
 func TestLastFileUpdate(t *testing.T) {
 	dir := t.TempDir()
 	// missing file: treated as old (no reload)
-	got, err := LastFileUpdate(filepath.Join(dir, "missing"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	got := LastFileUpdate(filepath.Join(dir, "missing"))
 	if !got.Before(time.Now().Add(-time.Hour)) {
 		t.Errorf("missing file must be reported as old, got %v", got)
 	}
@@ -74,13 +71,9 @@ func TestLastFileUpdate(t *testing.T) {
 	if err := os.Chtimes(p, want, want); err != nil {
 		t.Fatal(err)
 	}
-	got, err = LastFileUpdate(p)
-	if err != nil || !got.Equal(want) {
-		t.Errorf("got %v %v want %v", got, err, want)
-	}
-	// other error (ENOTDIR)
-	if _, err = LastFileUpdate(filepath.Join(p, "child")); err == nil {
-		t.Error("expected error when parent is a file")
+	got = LastFileUpdate(p)
+	if !got.Equal(want) {
+		t.Errorf("got %v want %v", got, want)
 	}
 }
 
@@ -97,7 +90,7 @@ func TestTouchFile(t *testing.T) {
 	if err := TouchFile(p); err != nil {
 		t.Fatal(err)
 	}
-	mt, _ := LastFileUpdate(p)
+	mt := LastFileUpdate(p)
 	if time.Since(mt) > time.Minute {
 		t.Errorf("mtime not updated: %v", mt)
 	}

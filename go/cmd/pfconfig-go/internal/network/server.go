@@ -170,7 +170,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 			data = append(data, '\n') // put the NL back for Perl compat
 			return proxyRequest(client.c, perlC, data)
 		}
-		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) { // perl compat
+		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) || errors.Is(err, manager.ErrNotInCache) { // perl compat
 			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 			return sendResponse(m, client, request, nil)
 		}

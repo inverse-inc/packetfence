@@ -78,7 +78,7 @@ func TestMethodHashElement(t *testing.T) {
 	if sec := out["element"].(map[string]string); sec["b"] != "2" {
 		t.Errorf("section: %v", sec)
 	}
-	out, err = hashElement(Request{Key: "config::X;missing"}, h)
+	out, _ = hashElement(Request{Key: "config::X;missing"}, h)
 	if out != nil {
 		t.Errorf("missing section must be nil: %v", out)
 	}
@@ -110,7 +110,7 @@ func TestMethodNextKey(t *testing.T) {
 	h := hashData()
 	var seen []string
 	last := ""
-	for i := 0; i < 10; i++ {
+	for range 10 {
 		out, err := nextKey(Request{LastKey: last}, h)
 		if err != nil {
 			t.Fatal(err)

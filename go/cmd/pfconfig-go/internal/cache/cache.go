@@ -23,7 +23,6 @@ type (
 	ShardedCache[K comparable, V any] struct {
 		hashFunc  HashFunc[K]
 		shards    []*shard[K, V]
-		stopOnce  sync.Once
 		numShards uint32
 	}
 )

@@ -54,15 +54,13 @@ func NewValueFromType[T any]() T {
 }
 
 // LastFileUpdate returns the last time the file was updated on disk
-func LastFileUpdate(path string) (time.Time, error) {
+func LastFileUpdate(path string) time.Time {
 	fileInfo, err := os.Stat(path)
 	if err != nil {
-		if errors.Is(err, os.ErrNotExist) {
-			return time.Time{}, nil
-		}
-		return time.Now().UTC(), err
+		// missing file or any error, use zero time
+		return time.Time{}
 	}
-	return fileInfo.ModTime().UTC(), nil
+	return fileInfo.ModTime() // no modTime = zero time
 }
 
 func TouchFile(path string) error {

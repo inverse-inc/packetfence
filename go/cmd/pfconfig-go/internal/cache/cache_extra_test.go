@@ -73,11 +73,11 @@ func TestSetWithTime(t *testing.T) {
 
 func TestResetAndClose(t *testing.T) {
 	c := NewShardedCache[string, int](16, HashString)
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		c.Set(fmt.Sprint(i), i)
 	}
 	c.Reset()
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		if _, ok := c.Get(fmt.Sprint(i)); ok {
 			t.Fatalf("key %d survived Reset", i)
 		}
@@ -95,11 +95,9 @@ func TestIntKeyCustomHash(t *testing.T) {
 func TestConcurrent(t *testing.T) {
 	c := NewShardedCache[string, int](32, HashString)
 	var wg sync.WaitGroup
-	for g := 0; g < 8; g++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for i := 0; i < 500; i++ {
+	for range 8 {
+		wg.Go(func() {
+			for i := range 500 {
 				k := fmt.Sprint(i % 50)
 				c.Set(k, i)
 				c.Get(k)
@@ -107,7 +105,7 @@ func TestConcurrent(t *testing.T) {
 					c.Delete(k)
 				}
 			}
-		}()
+		})
 	}
 	wg.Wait()
 }
