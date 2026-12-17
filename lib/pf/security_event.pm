@@ -26,6 +26,8 @@ use JSON;
 use Time::HiRes qw(time);
 use pfconfig::cached_scalar;
 use fingerbank::Model::Device;
+use fingerbank::Model::DHCP6_Enterprise;
+use fingerbank::Model::DHCP6_Fingerprint;
 use fingerbank::Model::DHCP_Fingerprint;
 use fingerbank::Model::DHCP_Vendor;
 use fingerbank::Config;
@@ -545,8 +547,10 @@ sub info_for_security_event_engine {
             dhcp6_enterprise => "fingerbank::Model::DHCP6_Enterprise",
         };
         foreach my $attr (keys %$attr_map) {
+            my $value = $node_info->{$attr};
+            next unless defined($value) && length($value);
             my $model = $attr_map->{$attr};
-            my $query = {value => $node_info->{$attr}};
+            my $query = {value => $value};
             $results->{$attr} = $cache->compute_with_undef("$model\_id_".encode_json($query), sub {
                 my ($status, $result) = $model->find([$query]);
                 return is_success($status) ? $result->id : undef;
