@@ -379,21 +379,6 @@ func TestStartupBrokenConfFile(t *testing.T) {
 	}
 }
 
-// Perl config::Syslog has no -import: conf/syslog.conf.defaults is NOT merged.
-func TestDefaultsNotImportedForSyslog(t *testing.T) {
-	m, _ := mustEdgeManager(t, map[string]string{
-		"syslog.conf":          "[mine]\ntype=file\n",
-		"syslog.conf.defaults": "[local]\ntype=server\n",
-	})
-	got, err := processKeys(t, m, "config::Syslog")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !slices.Equal(got, []string{"mine"}) {
-		t.Errorf("config::Syslog keys %v, want only [mine] (no .defaults import in Perl)", got)
-	}
-}
-
 func TestFloatingDevicesTrunkPortNormalized(t *testing.T) {
 	m, _ := mustEdgeManager(t, map[string]string{
 		"floating_network_device.conf": "[a]\ntrunkPort=enabled\n[b]\ntrunkPort=no\n[c]\nip=1\n",

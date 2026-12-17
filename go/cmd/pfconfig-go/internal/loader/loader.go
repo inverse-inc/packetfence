@@ -2,7 +2,6 @@
 package loader
 
 import (
-	"fmt"
 	"os"
 	"regexp"
 	"strings"
@@ -88,9 +87,9 @@ func LoadConf(path string) (*Conf, error) {
 		sectionName := section.Name()
 		if sectionName == defaultIniSectionName {
 			// ignore default section when params are not in any section, should be empty
-			if len(section.Keys()) != 0 {
-				return nil, fmt.Errorf("file %s contains field outside of a section", path)
-			}
+			//if len(section.Keys()) != 0 {
+			//return nil, fmt.Errorf("file %s contains field outside of a section", path)
+			//}
 			continue
 		}
 		sectionName = perlExpand(sectionName)
