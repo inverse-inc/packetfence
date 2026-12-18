@@ -2,6 +2,22 @@
 
 set -o nounset -o pipefail -o errexit
 
+# domain.conf and db.ini hold secrets (machine account and DB passwords): each
+# is built in a private (0600) temporary file next to it, then moved in place,
+# so neither is ever world-readable, even over an older 0644 file (#9900). A
+# temporary file left by a failed step is removed on exit.
+TEMP_DOMAIN_CONF=""
+TEMP_DB_INI=""
+remove_temp_files() {
+    local file
+    for file in "$TEMP_DOMAIN_CONF" "$TEMP_DB_INI"; do
+        if [ -n "$file" ] && [ -f "$file" ]; then
+            rm -f -- "$file"
+        fi
+    done
+}
+trap remove_temp_files EXIT
+
 INPUT_FILE="/usr/local/ntlm-auth-api/conf/ntlm_auth_api.env"
 TEMP_ENV_FILE=$(mktemp)
 
@@ -63,12 +79,14 @@ output_ini="/usr/local/ntlm-auth-api/conf/domain.conf"
 
 hostname=`hostname`
 
-> $output_ini
+TEMP_DOMAIN_CONF=$(mktemp "$output_ini.XXXXXX")
 
 jq -r --arg hostname "$hostname"  'to_entries[] |
         "[\($hostname) \(.key)]",
        (.value | to_entries[] | "\(.key)=\(.value)"),
-       ""' "$INPUT_FILE" >> "$output_ini"
+       ""' "$INPUT_FILE" > "$TEMP_DOMAIN_CONF"
+
+mv -f "$TEMP_DOMAIN_CONF" "$output_ini"
 
 # Generate db.ini
 
@@ -102,11 +120,12 @@ fi
 
 db_ini="/usr/local/ntlm-auth-api/var/conf/ntlm-auth-api.d/db.ini"
 
-
-> $db_ini
+TEMP_DB_INI=$(mktemp "$db_ini.XXXXXX")
 
 jq -r 'to_entries[] |
         "[\(.key)]",
        (.value | to_entries[] | "\(.key)=\(.value)"),
-       ""' "$DB_FILE" >> "$db_ini"
+       ""' "$DB_FILE" > "$TEMP_DB_INI"
+
+mv -f "$TEMP_DB_INI" "$db_ini"
 
