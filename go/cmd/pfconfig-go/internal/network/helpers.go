@@ -54,7 +54,10 @@ func sendJSONData(c net.Conn, data any) error {
 	return sendData(c, tmp)
 }
 
-func sendSerealData(enc *sereal.Encoder, c net.Conn, data any) error {
+func sendSerealData(c net.Conn, data any) error {
+	// one enc per connection, one send per connection, so it's ok to create the encoder here
+	enc := sereal.NewEncoderV5()
+	enc.PerlCompat = true
 	content, err := enc.Marshal(data)
 	if err != nil {
 		return err

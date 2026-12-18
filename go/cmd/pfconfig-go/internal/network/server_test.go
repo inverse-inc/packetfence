@@ -329,9 +329,7 @@ func TestSendJSONDataMarshalError(t *testing.T) {
 func TestSendSerealDataFraming(t *testing.T) {
 	a, b := net.Pipe()
 	defer a.Close() //nolint:errcheck
-	enc := sereal.NewEncoderV5()
-	enc.PerlCompat = true
-	go func() { _ = sendSerealData(enc, b, map[string]any{"k": "v"}); _ = b.Close() }()
+	go func() { _ = sendSerealData(b, map[string]any{"k": "v"}); _ = b.Close() }()
 	body, err := readFrame(a)
 	if err != nil {
 		t.Fatal(err)

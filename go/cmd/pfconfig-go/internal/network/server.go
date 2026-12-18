@@ -20,8 +20,9 @@ import (
 
 const (
 	retryOnAcceptFailure = 6
-	waitOnAcceptFailure  = time.Millisecond * 10
+	waitOnAcceptFailure  = time.Millisecond * 500
 	socketTimeout        = time.Second * 5
+	perlSocketTimeout    = time.Second * 60
 )
 
 type (
@@ -76,6 +77,10 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 		}
 	}
 	go func() { <-ctx.Done(); s.Listener.Close() }() //nolint:errcheck
+	if _, err := s.connectToPfconfigPerl(); err != nil {
+		s.logger.ErrorContext(ctx, err.Error())
+		return err
+	}
 	s.logger.InfoContext(ctx, "... now listening on "+s.Listener.Addr().Network()+" socket "+s.Listener.Addr().String())
 	_, _ = daemon.SdNotify(false, "READY=1")
 	defer daemon.SdNotify(false, "STOPPING=1") //nolint:errcheck
@@ -148,19 +153,13 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	var request manager.Request
 	if err = json.Unmarshal(data, &request); err != nil {
 		s.logger.ErrorContext(ctx, "invalid json request", "err", err.Error())
-		client.serealEnc = sereal.NewEncoderV5()
-		client.serealEnc.PerlCompat = true
 		return sendResponse(m, client, request, nil)
-	}
-	if request.Encoding != "json" {
-		client.serealEnc = sereal.NewEncoderV5()
-		client.serealEnc.PerlCompat = true
 	}
 	response, err := m.Process(ctx, request)
 	if err != nil {
 		if errors.Is(err, errors.ErrUnsupported) {
 			// Proxy the request to pfconfig Perl
-			perlC, err2 := s.getPerlPfConfigConn()
+			perlC, err2 := s.connectToPfconfigPerl()
 			if err2 != nil {
 				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
@@ -193,7 +192,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 }
 
 func (s *Server) processExpire(ctx context.Context, data []byte) error {
-	perlC, err := s.getPerlPfConfigConn()
+	perlC, err := s.connectToPfconfigPerl()
 	if err != nil {
 		s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
 		return err
@@ -238,11 +237,22 @@ func sendResponse(m *manager.Manager, client *Client, request manager.Request, r
 			}
 			response["last_touch_cache"] = m.LastTouchCache()
 		}
-		return sendSerealData(client.serealEnc, client.c, response)
+		return sendSerealData(client.c, response)
 	}
 	return nil
 }
 
-func (s *Server) getPerlPfConfigConn() (net.Conn, error) {
-	return net.Dial("unix", s.NetConf.PerlSocket)
+func (s *Server) connectToPfconfigPerl() (net.Conn, error) {
+	err := errors.New("pfconfig perl is unreachable")
+	timeoutChan := time.After(perlSocketTimeout)
+	for {
+		select {
+		case <-timeoutChan:
+			return nil, err
+		default:
+			if c, err := net.Dial("unix", s.NetConf.PerlSocket); err == nil {
+				return c, nil
+			}
+		}
+	}
 }
