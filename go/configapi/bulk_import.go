@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"runtime/debug"
 
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
@@ -63,6 +64,15 @@ func (res *Resource) bulkImport(w http.ResponseWriter, r *http.Request, _ httpro
 	ctx := context.WithoutCancel(r.Context())
 	go func() {
 		logger := log.LoggerWContext(ctx)
+		// A panic here would take down the whole api-frontend: fail the
+		// task instead
+		defer func() {
+			if r := recover(); r != nil {
+				logger.Error(fmt.Sprintf("Bulk import %s panicked: %v\n%s", taskID, r, debug.Stack()))
+				failPanickedTask(ctx, tasks, taskID)
+			}
+		}()
+
 		if err := tasks.Start(ctx, taskID); err != nil {
 			logger.Error("Unable to start the task " + taskID + ": " + err.Error())
 		}
@@ -236,6 +246,21 @@ func (res *Resource) renderOpenError(w http.ResponseWriter, r *http.Request, err
 
 	log.LoggerWContext(r.Context()).Error(err.Error())
 	renderError(w, http.StatusInternalServerError, err.Error(), nil)
+}
+
+// failPanickedTask marks a task failed after a panic, recovering a panic
+// of the task status itself
+func failPanickedTask(ctx context.Context, tasks TaskStatus, taskID string) {
+	logger := log.LoggerWContext(ctx)
+	defer func() {
+		if r := recover(); r != nil {
+			logger.Error(fmt.Sprintf("Unable to update the task %s: %v", taskID, r))
+		}
+	}()
+
+	if err := tasks.Failed(ctx, taskID, map[string]any{"message": "Unable to import the items"}); err != nil {
+		logger.Error("Unable to update the task " + taskID + ": " + err.Error())
+	}
 }
 
 func (res *Resource) openErrorMessage(err error) string {

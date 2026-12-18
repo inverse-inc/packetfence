@@ -3,6 +3,7 @@ package configapi
 import (
 	"context"
 	"encoding/json"
+	"github.com/inverse-inc/packetfence/go/configstore"
 	"strings"
 	"sync"
 	"testing"
@@ -228,4 +229,75 @@ func TestBulkImportAsyncLockTimeout(t *testing.T) {
 	if len(tasks.events) != 2 || !strings.HasPrefix(tasks.events[1], "failed ") {
 		t.Errorf("events %v", tasks.events)
 	}
+}
+
+// panicSyncer panics in the commit, as pfconfigdriver does when pfconfig
+// cannot be reached
+type panicSyncer struct{}
+
+func (panicSyncer) Sync(ctx context.Context, s *configstore.Store) error {
+	panic("Can't connect to pfconfig socket")
+}
+
+// A panic in an async import does not crash the process: the task fails
+func TestBulkImportAsyncPanic(t *testing.T) {
+	env := newTestEnv(t, fdConf)
+	tasks := newFakeTasks()
+	env.res.Tasks = tasks
+	env.res.Store.Syncer = panicSyncer{}
+	code, out, _ := env.do("POST", fdCollection+"/bulk_import", `{"async":true,"items":[{"id":"00:00:00:00:00:01","pvid":1}]}`)
+	if code != 202 {
+		t.Fatalf("status %d %v", code, out)
+	}
+
+	select {
+	case <-tasks.done:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the task did not finish")
+	}
+
+	tasks.mu.Lock()
+	defer tasks.mu.Unlock()
+	taskID, _ := out["task_id"].(string)
+	if len(tasks.events) != 2 || tasks.events[1] != "failed "+taskID {
+		t.Errorf("events %v", tasks.events)
+	}
+
+	stored, _ := json.Marshal(tasks.result)
+	assertJSON(t, decode(t, string(stored)), `{"message":"Unable to import the items"}`)
+}
+
+// panicTasks panics on every update, as RedisTaskStatus can when pfconfig
+// cannot be reached
+type panicTasks struct{ failed chan struct{} }
+
+func (p *panicTasks) Start(ctx context.Context, id string) error { panic("start") }
+
+func (p *panicTasks) Completed(ctx context.Context, id string, result any) error {
+	panic("completed")
+}
+
+func (p *panicTasks) Failed(ctx context.Context, id string, err any) error {
+	close(p.failed)
+	panic("failed")
+}
+
+// A panic of the task status itself does not crash the process either
+func TestBulkImportAsyncTaskStatusPanic(t *testing.T) {
+	env := newTestEnv(t, fdConf)
+	tasks := &panicTasks{failed: make(chan struct{})}
+	env.res.Tasks = tasks
+	code, _, _ := env.do("POST", fdCollection+"/bulk_import", `{"async":true,"items":[{"id":"00:00:00:00:00:01","pvid":1}]}`)
+	if code != 202 {
+		t.Fatalf("status %d", code)
+	}
+
+	select {
+	case <-tasks.failed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("the failure was not recorded")
+	}
+
+	// the recover of Failed's panic runs after it: give it the time to
+	time.Sleep(100 * time.Millisecond)
 }
