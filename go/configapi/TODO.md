@@ -11,8 +11,8 @@ or the config forms use a feature: they tell what the next resources will need.
 
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
       certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
-      FAST, TLS and TEAP profiles and template switches are served in Go, the
-      other 29 config controllers are still served by Perl.
+      FAST, TLS and TEAP profiles, template switches and DNS connectors are
+      served in Go, the other 28 config controllers are still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
@@ -71,8 +71,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 (without `with_operator` and `with_time_only`).
 
 - [ ] `Select` (about 140 uses): done for a single value (`Field.Options`,
-      `StaticOptions`, an options function for `options_method`); not done:
-      `multiple`, option groups, `allow_custom`.
+      `StaticOptions`, an options function for `options_method`) and
+      `multiple` (`Field.Multiple`); not done: option groups, `allow_custom`.
 - [x] `ObfuscatedText` (30): `Field.Obfuscated`.
 - [ ] `PathUpload`, `Path`, `file` (about 50).
 - [ ] `Repeatable` (16): done for the `RadiusAttribute` lists
@@ -90,7 +90,9 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 - [ ] The static `default` of the fields (most of the 800 uses).
 - [ ] The Template Toolkit expressions of the `.defaults` files: only
       `[% ENV.env_or_default(...) %]` is rendered (`envOrDefault`).
-- [ ] Multi-value fields (`multiple`, `Repeatable`): `Validate` rejects arrays.
+- [ ] Multi-value fields: done for a multiple `Select` and the lists of
+      RADIUS attributes, the other `Repeatable` fields are not.
+- [x] `range_start` and `range_end` (8): `Field.RangeStart`, `Field.RangeEnd`.
 - [ ] `required_when` (12), `inactive` (7), `noupdate` (1).
 - [ ] The custom `apply` actions (47) and `validate_method` (8) of the forms:
       each one is ported by hand as an `Action`.
@@ -129,7 +131,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       Go write of a TEAP profile gave 500, Perl's 200.
 
 - [ ] `bulk_import` writes the validated values of the keys of an item, Perl
-      writes the item as sent (a `Duration` object as `HASH(0x...)`).
+      writes the item as sent (a `Duration` object as `HASH(0x...)`), #9940.
 - [ ] A `Duration` accepts the stored form (`"2D"`) as well as the object;
       Perl dies on a string.
 - [ ] The cron `schedule` must also parse with `cron.ParseStandard`, as
@@ -153,7 +155,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
     form`: the form is built from an item without type.
   - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
 - [ ] Template switches (see `templateSwitchesDivergences`): `bulk_import`
-      writes the RADIUS attributes as `HASH(0x...)` lines, and a string
+      writes the RADIUS attributes as `HASH(0x...)` lines (#9940), and a string
       element of a list of RADIUS attributes is written as `=`.
 - [ ] SSL certificates: `intermediate` is required, and `ssl.conf.defaults`
       has none for `radius`, so `radius` can only be changed with an

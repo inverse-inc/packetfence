@@ -49,6 +49,12 @@ type Field struct {
 	// multiple): the value must be one of them, a missing value is undef
 	// (input_without_param ''). OPTIONS lists them in allowed.
 	Options func() []Option
+	// Multiple makes the Select a multiple one: a list of options, see
+	// validateMultiple. OPTIONS lists them in the allowed of its item.
+	Multiple bool
+	// RangeStart and RangeEnd are range_start and range_end: a numeric
+	// check of the value after the actions (test_ranges)
+	RangeStart, RangeEnd *int
 	// RadiusAttributes makes a Repeatable of pfappserver RadiusAttribute: a
 	// list of {type, value} objects in the API, "<type> = <value>" lines in
 	// the file
@@ -250,6 +256,14 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		raw, exists := params[f.Name]
+		if f.Options != nil && f.Multiple {
+			if v, ok := f.validateMultiple(raw, &errs); ok {
+				value[f.Name] = v
+			}
+
+			continue
+		}
+
 		if f.RadiusAttributes {
 			if v, ok := f.validateRadiusAttributes(raw, &errs); ok {
 				value[f.Name] = v
@@ -317,14 +331,22 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		v := strings.TrimSpace(input)
+		failed := false
 		for _, action := range f.Actions {
 			nv, msg := action(v)
 			if msg != "" {
 				errs.add(f.Name, msg)
+				failed = true
 				continue
 			}
 
 			v = nv
+		}
+
+		if !failed && f.Options == nil {
+			if msg := f.rangeError(v); msg != "" {
+				errs.add(f.Name, msg)
+			}
 		}
 
 		if f.Toggle != nil {
@@ -374,6 +396,11 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 	for i := range s.Fields {
 		f := &s.Fields[i]
 		v, ok := item[f.Name]
+		if f.Options != nil && f.Multiple {
+			out[f.Name] = formatMultiple(v)
+			continue
+		}
+
 		if ok && f.RadiusAttributes {
 			out[f.Name] = formatRadiusAttributes(v)
 			continue
@@ -480,8 +507,17 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 				allowed = append(allowed, map[string]string{"text": o.Label, "value": o.Value})
 			}
 
-			m["allowed"] = allowed
-			m["allow_custom"] = false
+			if f.Multiple {
+				m["type"] = "array"
+				m["default"] = []any{}
+				m["item"] = map[string]any{
+					"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
+					"allowed": allowed, "allow_custom": false,
+				}
+			} else {
+				m["allowed"] = allowed
+				m["allow_custom"] = false
+			}
 		}
 
 		if f.Toggle != nil {

@@ -323,7 +323,7 @@ sub analyze {
     }
 
     if (my $f = eval { [$store->_fields_expanded] }) {
-        $issue->(cat => 'store', what => "_fields_expanded: " . join(', ', @$f) . ": the list fields of cleanupAfterRead/cleanupBeforeCommit (split_list, join_list, ...)") if @$f;
+        $issue->(cat => 'store', what => "_fields_expanded: " . join(', ', @$f) . ": the list fields of cleanupAfterRead/cleanupBeforeCommit (split_list, join_list, ...): expand_list and flatten_list are expandLists and flattenLists") if @$f;
     }
 
     for my $file (grep { defined && length } @store{qw(file import)}) {
@@ -432,6 +432,12 @@ sub analyze_field {
         $gf{required_message} = $msg;
     }
 
+    # a Repeatable of RadiusAttribute is a RadiusAttributes field
+    if ($fclass eq 'HTML::FormHandler::Field::Repeatable'
+        && (eval { field_class($f->contains) } // '') eq 'pfappserver::Form::Field::RadiusAttribute') {
+        $kind = 'radius_attributes';
+    }
+
     if (!$kind) {
         $gf{unsupported} = 1;
         my $extra = '';
@@ -472,13 +478,14 @@ sub analyze_field {
     elsif ($kind eq 'obfuscated') {
         $gf{obfuscated} = 1;
     }
+    elsif ($kind eq 'radius_attributes') {
+        $gf{radius_attributes} = 1;
+        $issue->(cat => 'store', what => "$at: a list of RADIUS attributes: the store must list its value (cleanupAfterRead), listifyRadiusAttributes (radius_attributes.go)");
+    }
     elsif ($kind eq 'select') {
         my @options = eval { $f->_load_options; @{ $f->options || [] } };
-        if ($f->multiple) {
-            $gf{unsupported} = 1;
-            $issue->(cat => 'field', what => "$at: a multiple Select is not supported by the Go Schema; generated as a plain $gf{type} field");
-        }
-        elsif (grep { exists $_->{group} || exists $_->{options} } @options) {
+        $gf{multiple} = 1 if $f->multiple;
+        if (grep { exists $_->{group} || exists $_->{options} } @options) {
             $gf{unsupported} = 1;
             $issue->(cat => 'field', what => "$at: a Select with option groups is not supported by the Go Schema; generated as a plain $gf{type} field");
         }
@@ -500,6 +507,14 @@ sub analyze_field {
     elsif ($kind eq 'ip') {
         my @accept = @{ $f->accept || [] };
         $gf{actions} = 'IPAddressActions(' . join(', ', map { go_str($_) } @accept) . ')';
+    }
+
+    # range_start and range_end (test_ranges), not checked on a Select
+    if (!$f->can('options')) {
+        for my $r (qw(range_start range_end)) {
+            my $v = eval { $f->$r };
+            $gf{$r} = $v if defined $v;
+        }
     }
 
     if (!$gf{obfuscated} && eval { $f->type_attr eq 'password' }) {
@@ -549,7 +564,7 @@ sub analyze_field {
     for my $k ($gf{inactive} ? () : sort keys %{ { %$perl, %$go } }) {
         next if $gf{duration} && ($k eq 'properties' || $k eq 'default');
         next if $gf{defaulted} && !defined $gf{default} && $k eq 'default';
-        next if $gf{options_func} && ($k eq 'allowed' || $k eq 'allow_custom');
+        next if $gf{options_func} && ($k eq 'allowed' || $k eq 'allow_custom' || ($gf{multiple} && $k eq 'item'));
         my ($p, $g) = map { $JSON->encode($_) } $perl->{$k}, $go->{$k};
         next if $p eq $g;
         $issue->(cat => 'meta', what => "$at: OPTIONS `$k` is $p in Perl, $g with the generated field");
@@ -593,12 +608,39 @@ sub go_meta {
         $m{allow_custom} = JSON::PP::false;
     }
 
-    if ($gf->{options}) {
-        $m{allowed} = [map { { text => $_->[1], value => $_->[0] } } grep { !($gf->{required} && $_->[0] eq '') } @{ $gf->{options} }];
-        $m{allow_custom} = JSON::PP::false;
+    if ($gf->{options} || $gf->{options_func}) {
+        my @allowed = map { { text => $_->[1], value => $_->[0] } } grep { !($gf->{required} && $_->[0] eq '') } @{ $gf->{options} || [] };
+        if ($gf->{multiple}) {
+            $m{type} = 'array';
+            $m{default} = [];
+            $m{item} = {
+                type => 'string', required => JSON::PP::false, default => undef, implied => undef, placeholder => undef,
+                allowed => \@allowed, allow_custom => JSON::PP::false,
+            };
+        }
+        elsif ($gf->{options}) {
+            $m{allowed} = \@allowed;
+            $m{allow_custom} = JSON::PP::false;
+        }
     }
 
     $m{type} = 'object' if $gf->{duration};
+    if ($gf->{radius_attributes}) {
+        my %sub = (type => 'string', required => JSON::PP::true, default => undef, implied => undef, placeholder => undef);
+        $m{type} = 'array';
+        $m{default} = [];
+        $m{item} = {
+            type => 'object', required => JSON::PP::false, default => undef, implied => undef, placeholder => undef,
+            properties => {
+                type => {
+                    %sub, allow_custom => JSON::PP::false,
+                    allowed_lookup => { search_path => '/api/v1/radius_attributes', field_name => 'name', value_name => 'name' },
+                },
+                value => {%sub},
+            },
+        };
+    }
+
     return normalize_json(\%m);
 }
 
@@ -860,12 +902,16 @@ sub go_field {
 
     push @parts, "Duration: true" if $gf->{duration};
     push @parts, "Obfuscated: true" if $gf->{obfuscated};
+    push @parts, "RadiusAttributes: true" if $gf->{radius_attributes};
     if ($gf->{options}) {
         push @parts, "Options: StaticOptions(" . join(', ', map { "Option{Value: " . go_str($_->[0]) . ", Label: " . go_str($_->[1]) . "}" } @{ $gf->{options} }) . ")";
     }
     elsif ($gf->{options_func}) {
         push @parts, "Options: $gf->{options_func}";
     }
+    push @parts, "Multiple: true" if $gf->{multiple};
+    push @parts, "RangeStart: intPtr($gf->{range_start})" if defined $gf->{range_start};
+    push @parts, "RangeEnd: intPtr($gf->{range_end})" if defined $gf->{range_end};
     push @parts, "FormatOnly: true" if $gf->{inactive};
     push @parts, "Defaulted: true" if $gf->{defaulted};
     push @parts, "Default: strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
@@ -1255,9 +1301,10 @@ sub render_report {
 3. Capture the Perl responses on a development server, against a Perl API
    (see "Comparing with the Perl API" in docs/developer/go_config_api.asciidoc):
 
-       cd go/configapi/testdata/$name && perl ../capture.pl http://127.0.0.1:22298 $store->{file}
+       cd go/configapi/testdata/$name && perl ../capture.pl http://127.0.0.1:22298 $store->{file} $store->{namespace}
 
-   then expire `$store->{namespace}`.
+   (the namespace is expired after the file of each scenario is written, for
+   the Perl code reading the items from pfconfig).
 4. Run `PF_SYSTEM_INIT_KEY=\$(printf '0%.0s' {1..64}) go test ./configapi/ -run $short`
    and fix Go until it gives the Perl responses. Where Perl has a bug, do what
    Perl meant: add the scenario to the divergences of `${name}_test.go` with

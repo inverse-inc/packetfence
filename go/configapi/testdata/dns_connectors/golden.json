@@ -1,0 +1,2234 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nip=value1\nport=value1\npfconnector_port=30002\ndomains=dom1,dom2\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "errors" : [
+                        {
+                           "field" : "pfconnector_port",
+                           "message" : "Port should be unique"
+                        }
+                     ],
+                     "item" : {
+                        "domains" : [
+                           "dom1",
+                           "dom2"
+                        ],
+                        "id" : "configapi_test_import",
+                        "ip" : "value",
+                        "pfconnector_port" : "30001",
+                        "port" : "value"
+                     },
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "domains" : "dom1,dom2",
+                        "id" : "configapi_test",
+                        "ip" : "value1",
+                        "pfconnector_port" : "30002",
+                        "port" : "value1"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test_import) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nip=value1\nport=value1\npfconnector_port=30002\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30002",
+                  "port" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update_port_taken" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "errors" : [
+                        {
+                           "field" : "pfconnector_port",
+                           "message" : "Port should be unique"
+                        }
+                     ],
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\nip=value\nport=value\ndomains=dom1,dom2\npfconnector_port=30001\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_port_taken" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999 Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "domains" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "dom1",
+                              "value" : "dom1"
+                           },
+                           {
+                              "text" : "dom2",
+                              "value" : "dom2"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pfconnector_port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "options_collection" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "meta" : {
+                  "domains" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "dom1",
+                              "value" : "dom1"
+                           },
+                           {
+                              "text" : "dom2",
+                              "value" : "dom2"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pfconnector_port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_duplicate" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom1"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom1"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_empty" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_empty_element" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "domains",
+                     "message" : "'' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_list_empty" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_null" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_null_element" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "domains",
+                     "message" : "'' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_object" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "domains",
+                     "message" : "'HASH(0x55f175415c18)' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_one" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_scalar" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_unknown" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "domains",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_domains_value" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_empty" : {
+      "file" : "[configapi_test]\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_null" : {
+      "file" : "[configapi_test]\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_value" : {
+      "file" : "[configapi_test]\nip=value1\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pfconnector_port_empty" : {
+      "file" : "[configapi_test]\nip=value\nport=value\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : null,
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pfconnector_port_null" : {
+      "file" : "[configapi_test]\nip=value\nport=value\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : null,
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pfconnector_port_value" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30002\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30002",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_empty" : {
+      "file" : "[configapi_test]\nip=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_not_number" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_other",
+                     "ip" : "1.1.1.1",
+                     "pfconnector_port" : "30005"
+                  },
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_null" : {
+      "file" : "[configapi_test]\nip=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_other_dns" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_other",
+                     "ip" : "1.1.1.1",
+                     "pfconnector_port" : "30005"
+                  },
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_other_dns_number" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_other",
+                     "ip" : "1.1.1.1",
+                     "pfconnector_port" : "30005"
+                  },
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_radius_source" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999 Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_radius_source_numeric" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999 Port should be unique"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_decimal" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30500.5\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30500.5",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_high" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_low" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Value must be between 30000 and 30999"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_max" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30999\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30999",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_min" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30000\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30000",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_spaces" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30500\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30500",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_range_trailing" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30500abc\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30500abc",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_same_item" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=2.2.2.2\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "2.2.2.2",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_other",
+                     "ip" : "1.1.1.1",
+                     "pfconnector_port" : "30005"
+                  },
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "2.2.2.2",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_value" : {
+      "file" : "[configapi_test]\nip=value\nport=value1\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_with_field_error" : {
+      "file" : "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "pfconnector_port",
+                     "message" : "Port should be unique"
+                  },
+                  {
+                     "field" : "domains",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_other",
+                     "ip" : "1.1.1.1",
+                     "pfconnector_port" : "30005"
+                  },
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "value",
+                     "pfconnector_port" : "30001",
+                     "port" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nip=value1\nport=value1\npfconnector_port=30002\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30002",
+                  "port" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_test",
+                  "ip" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : "30001",
+                  "port" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_no_domains" : {
+      "file" : "[configapi_test]\nip=1.2.3.4\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_test",
+                  "ip" : "1.2.3.4",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : null,
+                  "port" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "ip" : "1.2.3.4"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [],
+                     "id" : "configapi_test",
+                     "ip" : "1.2.3.4"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_odd_domains" : {
+      "file" : "[configapi_test]\ndomains=dom1,dom2\nip=3.3.3.3\n\n[configapi_empty]\ndomains=\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [
+                     "dom1",
+                     "dom2"
+                  ],
+                  "id" : "configapi_test",
+                  "ip" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : null,
+                  "port" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "domains" : [],
+                  "id" : "configapi_empty",
+                  "ip" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "pfconnector_port" : null,
+                  "port" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test"
+                  },
+                  {
+                     "domains" : [],
+                     "id" : "configapi_empty"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "domains" : [
+                        "dom1",
+                        "dom2"
+                     ],
+                     "id" : "configapi_test",
+                     "ip" : "3.3.3.3"
+                  },
+                  {
+                     "domains" : [],
+                     "id" : "configapi_empty"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "domains" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "dom1",
+                              "value" : "dom1"
+                           },
+                           {
+                              "text" : "dom2",
+                              "value" : "dom2"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pfconnector_port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

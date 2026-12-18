@@ -1,0 +1,1085 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors/bulk_import",
+        {
+          "items": [
+            {
+              "domains": [
+                "dom1",
+                "dom2"
+              ],
+              "id": "configapi_test_import",
+              "ip": "value",
+              "pfconnector_port": "30001",
+              "port": "value"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "domains": [
+                "dom1",
+                "dom2"
+              ],
+              "id": "configapi_test",
+              "ip": "value1",
+              "pfconnector_port": "30002",
+              "port": "value1"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connectors/bulk_update",
+        {
+          "items": [
+            {
+              "domains": [
+                "dom1",
+                "dom2"
+              ],
+              "id": "configapi_test",
+              "ip": "value1",
+              "pfconnector_port": "30002",
+              "port": "value1"
+            },
+            {
+              "domains": [
+                "dom1",
+                "dom2"
+              ],
+              "id": "configapi_test",
+              "ip": "value1",
+              "pfconnector_port": "30002",
+              "port": "value1"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "bulk_update_port_taken": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connectors/bulk_update",
+        {
+          "items": [
+            {
+              "id": "configapi_test",
+              "pfconnector_port": "30005"
+            }
+          ]
+        }
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors",
+        {
+          "domains": [
+            "dom1",
+            "dom2"
+          ],
+          "id": "configapi_test",
+          "ip": "value",
+          "pfconnector_port": "30001",
+          "port": "value"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors",
+        {
+          "domains": [
+            "dom1",
+            "dom2"
+          ],
+          "id": "configapi_test",
+          "ip": "value",
+          "pfconnector_port": "30001",
+          "port": "value"
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors",
+        {
+          "domains": [
+            "dom1",
+            "dom2"
+          ],
+          "ip": "value",
+          "pfconnector_port": "30001",
+          "port": "value"
+        }
+      ]
+    ]
+  },
+  "create_port_taken": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/dns_connectors",
+        {
+          "id": "configapi_test",
+          "pfconnector_port": "30005"
+        }
+      ],
+      [
+        "POST",
+        "/api/v1/config/dns_connectors",
+        {
+          "id": "configapi_new",
+          "pfconnector_port": "7898"
+        }
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/dns_connectors",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "options_collection": {
+    "file": "",
+    "steps": [
+      [
+        "OPTIONS",
+        "/api/v1/config/dns_connectors",
+        null
+      ]
+    ]
+  },
+  "patch_domains_duplicate": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "dom1",
+            "dom1"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_empty": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_domains_empty_element": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "",
+            "dom1"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_list_empty": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": []
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_null": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_domains_null_element": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            null,
+            "dom1"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_object": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": {
+            "a": "dom1"
+          }
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_one": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "dom2"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_scalar": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": "dom1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_unknown": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "dom1",
+            "nope",
+            "x<y"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_domains_value": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "dom1",
+            "dom2"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ip_empty": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ip_null": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ip_value": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pfconnector_port_empty": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pfconnector_port_null": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_pfconnector_port_value": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30002"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_empty": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "port": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_not_number": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "abc"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_null": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "port": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_other_dns": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30005"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_other_dns_number": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": 30005
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_radius_source": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "7898"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_radius_source_numeric": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "07898"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_decimal": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30500.5"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_high": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "31000"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_low": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "29999"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_max": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30999"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_min": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30000"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_spaces": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": " 30500 "
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_range_trailing": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "pfconnector_port": "30500abc"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_same_item": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": "2.2.2.2",
+          "pfconnector_port": "30001"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_port_value": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "port": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_with_field_error": {
+    "file": "[configapi_other]\nip=1.1.1.1\npfconnector_port=30005\n\n[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "nope"
+          ],
+          "pfconnector_port": "30005"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "domains": [
+            "dom1",
+            "dom2"
+          ],
+          "ip": "value1",
+          "pfconnector_port": "30002",
+          "port": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/dns_connector/configapi_test",
+        {}
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ]
+    ]
+  },
+  "read_no_domains": {
+    "file": "[configapi_test]\nip=1.2.3.4\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ],
+      [
+        "PUT",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": "1.2.3.4"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "read_odd_domains": {
+    "file": "[configapi_test]\ndomains= dom1 , dom2,,\n\n[configapi_empty]\ndomains=\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/configapi_empty",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ],
+      [
+        "PATCH",
+        "/api/v1/config/dns_connector/configapi_test",
+        {
+          "ip": "3.3.3.3"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/dns_connectors",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/dns_connectors",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connector/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/dns_connector/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/dns_connectors/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "configapi_test"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n\n[configapi_test2]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/dns_connectors/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/dns_connectors?fields=id",
+        null
+      ]
+    ]
+  }
+}

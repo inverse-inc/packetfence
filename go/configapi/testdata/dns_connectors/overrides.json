@@ -1,0 +1,120 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "errors": [
+        {
+         "field": "pfconnector_port",
+         "message": "Port should be unique"
+        }
+       ],
+       "item": {
+        "domains": [
+         "dom1",
+         "dom2"
+        ],
+        "id": "configapi_test_import",
+        "ip": "value",
+        "pfconnector_port": "30001",
+        "port": "value"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": true,
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "status": 200
+      },
+      {
+       "isNew": false,
+       "item": {
+        "domains": [
+         "dom1",
+         "dom2"
+        ],
+        "id": "configapi_test",
+        "ip": "value1",
+        "pfconnector_port": "30002",
+        "port": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 404,
+    "body": {
+     "errors": [],
+     "message": "Item (configapi_test_import) not found",
+     "status": 404
+    }
+   }
+  ],
+  "file": "[configapi_test]\nip=value1\nport=value1\npfconnector_port=30002\ndomains=dom1,dom2\n\n[configapi_test_partial]\n"
+ },
+ "patch_domains_object": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "domains",
+       "message": "'{\u0026quot;a\u0026quot;:\u0026quot;dom1\u0026quot;}' is not a valid value"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "domains": [
+       "dom1",
+       "dom2"
+      ],
+      "id": "configapi_test",
+      "ip": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "pfconnector_port": "30001",
+      "port": "value"
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "domains": [
+        "dom1",
+        "dom2"
+       ],
+       "id": "configapi_test",
+       "ip": "value",
+       "pfconnector_port": "30001",
+       "port": "value"
+      }
+     ],
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 1
+    }
+   }
+  ],
+  "file": "[configapi_test]\nip=value\nport=value\npfconnector_port=30001\ndomains=dom1,dom2\n"
+ }
+}

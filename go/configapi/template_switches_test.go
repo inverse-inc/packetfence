@@ -15,7 +15,7 @@ func newTemplateSwitchesEnv(t *testing.T, content string) *testEnv {
 // templateSwitchesDivergences are the scenarios where Go does not do what Perl does,
 // and why
 var templateSwitchesDivergences = map[string]string{
-	"bulk_import":                     "Perl writes the RADIUS attributes as sent, HASH(0x...) lines: Go writes their validated lines",
+	"bulk_import":                     "Perl writes the RADIUS attributes as sent, HASH(0x...) lines (#9940): Go writes their validated lines",
 	"patch_acceptVlan_string_element": "Perl writes a string element of RADIUS attributes as \"=\", read back as an empty attribute: Go skips it, like a null element",
 }
 

@@ -6,7 +6,7 @@ capture.pl - capture the golden outputs of a config API resource
 
 =head1 SYNOPSIS
 
-  cd maintenance_tasks && perl ../capture.pl http://127.0.0.1:22298 /usr/local/pf/conf/pfcron.conf
+  cd maintenance_tasks && perl ../capture.pl http://127.0.0.1:22298 /usr/local/pf/conf/pfcron.conf [config::Maintenance]
 
 =head1 DESCRIPTION
 
@@ -17,7 +17,13 @@ directory of the resource.
 
 For each scenario the config file is replaced by the file of the scenario,
 then its requests are made. The config file is restored at the end, with its
-owner; expire the pfconfig namespace afterwards.
+owner.
+
+With a pfconfig namespace, it is expired after the file of each scenario is
+written, and after the restore: give it when the Perl code reads the resource
+from pfconfig (ex: a uniqueness check of the form against the other items).
+Without it, pfconfig keeps the items of the last commit: expire the namespace
+afterwards.
 
 Only core modules: it runs with the system perl of any server.
 
@@ -29,8 +35,8 @@ use Encode qw(decode encode);
 use HTTP::Tiny;
 use JSON::PP;
 
-my ($base, $conf) = @ARGV;
-die "usage: $0 <api url> <config file>\n" unless defined $conf;
+my ($base, $conf, $namespace) = @ARGV;
+die "usage: $0 <api url> <config file> [<pfconfig namespace>]\n" unless defined $conf;
 
 my $json = JSON::PP->new->utf8->canonical->pretty;
 my $scenarios = $json->decode(read_file('scenarios.json'));
@@ -44,6 +50,7 @@ my $ok = eval {
     for my $name (sort keys %$scenarios) {
         my $s = $scenarios->{$name};
         write_file($conf, encode('UTF-8', $s->{file}));
+        expire();
         my @results;
         for my $step (@{ $s->{steps} }) {
             my ($method, $path, $body) = @$step;
@@ -59,11 +66,19 @@ my $ok = eval {
 };
 my $err = $@;
 write_file($conf, $original);
+expire();
 die $err unless $ok;
 
 open(my $fh, '>:raw', 'golden.json') or die "golden.json: $!\n";
 print $fh $json->encode(\%golden);
 close($fh) or die "golden.json: $!\n";
+
+# expire expires the pfconfig namespace, when one is given
+sub expire {
+    return unless defined $namespace;
+    system('/usr/local/pf/bin/pfcmd', 'pfconfig', 'expire', $namespace) == 0
+      or die "pfcmd pfconfig expire $namespace failed: $?\n";
+}
 
 # call makes a request, the body is the decoded JSON response, or the
 # response as text when it is not JSON

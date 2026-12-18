@@ -352,3 +352,111 @@ func TestRadiusAttributesField(t *testing.T) {
 		t.Errorf("meta %s", asJSON(meta))
 	}
 }
+
+// A multiple Select: a list of options, a scalar is a list of one, no value
+// is an empty list; only the first invalid value is reported
+func TestMultipleSelectField(t *testing.T) {
+	options := func() []Option { return []Option{{Value: "a", Label: "a"}, {Value: "b", Label: "b"}} }
+	s := &Schema{Fields: []Field{{Name: "picks", Type: "array", Options: options, Multiple: true}}}
+	tests := []struct {
+		params string
+		value  string
+		errors string
+	}{
+		{`{"picks":["a","b"]}`, `{"picks":["a","b"]}`, ``},
+		{`{"picks":["b","b"]}`, `{"picks":["b","b"]}`, ``},
+		{`{"picks":"a"}`, `{"picks":["a"]}`, ``},
+		{`{"picks":[" a "]}`, `{"picks":["a"]}`, ``},
+		{`{"picks":[]}`, `{"picks":[]}`, ``},
+		{`{"picks":""}`, `{"picks":[]}`, ``},
+		{`{"picks":null}`, `{"picks":[]}`, ``},
+		{`{}`, `{"picks":[]}`, ``},
+		{`{"picks":["a","z","<y>"]}`, ``, `[{"field":"picks","message":"'z' is not a valid value"}]`},
+		{`{"picks":[null,"a"]}`, ``, `[{"field":"picks","message":"'' is not a valid value"}]`},
+		{`{"picks":{"k":"a"}}`, ``, `[{"field":"picks","message":"'{&quot;k&quot;:&quot;a&quot;}' is not a valid value"}]`},
+	}
+
+	for _, tt := range tests {
+		value, errs := s.Validate(decode(t, tt.params).(map[string]any))
+		if tt.errors != "" {
+			if value != nil || !reflect.DeepEqual(toJSON(t, errs), decode(t, tt.errors)) {
+				t.Errorf("%s: errors %s, want %s", tt.params, asJSON(errs), tt.errors)
+			}
+
+			continue
+		}
+
+		if errs != nil || !reflect.DeepEqual(toJSON(t, value), decode(t, tt.value)) {
+			t.Errorf("%s: value %s errors %s, want %s", tt.params, asJSON(value), asJSON(errs), tt.value)
+		}
+	}
+
+	// a stored list, as bulk_update merges it
+	if value, errs := s.Validate(map[string]any{"picks": []string{"a", "b"}}); errs != nil || !reflect.DeepEqual(value["picks"], []string{"a", "b"}) {
+		t.Errorf("stored list: value %s errors %s", asJSON(value), asJSON(errs))
+	}
+
+	for _, tt := range []struct {
+		stored any
+		want   string
+	}{
+		{nil, `[]`},
+		{"a", `["a"]`},
+		{[]string{"a", "b"}, `["a","b"]`},
+		{[]string{}, `[]`},
+	} {
+		item := configstore.Item{}
+		if tt.stored != nil {
+			item["picks"] = tt.stored
+		}
+
+		if got := s.Format(item)["picks"]; !reflect.DeepEqual(toJSON(t, got), decode(t, tt.want)) {
+			t.Errorf("Format %#v: %s, want %s", tt.stored, asJSON(got), tt.want)
+		}
+	}
+
+	meta := s.Meta(nil, false)["picks"].(map[string]any)
+	item, _ := meta["item"].(map[string]any)
+	if meta["type"] != "array" || !reflect.DeepEqual(meta["default"], []any{}) || item == nil || item["allowed"] == nil || meta["allowed"] != nil {
+		t.Errorf("meta %s", asJSON(meta))
+	}
+}
+
+// range_start and range_end (test_ranges): a numeric check after the
+// actions, skipped when the field has an error
+func TestRangeField(t *testing.T) {
+	s := &Schema{Fields: []Field{
+		{Name: "both", Type: "string", RangeStart: intPtr(10), RangeEnd: intPtr(20)},
+		{Name: "low", Type: "string", RangeStart: intPtr(10)},
+		{Name: "high", Type: "string", RangeEnd: intPtr(20)},
+		{Name: "int", Type: "integer", Integer: true, Actions: IntegerActions(), RangeStart: intPtr(10)},
+	}}
+	tests := []struct {
+		params string
+		errors string
+	}{
+		{`{"both":"10","low":"10","high":"20"}`, ``},
+		{`{"both":" 15abc ","low":"10.5","high":""}`, ``},
+		{`{"both":"9"}`, `[{"field":"both","message":"Value must be between 10 and 20"}]`},
+		{`{"both":"abc"}`, `[{"field":"both","message":"Value must be between 10 and 20"}]`},
+		{`{"low":"9"}`, `[{"field":"low","message":"Value must be greater than or equal to 10"}]`},
+		{`{"high":21}`, `[{"field":"high","message":"Value must be less than or equal to 20"}]`},
+		{`{"int":"x"}`, `[{"field":"int","message":"Value must be an integer"}]`},
+	}
+
+	for _, tt := range tests {
+		_, errs := s.Validate(decode(t, tt.params).(map[string]any))
+		got := asJSON(errs)
+		if tt.errors == "" {
+			if errs != nil {
+				t.Errorf("%s: errors %s", tt.params, got)
+			}
+
+			continue
+		}
+
+		if !reflect.DeepEqual(toJSON(t, errs), decode(t, tt.errors)) {
+			t.Errorf("%s: errors %s, want %s", tt.params, got, tt.errors)
+		}
+	}
+}
