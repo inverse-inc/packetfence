@@ -494,6 +494,130 @@
          }
       ]
    },
+   "bulk_update_partial" : {
+      "file" : "[configapi_test]\ndescription=partial\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\n=\n=\nEOT\nacceptRole= <<EOT\n=\n=\nEOT\nreject= <<EOT\n=\n=\nEOT\ndisconnect= <<EOT\n=\n=\nEOT\ncoa= <<EOT\n=\n=\nEOT\nvoip= <<EOT\n=\n=\nEOT\nbounce= <<EOT\n=\n=\nEOT\ncliAuthorizeRead= <<EOT\n=\n=\nEOT\ncliAuthorizeWrite= <<EOT\n=\n=\nEOT\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "acceptRole" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "acceptVlan" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "acl_template" : "value",
+                  "bounce" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "cliAuthorizeRead" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "cliAuthorizeWrite" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "coa" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "description" : "partial",
+                  "disconnect" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "id" : "configapi_test",
+                  "nasPortToIfindex" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "radiusDisconnect" : "coa",
+                  "reject" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ],
+                  "snmpDisconnect" : "enabled",
+                  "voip" : [
+                     {
+                        "type" : "",
+                        "value" : ""
+                     },
+                     {
+                        "type" : "",
+                        "value" : ""
+                     }
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
    "create" : {
       "file" : "[configapi_test]\nnasPortToIfindex=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndescription=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacl_template=value\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
       "results" : [

@@ -16,7 +16,8 @@ func newTemplateSwitchesEnv(t *testing.T, content string) *testEnv {
 // and why
 var templateSwitchesDivergences = map[string]string{
 	"bulk_import":                     "Perl writes the RADIUS attributes as sent, HASH(0x...) lines (#9940): Go writes their validated lines",
-	"patch_acceptVlan_string_element": "Perl writes a string element of RADIUS attributes as \"=\", read back as an empty attribute: Go skips it, like a null element",
+	"patch_acceptVlan_string_element": "Perl writes a string element of RADIUS attributes as \"=\", read back as an empty attribute: Go reads it as a stored \"<type> = <value>\" line",
+	"bulk_update_partial":             "Perl merges the stored lines of the RADIUS attributes and writes each as \"=\": Go keeps them",
 }
 
 func TestTemplateSwitchesScenarios(t *testing.T) {

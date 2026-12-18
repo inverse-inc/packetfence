@@ -155,8 +155,11 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
     form`: the form is built from an item without type.
   - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
 - [ ] Template switches (see `templateSwitchesDivergences`): `bulk_import`
-      writes the RADIUS attributes as `HASH(0x...)` lines (#9940), and a string
-      element of a list of RADIUS attributes is written as `=`.
+      writes the RADIUS attributes as `HASH(0x...)` lines (#9940), a string
+      element of a list of RADIUS attributes is written as `=`, and a
+      `bulk_update` without the lists rewrites every stored attribute as `=`
+      (it merges the stored lines). Go reads a string element as a stored
+      `<type> = <value>` line and keeps the lists.
 - [ ] SSL certificates: `intermediate` is required, and `ssl.conf.defaults`
       has none for `radius`, so `radius` can only be changed with an
       `intermediate` in the request. Go does the same.

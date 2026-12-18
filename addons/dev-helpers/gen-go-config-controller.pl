@@ -1277,6 +1277,8 @@ sub render_report {
     my $short = $info->{short};
     my $store = $info->{store};
     my $import = $store->{import} ? basename($store->{import}) : undef;
+    # the namespace expired by capture.pl after the file of each scenario
+    my $capture = "$store->{file}" . (defined $store->{namespace} ? " $store->{namespace}" : '');
     my %by_cat;
     push @{ $by_cat{ $_->{cat} } }, $_ for @issues;
     my $out = "# Porting $info->{controller} to Go\n\n";
@@ -1301,7 +1303,7 @@ sub render_report {
 3. Capture the Perl responses on a development server, against a Perl API
    (see "Comparing with the Perl API" in docs/developer/go_config_api.asciidoc):
 
-       cd go/configapi/testdata/$name && perl ../capture.pl http://127.0.0.1:22298 $store->{file} $store->{namespace}
+       cd go/configapi/testdata/$name && perl ../capture.pl http://127.0.0.1:22298 $capture
 
    (the namespace is expired after the file of each scenario is written, for
    the Perl code reading the items from pfconfig).

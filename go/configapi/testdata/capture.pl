@@ -66,8 +66,10 @@ my $ok = eval {
 };
 my $err = $@;
 write_file($conf, $original);
-expire();
+# the error of a scenario first, then the one of the expire
+my $expired = eval { expire(); 1 };
 die $err unless $ok;
+die $@ unless $expired;
 
 open(my $fh, '>:raw', 'golden.json') or die "golden.json: $!\n";
 print $fh $json->encode(\%golden);

@@ -446,6 +446,28 @@
       ]
     ]
   },
+  "bulk_update_partial": {
+    "file": "[configapi_test]\ndescription=value\nsnmpDisconnect=enabled\nradiusDisconnect=coa\nnasPortToIfindex=value\nacl_template=value\nacceptVlan= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nacceptRole= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nreject= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ndisconnect= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncoa= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nvoip= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\nbounce= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeRead= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\ncliAuthorizeWrite= <<EOT\nTunnel-Type = 13\nReply-Message = a = b\nEOT\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/template_switches/bulk_update",
+        {
+          "items": [
+            {
+              "description": "partial",
+              "id": "configapi_test"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/template_switch/configapi_test",
+        null
+      ]
+    ]
+  },
   "create": {
     "file": "",
     "steps": [

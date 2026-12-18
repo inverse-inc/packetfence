@@ -31,14 +31,29 @@ var radiusAttributeMeta = map[string]any{
 // validateRadiusAttributes validates the input of a RadiusAttributes field:
 // the stored value, "" without an attribute, a line for one, the lines for
 // more. Not an array (missing, null, a string, an object), the input has no
-// attribute. An element without a type and a value is skipped (null, {}, a
-// string: Perl writes a string element as "="), one with only one of them is
-// an error of <field>.<index>.<type|value>.
+// attribute. A string element is a stored "<type> = <value>" line, inflated
+// as the form does: the stored item bulk_update merges with the request has
+// them (Perl writes them as "="). An element without a type and a value is
+// skipped (null, {}, ""), one with only one of them is an error of
+// <field>.<index>.<type|value>.
 func (f *Field) validateRadiusAttributes(raw any, errs *errorList) (any, bool) {
-	elements, _ := raw.([]any)
+	var elements []any
+	switch raw := raw.(type) {
+	case []any:
+		elements = raw
+	case []string:
+		for _, line := range raw {
+			elements = append(elements, line)
+		}
+	}
+
 	lines := []string{}
 	ok := true
 	for i, element := range elements {
+		if line, isLine := element.(string); isLine {
+			element = inflateRadiusAttribute(line)
+		}
+
 		attr, _ := element.(map[string]any)
 		typ, typeKind := toInput(attr["type"])
 		val, valueKind := toInput(attr["value"])
@@ -96,16 +111,22 @@ func formatRadiusAttributes(v any) any {
 			continue
 		}
 
-		parts := radiusAttributeSeparator.Split(line, 2)
-		attr := map[string]any{"type": parts[0], "value": nil}
-		if len(parts) == 2 {
-			attr["value"] = parts[1]
-		}
-
-		out = append(out, attr)
+		out = append(out, inflateRadiusAttribute(line))
 	}
 
 	return out
+}
+
+// inflateRadiusAttribute is the inflate of RadiusAttribute: a stored line as
+// {type, value}, split on the first "=", value is null without "="
+func inflateRadiusAttribute(line string) map[string]any {
+	parts := radiusAttributeSeparator.Split(line, 2)
+	attr := map[string]any{"type": parts[0], "value": nil}
+	if len(parts) == 2 {
+		attr["value"] = parts[1]
+	}
+
+	return attr
 }
 
 // listifyRadiusAttributes is the cleanupAfterRead of the stores with

@@ -305,7 +305,10 @@ func TestRadiusAttributesField(t *testing.T) {
 		{`{"attrs":null}`, `{"attrs":""}`, ``},
 		{`{"attrs":"A = 1"}`, `{"attrs":""}`, ``},
 		{`{"attrs":{"type":"A","value":"1"}}`, `{"attrs":""}`, ``},
-		{`{"attrs":[null,{"type":"","value":" "},"A = 1",{"type":"A","value":"1"}]}`, `{"attrs":"A = 1"}`, ``},
+		{`{"attrs":[null,{"type":"","value":" "},"",{"type":"A","value":"1"}]}`, `{"attrs":"A = 1"}`, ``},
+		// a string element is a stored line, inflated as the form does
+		{`{"attrs":["A = 1","B=x = y"]}`, `{"attrs":["A = 1","B = x = y"]}`, ``},
+		{`{"attrs":["no equal sign"]}`, ``, `[{"field":"attrs.0.value","message":"Value field is required"}]`},
 		{`{"attrs":[{"type":"A","value":"1"},{"type":"A"},{"value":"1"}]}`, ``,
 			`[{"field":"attrs.1.value","message":"Value field is required"},{"field":"attrs.2.type","message":"Type field is required"}]`},
 	}
@@ -323,6 +326,11 @@ func TestRadiusAttributesField(t *testing.T) {
 		if errs != nil || !reflect.DeepEqual(toJSON(t, value), decode(t, tt.value)) {
 			t.Errorf("%s: value %s errors %s, want %s", tt.params, asJSON(value), asJSON(errs), tt.value)
 		}
+	}
+
+	// a stored item, as bulk_update merges it: the lists are kept
+	if value, errs := s.Validate(map[string]any{"attrs": []string{"A = 1", "B = 2"}}); errs != nil || !reflect.DeepEqual(value["attrs"], []string{"A = 1", "B = 2"}) {
+		t.Errorf("stored list: value %s errors %s", asJSON(value), asJSON(errs))
 	}
 
 	formats := []struct {
