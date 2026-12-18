@@ -71,6 +71,9 @@ BEGIN {
 
     $pfconfig::constants::CONFIG_FILE_PATH = catfile( $test_paths::test_dir, 'data/pfconfig.conf' );
     $pfconfig::constants::SOCKET_PATH      = "/usr/local/pf/var/run/pfconfig-test.sock";
+    # Clients connect through the pfconfig-go proxy path; the test setup has no
+    # proxy, so they talk to the Perl test daemon directly
+    $pfconfig::constants::SOCKET_PATH_PROXY = $pfconfig::constants::SOCKET_PATH;
 
 }
 

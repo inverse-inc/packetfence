@@ -1,8 +1,9 @@
 # Copyright (C) Inverse inc.
 [Unit]
 Description=PacketFence Config Service
-After=network.target packetfence-redis-cache.service
+After=network.target packetfence-redis-cache.service packetfence-config-go.service
 Wants=packetfence-redis-cache.service
+Requires=packetfence-config-go.service
 
 [Service]
 Type=notify
