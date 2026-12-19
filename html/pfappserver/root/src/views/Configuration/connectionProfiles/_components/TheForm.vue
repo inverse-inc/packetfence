@@ -189,12 +189,12 @@
 
         <form-group-sms-pin-retry-limit namespace="sms_pin_retry_limit"
                                         :column-label="$i18n.t('SMS Pin Retry Limit')"
-                                        :text="$i18n.t('Maximum number of times a user can retry a SMS PIN before having to request another PIN. A value of 0 disables the limit.')"
+                                        :text="$i18n.t('Maximum number of times a user can submit a SMS PIN. Requesting another PIN does not reset it. A value of 0 disables the limit.')"
         />
 
         <form-group-sms-request-limit namespace="sms_request_limit"
                                       :column-label="$i18n.t('SMS Request Retry Limit')"
-                                      :text="$i18n.t('Maximum number of times a user can request a SMS PIN. A value of 0 disables the limit')"
+                                      :text="$i18n.t('Maximum number of times a user can request a SMS PIN, including the first request and the resends. A value of 0 disables the limit.')"
         />
 
         <form-group-login-attempt-limit namespace="login_attempt_limit"
