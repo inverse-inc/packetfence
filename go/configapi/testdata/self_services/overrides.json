@@ -1,0 +1,182 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "description": "value",
+        "device_registration_access_duration": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "device_registration_allowed_devices": [
+         "1",
+         "5"
+        ],
+        "device_registration_roles": [
+         "guest",
+         "r1"
+        ],
+        "dynamic_pre_shared_key": "enabled",
+        "id": "configapi_test_import",
+        "roles_allowed_to_unregister": [
+         "User",
+         "r2"
+        ]
+       },
+       "status": 200
+      },
+      {
+       "isNew": true,
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "status": 200
+      },
+      {
+       "isNew": false,
+       "item": {
+        "description": "value1",
+        "device_registration_access_duration": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "device_registration_allowed_devices": [
+         "1",
+         "5"
+        ],
+        "device_registration_roles": [
+         "guest",
+         "r1"
+        ],
+        "dynamic_pre_shared_key": "disabled",
+        "id": "configapi_test",
+        "roles_allowed_to_unregister": [
+         "User",
+         "r2"
+        ]
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "description": "value",
+      "device_registration_access_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "device_registration_allowed_devices": [
+       "1",
+       "5"
+      ],
+      "device_registration_roles": [
+       "guest",
+       "r1"
+      ],
+      "dynamic_pre_shared_key": "enabled",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "roles_allowed_to_unregister": [
+       "User",
+       "r2"
+      ]
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=2s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=disabled\n\n[configapi_test_import]\ndescription=value\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\n\n[configapi_test_partial]\n"
+ },
+ "create_trim_devices": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "roles_allowed_to_unregister",
+       "message": "'nope' is not a valid value"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   },
+   {
+    "code": 201,
+    "body": {
+     "id": "s2",
+     "message": "'s2' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "description": null,
+      "device_registration_access_duration": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "device_registration_allowed_devices": [
+       "1",
+       "5"
+      ],
+      "device_registration_roles": [],
+      "dynamic_pre_shared_key": "disabled",
+      "id": "s2",
+      "not_deletable": false,
+      "not_sortable": false,
+      "roles_allowed_to_unregister": []
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[s2]\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=\nroles_allowed_to_unregister=\n"
+ },
+ "put_required_only": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "description": null,
+      "device_registration_access_duration": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "device_registration_allowed_devices": [],
+      "device_registration_roles": [],
+      "dynamic_pre_shared_key": "disabled",
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "roles_allowed_to_unregister": []
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\nroles_allowed_to_unregister=\ndevice_registration_roles=\ndevice_registration_allowed_devices=\n"
+ }
+}

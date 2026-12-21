@@ -67,6 +67,9 @@ type Store struct {
 	// default section and the standard items: the message when id cannot be
 	// removed, "" when it can
 	CanDelete func(ss *Session, id string) string
+	// ClearSection clears the section before an update (the ClearSection of
+	// a cleanupBeforeCommit): the parameters not in the values are removed
+	ClearSection bool
 }
 
 func (s *Store) lockDir() string {
@@ -358,6 +361,16 @@ func (ss *Session) Update(id string, values Item) error {
 
 	if ss.store.CleanupBeforeCommit != nil {
 		ss.store.CleanupBeforeCommit(id, values)
+	}
+
+	if ss.store.ClearSection {
+		for _, param := range ss.cfg.Parameters(id) {
+			if _, ok := values[param]; !ok {
+				if err := ss.cfg.DelVal(id, param); err != nil {
+					return err
+				}
+			}
+		}
 	}
 
 	return ss.updateSection(id, values)

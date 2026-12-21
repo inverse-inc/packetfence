@@ -1,0 +1,42 @@
+# Copyright (C) Inverse inc.
+#
+#
+#
+# See the enclosed file COPYING for license information (GPL).
+# If you did not receive this file, see
+# http://www.fsf.org/licensing/licenses/gpl.html
+
+[default]
+description=Default Profile
+logo=/profile-templates/default/logo.png
+redirecturl=http://www.packetfence.org/
+always_use_redirecturl=disabled
+locale=en_US
+filter_match_style=any
+block_interval=10m
+sms_pin_retry_limit=5
+sms_request_limit=0
+login_attempt_limit=0
+root_module=default_policy
+billing_tiers=
+dot1x_recompute_role_from_portal=enabled
+mac_auth_recompute_role_from_portal=disabled
+preregistration=disabled
+autoregister=disabled
+scans=
+reuse_dot1x_credentials=0
+sources=
+provisioners=
+access_registration_when_registered=disabled
+self_service=
+self_service_status=enabled
+self_service_device_registration=enabled
+dpsk=disabled
+unbound_dpsk=disabled
+status=enabled
+unreg_on_acct_stop=disabled
+network_logoff=disabled
+network_logoff_popup=disabled
+dot1x_unset_on_unmatch=disabled
+vlan_pool_technique=username_hash
+show_manage_devices_on_max_nodes=disabled

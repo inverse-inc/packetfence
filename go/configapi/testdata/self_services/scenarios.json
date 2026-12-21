@@ -1,0 +1,808 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope",
+                  "default"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services/bulk_import",
+            {
+               "items" : [
+                  {
+                     "description" : "value",
+                     "device_registration_access_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "enabled",
+                     "id" : "configapi_test_import",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "description" : "value1",
+                     "device_registration_access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "configapi_test",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_services/bulk_update",
+            {
+               "items" : [
+                  {
+                     "description" : "value1",
+                     "device_registration_access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "configapi_test",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  },
+                  {
+                     "description" : "value1",
+                     "device_registration_access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "configapi_test",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "description" : "value",
+               "device_registration_access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "device_registration_allowed_devices" : [
+                  "1",
+                  "5"
+               ],
+               "device_registration_roles" : [
+                  "guest",
+                  "r1"
+               ],
+               "dynamic_pre_shared_key" : "enabled",
+               "id" : "configapi_test",
+               "roles_allowed_to_unregister" : [
+                  "User",
+                  "r2"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_services?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_device" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "device_registration_allowed_devices" : [
+                  "999999999",
+                  "L999999"
+               ],
+               "id" : "s1"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "description" : "value",
+               "device_registration_access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "device_registration_allowed_devices" : [
+                  "1",
+                  "5"
+               ],
+               "device_registration_roles" : [
+                  "guest",
+                  "r1"
+               ],
+               "dynamic_pre_shared_key" : "enabled",
+               "id" : "configapi_test",
+               "roles_allowed_to_unregister" : [
+                  "User",
+                  "r2"
+               ]
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "description" : "value",
+               "device_registration_access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "device_registration_allowed_devices" : [
+                  "1",
+                  "5"
+               ],
+               "device_registration_roles" : [
+                  "guest",
+                  "r1"
+               ],
+               "dynamic_pre_shared_key" : "enabled",
+               "roles_allowed_to_unregister" : [
+                  "User",
+                  "r2"
+               ]
+            }
+         ]
+      ]
+   },
+   "create_trim_devices" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "device_registration_allowed_devices" : [
+                  " 1 ",
+                  "5",
+                  "1"
+               ],
+               "id" : "s1",
+               "roles_allowed_to_unregister" : [
+                  "nope"
+               ]
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/self_services",
+            {
+               "device_registration_allowed_devices" : [
+                  " 1 ",
+                  "5",
+                  "1"
+               ],
+               "id" : "s2"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/s2",
+            null
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/self_services",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_services?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/self_service/default",
+            null
+         ]
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ndescription=x\n\n[configapi_free]\ndescription=x\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/self_service/configapi_used",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/self_service/configapi_free",
+            null
+         ]
+      ]
+   },
+   "patch_clears_section" : {
+      "file" : "[s1]\ndescription=x\nunknown_param=y\ndevice_registration_roles=guest\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/s1",
+            {
+               "description" : "z"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/s1",
+            null
+         ]
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "description" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "description" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "description" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_access_duration_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_access_duration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_access_duration_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_access_duration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_access_duration_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_access_duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_allowed_devices_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_allowed_devices" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_allowed_devices_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_allowed_devices" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_allowed_devices_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_allowed_devices" : [
+                  "1",
+                  "5"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_device_registration_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "device_registration_roles" : [
+                  "guest",
+                  "r1"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_dynamic_pre_shared_key_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "dynamic_pre_shared_key" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_dynamic_pre_shared_key_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "dynamic_pre_shared_key" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_dynamic_pre_shared_key_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "dynamic_pre_shared_key" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_roles_allowed_to_unregister_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "roles_allowed_to_unregister" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_roles_allowed_to_unregister_null" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "roles_allowed_to_unregister" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_roles_allowed_to_unregister_value" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "roles_allowed_to_unregister" : [
+                  "User",
+                  "r2"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/self_service/configapi_test",
+            {
+               "description" : "value1",
+               "device_registration_access_duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               },
+               "device_registration_allowed_devices" : [
+                  "1",
+                  "5"
+               ],
+               "device_registration_roles" : [
+                  "guest",
+                  "r1"
+               ],
+               "dynamic_pre_shared_key" : "disabled",
+               "roles_allowed_to_unregister" : [
+                  "User",
+                  "r2"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/self_service/configapi_test",
+            {}
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/configapi_test",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/self_services",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_services?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/self_services",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/default",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_service/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/self_service/default",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/self_service/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/self_services/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "default"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n\n[configapi_test2]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/self_services/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/self_services?fields=id",
+            null
+         ]
+      ]
+   }
+}

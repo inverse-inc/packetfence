@@ -441,6 +441,7 @@ The constructors:
 | `DefaultSection` | The section the others inherit from (`default_section`), optional.
 | `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
 | `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
+| `ClearSection` | `Update` removes the parameters of the section not in the values first: the `ClearSection` of a `cleanupBeforeCommit` (`pf::ConfigStore::SelfService`).
 | `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`; `isInProvisioning` is `provisionersUsing(field, id)`.
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
 |===

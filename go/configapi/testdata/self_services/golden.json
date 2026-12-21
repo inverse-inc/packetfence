@@ -1,0 +1,2226 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "default",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndevice_registration_roles=guest,r1\ndescription=value1\ndevice_registration_allowed_devices=1,5\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=disabled\ndevice_registration_access_duration=HASH(0x5585d39b5e80)\n\n[configapi_test_import]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\ndescription=value\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndevice_registration_access_duration=HASH(0x5585d3686b68)\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "description" : "value",
+                        "device_registration_access_duration" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "device_registration_allowed_devices" : "1,5",
+                        "device_registration_roles" : "guest,r1",
+                        "dynamic_pre_shared_key" : "enabled",
+                        "id" : "configapi_test_import",
+                        "roles_allowed_to_unregister" : "User,r2"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "description" : "value1",
+                        "device_registration_access_duration" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "device_registration_allowed_devices" : "1,5",
+                        "device_registration_roles" : "guest,r1",
+                        "dynamic_pre_shared_key" : "disabled",
+                        "id" : "configapi_test",
+                        "roles_allowed_to_unregister" : "User,r2"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=disabled\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndescription=value1\ndevice_registration_access_duration=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "device_registration_access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\ndescription=value\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "id" : "default",
+                     "roles_allowed_to_unregister" : []
+                  },
+                  {
+                     "description" : "value",
+                     "device_registration_access_duration" : "1s",
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "enabled",
+                     "id" : "configapi_test",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_device" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "device_registration_allowed_devices",
+                     "message" : "'999999999' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_trim_devices" : {
+      "file" : "[s2]\nroles_allowed_to_unregister=\ndevice_registration_roles=\ndevice_registration_allowed_devices=1,5\ndevice_registration_access_duration=HASH(0x5585d6b8ed68)\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "roles_allowed_to_unregister",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "id" : "s2",
+               "message" : "'s2' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : null,
+                  "device_registration_access_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "s2",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_access_duration" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "roles_allowed_to_unregister" : []
+                  },
+                  {
+                     "description" : "value",
+                     "device_registration_access_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "enabled",
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "id" : "default",
+                     "roles_allowed_to_unregister" : []
+                  },
+                  {
+                     "description" : "value",
+                     "device_registration_access_duration" : "1s",
+                     "device_registration_allowed_devices" : [
+                        "1",
+                        "5"
+                     ],
+                     "device_registration_roles" : [
+                        "guest",
+                        "r1"
+                     ],
+                     "dynamic_pre_shared_key" : "enabled",
+                     "id" : "configapi_test",
+                     "roles_allowed_to_unregister" : [
+                        "User",
+                        "r2"
+                     ]
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "device_registration_access_duration" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : 0,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : "s",
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "device_registration_allowed_devices" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "device_registration_roles" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "dynamic_pre_shared_key" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "disabled",
+                     "implied" : null,
+                     "placeholder" : "disabled",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "roles_allowed_to_unregister" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete default - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ndescription=x\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete configapi_used - Used in a profile",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "message" : "Deleted configapi_free successfully",
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_clears_section" : {
+      "file" : "[s1]\ndynamic_pre_shared_key=disabled\nroles_allowed_to_unregister=\ndevice_registration_roles=guest\ndevice_registration_allowed_devices=\ndescription=z\ndevice_registration_access_duration=0s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "s1",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "z",
+                  "device_registration_access_duration" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [],
+                  "device_registration_roles" : [
+                     "guest"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "s1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : null,
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : null,
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndescription=value1\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_access_duration_empty" : {
+      "file" : "[configapi_test]\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndescription=value\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_access_duration_null" : {
+      "file" : "[configapi_test]\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_allowed_devices=1,5\ndescription=value\ndevice_registration_roles=guest,r1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_access_duration_value" : {
+      "file" : "[configapi_test]\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndescription=value\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_access_duration=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_allowed_devices_empty" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=\ndevice_registration_roles=guest,r1\ndescription=value\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_allowed_devices_null" : {
+      "file" : "[configapi_test]\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=\ndescription=value\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_allowed_devices_value" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndescription=value\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_roles_empty" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=\ndescription=value\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_roles_null" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=\ndescription=value\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_device_registration_roles_value" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndescription=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dynamic_pre_shared_key_empty" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\nroles_allowed_to_unregister=User,r2\ndevice_registration_allowed_devices=1,5\ndescription=value\ndevice_registration_roles=guest,r1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dynamic_pre_shared_key_null" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndescription=value\nroles_allowed_to_unregister=User,r2\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_dynamic_pre_shared_key_value" : {
+      "file" : "[configapi_test]\ndevice_registration_roles=guest,r1\ndevice_registration_allowed_devices=1,5\ndescription=value\ndynamic_pre_shared_key=disabled\nroles_allowed_to_unregister=User,r2\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_roles_allowed_to_unregister_empty" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndynamic_pre_shared_key=enabled\nroles_allowed_to_unregister=\ndevice_registration_allowed_devices=1,5\ndescription=value\ndevice_registration_roles=guest,r1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_roles_allowed_to_unregister_null" : {
+      "file" : "[configapi_test]\ndevice_registration_access_duration=1s\ndescription=value\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\nroles_allowed_to_unregister=\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_roles_allowed_to_unregister_value" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=enabled\ndevice_registration_allowed_devices=1,5\ndevice_registration_roles=guest,r1\ndescription=value\ndevice_registration_access_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "device_registration_access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "enabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=User,r2\ndynamic_pre_shared_key=disabled\ndevice_registration_allowed_devices=1,5\ndescription=value1\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "device_registration_access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [
+                     "1",
+                     "5"
+                  ],
+                  "device_registration_roles" : [
+                     "guest",
+                     "r1"
+                  ],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : [
+                     "User",
+                     "r2"
+                  ]
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nroles_allowed_to_unregister=\ndevice_registration_allowed_devices=\ndevice_registration_roles=\ndevice_registration_access_duration=HASH(0x5585d58dbfc8)\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : null,
+                  "device_registration_access_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "device_registration_allowed_devices" : [],
+                  "device_registration_roles" : [],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_access_duration" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "roles_allowed_to_unregister" : []
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "id" : "default",
+                     "roles_allowed_to_unregister" : []
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "device_registration_access_duration" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "device_registration_allowed_devices" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "device_registration_roles" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "dynamic_pre_shared_key" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "disabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "roles_allowed_to_unregister" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "default",
+                  "device_registration_access_duration" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "device_registration_allowed_devices" : [],
+                  "device_registration_roles" : [],
+                  "dynamic_pre_shared_key" : "disabled",
+                  "id" : "default",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "roles_allowed_to_unregister" : []
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "device_registration_access_duration" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : 0,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : "s",
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "device_registration_allowed_devices" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "device_registration_roles" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "dynamic_pre_shared_key" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "disabled",
+                     "implied" : null,
+                     "placeholder" : "disabled",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "roles_allowed_to_unregister" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "default",
+                     "device_registration_access_duration" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "device_registration_allowed_devices" : [],
+                     "device_registration_roles" : [],
+                     "dynamic_pre_shared_key" : "disabled",
+                     "id" : "default",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "roles_allowed_to_unregister" : []
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n\n[configapi_test]\ndescription=value\nroles_allowed_to_unregister=User,r2\ndevice_registration_roles=guest,r1\ndevice_registration_access_duration=1s\ndevice_registration_allowed_devices=1,5\ndynamic_pre_shared_key=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}
