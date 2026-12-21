@@ -47,6 +47,10 @@ func pointStore(t *testing.T, store *configstore.Store, dir, file, importFile st
 	t.Cleanup(func() { *store = saved })
 }
 
+// hashOrderFixtures are the resources whose OPTIONS list options in hash
+// order in Perl: the allowed lists are compared sorted
+var hashOrderFixtures = map[string]bool{}
+
 func newFixtureEnv(t *testing.T, res *Resource, dir, importFile, content string) *testEnv {
 	t.Helper()
 	tmp := t.TempDir()
@@ -259,6 +263,13 @@ func replayScenarios(t *testing.T, dir string, divergences map[string]string, ne
 			}
 
 			code, got, _ := env.do(method, path, body)
+			if hashOrderFixtures[dir] {
+				// Perl lists the options of a hash in hash order
+				sortAllowed(got)
+				for _, r := range append(append([]scenarioResult{}, g.Results...), want.Results...) {
+					sortAllowed(r.Body)
+				}
+			}
 			results = append(results, scenarioResult{Code: code, Body: got})
 			samePerl = samePerl && i < len(g.Results) && code == g.Results[i].Code && sameJSON(any(got), g.Results[i].Body)
 			if write && diverges {

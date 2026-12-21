@@ -1,0 +1,170 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "admin_strip_username": "enabled",
+        "azuread_source_ttls_pap": "",
+        "domain": "",
+        "eap": "default",
+        "edir_source": "",
+        "eduroam_options": "value",
+        "eduroam_radius_acct": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "eduroam_radius_acct_proxy_type": "keyed-balance",
+        "eduroam_radius_auth": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "eduroam_radius_auth_compute_in_pf": "enabled",
+        "eduroam_radius_auth_proxy_type": "keyed-balance",
+        "id": "configapi_test_import",
+        "ldap_source": "",
+        "ldap_source_ttls_pap": "",
+        "options": "value",
+        "permit_custom_attributes": "enabled",
+        "portal_strip_username": "enabled",
+        "radius_acct": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "radius_acct_proxy_type": "keyed-balance",
+        "radius_auth": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "radius_auth_compute_in_pf": "enabled",
+        "radius_auth_proxy_type": "keyed-balance",
+        "radius_strip_username": "enabled",
+        "regex": "value"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "eduroam_radius_acct_proxy_type",
+         "message": "type field is required"
+        },
+        {
+         "field": "eduroam_radius_auth_proxy_type",
+         "message": "type field is required"
+        },
+        {
+         "field": "radius_acct_proxy_type",
+         "message": "type field is required"
+        },
+        {
+         "field": "radius_auth_proxy_type",
+         "message": "type field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "admin_strip_username": "disabled",
+        "azuread_source_ttls_pap": "",
+        "domain": "",
+        "eap": "default",
+        "edir_source": "",
+        "eduroam_options": "value1",
+        "eduroam_radius_acct": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "eduroam_radius_acct_proxy_type": "fail-over",
+        "eduroam_radius_auth": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "eduroam_radius_auth_compute_in_pf": "disabled",
+        "eduroam_radius_auth_proxy_type": "fail-over",
+        "id": "configapi_test",
+        "ldap_source": "LDAP0",
+        "ldap_source_ttls_pap": "LDAP0",
+        "options": "value1",
+        "permit_custom_attributes": "disabled",
+        "portal_strip_username": "disabled",
+        "radius_acct": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "radius_acct_proxy_type": "fail-over",
+        "radius_auth": [
+         "RadiusEduroam1",
+         "eduroam"
+        ],
+        "radius_auth_compute_in_pf": "disabled",
+        "radius_auth_proxy_type": "fail-over",
+        "radius_strip_username": "disabled",
+        "regex": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "admin_strip_username": "enabled",
+      "azuread_source_ttls_pap": null,
+      "domain": null,
+      "eap": "default",
+      "edir_source": null,
+      "eduroam_options": "value",
+      "eduroam_radius_acct": [
+       "RadiusEduroam1",
+       "eduroam"
+      ],
+      "eduroam_radius_acct_proxy_type": "keyed-balance",
+      "eduroam_radius_auth": [
+       "RadiusEduroam1",
+       "eduroam"
+      ],
+      "eduroam_radius_auth_compute_in_pf": "enabled",
+      "eduroam_radius_auth_proxy_type": "keyed-balance",
+      "id": "configapi_test_import",
+      "ldap_source": null,
+      "ldap_source_ttls_pap": null,
+      "not_deletable": false,
+      "not_sortable": false,
+      "options": "value",
+      "permit_custom_attributes": "enabled",
+      "portal_strip_username": "enabled",
+      "radius_acct": [
+       "RadiusEduroam1",
+       "eduroam"
+      ],
+      "radius_acct_proxy_type": "keyed-balance",
+      "radius_auth": [
+       "RadiusEduroam1",
+       "eduroam"
+      ],
+      "radius_auth_compute_in_pf": "enabled",
+      "radius_auth_proxy_type": "keyed-balance",
+      "radius_strip_username": "enabled",
+      "regex": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\nregex=value1\noptions=value1\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=fail-over\nradius_auth_compute_in_pf=disabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=fail-over\neduroam_options=value1\neduroam_radius_auth= \u003c\u003cEOT\nRadiusEduroam1\neduroam\nEOT\neduroam_radius_auth_proxy_type=fail-over\neduroam_radius_auth_compute_in_pf=disabled\neduroam_radius_acct= \u003c\u003cEOT\nRadiusEduroam1\neduroam\nEOT\neduroam_radius_acct_proxy_type=fail-over\nradius_strip_username=disabled\nportal_strip_username=disabled\nadmin_strip_username=disabled\npermit_custom_attributes=disabled\nldap_source=LDAP0\neap=default\nldap_source_ttls_pap=LDAP0\n\n[configapi_test_import]\nadmin_strip_username=enabled\neap=default\neduroam_options=value\neduroam_radius_acct= \u003c\u003cEOT\nRadiusEduroam1\neduroam\nEOT\neduroam_radius_acct_proxy_type=keyed-balance\neduroam_radius_auth= \u003c\u003cEOT\nRadiusEduroam1\neduroam\nEOT\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_auth_proxy_type=keyed-balance\noptions=value\npermit_custom_attributes=enabled\nportal_strip_username=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_compute_in_pf=enabled\nradius_auth_proxy_type=keyed-balance\nradius_strip_username=enabled\nregex=value\n"
+ }
+}

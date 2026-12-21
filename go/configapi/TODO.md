@@ -12,8 +12,8 @@ or the config forms use a feature: they tell what the next resources will need.
 - [ ] The other config resources: floating devices, maintenance tasks, SSL
       certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
       FAST, TLS, TEAP and EAP profiles, template switches, DNS connectors,
-      event loggers, MFAs, syslog forwarders, billing tiers and PKI providers
-      are served in Go, the other 22 config controllers are
+      event loggers, MFAs, syslog forwarders, billing tiers, PKI providers
+      and realms are served in Go, the other 21 config controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.

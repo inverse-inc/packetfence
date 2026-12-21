@@ -108,3 +108,38 @@ func sectionsUsing(store *configstore.Store, field, id string, separator *regexp
 
 	return users, nil
 }
+
+// domainsStore is pf::ConfigStore::Domain
+var domainsStore = &configstore.Store{
+	File: file_paths.DOMAIN_CONFIG_FILE,
+}
+
+// sourceOptions are the authentication sources of these types, sorted (the
+// keys of the resource::authentication_sources_* hashes)
+func sourceOptions(types ...string) []Option {
+	ss, err := authenticationStore.Open(context.Background(), false)
+	if err != nil {
+		log.LoggerWContext(context.Background()).Error("Unable to read the authentication sources: " + err.Error())
+		return nil
+	}
+	defer ss.Close()
+
+	options := []Option{}
+	for _, id := range ss.IDs() {
+		if strings.Contains(id, " ") {
+			// a rule: "<source> rule <name>"
+			continue
+		}
+
+		t, _ := ss.ReadRaw(id, "")["type"].(string)
+		for _, want := range types {
+			if t == want {
+				options = append(options, Option{Value: id, Label: id})
+				break
+			}
+		}
+	}
+
+	sort.Slice(options, func(i, j int) bool { return options[i].Value < options[j].Value })
+	return options
+}

@@ -1,0 +1,18 @@
+# Copyright (C) Inverse inc.
+[DEFAULT]
+admin_strip_username=disabled
+radius_strip_username=disabled
+portal_strip_username=disabled
+eap=default
+
+[LOCAL]
+admin_strip_username=disabled
+radius_strip_username=disabled
+portal_strip_username=disabled
+eap=default
+
+[NULL]
+admin_strip_username=disabled
+radius_strip_username=disabled
+portal_strip_username=disabled
+eap=default

@@ -1,0 +1,1995 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope",
+                  "DEFAULT"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms/bulk_import",
+            {
+               "items" : [
+                  {
+                     "admin_strip_username" : "enabled",
+                     "azuread_source_ttls_pap" : "",
+                     "domain" : "",
+                     "eap" : "default",
+                     "edir_source" : "",
+                     "eduroam_options" : "value",
+                     "eduroam_radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_acct_proxy_type" : "keyed-balance",
+                     "eduroam_radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_auth_compute_in_pf" : "enabled",
+                     "eduroam_radius_auth_proxy_type" : "keyed-balance",
+                     "id" : "configapi_test_import",
+                     "ldap_source" : "",
+                     "ldap_source_ttls_pap" : "",
+                     "options" : "value",
+                     "permit_custom_attributes" : "enabled",
+                     "portal_strip_username" : "enabled",
+                     "radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_acct_proxy_type" : "keyed-balance",
+                     "radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_auth_compute_in_pf" : "enabled",
+                     "radius_auth_proxy_type" : "keyed-balance",
+                     "radius_strip_username" : "enabled",
+                     "regex" : "value"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "admin_strip_username" : "disabled",
+                     "azuread_source_ttls_pap" : "",
+                     "domain" : "",
+                     "eap" : "default",
+                     "edir_source" : "",
+                     "eduroam_options" : "value1",
+                     "eduroam_radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_acct_proxy_type" : "fail-over",
+                     "eduroam_radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_auth_compute_in_pf" : "disabled",
+                     "eduroam_radius_auth_proxy_type" : "fail-over",
+                     "id" : "configapi_test",
+                     "ldap_source" : "LDAP0",
+                     "ldap_source_ttls_pap" : "LDAP0",
+                     "options" : "value1",
+                     "permit_custom_attributes" : "disabled",
+                     "portal_strip_username" : "disabled",
+                     "radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_acct_proxy_type" : "fail-over",
+                     "radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_auth_compute_in_pf" : "disabled",
+                     "radius_auth_proxy_type" : "fail-over",
+                     "radius_strip_username" : "disabled",
+                     "regex" : "value1"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realms/bulk_update",
+            {
+               "items" : [
+                  {
+                     "admin_strip_username" : "disabled",
+                     "azuread_source_ttls_pap" : "",
+                     "domain" : "",
+                     "eap" : "default",
+                     "edir_source" : "",
+                     "eduroam_options" : "value1",
+                     "eduroam_radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_acct_proxy_type" : "fail-over",
+                     "eduroam_radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_auth_compute_in_pf" : "disabled",
+                     "eduroam_radius_auth_proxy_type" : "fail-over",
+                     "id" : "configapi_test",
+                     "ldap_source" : "LDAP0",
+                     "ldap_source_ttls_pap" : "LDAP0",
+                     "options" : "value1",
+                     "permit_custom_attributes" : "disabled",
+                     "portal_strip_username" : "disabled",
+                     "radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_acct_proxy_type" : "fail-over",
+                     "radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_auth_compute_in_pf" : "disabled",
+                     "radius_auth_proxy_type" : "fail-over",
+                     "radius_strip_username" : "disabled",
+                     "regex" : "value1"
+                  },
+                  {
+                     "admin_strip_username" : "disabled",
+                     "azuread_source_ttls_pap" : "",
+                     "domain" : "",
+                     "eap" : "default",
+                     "edir_source" : "",
+                     "eduroam_options" : "value1",
+                     "eduroam_radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_acct_proxy_type" : "fail-over",
+                     "eduroam_radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "eduroam_radius_auth_compute_in_pf" : "disabled",
+                     "eduroam_radius_auth_proxy_type" : "fail-over",
+                     "id" : "configapi_test",
+                     "ldap_source" : "LDAP0",
+                     "ldap_source_ttls_pap" : "LDAP0",
+                     "options" : "value1",
+                     "permit_custom_attributes" : "disabled",
+                     "portal_strip_username" : "disabled",
+                     "radius_acct" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_acct_proxy_type" : "fail-over",
+                     "radius_auth" : [
+                        "RadiusEduroam1",
+                        "eduroam"
+                     ],
+                     "radius_auth_compute_in_pf" : "disabled",
+                     "radius_auth_proxy_type" : "fail-over",
+                     "radius_strip_username" : "disabled",
+                     "regex" : "value1"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_sources" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "eap" : "nope",
+               "edir_source" : "LDAP0",
+               "eduroam_radius_acct_proxy_type" : "fail-over",
+               "eduroam_radius_auth_proxy_type" : "fail-over",
+               "id" : "r1",
+               "ldap_source" : "local",
+               "radius_acct_proxy_type" : "fail-over",
+               "radius_auth" : [
+                  "local"
+               ],
+               "radius_auth_proxy_type" : "fail-over"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "create_minimal" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "eduroam_radius_acct_proxy_type" : "fail-over",
+               "eduroam_radius_auth_proxy_type" : "fail-over",
+               "id" : "r1",
+               "radius_acct_proxy_type" : "fail-over",
+               "radius_auth_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/r1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_missing_eduroam_radius_acct_proxy_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_eduroam_radius_auth_proxy_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_radius_acct_proxy_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_radius_auth_proxy_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "id" : "configapi_test",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/realms",
+            {
+               "admin_strip_username" : "enabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "keyed-balance",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "enabled",
+               "eduroam_radius_auth_proxy_type" : "keyed-balance",
+               "ldap_source" : "",
+               "ldap_source_ttls_pap" : "",
+               "options" : "value",
+               "permit_custom_attributes" : "enabled",
+               "portal_strip_username" : "enabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "keyed-balance",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "enabled",
+               "radius_auth_proxy_type" : "keyed-balance",
+               "radius_strip_username" : "enabled",
+               "regex" : "value"
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/realms",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/realm/DEFAULT",
+            null
+         ]
+      ]
+   },
+   "patch_admin_strip_username_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "admin_strip_username" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_admin_strip_username_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "admin_strip_username" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_admin_strip_username_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "admin_strip_username" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_azuread_source_ttls_pap_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "azuread_source_ttls_pap" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_azuread_source_ttls_pap_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "azuread_source_ttls_pap" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_azuread_source_ttls_pap_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "azuread_source_ttls_pap" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_domain_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "domain" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_domain_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "domain" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_domain_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "domain" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eap_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eap" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eap_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eap" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eap_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eap" : "default"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_edir_source_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "edir_source" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_edir_source_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "edir_source" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_edir_source_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "edir_source" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_options_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_options" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_options_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_options" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_options_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_options" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_proxy_type_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct_proxy_type" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_proxy_type_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct_proxy_type" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_proxy_type_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_acct_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_compute_in_pf_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_compute_in_pf" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_compute_in_pf_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_compute_in_pf" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_compute_in_pf_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_compute_in_pf" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_proxy_type_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_proxy_type" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_proxy_type_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_proxy_type" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_proxy_type_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_eduroam_radius_auth_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_ttls_pap_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source_ttls_pap" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_ttls_pap_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source_ttls_pap" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_ttls_pap_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source_ttls_pap" : "LDAP0"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ldap_source_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "ldap_source" : "LDAP0"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_options_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "options" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_options_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "options" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_options_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "options" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_permit_custom_attributes_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "permit_custom_attributes" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_permit_custom_attributes_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "permit_custom_attributes" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_permit_custom_attributes_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "permit_custom_attributes" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_portal_strip_username_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "portal_strip_username" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_portal_strip_username_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "portal_strip_username" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_portal_strip_username_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "portal_strip_username" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_proxy_type_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct_proxy_type" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_proxy_type_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct_proxy_type" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_proxy_type_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_acct_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_compute_in_pf_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_compute_in_pf" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_compute_in_pf_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_compute_in_pf" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_compute_in_pf_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_compute_in_pf" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_proxy_type_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_proxy_type" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_proxy_type_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_proxy_type" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_proxy_type_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_auth_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_strip_username_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_strip_username" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_strip_username_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_strip_username" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_radius_strip_username_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "radius_strip_username" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_regex_empty" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "regex" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_regex_null" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "regex" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_regex_value" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "regex" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "admin_strip_username" : "disabled",
+               "azuread_source_ttls_pap" : "",
+               "domain" : "",
+               "eap" : "default",
+               "edir_source" : "",
+               "eduroam_options" : "value1",
+               "eduroam_radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_acct_proxy_type" : "fail-over",
+               "eduroam_radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "eduroam_radius_auth_compute_in_pf" : "disabled",
+               "eduroam_radius_auth_proxy_type" : "fail-over",
+               "ldap_source" : "LDAP0",
+               "ldap_source_ttls_pap" : "LDAP0",
+               "options" : "value1",
+               "permit_custom_attributes" : "disabled",
+               "portal_strip_username" : "disabled",
+               "radius_acct" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_acct_proxy_type" : "fail-over",
+               "radius_auth" : [
+                  "RadiusEduroam1",
+                  "eduroam"
+               ],
+               "radius_auth_compute_in_pf" : "disabled",
+               "radius_auth_proxy_type" : "fail-over",
+               "radius_strip_username" : "disabled",
+               "regex" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/realm/configapi_test",
+            {
+               "eduroam_radius_acct_proxy_type" : "fail-over",
+               "eduroam_radius_auth_proxy_type" : "fail-over",
+               "radius_acct_proxy_type" : "fail-over",
+               "radius_auth_proxy_type" : "fail-over"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/configapi_test",
+            null
+         ]
+      ]
+   },
+   "read_options_lines" : {
+      "file" : "[r1]\noptions=<<EOT\nstrip\nnostrip\nEOT\nradius_auth=RadiusEduroam1\neduroam_radius_auth=RadiusEduroam1,eduroam\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/realm/r1",
+            null
+         ],
+         [
+            "PATCH",
+            "/api/v1/config/realm/r1",
+            {
+               "regex" : "x"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?raw=1",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/realms",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/realms",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/DEFAULT",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/LOCAL",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/NULL",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/realm/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/realm/DEFAULT",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/realm/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/realms/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "DEFAULT"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n\n[configapi_test2]\nregex=value\noptions=value\ndomain=\nradius_auth=RadiusEduroam1,eduroam\nradius_auth_proxy_type=keyed-balance\nradius_auth_compute_in_pf=enabled\nradius_acct=RadiusEduroam1,eduroam\nradius_acct_proxy_type=keyed-balance\neduroam_options=value\neduroam_radius_auth=RadiusEduroam1,eduroam\neduroam_radius_auth_proxy_type=keyed-balance\neduroam_radius_auth_compute_in_pf=enabled\neduroam_radius_acct=RadiusEduroam1,eduroam\neduroam_radius_acct_proxy_type=keyed-balance\nradius_strip_username=enabled\nportal_strip_username=enabled\nadmin_strip_username=enabled\npermit_custom_attributes=enabled\nldap_source=\neap=default\nldap_source_ttls_pap=\nazuread_source_ttls_pap=\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/realms/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/realms?fields=id",
+            null
+         ]
+      ]
+   }
+}
