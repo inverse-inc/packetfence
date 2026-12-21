@@ -4,7 +4,7 @@ packetfence-perl (1.2.9) unstable; urgency=medium
     0.002008 removed given/when, deprecated since Perl 5.38: under trixie's
     Perl 5.40, 0.002000 emits hundreds of "when is deprecated" warnings each
     time it is loaded.
-  * Add match::smart 0.012 (match-simple) and Sub::Infix 0.004, its new
+  * Add match-simple 0.012 (match::smart) and Sub::Infix 0.004, its new
     runtime dependencies
 
  -- Inverse <info@inverse.ca>  Fri, 18 Dec 2026 16:00:00 +0000

@@ -181,7 +181,7 @@ Sort::Naturally,1.03,BINGOS/Sort-Naturally-1.03.tar.gz,True,B/BI/BINGOS/Sort-Nat
 IPTables::ChainMgr,1.6,MRASH/IPTables-ChainMgr-1.6.tar.gz,True,M/MR/MRASH/IPTables-ChainMgr-1.6.tar.gz,2
 Number::Range,0.12,LARRYSH/Number-Range-0.12.tar.gz,True,L/LA/LARRYSH/Number-Range-0.12.tar.gz,2
 Sub::Infix,0.004,TOBYINK/Sub-Infix-0.004.tar.gz,True,T/TO/TOBYINK/Sub-Infix-0.004.tar.gz,3
-match::smart,0.012,TOBYINK/match-simple-0.012.tar.gz,True,T/TO/TOBYINK/match-simple-0.012.tar.gz,3
+match::simple,0.012,TOBYINK/match-simple-0.012.tar.gz,True,T/TO/TOBYINK/match-simple-0.012.tar.gz,3
 Lingua::EN::Inflexion,0.002009,DCONWAY/Lingua-EN-Inflexion-0.002009.tar.gz,True,D/DC/DCONWAY/Lingua-EN-Inflexion-0.002009.tar.gz,2
 Algorithm::Combinatorics,0.27,FXN/Algorithm-Combinatorics-0.27.tar.gz,True,F/FX/FXN/Algorithm-Combinatorics-0.27.tar.gz,2
 Net::SSH2,0.72,SALVA/Net-SSH2-0.72.tar.gz,True,S/SA/SALVA/Net-SSH2-0.72.tar.gz,2
