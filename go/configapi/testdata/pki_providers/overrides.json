@@ -1,0 +1,117 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "ca_cert_path": "/etc/hosts",
+        "ca_cert_path_upload": "",
+        "client_cert_path": "/etc/hosts",
+        "client_cert_path_upload": "",
+        "client_key_path": "/etc/hosts",
+        "client_key_path_upload": "",
+        "id": "configapi_test_import",
+        "server_cert_path": "/etc/hosts",
+        "server_cert_path_upload": "",
+        "type": "packetfence_local"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "ca_cert_path": "/etc/services",
+        "ca_cert_path_upload": "",
+        "client_cert_path": "/etc/services",
+        "client_cert_path_upload": "",
+        "client_key_path": "/etc/services",
+        "client_key_path_upload": "",
+        "id": "configapi_test",
+        "server_cert_path": "/etc/services",
+        "server_cert_path_upload": "",
+        "type": "packetfence_local"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "ca_cert_path": "/etc/hosts",
+      "ca_cert_path_upload": null,
+      "client_cert_path": "/etc/hosts",
+      "client_cert_path_upload": null,
+      "client_key_path": "/etc/hosts",
+      "client_key_path_upload": null,
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "server_cert_path": "/etc/hosts",
+      "server_cert_path_upload": null,
+      "type": "packetfence_local"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/services\nclient_cert_path_upload=value\nclient_key_path=/etc/services\nclient_key_path_upload=value\nca_cert_path=/etc/services\nca_cert_path_upload=value\nserver_cert_path=/etc/services\nserver_cert_path_upload=value\n\n[configapi_test_import]\nca_cert_path=/etc/hosts\nclient_cert_path=/etc/hosts\nclient_key_path=/etc/hosts\nserver_cert_path=/etc/hosts\ntype=packetfence_local\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "ca_cert_path": "/etc/services",
+      "ca_cert_path_upload": null,
+      "client_cert_path": "/etc/services",
+      "client_cert_path_upload": null,
+      "client_key_path": "/etc/services",
+      "client_key_path_upload": null,
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "server_cert_path": "/etc/services",
+      "server_cert_path_upload": null,
+      "type": "packetfence_local"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/services\nclient_cert_path_upload=value\nclient_key_path=/etc/services\nclient_key_path_upload=value\nca_cert_path=/etc/services\nca_cert_path_upload=value\nserver_cert_path=/etc/services\nserver_cert_path_upload=value\n"
+ }
+}

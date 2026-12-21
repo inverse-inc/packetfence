@@ -660,6 +660,8 @@ sub analyze_field {
     }
     elsif ($kind eq 'path') {
         $gf{actions} = 'PathActions(' . go_str(eval { $f->file_type } // '') . ')';
+        # in the create and update responses (additional_create_out)
+        $gf{path} = 1 unless eval { $f->noupdate };
     }
     elsif ($kind eq 'float') {
         $gf{actions} = sprintf('FloatActions(%d, %d)', eval { $f->size } // 0, eval { $f->precision } // 0);
@@ -1117,6 +1119,7 @@ sub go_field_expr {
     }
 
     push @parts, "Checkbox: true" if $gf->{checkbox};
+    push @parts, "Path: true" if $gf->{path};
     push @parts, "InputWithoutParam: strPtr(" . go_str($gf->{input_without_param}) . ")" if defined $gf->{input_without_param};
     if (my $t = $gf->{toggle}) {
         push @parts, ($t->[0] eq 'enabled' && $t->[1] eq 'disabled')

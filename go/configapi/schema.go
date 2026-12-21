@@ -38,6 +38,9 @@ type Field struct {
 	// Checkbox is a checkbox field: missing from the request, it is "0"
 	// (input_without_param)
 	Checkbox bool
+	// Path is a pfappserver Path field: its value is in the create and
+	// update responses (additional_create_out, update_response)
+	Path bool
 	// InputWithoutParam is the value of a Checkbox missing from the request
 	// when it is not "0" (input_without_param => 'disabled')
 	InputWithoutParam *string
@@ -965,3 +968,17 @@ func isNullOrBroadcastMAC(mac string) bool {
 func intPtr(i int) *int { return &i }
 
 func strPtr(s string) *string { return &s }
+
+// pathValues are the values of the Path fields in the validated value, null
+// without one: the create and update responses give them
+// (additional_create_out, update_response)
+func (s *Schema) pathValues(value configstore.Item) map[string]any {
+	out := map[string]any{}
+	for i := range s.Fields {
+		if f := &s.Fields[i]; f.Path {
+			out[f.Name] = value[f.Name]
+		}
+	}
+
+	return out
+}

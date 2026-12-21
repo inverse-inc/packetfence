@@ -1,0 +1,797 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers/bulk_import",
+            {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/hosts",
+                     "ca_cert_path_upload" : "",
+                     "client_cert_path" : "/etc/hosts",
+                     "client_cert_path_upload" : "",
+                     "client_key_path" : "/etc/hosts",
+                     "client_key_path_upload" : "",
+                     "id" : "configapi_test_import",
+                     "server_cert_path" : "/etc/hosts",
+                     "server_cert_path_upload" : "",
+                     "type" : "packetfence_local"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "ca_cert_path" : "/etc/services",
+                     "ca_cert_path_upload" : "",
+                     "client_cert_path" : "/etc/services",
+                     "client_cert_path_upload" : "",
+                     "client_key_path" : "/etc/services",
+                     "client_key_path_upload" : "",
+                     "id" : "configapi_test",
+                     "server_cert_path" : "/etc/services",
+                     "server_cert_path_upload" : "",
+                     "type" : "packetfence_local"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_providers/bulk_update",
+            {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/services",
+                     "ca_cert_path_upload" : "",
+                     "client_cert_path" : "/etc/services",
+                     "client_cert_path_upload" : "",
+                     "client_key_path" : "/etc/services",
+                     "client_key_path_upload" : "",
+                     "id" : "configapi_test",
+                     "server_cert_path" : "/etc/services",
+                     "server_cert_path_upload" : "",
+                     "type" : "packetfence_local"
+                  },
+                  {
+                     "ca_cert_path" : "/etc/services",
+                     "ca_cert_path_upload" : "",
+                     "client_cert_path" : "/etc/services",
+                     "client_cert_path_upload" : "",
+                     "client_key_path" : "/etc/services",
+                     "client_key_path_upload" : "",
+                     "id" : "configapi_test",
+                     "server_cert_path" : "/etc/services",
+                     "server_cert_path_upload" : "",
+                     "type" : "packetfence_local"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/hosts",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/hosts",
+               "client_key_path_upload" : "",
+               "id" : "configapi_test",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : "",
+               "type" : "nope"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/hosts",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/hosts",
+               "client_key_path_upload" : "",
+               "id" : "configapi_test",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : "",
+               "type" : "packetfence_local"
+            }
+         ]
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/hosts",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/hosts",
+               "client_key_path_upload" : "",
+               "id" : "configapi_test",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : ""
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/hosts",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/hosts",
+               "client_key_path_upload" : "",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : "",
+               "type" : "packetfence_local"
+            }
+         ]
+      ]
+   },
+   "create_packetfence_local" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/hosts",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/hosts",
+               "client_key_path_upload" : "",
+               "id" : "configapi_test",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : "",
+               "type" : "packetfence_local"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_providers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_packetfence_pki" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/pki_providers",
+            {
+               "ca_cert_path" : "/etc/hosts",
+               "ca_cert_path_upload" : "",
+               "certificate_validity_time_from_unreg_date" : "yes",
+               "cn_attribute" : "mac",
+               "cn_format" : "value",
+               "country" : "AF",
+               "host" : "value",
+               "id" : "configapi_test",
+               "locality" : "value",
+               "organization" : "value",
+               "password" : "value",
+               "port" : 1,
+               "postalcode" : "value",
+               "profile" : "value",
+               "proto" : "https",
+               "revoke_on_unregistration" : "yes",
+               "server_cert_path" : "/etc/hosts",
+               "server_cert_path_upload" : "",
+               "state" : "value",
+               "streetaddress" : "value",
+               "type" : "packetfence_pki",
+               "username" : "value"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_providers?raw=1",
+            null
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/pki_providers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_providers?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ntype=packetfence_local\n\n[configapi_free]\ntype=packetfence_local\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/pki_provider/configapi_used",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/pki_provider/configapi_free",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/pki_providers/bulk_delete",
+            {
+               "items" : [
+                  "configapi_used"
+               ]
+            }
+         ]
+      ]
+   },
+   "patch_ca_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ca_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ca_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path_upload" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ca_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path_upload" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ca_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_cert_path" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_cert_path" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_cert_path_upload" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_cert_path_upload" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_cert_path" : "/etc/services"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_key_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_key_path" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_key_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_key_path" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_key_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_key_path_upload" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_key_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_key_path_upload" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_client_key_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "client_key_path" : "/etc/services"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_server_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "server_cert_path" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_server_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "server_cert_path" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_server_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "server_cert_path_upload" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_server_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "server_cert_path_upload" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_server_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "server_cert_path" : "/etc/services"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "ca_cert_path" : "/etc/services",
+               "ca_cert_path_upload" : "",
+               "client_cert_path" : "/etc/services",
+               "client_cert_path_upload" : "",
+               "client_key_path" : "/etc/services",
+               "client_key_path_upload" : "",
+               "server_cert_path" : "/etc/services",
+               "server_cert_path_upload" : "",
+               "type" : "packetfence_local"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/pki_provider/configapi_test",
+            {
+               "type" : "packetfence_local"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/configapi_test",
+            null
+         ]
+      ]
+   },
+   "read_defaults" : {
+      "file" : "[p1]\ntype=packetfence_pki\n\n[l1]\ntype=packetfence_local\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/pki_provider/p1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/l1",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/pki_providers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_providers?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_providers",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_providers?type=packetfence_local",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_providers?type=packetfence_pki",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_providers?type=nope",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_provider/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/pki_provider/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/pki_providers/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n\n[configapi_test2]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/pki_providers/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/pki_providers?fields=id",
+            null
+         ]
+      ]
+   }
+}

@@ -266,6 +266,7 @@ A `Schema` does three things:
 | `MinValue` | The OPTIONS `min_value`. A `PosInteger` field has `intPtr(0)`.
 | `Pattern` | The OPTIONS `pattern`, the `option_pattern` tag of the Perl field.
 | `Checkbox` | A `Checkbox` field: missing from the request, its value is `"0"`.
+| `Path` | A pfappserver `Path` field (`PathActions`): its value, `null` without one, is in the create and update responses (`additional_create_out`, `update_response`). The generator sets it.
 | `InputWithoutParam` | The value of a `Checkbox` missing from the request when it is not `"0"` (`input_without_param => 'disabled'`).
 | `Toggle` | A pfappserver `Toggle` field (`EnabledDisabled` for `checkbox_value => 'enabled'`): a value is `On` when it is enabled (`isenabled`), `Off` otherwise. OPTIONS lists the two values in `allowed`.
 | `Options` | A `Select` field (single value): the value must be one of the options (`'<value>' is not a valid value`), a missing one is undef like Perl's `input_without_param`. `StaticOptions(...)` for a fixed list; a function for an `options_method`: `storeIDOptions(store, ...)` when it lists the ids of another config store (`readAllIds`), the test points that store at fixture files with `pointStore` (see `tls_profiles.go`); `roleOptions` for the roles (`RolesAttribute`). OPTIONS lists them in `allowed`, without the empty option of a required field.
@@ -440,7 +441,7 @@ The constructors:
 | `DefaultSection` | The section the others inherit from (`default_section`), optional.
 | `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
 | `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
-| `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`.
+| `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`; `isInProvisioning` is `provisionersUsing(field, id)`.
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
 |===
 

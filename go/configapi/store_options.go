@@ -59,23 +59,48 @@ var profileListSeparatorRe = regexp.MustCompile(`\s*,\s*`)
 // the connection profiles listing id in their field, with the values they
 // inherit from the default profile
 func profilesUsing(field, id string) ([]string, error) {
-	ss, err := profilesStore.Open(context.Background(), false)
+	return sectionsUsing(profilesStore, field, id, profileListSeparatorRe)
+}
+
+// provisioningStore is pf::ConfigStore::Provisioning
+var provisioningStore = &configstore.Store{
+	File: file_paths.PROVISIONING_CONFIG_FILE,
+}
+
+// provisionersUsing is the provisioners of isInProvisioning
+// (resource::ProvisioningReverseLookup, built by config::Provisioning): the
+// provisioners with id as the value of their field
+func provisionersUsing(field, id string) ([]string, error) {
+	return sectionsUsing(provisioningStore, field, id, nil)
+}
+
+// sectionsUsing is the sections of store with id in their field: its value,
+// or one of the values split by separator
+func sectionsUsing(store *configstore.Store, field, id string, separator *regexp.Regexp) ([]string, error) {
+	ss, err := store.Open(context.Background(), false)
 	if err != nil {
 		return nil, err
 	}
 	defer ss.Close()
 
 	var users []string
-	for _, profile := range ss.IDs() {
-		value, _ := ss.ReadRaw(profile, "")[field].(string)
+	for _, section := range ss.IDs() {
+		value, _ := ss.ReadRaw(section, "")[field].(string)
+		if separator == nil {
+			if value == id {
+				users = append(users, section)
+			}
+			continue
+		}
+
 		value = strings.TrimSpace(value)
 		if value == "" {
 			continue
 		}
 
-		for _, v := range profileListSeparatorRe.Split(value, -1) {
+		for _, v := range separator.Split(value, -1) {
 			if v == id {
-				users = append(users, profile)
+				users = append(users, section)
 				break
 			}
 		}

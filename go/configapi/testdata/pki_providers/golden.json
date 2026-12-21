@@ -1,0 +1,2808 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/services\nclient_cert_path_upload=\nclient_key_path=/etc/services\nclient_key_path_upload=\nca_cert_path=/etc/services\nca_cert_path_upload=\nserver_cert_path=/etc/services\nserver_cert_path_upload=\n\n[configapi_test_import]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=\nserver_cert_path_upload=\nserver_cert_path=/etc/hosts\nca_cert_path_upload=\nca_cert_path=/etc/hosts\nclient_key_path=/etc/hosts\nclient_key_path_upload=\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "ca_cert_path" : "/etc/hosts",
+                        "ca_cert_path_upload" : "",
+                        "client_cert_path" : "/etc/hosts",
+                        "client_cert_path_upload" : "",
+                        "client_key_path" : "/etc/hosts",
+                        "client_key_path_upload" : "",
+                        "id" : "configapi_test_import",
+                        "server_cert_path" : "/etc/hosts",
+                        "server_cert_path_upload" : "",
+                        "type" : "packetfence_local"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "ca_cert_path" : "/etc/services",
+                        "ca_cert_path_upload" : "",
+                        "client_cert_path" : "/etc/services",
+                        "client_cert_path_upload" : "",
+                        "client_key_path" : "/etc/services",
+                        "client_key_path_upload" : "",
+                        "id" : "configapi_test",
+                        "server_cert_path" : "/etc/services",
+                        "server_cert_path_upload" : "",
+                        "type" : "packetfence_local"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is required'",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_packetfence_local" : {
+      "file" : "[configapi_test]\nclient_cert_path=/etc/hosts\nclient_key_path=/etc/hosts\ntype=packetfence_local\nca_cert_path=/etc/hosts\nserver_cert_path=/etc/hosts\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/hosts",
+                     "client_cert_path" : "/etc/hosts",
+                     "client_key_path" : "/etc/hosts",
+                     "id" : "configapi_test",
+                     "server_cert_path" : "/etc/hosts",
+                     "type" : "packetfence_local"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_packetfence_pki" : {
+      "file" : "[configapi_test]\nstate=value\nserver_cert_path=/etc/hosts\nhost=value\ncertificate_validity_time_from_unreg_date=yes\nproto=https\nstreetaddress=value\nprofile=value\npassword=PF_ENC[data:OWeYBQc=,tag:yl0QkXt1Qjj/03D22RJLuQ==,iv:+clcoPj47pBAOwMK,ad:]\nrevoke_on_unregistration=yes\ncountry=AF\nca_cert_path=/etc/hosts\norganization=value\ncn_format=value\nlocality=value\ntype=packetfence_pki\nusername=value\ncn_attribute=mac\nport=1\npostalcode=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "certificate_validity_time_from_unreg_date" : "yes",
+                  "cn_attribute" : "mac",
+                  "cn_format" : "value",
+                  "country" : "AF",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "locality" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "organization" : "value",
+                  "password" : "value",
+                  "port" : 1,
+                  "postalcode" : "value",
+                  "profile" : "value",
+                  "proto" : "https",
+                  "revoke_on_unregistration" : "yes",
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "state" : "value",
+                  "streetaddress" : "value",
+                  "type" : "packetfence_pki",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/hosts",
+                     "certificate_validity_time_from_unreg_date" : "yes",
+                     "cn_attribute" : "mac",
+                     "cn_format" : "value",
+                     "country" : "AF",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "locality" : "value",
+                     "organization" : "value",
+                     "password" : "PF_ENC[data:OWeYBQc=,tag:yl0QkXt1Qjj/03D22RJLuQ==,iv:+clcoPj47pBAOwMK,ad:]",
+                     "port" : "1",
+                     "postalcode" : "value",
+                     "profile" : "value",
+                     "proto" : "https",
+                     "revoke_on_unregistration" : "yes",
+                     "server_cert_path" : "/etc/hosts",
+                     "state" : "value",
+                     "streetaddress" : "value",
+                     "type" : "packetfence_pki",
+                     "username" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/hosts",
+                     "ca_cert_path_upload" : null,
+                     "client_cert_path" : "/etc/hosts",
+                     "client_cert_path_upload" : null,
+                     "client_key_path" : "/etc/hosts",
+                     "client_key_path_upload" : null,
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "server_cert_path" : "/etc/hosts",
+                     "server_cert_path_upload" : null,
+                     "type" : "packetfence_local"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "ca_cert_path" : "/etc/hosts",
+                     "ca_cert_path_upload" : "value",
+                     "client_cert_path" : "/etc/hosts",
+                     "client_cert_path_upload" : "value",
+                     "client_key_path" : "/etc/hosts",
+                     "client_key_path_upload" : "value",
+                     "id" : "configapi_test",
+                     "server_cert_path" : "/etc/hosts",
+                     "server_cert_path_upload" : "value",
+                     "type" : "packetfence_local"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ca_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "client_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "client_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "client_key_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "client_key_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "server_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "server_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "type" : {
+                     "default" : "packetfence_local",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ntype=packetfence_local\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete configapi_used - Use in a provisioner",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "message" : "Deleted configapi_free successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_used",
+                     "index" : 0,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : null,
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : null,
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : null,
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : null,
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ca_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "ca_cert_path",
+                     "message" : "A valid path is required."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : null,
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : null,
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : null,
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : null,
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/services\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/services",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/services",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_key_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : null,
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : null,
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_key_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : null,
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : null,
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_key_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_key_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_client_key_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/services\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/services",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/services",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_server_cert_path_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : null,
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : null,
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_server_cert_path_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : null,
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : null,
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_server_cert_path_upload_empty" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_server_cert_path_upload_null" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/hosts",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_server_cert_path_value" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/services\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "ca_cert_path" : "/etc/hosts",
+               "client_cert_path" : "/etc/hosts",
+               "client_key_path" : "/etc/hosts",
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "server_cert_path" : "/etc/services",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/services",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/services\nclient_cert_path_upload=value\nclient_key_path=/etc/services\nclient_key_path_upload=value\nca_cert_path=/etc/services\nca_cert_path_upload=value\nserver_cert_path=/etc/services\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/services",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/services",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/services",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/services",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : "/etc/hosts",
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : "/etc/hosts",
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : "/etc/hosts",
+                  "client_key_path_upload" : null,
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : "/etc/hosts",
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_defaults" : {
+      "file" : "[p1]\ntype=packetfence_pki\n\n[l1]\ntype=packetfence_local\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : null,
+                  "ca_cert_path_upload" : null,
+                  "certificate_validity_time_from_unreg_date" : null,
+                  "cn_attribute" : "pid",
+                  "cn_format" : "%s",
+                  "country" : null,
+                  "host" : "127.0.0.1",
+                  "id" : "p1",
+                  "locality" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "organization" : null,
+                  "password" : null,
+                  "port" : 9393,
+                  "postalcode" : null,
+                  "profile" : null,
+                  "proto" : "https",
+                  "revoke_on_unregistration" : null,
+                  "server_cert_path" : null,
+                  "server_cert_path_upload" : null,
+                  "state" : null,
+                  "streetaddress" : null,
+                  "type" : "packetfence_pki",
+                  "username" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "ca_cert_path" : null,
+                  "ca_cert_path_upload" : null,
+                  "client_cert_path" : null,
+                  "client_cert_path_upload" : null,
+                  "client_key_path" : null,
+                  "client_key_path_upload" : null,
+                  "id" : "l1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "server_cert_path" : null,
+                  "server_cert_path_upload" : null,
+                  "type" : "packetfence_local"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "packetfence_local",
+                           "value" : "packetfence_local"
+                        },
+                        {
+                           "text" : "packetfence_pki",
+                           "value" : "packetfence_pki"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ca_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "client_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "client_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "client_key_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "client_key_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "server_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "server_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "type" : {
+                     "default" : "packetfence_local",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "ca_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ca_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "certificate_validity_time_from_unreg_date" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cn_attribute" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "MAC address",
+                           "value" : "mac"
+                        },
+                        {
+                           "text" : "Username",
+                           "value" : "pid"
+                        }
+                     ],
+                     "default" : "pid",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "cn_format" : {
+                     "default" : "%s",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "country" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Afghanistan",
+                           "value" : "AF"
+                        },
+                        {
+                           "text" : "Aland Islands",
+                           "value" : "AX"
+                        },
+                        {
+                           "text" : "Albania",
+                           "value" : "AL"
+                        },
+                        {
+                           "text" : "Algeria",
+                           "value" : "DZ"
+                        },
+                        {
+                           "text" : "American Samoa",
+                           "value" : "AS"
+                        },
+                        {
+                           "text" : "Andorra",
+                           "value" : "AD"
+                        },
+                        {
+                           "text" : "Angola",
+                           "value" : "AO"
+                        },
+                        {
+                           "text" : "Anguilla",
+                           "value" : "AI"
+                        },
+                        {
+                           "text" : "Antarctica",
+                           "value" : "AQ"
+                        },
+                        {
+                           "text" : "Antigua and Barbuda",
+                           "value" : "AG"
+                        },
+                        {
+                           "text" : "Argentina",
+                           "value" : "AR"
+                        },
+                        {
+                           "text" : "Armenia",
+                           "value" : "AM"
+                        },
+                        {
+                           "text" : "Aruba",
+                           "value" : "AW"
+                        },
+                        {
+                           "text" : "Australia",
+                           "value" : "AU"
+                        },
+                        {
+                           "text" : "Austria",
+                           "value" : "AT"
+                        },
+                        {
+                           "text" : "Azerbaijan",
+                           "value" : "AZ"
+                        },
+                        {
+                           "text" : "Bahamas",
+                           "value" : "BS"
+                        },
+                        {
+                           "text" : "Bahrain",
+                           "value" : "BH"
+                        },
+                        {
+                           "text" : "Bangladesh",
+                           "value" : "BD"
+                        },
+                        {
+                           "text" : "Barbados",
+                           "value" : "BB"
+                        },
+                        {
+                           "text" : "Belarus",
+                           "value" : "BY"
+                        },
+                        {
+                           "text" : "Belgium",
+                           "value" : "BE"
+                        },
+                        {
+                           "text" : "Belize",
+                           "value" : "BZ"
+                        },
+                        {
+                           "text" : "Benin",
+                           "value" : "BJ"
+                        },
+                        {
+                           "text" : "Bermuda",
+                           "value" : "BM"
+                        },
+                        {
+                           "text" : "Bhutan",
+                           "value" : "BT"
+                        },
+                        {
+                           "text" : "Bolivia (Plurinational State of)",
+                           "value" : "BO"
+                        },
+                        {
+                           "text" : "Bonaire, Sint Eustatius and Saba",
+                           "value" : "BQ"
+                        },
+                        {
+                           "text" : "Bosnia and Herzegovina",
+                           "value" : "BA"
+                        },
+                        {
+                           "text" : "Botswana",
+                           "value" : "BW"
+                        },
+                        {
+                           "text" : "Bouvet Island",
+                           "value" : "BV"
+                        },
+                        {
+                           "text" : "Brazil",
+                           "value" : "BR"
+                        },
+                        {
+                           "text" : "British Indian Ocean Territory",
+                           "value" : "IO"
+                        },
+                        {
+                           "text" : "Brunei Darussalam",
+                           "value" : "BN"
+                        },
+                        {
+                           "text" : "Bulgaria",
+                           "value" : "BG"
+                        },
+                        {
+                           "text" : "Burkina Faso",
+                           "value" : "BF"
+                        },
+                        {
+                           "text" : "Burundi",
+                           "value" : "BI"
+                        },
+                        {
+                           "text" : "Cabo Verde",
+                           "value" : "CV"
+                        },
+                        {
+                           "text" : "Cambodia",
+                           "value" : "KH"
+                        },
+                        {
+                           "text" : "Cameroon",
+                           "value" : "CM"
+                        },
+                        {
+                           "text" : "Canada",
+                           "value" : "CA"
+                        },
+                        {
+                           "text" : "Cayman Islands",
+                           "value" : "KY"
+                        },
+                        {
+                           "text" : "Central African Republic",
+                           "value" : "CF"
+                        },
+                        {
+                           "text" : "Chad",
+                           "value" : "TD"
+                        },
+                        {
+                           "text" : "Chile",
+                           "value" : "CL"
+                        },
+                        {
+                           "text" : "China",
+                           "value" : "CN"
+                        },
+                        {
+                           "text" : "Christmas Island",
+                           "value" : "CX"
+                        },
+                        {
+                           "text" : "Cocos (Keeling) Islands",
+                           "value" : "CC"
+                        },
+                        {
+                           "text" : "Colombia",
+                           "value" : "CO"
+                        },
+                        {
+                           "text" : "Comoros",
+                           "value" : "KM"
+                        },
+                        {
+                           "text" : "Congo",
+                           "value" : "CG"
+                        },
+                        {
+                           "text" : "Congo (The Democratic Republic of the)",
+                           "value" : "CD"
+                        },
+                        {
+                           "text" : "Cook Islands",
+                           "value" : "CK"
+                        },
+                        {
+                           "text" : "Costa Rica",
+                           "value" : "CR"
+                        },
+                        {
+                           "text" : "Cote d'Ivoire",
+                           "value" : "CI"
+                        },
+                        {
+                           "text" : "Croatia",
+                           "value" : "HR"
+                        },
+                        {
+                           "text" : "Cuba",
+                           "value" : "CU"
+                        },
+                        {
+                           "text" : "Curacao",
+                           "value" : "CW"
+                        },
+                        {
+                           "text" : "Cyprus",
+                           "value" : "CY"
+                        },
+                        {
+                           "text" : "Czechia",
+                           "value" : "CZ"
+                        },
+                        {
+                           "text" : "Denmark",
+                           "value" : "DK"
+                        },
+                        {
+                           "text" : "Djibouti",
+                           "value" : "DJ"
+                        },
+                        {
+                           "text" : "Dominica",
+                           "value" : "DM"
+                        },
+                        {
+                           "text" : "Dominican Republic",
+                           "value" : "DO"
+                        },
+                        {
+                           "text" : "Ecuador",
+                           "value" : "EC"
+                        },
+                        {
+                           "text" : "Egypt",
+                           "value" : "EG"
+                        },
+                        {
+                           "text" : "El Salvador",
+                           "value" : "SV"
+                        },
+                        {
+                           "text" : "Equatorial Guinea",
+                           "value" : "GQ"
+                        },
+                        {
+                           "text" : "Eritrea",
+                           "value" : "ER"
+                        },
+                        {
+                           "text" : "Estonia",
+                           "value" : "EE"
+                        },
+                        {
+                           "text" : "Eswatini",
+                           "value" : "SZ"
+                        },
+                        {
+                           "text" : "Ethiopia",
+                           "value" : "ET"
+                        },
+                        {
+                           "text" : "Falkland Islands (The) [Malvinas]",
+                           "value" : "FK"
+                        },
+                        {
+                           "text" : "Faroe Islands",
+                           "value" : "FO"
+                        },
+                        {
+                           "text" : "Fiji",
+                           "value" : "FJ"
+                        },
+                        {
+                           "text" : "Finland",
+                           "value" : "FI"
+                        },
+                        {
+                           "text" : "France",
+                           "value" : "FR"
+                        },
+                        {
+                           "text" : "French Guiana",
+                           "value" : "GF"
+                        },
+                        {
+                           "text" : "French Polynesia",
+                           "value" : "PF"
+                        },
+                        {
+                           "text" : "French Southern Territories",
+                           "value" : "TF"
+                        },
+                        {
+                           "text" : "Gabon",
+                           "value" : "GA"
+                        },
+                        {
+                           "text" : "Gambia",
+                           "value" : "GM"
+                        },
+                        {
+                           "text" : "Georgia",
+                           "value" : "GE"
+                        },
+                        {
+                           "text" : "Germany",
+                           "value" : "DE"
+                        },
+                        {
+                           "text" : "Ghana",
+                           "value" : "GH"
+                        },
+                        {
+                           "text" : "Gibraltar",
+                           "value" : "GI"
+                        },
+                        {
+                           "text" : "Greece",
+                           "value" : "GR"
+                        },
+                        {
+                           "text" : "Greenland",
+                           "value" : "GL"
+                        },
+                        {
+                           "text" : "Grenada",
+                           "value" : "GD"
+                        },
+                        {
+                           "text" : "Guadeloupe",
+                           "value" : "GP"
+                        },
+                        {
+                           "text" : "Guam",
+                           "value" : "GU"
+                        },
+                        {
+                           "text" : "Guatemala",
+                           "value" : "GT"
+                        },
+                        {
+                           "text" : "Guernsey",
+                           "value" : "GG"
+                        },
+                        {
+                           "text" : "Guinea",
+                           "value" : "GN"
+                        },
+                        {
+                           "text" : "Guinea-Bissau",
+                           "value" : "GW"
+                        },
+                        {
+                           "text" : "Guyana",
+                           "value" : "GY"
+                        },
+                        {
+                           "text" : "Haiti",
+                           "value" : "HT"
+                        },
+                        {
+                           "text" : "Heard Island and McDonald Islands",
+                           "value" : "HM"
+                        },
+                        {
+                           "text" : "Holy See",
+                           "value" : "VA"
+                        },
+                        {
+                           "text" : "Honduras",
+                           "value" : "HN"
+                        },
+                        {
+                           "text" : "Hong Kong",
+                           "value" : "HK"
+                        },
+                        {
+                           "text" : "Hungary",
+                           "value" : "HU"
+                        },
+                        {
+                           "text" : "Iceland",
+                           "value" : "IS"
+                        },
+                        {
+                           "text" : "India",
+                           "value" : "IN"
+                        },
+                        {
+                           "text" : "Indonesia",
+                           "value" : "ID"
+                        },
+                        {
+                           "text" : "Iran (Islamic Republic of)",
+                           "value" : "IR"
+                        },
+                        {
+                           "text" : "Iraq",
+                           "value" : "IQ"
+                        },
+                        {
+                           "text" : "Ireland",
+                           "value" : "IE"
+                        },
+                        {
+                           "text" : "Isle of Man",
+                           "value" : "IM"
+                        },
+                        {
+                           "text" : "Israel",
+                           "value" : "IL"
+                        },
+                        {
+                           "text" : "Italy",
+                           "value" : "IT"
+                        },
+                        {
+                           "text" : "Jamaica",
+                           "value" : "JM"
+                        },
+                        {
+                           "text" : "Japan",
+                           "value" : "JP"
+                        },
+                        {
+                           "text" : "Jersey",
+                           "value" : "JE"
+                        },
+                        {
+                           "text" : "Jordan",
+                           "value" : "JO"
+                        },
+                        {
+                           "text" : "Kazakhstan",
+                           "value" : "KZ"
+                        },
+                        {
+                           "text" : "Kenya",
+                           "value" : "KE"
+                        },
+                        {
+                           "text" : "Kiribati",
+                           "value" : "KI"
+                        },
+                        {
+                           "text" : "Korea, The Democratic People's Republic of",
+                           "value" : "KP"
+                        },
+                        {
+                           "text" : "Korea, The Republic of",
+                           "value" : "KR"
+                        },
+                        {
+                           "text" : "Kuwait",
+                           "value" : "KW"
+                        },
+                        {
+                           "text" : "Kyrgyzstan",
+                           "value" : "KG"
+                        },
+                        {
+                           "text" : "Lao People's Democratic Republic",
+                           "value" : "LA"
+                        },
+                        {
+                           "text" : "Latvia",
+                           "value" : "LV"
+                        },
+                        {
+                           "text" : "Lebanon",
+                           "value" : "LB"
+                        },
+                        {
+                           "text" : "Lesotho",
+                           "value" : "LS"
+                        },
+                        {
+                           "text" : "Liberia",
+                           "value" : "LR"
+                        },
+                        {
+                           "text" : "Libya",
+                           "value" : "LY"
+                        },
+                        {
+                           "text" : "Liechtenstein",
+                           "value" : "LI"
+                        },
+                        {
+                           "text" : "Lithuania",
+                           "value" : "LT"
+                        },
+                        {
+                           "text" : "Luxembourg",
+                           "value" : "LU"
+                        },
+                        {
+                           "text" : "Macao",
+                           "value" : "MO"
+                        },
+                        {
+                           "text" : "Madagascar",
+                           "value" : "MG"
+                        },
+                        {
+                           "text" : "Malawi",
+                           "value" : "MW"
+                        },
+                        {
+                           "text" : "Malaysia",
+                           "value" : "MY"
+                        },
+                        {
+                           "text" : "Maldives",
+                           "value" : "MV"
+                        },
+                        {
+                           "text" : "Mali",
+                           "value" : "ML"
+                        },
+                        {
+                           "text" : "Malta",
+                           "value" : "MT"
+                        },
+                        {
+                           "text" : "Marshall Islands",
+                           "value" : "MH"
+                        },
+                        {
+                           "text" : "Martinique",
+                           "value" : "MQ"
+                        },
+                        {
+                           "text" : "Mauritania",
+                           "value" : "MR"
+                        },
+                        {
+                           "text" : "Mauritius",
+                           "value" : "MU"
+                        },
+                        {
+                           "text" : "Mayotte",
+                           "value" : "YT"
+                        },
+                        {
+                           "text" : "Mexico",
+                           "value" : "MX"
+                        },
+                        {
+                           "text" : "Micronesia (Federated States of)",
+                           "value" : "FM"
+                        },
+                        {
+                           "text" : "Moldova, The Republic of",
+                           "value" : "MD"
+                        },
+                        {
+                           "text" : "Monaco",
+                           "value" : "MC"
+                        },
+                        {
+                           "text" : "Mongolia",
+                           "value" : "MN"
+                        },
+                        {
+                           "text" : "Montenegro",
+                           "value" : "ME"
+                        },
+                        {
+                           "text" : "Montserrat",
+                           "value" : "MS"
+                        },
+                        {
+                           "text" : "Morocco",
+                           "value" : "MA"
+                        },
+                        {
+                           "text" : "Mozambique",
+                           "value" : "MZ"
+                        },
+                        {
+                           "text" : "Myanmar",
+                           "value" : "MM"
+                        },
+                        {
+                           "text" : "Namibia",
+                           "value" : "NA"
+                        },
+                        {
+                           "text" : "Nauru",
+                           "value" : "NR"
+                        },
+                        {
+                           "text" : "Nepal",
+                           "value" : "NP"
+                        },
+                        {
+                           "text" : "Netherlands",
+                           "value" : "NL"
+                        },
+                        {
+                           "text" : "New Caledonia",
+                           "value" : "NC"
+                        },
+                        {
+                           "text" : "New Zealand",
+                           "value" : "NZ"
+                        },
+                        {
+                           "text" : "Nicaragua",
+                           "value" : "NI"
+                        },
+                        {
+                           "text" : "Niger",
+                           "value" : "NE"
+                        },
+                        {
+                           "text" : "Nigeria",
+                           "value" : "NG"
+                        },
+                        {
+                           "text" : "Niue",
+                           "value" : "NU"
+                        },
+                        {
+                           "text" : "Norfolk Island",
+                           "value" : "NF"
+                        },
+                        {
+                           "text" : "North Macedonia",
+                           "value" : "MK"
+                        },
+                        {
+                           "text" : "Northern Mariana Islands",
+                           "value" : "MP"
+                        },
+                        {
+                           "text" : "Norway",
+                           "value" : "NO"
+                        },
+                        {
+                           "text" : "Oman",
+                           "value" : "OM"
+                        },
+                        {
+                           "text" : "Pakistan",
+                           "value" : "PK"
+                        },
+                        {
+                           "text" : "Palau",
+                           "value" : "PW"
+                        },
+                        {
+                           "text" : "Palestine, State of",
+                           "value" : "PS"
+                        },
+                        {
+                           "text" : "Panama",
+                           "value" : "PA"
+                        },
+                        {
+                           "text" : "Papua New Guinea",
+                           "value" : "PG"
+                        },
+                        {
+                           "text" : "Paraguay",
+                           "value" : "PY"
+                        },
+                        {
+                           "text" : "Peru",
+                           "value" : "PE"
+                        },
+                        {
+                           "text" : "Philippines",
+                           "value" : "PH"
+                        },
+                        {
+                           "text" : "Pitcairn",
+                           "value" : "PN"
+                        },
+                        {
+                           "text" : "Poland",
+                           "value" : "PL"
+                        },
+                        {
+                           "text" : "Portugal",
+                           "value" : "PT"
+                        },
+                        {
+                           "text" : "Puerto Rico",
+                           "value" : "PR"
+                        },
+                        {
+                           "text" : "Qatar",
+                           "value" : "QA"
+                        },
+                        {
+                           "text" : "Reunion",
+                           "value" : "RE"
+                        },
+                        {
+                           "text" : "Romania",
+                           "value" : "RO"
+                        },
+                        {
+                           "text" : "Russian Federation",
+                           "value" : "RU"
+                        },
+                        {
+                           "text" : "Rwanda",
+                           "value" : "RW"
+                        },
+                        {
+                           "text" : "Saint Barthelemy",
+                           "value" : "BL"
+                        },
+                        {
+                           "text" : "Saint Helena, Ascension and Tristan da Cunha",
+                           "value" : "SH"
+                        },
+                        {
+                           "text" : "Saint Kitts and Nevis",
+                           "value" : "KN"
+                        },
+                        {
+                           "text" : "Saint Lucia",
+                           "value" : "LC"
+                        },
+                        {
+                           "text" : "Saint Martin (French part)",
+                           "value" : "MF"
+                        },
+                        {
+                           "text" : "Saint Pierre and Miquelon",
+                           "value" : "PM"
+                        },
+                        {
+                           "text" : "Saint Vincent and the Grenadines",
+                           "value" : "VC"
+                        },
+                        {
+                           "text" : "Samoa",
+                           "value" : "WS"
+                        },
+                        {
+                           "text" : "San Marino",
+                           "value" : "SM"
+                        },
+                        {
+                           "text" : "Sao Tome and Principe",
+                           "value" : "ST"
+                        },
+                        {
+                           "text" : "Saudi Arabia",
+                           "value" : "SA"
+                        },
+                        {
+                           "text" : "Senegal",
+                           "value" : "SN"
+                        },
+                        {
+                           "text" : "Serbia",
+                           "value" : "RS"
+                        },
+                        {
+                           "text" : "Seychelles",
+                           "value" : "SC"
+                        },
+                        {
+                           "text" : "Sierra Leone",
+                           "value" : "SL"
+                        },
+                        {
+                           "text" : "Singapore",
+                           "value" : "SG"
+                        },
+                        {
+                           "text" : "Sint Maarten (Dutch part)",
+                           "value" : "SX"
+                        },
+                        {
+                           "text" : "Slovakia",
+                           "value" : "SK"
+                        },
+                        {
+                           "text" : "Slovenia",
+                           "value" : "SI"
+                        },
+                        {
+                           "text" : "Solomon Islands",
+                           "value" : "SB"
+                        },
+                        {
+                           "text" : "Somalia",
+                           "value" : "SO"
+                        },
+                        {
+                           "text" : "South Africa",
+                           "value" : "ZA"
+                        },
+                        {
+                           "text" : "South Georgia and the South Sandwich Islands",
+                           "value" : "GS"
+                        },
+                        {
+                           "text" : "South Sudan",
+                           "value" : "SS"
+                        },
+                        {
+                           "text" : "Spain",
+                           "value" : "ES"
+                        },
+                        {
+                           "text" : "Sri Lanka",
+                           "value" : "LK"
+                        },
+                        {
+                           "text" : "Sudan",
+                           "value" : "SD"
+                        },
+                        {
+                           "text" : "Suriname",
+                           "value" : "SR"
+                        },
+                        {
+                           "text" : "Svalbard and Jan Mayen",
+                           "value" : "SJ"
+                        },
+                        {
+                           "text" : "Sweden",
+                           "value" : "SE"
+                        },
+                        {
+                           "text" : "Switzerland",
+                           "value" : "CH"
+                        },
+                        {
+                           "text" : "Syrian Arab Republic",
+                           "value" : "SY"
+                        },
+                        {
+                           "text" : "Taiwan (Province of China)",
+                           "value" : "TW"
+                        },
+                        {
+                           "text" : "Tajikistan",
+                           "value" : "TJ"
+                        },
+                        {
+                           "text" : "Tanzania, the United Republic of",
+                           "value" : "TZ"
+                        },
+                        {
+                           "text" : "Thailand",
+                           "value" : "TH"
+                        },
+                        {
+                           "text" : "Timor-Leste",
+                           "value" : "TL"
+                        },
+                        {
+                           "text" : "Togo",
+                           "value" : "TG"
+                        },
+                        {
+                           "text" : "Tokelau",
+                           "value" : "TK"
+                        },
+                        {
+                           "text" : "Tonga",
+                           "value" : "TO"
+                        },
+                        {
+                           "text" : "Trinidad and Tobago",
+                           "value" : "TT"
+                        },
+                        {
+                           "text" : "Tunisia",
+                           "value" : "TN"
+                        },
+                        {
+                           "text" : "Turkey",
+                           "value" : "TR"
+                        },
+                        {
+                           "text" : "Turkmenistan",
+                           "value" : "TM"
+                        },
+                        {
+                           "text" : "Turks and Caicos Islands",
+                           "value" : "TC"
+                        },
+                        {
+                           "text" : "Tuvalu",
+                           "value" : "TV"
+                        },
+                        {
+                           "text" : "Uganda",
+                           "value" : "UG"
+                        },
+                        {
+                           "text" : "Ukraine",
+                           "value" : "UA"
+                        },
+                        {
+                           "text" : "United Arab Emirates",
+                           "value" : "AE"
+                        },
+                        {
+                           "text" : "United Kingdom of Great Britain and Northern Ireland",
+                           "value" : "GB"
+                        },
+                        {
+                           "text" : "United States Minor Outlying Islands",
+                           "value" : "UM"
+                        },
+                        {
+                           "text" : "United States of America",
+                           "value" : "US"
+                        },
+                        {
+                           "text" : "Uruguay",
+                           "value" : "UY"
+                        },
+                        {
+                           "text" : "Uzbekistan",
+                           "value" : "UZ"
+                        },
+                        {
+                           "text" : "Vanuatu",
+                           "value" : "VU"
+                        },
+                        {
+                           "text" : "Venezuela (Bolivarian Republic of)",
+                           "value" : "VE"
+                        },
+                        {
+                           "text" : "Viet Nam",
+                           "value" : "VN"
+                        },
+                        {
+                           "text" : "Virgin Islands (British)",
+                           "value" : "VG"
+                        },
+                        {
+                           "text" : "Virgin Islands (U.S.)",
+                           "value" : "VI"
+                        },
+                        {
+                           "text" : "Wallis and Futuna",
+                           "value" : "WF"
+                        },
+                        {
+                           "text" : "Western Sahara",
+                           "value" : "EH"
+                        },
+                        {
+                           "text" : "Yemen",
+                           "value" : "YE"
+                        },
+                        {
+                           "text" : "Zambia",
+                           "value" : "ZM"
+                        },
+                        {
+                           "text" : "Zimbabwe",
+                           "value" : "ZW"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : "127.0.0.1",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "locality" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "organization" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : "9393",
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "postalcode" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "profile" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "proto" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "https",
+                           "value" : "https"
+                        },
+                        {
+                           "text" : "http",
+                           "value" : "http"
+                        }
+                     ],
+                     "default" : "https",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "revoke_on_unregistration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "server_cert_path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "server_cert_path_upload" : {
+                     "accept" : {
+                        "default" : "*/*",
+                        "type" : "String"
+                     },
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "file"
+                  },
+                  "state" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "streetaddress" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "packetfence_pki",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "packetfence_local",
+                           "value" : "packetfence_local"
+                        },
+                        {
+                           "text" : "packetfence_pki",
+                           "value" : "packetfence_pki"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n\n[configapi_test]\ntype=packetfence_local\nclient_cert_path=/etc/hosts\nclient_cert_path_upload=value\nclient_key_path=/etc/hosts\nclient_key_path_upload=value\nca_cert_path=/etc/hosts\nca_cert_path_upload=value\nserver_cert_path=/etc/hosts\nserver_cert_path_upload=value\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

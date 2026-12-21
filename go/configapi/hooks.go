@@ -113,14 +113,20 @@ func (res *Resource) hooks() Hooks {
 // item. A message is a 422 without the errors of the fields: the item has no
 // schema.
 func (res *Resource) validate(ctx context.Context, ss *configstore.Session, item configstore.Item) (configstore.Item, []FieldError, string) {
+	value, errs, msg, _ := res.validateWithSchema(ctx, ss, item)
+	return value, errs, msg
+}
+
+// validateWithSchema is validate, with the schema of the item
+func (res *Resource) validateWithSchema(ctx context.Context, ss *configstore.Session, item configstore.Item) (configstore.Item, []FieldError, string, *Schema) {
 	item = res.hooks().CleanupItemForValidate(item)
 	schema, msg := res.schemaFor(ctx, ss, item)
 	if msg != "" {
-		return nil, nil, msg
+		return nil, nil, msg, nil
 	}
 
 	value, errs := schema.Validate(item)
-	return value, errs, ""
+	return value, errs, "", schema
 }
 
 // renderInvalid renders the result of a failed validate

@@ -518,11 +518,14 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 	hooks := res.hooks()
 	reqID, _ := toInput(item["id"])
 	old := ss.Read(reqID, "id")
-	value, errs, msg := res.validate(r.Context(), ss, hooks.CleanupItemForCreate(item))
+	value, errs, msg, schema := res.validateWithSchema(r.Context(), ss, hooks.CleanupItemForCreate(item))
 	if errs != nil || msg != "" {
 		renderInvalid(w, errs, msg)
 		return
 	}
+
+	// additional_create_out, before the store cleans the value up
+	response := schema.pathValues(value)
 
 	// the cleaned id, the MAC address format of the schema
 	id, _ := value["id"].(string)
@@ -543,7 +546,8 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 
 	hooks.PostCreate(r.Context(), id, old)
 	w.Header().Set("Location", res.Collection+"/"+id)
-	render(w, http.StatusCreated, map[string]any{"id": id, "message": fmt.Sprintf("'%s' created", id)})
+	response["id"], response["message"] = id, fmt.Sprintf("'%s' created", id)
+	render(w, http.StatusCreated, response)
 	res.audit(r, http.StatusCreated, "create", id, body)
 }
 
@@ -575,12 +579,14 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 
 	merged["id"] = id
 	delete(merged, "not_deletable")
-	value, errs, msg := res.validate(r.Context(), ss, merged)
+	value, errs, msg, schema := res.validateWithSchema(r.Context(), ss, merged)
 	if errs != nil || msg != "" {
 		renderInvalid(w, errs, msg)
 		return
 	}
 
+	// update_response, before the store cleans the value up
+	response := schema.pathValues(value)
 	hooks := res.hooks()
 	hooks.CleanupItemForUpdate(old, value, patch)
 	delete(value, "id")
@@ -594,7 +600,8 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 	}
 
 	hooks.PostUpdate(r.Context(), id, old)
-	render(w, http.StatusOK, map[string]any{"message": "Settings updated", "id": id})
+	response["message"], response["id"] = "Settings updated", id
+	render(w, http.StatusOK, response)
 	res.audit(r, http.StatusOK, "resource.update", id, body)
 }
 
