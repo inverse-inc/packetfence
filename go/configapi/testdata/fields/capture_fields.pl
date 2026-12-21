@@ -14,7 +14,8 @@ Reads ./cases.json and writes ./golden.json, the expected results of
 TestFieldTypesGolden (go/configapi/schema_types_test.go).
 
 Each case defines the fields of a throwaway form (an id field, then the
-has_field list of the case, as [name, attributes] pairs) and:
+has_field list of the case, as [name, attributes] pairs, and form_code, Perl
+code defining the methods of the form a field calls) and:
 
 =over
 
@@ -54,6 +55,7 @@ use JSON::PP ();
 use Scalar::Util qw(blessed);
 use pfappserver::Base::Form;
 use pf::UnifiedApi::Controller::Config;
+use pf::config::crypt;
 
 my $json = JSON::PP->new->utf8->canonical->pretty->allow_nonref->allow_blessed->convert_blessed;
 my $cases = read_json("$FindBin::Bin/cases.json");
@@ -83,7 +85,7 @@ for my $case (@$cases) {
         else {
             my $value = $form->value;
             $r{exists} = exists $value->{f} ? JSON::PP::true : JSON::PP::false;
-            $r{value} = $value->{f};
+            $r{value} = decrypted($value->{f});
         }
 
         push @{ $out{validate} }, \%r;
@@ -116,7 +118,9 @@ close $fh;
 sub form_class {
     my ($case, $n) = @_;
     my $class = "ConfigapiFieldCase$n";
-    eval "package $class; use HTML::FormHandler::Moose; extends 'pfappserver::Base::Form'; 1" or die $@;
+    # form_code: the methods of the form a field uses (ex: for_module)
+    my $code = $case->{form_code} // '';
+    eval "package $class; use HTML::FormHandler::Moose; extends 'pfappserver::Base::Form'; $code; 1" or die $@;
     $class->meta->add_to_field_list({ name => 'id', type => 'Text' });
     for my $f (@{ $case->{fields} }) {
         my ($name, $attrs) = @$f;
@@ -124,6 +128,15 @@ sub form_class {
     }
 
     return $class;
+}
+
+# decrypted replaces the encrypted values (random) by their plain value
+sub decrypted {
+    my ($v) = @_;
+    return "PF_ENC[" . pf::config::crypt::pf_decrypt($v) . "]" if defined $v && !ref $v && $v =~ /^PF_ENC\[/;
+    return { map { $_ => decrypted($v->{$_}) } keys %$v } if ref $v eq 'HASH';
+    return [ map { decrypted($_) } @$v ] if ref $v eq 'ARRAY';
+    return $v;
 }
 
 # plain turns the JSON booleans into 1 and 0

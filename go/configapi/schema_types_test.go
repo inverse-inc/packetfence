@@ -6,7 +6,10 @@ import (
 	"os"
 	"reflect"
 	"sort"
+	"strings"
 	"testing"
+
+	"github.com/inverse-inc/packetfence/go/config/pfcrypt"
 
 	"github.com/inverse-inc/packetfence/go/configstore"
 )
@@ -73,6 +76,29 @@ var fieldTypeCases = map[string]Field{
 	"intrange":        IntRangeField("f", 1, 5),
 	"country":         {Name: "f", Type: "string", Options: CountryOptions},
 	"selectsuggested": {Name: "f", Type: "string", Options: StaticOptions(Option{Value: "a", Label: "A"}), Suggested: true},
+
+	// the compound types
+	"userpass":       UserPassField("f"),
+	"userpass_list":  {Name: "f", Type: "array", Contains: fieldPtr(UserPassField(""))},
+	"nameval":        {Name: "f", Type: "array", Contains: fieldPtr(NameValField(""))},
+	"envvar":         {Name: "f", Type: "array", Contains: fieldPtr(EnvVarField(""))},
+	"apiaction":      {Name: "f", Type: "array", Contains: fieldPtr(ApiActionField(""))},
+	"switchparam":    {Name: "f", Type: "array", Contains: fieldPtr(SwitchParamField(""))},
+	"dhcpanswer":     {Name: "f", Type: "array", Contains: fieldPtr(DHCPAnswerField(""))},
+	"radiusanswer":   {Name: "f", Type: "array", Contains: fieldPtr(RadiusAnswerField(""))},
+	"personmapping":  {Name: "f", Type: "array", Contains: fieldPtr(PersonMappingField(""))},
+	"profilefilter":  {Name: "f", Type: "array", Contains: fieldPtr(ProfileFilterField("", nil))},
+	"datetimepicker": DateTimePickerField("f"),
+	"dynamiclist":    {Name: "f", Type: "array", Contains: fieldPtr(ApiActionField(""))},
+	"dynamictable":   {Name: "f", Type: "array", Contains: &Field{Type: "string"}},
+	"portalmoduleaction": {Name: "f", Type: "array", Contains: fieldPtr(PortalModuleActionField("", StaticOptions(
+		Option{Value: "set_role", Label: "Role", Extra: map[string]any{"siblings": map[string]any{"type": map[string]any{"allowed_values": []any{
+			map[string]any{"text": "default", "value": "default"},
+			map[string]any{"text": "guest", "value": "guest"},
+		}}}}},
+		Option{Value: "set_unreg_date", Label: "set_unregdate"},
+		Option{Value: "set_access_duration", Label: "Access duration"},
+	)))},
 }
 
 // fieldDivergence is a step where Go does not do what Perl does: why, and
@@ -90,10 +116,22 @@ const (
 	notAnObject    = `{"errors":[{"field":"f","message":"Value must be an object"}]}`
 	switchIDError  = `{"errors":[{"field":"f","message":"Value must be an IPv4 address or a mac address"}]}`
 	storedRadius   = "the field gives the stored value of its store: \"\" without an attribute, the line of one, the lines of more"
+	storedElement  = "a string element is read as a stored value (the merged item of a PATCH), Perl writes it as an empty one"
 	storedDuration = "a stored \"<interval><unit>\" is accepted (the merged item of a PATCH), Perl dies on a string"
 )
 
 var fieldDivergences = map[string]fieldDivergence{
+	// the compound types: a string element of a list is a stored value (the
+	// merged item of a PATCH), Perl keeps it as an empty object
+	"envvar/validate/4":        {storedElement, `{"exists":true,"value":["A=1"]}`},
+	"apiaction/validate/4":     {storedElement, `{"exists":true,"value":["modify_node: mac, $mac"]}`},
+	"personmapping/validate/3": {storedElement, `{"exists":true,"value":["email:mail"]}`},
+	"switchparam/validate/3":   {storedElement, `{"errors":[{"field":"f.0.type","message":"'_RoleMap' is not a valid value"}]}`},
+	"profilefilter/validate/10": {"the time filters are checked by Time::Period: the validator of the type is given by the resource",
+		`{"exists":true,"value":["time:junk"]}`},
+	"portalmoduleaction/format/5": {"Perl dies on a stored action without arguments: Go reads it as unset",
+		`{"value":[{"type":null,"value":null}]}`},
+
 	"compound_text/validate/8":       {compoundDies, notAnObject},
 	"compound_text/validate/9":       {compoundDies, notAnObject},
 	"compound_text/validate/11":      {compoundDies, notAnObject},
@@ -160,7 +198,7 @@ func TestFieldTypesGolden(t *testing.T) {
 		s := &Schema{Fields: []Field{{Name: "id", Type: "string"}, f}}
 		check := func(step string, got map[string]any, want map[string]any) {
 			seen[step] = true
-			got = normalizeJSON(t, got)
+			got = decrypted(normalizeJSON(t, got)).(map[string]any)
 			if d, ok := fieldDivergences[step]; ok {
 				if reflect.DeepEqual(got, want) {
 					t.Errorf("%s: no longer diverges from Perl (%s)", step, d.reason)
@@ -233,6 +271,32 @@ func storedItem(item map[string]any) map[string]any {
 	}
 
 	return out
+}
+
+// decrypted replaces the encrypted values (random) by their plain value, as
+// capture_fields.pl does
+func decrypted(v any) any {
+	switch v := v.(type) {
+	case string:
+		if strings.HasPrefix(v, pfcrypt.PREFIX) {
+			plain, err := pfcrypt.PfDecrypt(v)
+			if err != nil {
+				return v
+			}
+
+			return pfcrypt.PREFIX + string(plain) + "]"
+		}
+	case map[string]any:
+		for k, e := range v {
+			v[k] = decrypted(e)
+		}
+	case []any:
+		for i, e := range v {
+			v[i] = decrypted(e)
+		}
+	}
+
+	return v
 }
 
 // normalizeJSON is v through JSON: the types of decoded JSON

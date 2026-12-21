@@ -85,15 +85,20 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       `Inflate`/`Deflate`/`Check` (`schema_nested.go`). `Duration` and the
       `RadiusAttribute` lists are built on them (`DurationField`,
       `RadiusAttributesField`).
-- [ ] The compound types of pfappserver, on the engine: `UserPass`, `NameVal`,
-      `EnvVar`, `ApiAction`, `SwitchParam`, `DHCPAnswer`, `RadiusAnswer`,
-      `PersonMapping`, `ProfileFilter`, `PortalModuleAction`,
-      `ExtendedDuration`, `DateTimePicker`.
+- [x] The compound types of pfappserver (`compound_types.go`): `UserPass`,
+      `NameVal`, `EnvVar`, `ApiAction`, `SwitchParam`, `DHCPAnswer`,
+      `RadiusAnswer`, `PersonMapping`, `ProfileFilter`, `PortalModuleAction`,
+      `DateTimePicker`, and the `DynamicList` and `DynamicTable` lists.
+- [ ] `ProfileFilter`: the validators of the `switch`, `switch_port`,
+      `node_role`, `time` (Time::Period), `advanced` (condition parser) and
+      `uri` filters, given by the Profiles resource.
+- [ ] `ExtendedDuration` (`pf.conf`, a `no_value` helper of the admin UI):
+      with the `Config::Pf` resource. Its `duration_inflate` sets
+      `duration.interval` keys, a stored `1D` reads as null in Perl.
 - [x] `Port` (20): `PosIntegerActions()` with `RangeStart`/`RangeEnd` 1 to
       65535, the generator emits it.
-- [ ] `FingerbankSelect`, `Trigger`, `DynamicList`, `DynamicTable`,
-      `Dynamic`, `SourceRule`, `FilterCondition`, `PfdetectRegexRule` (2 to 5
-      each).
+- [ ] `FingerbankSelect`, `Trigger`, `SourceRule`, `FilterCondition`,
+      `PfdetectRegexRule` (2 to 5 each).
 
 ## Schema: field behaviour
 
@@ -112,7 +117,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 
 ## OPTIONS meta
 
-- [ ] `allow_custom` (select lists). `allowed` and `allowed_lookup` are done.
+- [ ] `allow_custom` of the select lists. `allowed`, `allowed_lookup` and the
+      `allow_custom` of a lookup are done.
 - [ ] `required_when`.
 - [ ] `implied` (always `null`).
 - [ ] `max_value`, `min_length`, `max_length`.
@@ -170,7 +176,10 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       in Go; Go keeps `Field must contain a single value` on a pf `Text`;
       `SwitchID` errors show the Perl crash text (`Can't call method "num"`),
       Go says `Value must be an IPv4 address or a mac address`; the `JSON`
-      messages are Go's (Perl includes a module path).
+      messages are Go's (Perl includes a module path); a string element of a
+      list of compound types is read as a stored value, Perl writes `=` or
+      `:`; a stored portal module action without arguments is a 500 in Perl,
+      unset in Go.
 - [ ] Template switches (see `templateSwitchesDivergences`): `bulk_import`
       writes the RADIUS attributes as `HASH(0x...)` lines (#9940), a string
       element of a list of RADIUS attributes is written as `=`, and a

@@ -2,6 +2,7 @@ package configapi
 
 import (
 	"strconv"
+	"strings"
 )
 
 // The nested fields: HTML::FormHandler::Field::Compound (Field.Fields, an
@@ -69,10 +70,32 @@ func (f *Field) validateCompound(raw any, path string, errs *errorList) (any, bo
 	}
 
 	if errs.count() > before {
+		if f.Check != nil {
+			// the validate method of HTML::FormHandler runs on the value
+			// of the sub-fields, with the ones in error
+			f.Check(withInputs(value, in, f.Fields), func(msg string) { errs.add(path, msg) })
+		}
+
 		return nil, true
 	}
 
 	return f.finishNested(value, path, errs), true
+}
+
+// withInputs adds to the value of a Compound the trimmed string input of the
+// sub-fields without a value: an invalid option keeps its value in
+// HTML::FormHandler
+func withInputs(value map[string]any, in map[string]any, fields []Field) map[string]any {
+	all := make(map[string]any, len(fields))
+	for _, sub := range fields {
+		if v := value[sub.Name]; v != nil {
+			all[sub.Name] = v
+		} else if s, ok := in[sub.Name].(string); ok && strings.TrimSpace(s) != "" {
+			all[sub.Name] = strings.TrimSpace(s)
+		}
+	}
+
+	return all
 }
 
 // validateRepeatable validates the input of a Repeatable: a list of the

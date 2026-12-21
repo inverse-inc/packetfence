@@ -60,6 +60,9 @@ type Field struct {
 	// AllowedLookup is the OPTIONS allowed_lookup of the field (the
 	// allowed_lookup tag): where the UI searches its values
 	AllowedLookup map[string]any
+	// AllowCustom is the OPTIONS allow_custom of a field with an
+	// AllowedLookup (the allow_custom tag): the UI accepts other values
+	AllowCustom bool
 	// Fields makes a Compound (HTML::FormHandler::Field::Compound): an object
 	// of these sub-fields, see schema_nested.go
 	Fields []Field
@@ -98,6 +101,9 @@ type Field struct {
 // Option is an option of a Select field
 type Option struct {
 	Value, Label string
+	// Extra are more keys of the option in the OPTIONS allowed (sibling,
+	// siblings)
+	Extra map[string]any
 }
 
 // StaticOptions are the Options of a Select field with a fixed list
@@ -525,7 +531,12 @@ func (f *Field) scalarMeta(m map[string]any) {
 				}
 			}
 
-			allowed = append(allowed, map[string]any{"text": o.Label, "value": value})
+			entry := map[string]any{"text": o.Label, "value": value}
+			for k, v := range o.Extra {
+				entry[k] = v
+			}
+
+			allowed = append(allowed, entry)
 		}
 
 		if f.Multiple {
@@ -541,7 +552,7 @@ func (f *Field) scalarMeta(m map[string]any) {
 		}
 	} else if f.AllowedLookup != nil {
 		m["allowed_lookup"] = f.AllowedLookup
-		m["allow_custom"] = false
+		m["allow_custom"] = f.AllowCustom
 	}
 
 	if f.Toggle != nil {

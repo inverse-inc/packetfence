@@ -108,6 +108,9 @@ my %KINDS = (
     # the element of a Repeatable declared with its sub-fields (X.contains.y)
     'HTML::FormHandler::Field::Repeatable::Instance' => 'compound',
     'HTML::FormHandler::Field::Repeatable' => 'repeatable',
+    # Repeatables with their own rendering only
+    'pfappserver::Form::Field::DynamicList'  => 'repeatable',
+    'pfappserver::Form::Field::DynamicTable' => 'repeatable',
     # the simple types (field_types.go)
     'pfappserver::Form::Field::IP6Address'  => 'ip6',
     'pfappserver::Form::Field::IPAddresses' => 'ips',
@@ -129,6 +132,24 @@ my %KINDS = (
     'HTML::FormHandler::Field::IntRange'    => 'intrange',
     'pfappserver::Form::Field::Country'     => 'country',
     'pfappserver::Form::Field::SelectSuggested' => 'select',
+);
+
+# the compound types of pfappserver (compound_types.go): their constructor,
+# and what is left to port
+my %COMPOUND_TYPES = (
+    'pfappserver::Form::Field::UserPass'      => ['UserPassField(%s)'],
+    'pfappserver::Form::Field::NameVal'       => ['NameValField(%s)'],
+    'pfappserver::Form::Field::EnvVar'        => ['EnvVarField(%s)'],
+    'pfappserver::Form::Field::ApiAction'     => ['ApiActionField(%s)'],
+    'pfappserver::Form::Field::SwitchParam'   => ['SwitchParamField(%s)'],
+    'pfappserver::Form::Field::DHCPAnswer'    => ['DHCPAnswerField(%s)'],
+    'pfappserver::Form::Field::RadiusAnswer'  => ['RadiusAnswerField(%s)'],
+    'pfappserver::Form::Field::PersonMapping' => ['PersonMappingField(%s)'],
+    'pfappserver::Form::Field::DateTimePicker' => ['DateTimePickerField(%s)'],
+    'pfappserver::Form::Field::ProfileFilter' => ['ProfileFilterField(%s, nil)',
+        'the profile filter types switch, switch_port, node_role, time, advanced and uri are not checked: give their ProfileFilterValidator (pf::validation::profile_filters)'],
+    'pfappserver::Form::Field::PortalModuleAction' => ['PortalModuleActionField(%s, nil)',
+        'the options of the type are the actions of the module (for_module->available_actions, the roles of set_role): give them to PortalModuleActionField'],
 );
 
 # the actions of the simple types without attributes
@@ -490,6 +511,7 @@ sub analyze_field {
     }
 
     $kind = 'string' if $fclass eq 'pfappserver::Form::Field::Text';
+    $kind = 'compound_type' if $COMPOUND_TYPES{$fclass};
 
     if (!$kind) {
         $gf{unsupported} = 1;
@@ -557,6 +579,13 @@ sub analyze_field {
     }
     elsif ($kind eq 'mac') {
         $gf{actions} = 'MACAddressActions()';
+    }
+    elsif ($kind eq 'compound_type') {
+        # the element of a Repeatable has no name
+        my $element = $name =~ /_temp$/ && eval { $f->parent->isa('HTML::FormHandler::Field::Repeatable') };
+        my ($ctor, $todo) = @{ $COMPOUND_TYPES{$fclass} };
+        @gf{qw(nested constructor)} = (1, sprintf($ctor, $element ? '""' : go_str($name)));
+        $issue->(cat => 'field', what => "$at: $todo") if $todo;
     }
     elsif ($kind eq 'compound') {
         # its sub-fields, checked as the fields of the form
@@ -1233,7 +1262,7 @@ sub sample {
     my $perl = $gf->{perl_meta} || {};
     if (ref $perl->{allowed} eq 'ARRAY' && @{ $perl->{allowed} }) {
         my @values = grep { defined } map { ref $_ eq 'HASH' ? $_->{value} : $_ } @{ $perl->{allowed} };
-        my $v = $values[$n % @values] // 'x';
+        my $v = @values ? $values[$n % @values] : 'x';
         return ($v, $v);
     }
 

@@ -1659,5 +1659,974 @@
   "format": [
    {}
   ]
+ },
+ {
+  "name": "userpass",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "UserPass"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "user": "u",
+     "pass": "p"
+    }
+   },
+   {
+    "f": {
+     "user": "u"
+    }
+   },
+   {
+    "f": {
+     "pass": "p"
+    }
+   },
+   {
+    "f": {
+     "user": "",
+     "pass": ""
+    }
+   },
+   {
+    "f": {}
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": {
+     "user": "u",
+     "pass": "p"
+    }
+   },
+   {}
+  ]
+ },
+ {
+  "name": "userpass_list",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "UserPass"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "user": "u",
+      "pass": "p"
+     },
+     {
+      "user": "v"
+     }
+    ]
+   },
+   {
+    "f": []
+   },
+   {
+    "f": [
+     {}
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "user": "u",
+      "pass": "p"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "nameval",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "NameVal"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "name": "a",
+      "value": "1"
+     },
+     {
+      "name": "b"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "value": "1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": " a ",
+      "value": " 1 "
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "name": "a",
+      "value": "1"
+     }
+    ]
+   },
+   {
+    "f": []
+   }
+  ]
+ },
+ {
+  "name": "envvar",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "EnvVar"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "name": "A",
+      "value": "1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "A"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "value": "1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "A",
+      "value": "x=y"
+     }
+    ]
+   },
+   {
+    "f": [
+     "A=1"
+    ]
+   },
+   {
+    "f": [
+     {}
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "A=1"
+    ]
+   },
+   {
+    "f": "A=1"
+   },
+   {
+    "f": [
+     "A"
+    ]
+   },
+   {
+    "f": [
+     "A=x=y",
+     "B="
+    ]
+   },
+   {
+    "f": []
+   }
+  ]
+ },
+ {
+  "name": "apiaction",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "ApiAction"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "api_method": "modify_node",
+      "api_parameters": "mac, $mac"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "api_method": "nope",
+      "api_parameters": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "api_method": "modify_node"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "api_parameters": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     "modify_node: mac, $mac"
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "modify_node: mac, $mac"
+    ]
+   },
+   {
+    "f": [
+     "modify_node:x"
+    ]
+   },
+   {
+    "f": [
+     "  a.b :  c "
+    ]
+   },
+   {
+    "f": [
+     "bad spec"
+    ]
+   },
+   {
+    "f": "modify_node: x"
+   }
+  ]
+ },
+ {
+  "name": "switchparam",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "SwitchParam"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "type": "_RoleMap",
+      "value": "Y"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "nope",
+      "value": "Y"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "_RoleMap"
+     }
+    ]
+   },
+   {
+    "f": [
+     "_RoleMap = Y"
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "_RoleMap=Y"
+    ]
+   },
+   {
+    "f": [
+     "_RoleMap = Y"
+    ]
+   },
+   {
+    "f": [
+     "_RoleMap"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "dhcpanswer",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "DHCPAnswer"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "type": "3",
+      "value": "10.0.0.1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": 3,
+      "value": "10.0.0.1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "999",
+      "value": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "value": "x"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "3 = 10.0.0.1"
+    ]
+   },
+   {
+    "f": [
+     "3=10.0.0.1"
+    ]
+   },
+   {
+    "f": [
+     "3"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "radiusanswer",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "RadiusAnswer"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "prefix": "reply",
+      "type": "Reply-Message",
+      "value": "hi"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "Reply-Message",
+      "value": "hi"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "prefix": "",
+      "type": "Reply-Message",
+      "value": "hi"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "prefix": "bad",
+      "type": "T",
+      "value": "v"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "prefix": "reply",
+      "value": "v"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "reply:Reply-Message = hi"
+    ]
+   },
+   {
+    "f": [
+     "Reply-Message = hi"
+    ]
+   },
+   {
+    "f": [
+     "a:b:c = v"
+    ]
+   },
+   {
+    "f": [
+     "T"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "personmapping",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "PersonMapping"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "person_field": "firstname",
+      "openid_field": "given_name"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "person_field": "pid",
+      "openid_field": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "person_field": "email"
+     }
+    ]
+   },
+   {
+    "f": [
+     "email:mail"
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "firstname:given_name"
+    ]
+   },
+   {
+    "f": [
+     "email"
+    ]
+   },
+   {
+    "f": [
+     "a:b:c"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "profilefilter",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "+ProfileFilter"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "type": "ssid",
+      "match": "Guest"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "network",
+      "match": "10.0.0.0/8"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "network",
+      "match": "abc"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "nope",
+      "match": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "match": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "ssid"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "realm",
+      "match": "a:b"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "connection_type",
+      "match": "Wireless-802.11-EAP"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "connection_type",
+      "match": "nope"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "time",
+      "match": "wd {Mon-Fri}"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "time",
+      "match": "junk"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "ssid:Guest"
+    ]
+   },
+   {
+    "f": [
+     "Guest"
+    ]
+   },
+   {
+    "f": [
+     "network:10.0.0.0/8"
+    ]
+   },
+   {
+    "f": [
+     "a::b:c"
+    ]
+   },
+   {
+    "f": []
+   }
+  ]
+ },
+ {
+  "name": "portalmoduleaction",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "+PortalModuleAction"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "type": "set_role",
+      "value": "guest"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "set_unreg_date",
+      "value": "2030-01-01"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "set_role"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "nope",
+      "value": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "value": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "set_role",
+      "value": "a,b"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "set_role(guest)"
+    ]
+   },
+   {
+    "f": [
+     "set_unregdate(2030-01-01)"
+    ]
+   },
+   {
+    "f": [
+     "set_role(a;b)"
+    ]
+   },
+   {
+    "f": [
+     "set_role(a ; b)"
+    ]
+   },
+   {
+    "f": [
+     "set_role()"
+    ]
+   },
+   {
+    "f": [
+     "junk"
+    ]
+   }
+  ],
+  "form_code": "sub for_module { bless {}, 'ConfigapiFakeModule' } sub roles { [ { name => 'default' }, { name => 'guest' } ] } package ConfigapiFakeModule; sub available_actions { [ 'set_role', 'set_unregdate', 'set_access_duration' ] }"
+ },
+ {
+  "name": "datetimepicker",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DateTimePicker"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "date": "2030-01-02",
+     "time": "10:30"
+    }
+   },
+   {
+    "f": {
+     "date": "2030-01-02"
+    }
+   },
+   {
+    "f": {
+     "time": "10:30"
+    }
+   },
+   {
+    "f": {
+     "date": "junk",
+     "time": "10:30"
+    }
+   },
+   {
+    "f": {}
+   }
+  ],
+  "format": [
+   {
+    "f": "2030-01-02 10:30"
+   },
+   {
+    "f": "2030-1-2 1:3:00"
+   },
+   {
+    "f": "junk"
+   },
+   {}
+  ]
+ },
+ {
+  "name": "dynamiclist",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DynamicList"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "ApiAction"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "api_method": "modify_node",
+      "api_parameters": "mac, $mac"
+     },
+     null,
+     {
+      "api_method": "modify_node",
+      "api_parameters": "x"
+     }
+    ]
+   },
+   {
+    "f": []
+   },
+   {},
+   {
+    "f": "x"
+   },
+   {
+    "f": [
+     {
+      "api_method": "modify_node"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "modify_node: x"
+    ]
+   },
+   {}
+  ]
+ },
+ {
+  "name": "dynamictable",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DynamicTable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "a",
+     " b ",
+     ""
+    ]
+   },
+   {
+    "f": []
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "f": "a"
+   },
+   {}
+  ]
  }
 ]

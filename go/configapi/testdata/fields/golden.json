@@ -1,4 +1,299 @@
 {
+   "apiaction" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "api_method" : "modify_node",
+                  "api_parameters" : "mac, $mac"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "api_method" : "modify_node",
+                  "api_parameters" : "x"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "api_method" : "a.b",
+                  "api_parameters" : "c "
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "api_method" : null,
+                  "api_parameters" : null
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "api_method" : "modify_node",
+                  "api_parameters" : "x"
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "api_method" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Create new user account",
+                        "value" : "add_person"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, security_event_id , SECURITY_EVENT_ID"
+                           }
+                        },
+                        "text" : "Close security event",
+                        "value" : "close_security_event"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "ip, $ip"
+                           }
+                        },
+                        "text" : "Deregister node by IP",
+                        "value" : "deregister_node_ip"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, username, $username"
+                           }
+                        },
+                        "text" : "Register node by MAC",
+                        "value" : "dynamic_register_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac"
+                           }
+                        },
+                        "text" : "fingerbank_lookup",
+                        "value" : "fingerbank_lookup"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip, timeout, $timeout"
+                           }
+                        },
+                        "text" : "firewall_sso_call",
+                        "value" : "firewall_sso_call"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac"
+                           }
+                        },
+                        "text" : "Modify node by MAC",
+                        "value" : "modify_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Modify existing user",
+                        "value" : "modify_person"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, reason, $reason"
+                           }
+                        },
+                        "text" : "Reevaluate access by MAC",
+                        "value" : "reevaluate_access"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, pid, $pid"
+                           }
+                        },
+                        "text" : "Register a new node by PID",
+                        "value" : "register_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "ip, $ip, pid, $pid"
+                           }
+                        },
+                        "text" : "Register node by IP",
+                        "value" : "register_node_ip"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "$mac"
+                           }
+                        },
+                        "text" : "Release all security events for node by MAC",
+                        "value" : "release_all_security_events"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "role, $role"
+                           }
+                        },
+                        "text" : "role_detail",
+                        "value" : "role_detail"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "$ip, mac, $mac, net_type, TYPE"
+                           }
+                        },
+                        "text" : "Launch a scan for the device",
+                        "value" : "trigger_scan"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, tid, TYPEID, type, TYPE"
+                           }
+                        },
+                        "text" : "Trigger a security event",
+                        "value" : "trigger_security_event"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Deregister node by PID",
+                        "value" : "unreg_node_for_pid"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "Update ip4log by IP and MAC",
+                        "value" : "update_ip4log"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "Update ip6log by IP and MAC",
+                        "value" : "update_ip6log"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "role, $role"
+                           }
+                        },
+                        "text" : "Update role configuration",
+                        "value" : "update_role_configuration"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "update_switch_role_network",
+                        "value" : "update_switch_role_network"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "api_parameters" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "modify_node: mac, $mac"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.api_method",
+                  "message" : "'nope' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.api_parameters",
+                  "message" : "Api parameters field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.api_method",
+                  "message" : "Api method field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               ":"
+            ]
+         }
+      ]
+   },
    "cidr" : {
       "format" : [
          {
@@ -1507,6 +1802,499 @@
          }
       ]
    },
+   "datetimepicker" : {
+      "format" : [
+         {
+            "value" : {
+               "date" : "2030-01-02",
+               "time" : "10:30"
+            }
+         },
+         {
+            "value" : {
+               "date" : "2030-1-2",
+               "time" : "1:3"
+            }
+         },
+         {
+            "value" : {
+               "date" : null,
+               "time" : null
+            }
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "date" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : "yyyy-mm-dd",
+               "required" : false,
+               "type" : "string"
+            },
+            "time" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : "HH:MM",
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : false,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "2030-01-02 10:30"
+         },
+         {
+            "exists" : true,
+            "value" : "2030-01-02 "
+         },
+         {
+            "exists" : true,
+            "value" : " 10:30"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.date",
+                  "message" : "Date shouldn't exceed 2038-01-18"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : null
+         }
+      ]
+   },
+   "dhcpanswer" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "type" : "3",
+                  "value" : "10.0.0.1"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "3",
+                  "value" : "10.0.0.1"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "3",
+                  "value" : null
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "type" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "text" : "OptionARPCacheTimeout(35)",
+                        "value" : 35
+                     },
+                     {
+                        "text" : "OptionAllSubnetsAreLocal(27)",
+                        "value" : 27
+                     },
+                     {
+                        "text" : "OptionBootFileName(67)",
+                        "value" : 67
+                     },
+                     {
+                        "text" : "OptionBootFileSize(13)",
+                        "value" : 13
+                     },
+                     {
+                        "text" : "OptionBroadcastAddress(28)",
+                        "value" : 28
+                     },
+                     {
+                        "text" : "OptionClasslessRouteFormat(121)",
+                        "value" : 121
+                     },
+                     {
+                        "text" : "OptionClientArchitecture(93)",
+                        "value" : 93
+                     },
+                     {
+                        "text" : "OptionClientIdentifier(61)",
+                        "value" : 61
+                     },
+                     {
+                        "text" : "OptionCookieServer(8)",
+                        "value" : 8
+                     },
+                     {
+                        "text" : "OptionDHCPMessageType(53)",
+                        "value" : 53
+                     },
+                     {
+                        "text" : "OptionDefaultFingerServer(73)",
+                        "value" : 73
+                     },
+                     {
+                        "text" : "OptionDefaultIPTimeToLive(23)",
+                        "value" : 23
+                     },
+                     {
+                        "text" : "OptionDefaultInternetRelayChatServer(74)",
+                        "value" : 74
+                     },
+                     {
+                        "text" : "OptionDefaultWorldWideWebServer(72)",
+                        "value" : 72
+                     },
+                     {
+                        "text" : "OptionDomainName(15)",
+                        "value" : 15
+                     },
+                     {
+                        "text" : "OptionDomainNameServer(6)",
+                        "value" : 6
+                     },
+                     {
+                        "text" : "OptionEthernetEncapsulation(36)",
+                        "value" : 36
+                     },
+                     {
+                        "text" : "OptionExtensionsPath(18)",
+                        "value" : 18
+                     },
+                     {
+                        "text" : "OptionHostName(12)",
+                        "value" : 12
+                     },
+                     {
+                        "text" : "OptionIPAddressLeaseTime(51)",
+                        "value" : 51
+                     },
+                     {
+                        "text" : "OptionIPForwardingEnableDisable(19)",
+                        "value" : 19
+                     },
+                     {
+                        "text" : "OptionImpressServer(10)",
+                        "value" : 10
+                     },
+                     {
+                        "text" : "OptionInterfaceMTU(26)",
+                        "value" : 26
+                     },
+                     {
+                        "text" : "OptionLPRServer(9)",
+                        "value" : 9
+                     },
+                     {
+                        "text" : "OptionLogServer(7)",
+                        "value" : 7
+                     },
+                     {
+                        "text" : "OptionMaskSupplier(30)",
+                        "value" : 30
+                     },
+                     {
+                        "text" : "OptionMaximumDHCPMessageSize(57)",
+                        "value" : 57
+                     },
+                     {
+                        "text" : "OptionMaximumDatagramReassemblySize(22)",
+                        "value" : 22
+                     },
+                     {
+                        "text" : "OptionMeritDumpFile(14)",
+                        "value" : 14
+                     },
+                     {
+                        "text" : "OptionMessage(56)",
+                        "value" : 56
+                     },
+                     {
+                        "text" : "OptionMobileIPHomeAgent(68)",
+                        "value" : 68
+                     },
+                     {
+                        "text" : "OptionNameServer(5)",
+                        "value" : 5
+                     },
+                     {
+                        "text" : "OptionNetBIOSOverTCPIPDatagramDistributionServer(45)",
+                        "value" : 45
+                     },
+                     {
+                        "text" : "OptionNetBIOSOverTCPIPNameServer(44)",
+                        "value" : 44
+                     },
+                     {
+                        "text" : "OptionNetBIOSOverTCPIPNodeType(46)",
+                        "value" : 46
+                     },
+                     {
+                        "text" : "OptionNetBIOSOverTCPIPScope(47)",
+                        "value" : 47
+                     },
+                     {
+                        "text" : "OptionNetwareIPDomain(62)",
+                        "value" : 62
+                     },
+                     {
+                        "text" : "OptionNetwareIPInformation(63)",
+                        "value" : 63
+                     },
+                     {
+                        "text" : "OptionNetworkInformationServers(41)",
+                        "value" : 41
+                     },
+                     {
+                        "text" : "OptionNetworkInformationServiceDomain(40)",
+                        "value" : 40
+                     },
+                     {
+                        "text" : "OptionNetworkInformationServicePlusDomain(64)",
+                        "value" : 64
+                     },
+                     {
+                        "text" : "OptionNetworkInformationServicePlusServers(65)",
+                        "value" : 65
+                     },
+                     {
+                        "text" : "OptionNetworkNewsTransportProtocol(71)",
+                        "value" : 71
+                     },
+                     {
+                        "text" : "OptionNetworkTimeProtocolServers(42)",
+                        "value" : 42
+                     },
+                     {
+                        "text" : "OptionNonLocalSourceRoutingEnableDisable(20)",
+                        "value" : 20
+                     },
+                     {
+                        "text" : "OptionOverload(52)",
+                        "value" : 52
+                     },
+                     {
+                        "text" : "OptionParameterRequestList(55)",
+                        "value" : 55
+                     },
+                     {
+                        "text" : "OptionPathMTUAgingTimeout(24)",
+                        "value" : 24
+                     },
+                     {
+                        "text" : "OptionPathMTUPlateauTable(25)",
+                        "value" : 25
+                     },
+                     {
+                        "text" : "OptionPerformMaskDiscovery(29)",
+                        "value" : 29
+                     },
+                     {
+                        "text" : "OptionPerformRouterDiscovery(31)",
+                        "value" : 31
+                     },
+                     {
+                        "text" : "OptionPolicyFilter(21)",
+                        "value" : 21
+                     },
+                     {
+                        "text" : "OptionPostOfficeProtocolServer(70)",
+                        "value" : 70
+                     },
+                     {
+                        "text" : "OptionRebindingTimeValue(59)",
+                        "value" : 59
+                     },
+                     {
+                        "text" : "OptionRelayAgentInformation(82)",
+                        "value" : 82
+                     },
+                     {
+                        "text" : "OptionRenewalTimeValue(58)",
+                        "value" : 58
+                     },
+                     {
+                        "text" : "OptionRequestedIPAddress(50)",
+                        "value" : 50
+                     },
+                     {
+                        "text" : "OptionResourceLocationServer(11)",
+                        "value" : 11
+                     },
+                     {
+                        "text" : "OptionRootPath(17)",
+                        "value" : 17
+                     },
+                     {
+                        "text" : "OptionRouter(3)",
+                        "value" : 3
+                     },
+                     {
+                        "text" : "OptionRouterSolicitationAddress(32)",
+                        "value" : 32
+                     },
+                     {
+                        "text" : "OptionServerIdentifier(54)",
+                        "value" : 54
+                     },
+                     {
+                        "text" : "OptionSimpleMailTransportProtocol(69)",
+                        "value" : 69
+                     },
+                     {
+                        "text" : "OptionStaticRoute(33)",
+                        "value" : 33
+                     },
+                     {
+                        "text" : "OptionStreetTalkDirectoryAssistance(76)",
+                        "value" : 76
+                     },
+                     {
+                        "text" : "OptionStreetTalkServer(75)",
+                        "value" : 75
+                     },
+                     {
+                        "text" : "OptionSubnetMask(1)",
+                        "value" : 1
+                     },
+                     {
+                        "text" : "OptionSwapServer(16)",
+                        "value" : 16
+                     },
+                     {
+                        "text" : "OptionTCPDefaultTTL(37)",
+                        "value" : 37
+                     },
+                     {
+                        "text" : "OptionTCPKeepaliveGarbage(39)",
+                        "value" : 39
+                     },
+                     {
+                        "text" : "OptionTCPKeepaliveInterval(38)",
+                        "value" : 38
+                     },
+                     {
+                        "text" : "OptionTFTPServerName(66)",
+                        "value" : 66
+                     },
+                     {
+                        "text" : "OptionTZDatabaseString(101)",
+                        "value" : 101
+                     },
+                     {
+                        "text" : "OptionTZPOSIXString(100)",
+                        "value" : 100
+                     },
+                     {
+                        "text" : "OptionTimeOffset(2)",
+                        "value" : 2
+                     },
+                     {
+                        "text" : "OptionTimeServer(4)",
+                        "value" : 4
+                     },
+                     {
+                        "text" : "OptionTrailerEncapsulation(34)",
+                        "value" : 34
+                     },
+                     {
+                        "text" : "OptionUserClass(77)",
+                        "value" : 77
+                     },
+                     {
+                        "text" : "OptionVendorClassIdentifier(60)",
+                        "value" : 60
+                     },
+                     {
+                        "text" : "OptionVendorSpecificInformation(43)",
+                        "value" : 43
+                     },
+                     {
+                        "text" : "OptionXWindowSystemDisplayManager(49)",
+                        "value" : 49
+                     },
+                     {
+                        "text" : "OptionXWindowSystemFontServer(48)",
+                        "value" : 48
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "3 = 10.0.0.1"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "3 = 10.0.0.1"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "'999' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "Type field is required"
+               }
+            ]
+         }
+      ]
+   },
    "duration" : {
       "format" : [
          {
@@ -1637,6 +2425,312 @@
          }
       ]
    },
+   "dynamiclist" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "api_method" : "modify_node",
+                  "api_parameters" : "x"
+               }
+            ]
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "api_method" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Create new user account",
+                        "value" : "add_person"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, security_event_id , SECURITY_EVENT_ID"
+                           }
+                        },
+                        "text" : "Close security event",
+                        "value" : "close_security_event"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "ip, $ip"
+                           }
+                        },
+                        "text" : "Deregister node by IP",
+                        "value" : "deregister_node_ip"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, username, $username"
+                           }
+                        },
+                        "text" : "Register node by MAC",
+                        "value" : "dynamic_register_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac"
+                           }
+                        },
+                        "text" : "fingerbank_lookup",
+                        "value" : "fingerbank_lookup"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip, timeout, $timeout"
+                           }
+                        },
+                        "text" : "firewall_sso_call",
+                        "value" : "firewall_sso_call"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac"
+                           }
+                        },
+                        "text" : "Modify node by MAC",
+                        "value" : "modify_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Modify existing user",
+                        "value" : "modify_person"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, reason, $reason"
+                           }
+                        },
+                        "text" : "Reevaluate access by MAC",
+                        "value" : "reevaluate_access"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, pid, $pid"
+                           }
+                        },
+                        "text" : "Register a new node by PID",
+                        "value" : "register_node"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "ip, $ip, pid, $pid"
+                           }
+                        },
+                        "text" : "Register node by IP",
+                        "value" : "register_node_ip"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "$mac"
+                           }
+                        },
+                        "text" : "Release all security events for node by MAC",
+                        "value" : "release_all_security_events"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "role, $role"
+                           }
+                        },
+                        "text" : "role_detail",
+                        "value" : "role_detail"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "$ip, mac, $mac, net_type, TYPE"
+                           }
+                        },
+                        "text" : "Launch a scan for the device",
+                        "value" : "trigger_scan"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, tid, TYPEID, type, TYPE"
+                           }
+                        },
+                        "text" : "Trigger a security event",
+                        "value" : "trigger_security_event"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "pid, $pid"
+                           }
+                        },
+                        "text" : "Deregister node by PID",
+                        "value" : "unreg_node_for_pid"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "Update ip4log by IP and MAC",
+                        "value" : "update_ip4log"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "Update ip6log by IP and MAC",
+                        "value" : "update_ip6log"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "role, $role"
+                           }
+                        },
+                        "text" : "Update role configuration",
+                        "value" : "update_role_configuration"
+                     },
+                     {
+                        "sibling" : {
+                           "api_parameters" : {
+                              "default" : "mac, $mac, ip, $ip"
+                           }
+                        },
+                        "text" : "update_switch_role_network",
+                        "value" : "update_switch_role_network"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "api_parameters" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "modify_node: mac, $mac",
+               "modify_node: x"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.api_parameters",
+                  "message" : "Api parameters field is required"
+               }
+            ]
+         }
+      ]
+   },
+   "dynamictable" : {
+      "format" : [
+         {
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "required" : false,
+            "type" : "string"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         }
+      ]
+   },
    "email" : {
       "format" : [
          {
@@ -1690,6 +2784,115 @@
          {
             "exists" : false,
             "value" : null
+         }
+      ]
+   },
+   "envvar" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "name" : "A",
+                  "value" : "1"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "name" : "A",
+                  "value" : "1"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "name" : "A",
+                  "value" : null
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "name" : "A",
+                  "value" : "x=y"
+               },
+               {
+                  "name" : "B",
+                  "value" : ""
+               }
+            ]
+         },
+         {
+            "value" : []
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "name" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "A=1"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "A="
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "=1"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "A=x=y"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "="
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
          }
       ]
    },
@@ -2157,6 +3360,82 @@
          }
       ]
    },
+   "nameval" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "name" : "a",
+                  "value" : "1"
+               }
+            ]
+         },
+         {
+            "value" : []
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "name" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "name" : "a",
+                  "value" : "1"
+               },
+               {
+                  "name" : "b"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "value" : "1"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "name" : "a",
+                  "value" : "1"
+               }
+            ]
+         }
+      ]
+   },
    "password_pf" : {
       "format" : [
          {
@@ -2290,6 +3569,605 @@
          {
             "exists" : false,
             "value" : null
+         }
+      ]
+   },
+   "personmapping" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "openid_field" : "given_name",
+                  "person_field" : "firstname"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "openid_field" : null,
+                  "person_field" : "email"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "openid_field" : "b:c",
+                  "person_field" : "a"
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "openid_field" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "person_field" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "text" : "firstname",
+                        "value" : "firstname"
+                     },
+                     {
+                        "text" : "lastname",
+                        "value" : "lastname"
+                     },
+                     {
+                        "text" : "email",
+                        "value" : "email"
+                     },
+                     {
+                        "text" : "telephone",
+                        "value" : "telephone"
+                     },
+                     {
+                        "text" : "company",
+                        "value" : "company"
+                     },
+                     {
+                        "text" : "address",
+                        "value" : "address"
+                     },
+                     {
+                        "text" : "notes",
+                        "value" : "notes"
+                     },
+                     {
+                        "text" : "sponsor",
+                        "value" : "sponsor"
+                     },
+                     {
+                        "text" : "Anniversary",
+                        "value" : "anniversary"
+                     },
+                     {
+                        "text" : "Birthday",
+                        "value" : "birthday"
+                     },
+                     {
+                        "text" : "gender",
+                        "value" : "gender"
+                     },
+                     {
+                        "text" : "lang",
+                        "value" : "lang"
+                     },
+                     {
+                        "text" : "nickname",
+                        "value" : "nickname"
+                     },
+                     {
+                        "text" : "cell phone",
+                        "value" : "cell_phone"
+                     },
+                     {
+                        "text" : "work phone",
+                        "value" : "work_phone"
+                     },
+                     {
+                        "text" : "title",
+                        "value" : "title"
+                     },
+                     {
+                        "text" : "building number",
+                        "value" : "building_number"
+                     },
+                     {
+                        "text" : "appartment number",
+                        "value" : "apartment_number"
+                     },
+                     {
+                        "text" : "room number",
+                        "value" : "room_number"
+                     },
+                     {
+                        "text" : "custom field 1",
+                        "value" : "custom_field_1"
+                     },
+                     {
+                        "text" : "custom field 2",
+                        "value" : "custom_field_2"
+                     },
+                     {
+                        "text" : "custom field 3",
+                        "value" : "custom_field_3"
+                     },
+                     {
+                        "text" : "custom field 4",
+                        "value" : "custom_field_4"
+                     },
+                     {
+                        "text" : "custom field 5",
+                        "value" : "custom_field_5"
+                     },
+                     {
+                        "text" : "custom field 6",
+                        "value" : "custom_field_6"
+                     },
+                     {
+                        "text" : "custom field 7",
+                        "value" : "custom_field_7"
+                     },
+                     {
+                        "text" : "custom field 8",
+                        "value" : "custom_field_8"
+                     },
+                     {
+                        "text" : "custom field 9",
+                        "value" : "custom_field_9"
+                     },
+                     {
+                        "text" : "portal",
+                        "value" : "portal"
+                     },
+                     {
+                        "text" : "Source",
+                        "value" : "source"
+                     },
+                     {
+                        "text" : "psk",
+                        "value" : "psk"
+                     },
+                     {
+                        "text" : "potd",
+                        "value" : "potd"
+                     },
+                     {
+                        "text" : "otp",
+                        "value" : "otp"
+                     },
+                     {
+                        "text" : "sponsored_date",
+                        "value" : "sponsored_date"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "firstname:given_name"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.person_field",
+                  "message" : "'pid' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.openid_field",
+                  "message" : "Openid field field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               ":"
+            ]
+         }
+      ]
+   },
+   "portalmoduleaction" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "type" : "set_role",
+                  "value" : "guest"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "set_unreg_date",
+                  "value" : "2030-01-01"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "set_role",
+                  "value" : "a,b"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "set_role",
+                  "value" : "a,b"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "set_role",
+                  "value" : ""
+               }
+            ]
+         },
+         {
+            "die" : "Can't use an undefined value as an ARRAY reference"
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "type" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "siblings" : {
+                           "type" : {
+                              "allowed_values" : [
+                                 {
+                                    "text" : "default",
+                                    "value" : "default"
+                                 },
+                                 {
+                                    "text" : "guest",
+                                    "value" : "guest"
+                                 }
+                              ]
+                           }
+                        },
+                        "text" : "Role",
+                        "value" : "set_role"
+                     },
+                     {
+                        "text" : "set_unregdate",
+                        "value" : "set_unreg_date"
+                     },
+                     {
+                        "text" : "Access duration",
+                        "value" : "set_access_duration"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "set_role(guest)"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "set_unregdate(2030-01-01)"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "set_role()"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "'nope' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "Type field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "set_role(a,b)"
+            ]
+         }
+      ]
+   },
+   "profilefilter" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "match" : "Guest",
+                  "type" : "ssid"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "match" : "Guest",
+                  "type" : "ssid"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "match" : "10.0.0.0/8",
+                  "type" : "network"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "match" : ":b:c",
+                  "type" : "a"
+               }
+            ]
+         },
+         {
+            "value" : []
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "match" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "type" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "text" : "Connection Sub Type",
+                        "value" : "connection_sub_type"
+                     },
+                     {
+                        "text" : "Connection Type",
+                        "value" : "connection_type"
+                     },
+                     {
+                        "text" : "Full Qualified Domain Name",
+                        "value" : "fqdn"
+                     },
+                     {
+                        "text" : "Network",
+                        "value" : "network"
+                     },
+                     {
+                        "text" : "Node role",
+                        "value" : "node_role"
+                     },
+                     {
+                        "text" : "Port",
+                        "value" : "port"
+                     },
+                     {
+                        "text" : "Realm",
+                        "value" : "realm"
+                     },
+                     {
+                        "text" : "SSID",
+                        "value" : "ssid"
+                     },
+                     {
+                        "text" : "Switch",
+                        "value" : "switch"
+                     },
+                     {
+                        "text" : "Switch Group",
+                        "value" : "switch_group"
+                     },
+                     {
+                        "text" : "Switch Mac",
+                        "value" : "switch_mac"
+                     },
+                     {
+                        "text" : "Switch Port",
+                        "value" : "switch_port"
+                     },
+                     {
+                        "text" : "Time period",
+                        "value" : "time"
+                     },
+                     {
+                        "text" : "URI",
+                        "value" : "uri"
+                     },
+                     {
+                        "text" : "VLAN",
+                        "value" : "vlan"
+                     }
+                  ],
+                  "default" : "ssid",
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "ssid:Guest"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "network:10.0.0.0/8"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "'abc' is an invalid network spec"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "Filter 'nope:x' has an invalid type 'nope'"
+               },
+               {
+                  "field" : "f.0.type",
+                  "message" : "'nope' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "Filter ':x' is invalid please update to newer format 'type:data'"
+               },
+               {
+                  "field" : "f.0.type",
+                  "message" : "Type field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "Filter 'ssid:' has no data defined"
+               },
+               {
+                  "field" : "f.0.match",
+                  "message" : "Match field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "realm:a:b"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "connection_type:Wireless-802.11-EAP"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "'nope' is an invalid connection_type"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "time:wd {Mon-Fri}"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0",
+                  "message" : "'junk' is an invalid time spec"
+               }
+            ]
          }
       ]
    },
@@ -2440,6 +4318,168 @@
          {
             "exists" : true,
             "value" : []
+         }
+      ]
+   },
+   "radiusanswer" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "prefix" : "reply",
+                  "type" : "Reply-Message",
+                  "value" : "hi"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "prefix" : "",
+                  "type" : "Reply-Message",
+                  "value" : "hi"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "prefix" : "a",
+                  "type" : "b",
+                  "value" : "v"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "prefix" : "",
+                  "type" : "T",
+                  "value" : null
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "prefix" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "text" : "Request",
+                        "value" : "request"
+                     },
+                     {
+                        "text" : "Control",
+                        "value" : "control"
+                     },
+                     {
+                        "text" : "Config",
+                        "value" : "config"
+                     },
+                     {
+                        "text" : "Reply",
+                        "value" : "reply"
+                     },
+                     {
+                        "text" : "Proxy Request",
+                        "value" : "proxy-request"
+                     },
+                     {
+                        "text" : "Proxy Reply",
+                        "value" : "proxy-reply"
+                     },
+                     {
+                        "text" : "CoA",
+                        "value" : "coa"
+                     },
+                     {
+                        "text" : "Disconnect",
+                        "value" : "disconnect"
+                     },
+                     {
+                        "text" : "Session State",
+                        "value" : "session-state"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               },
+               "type" : {
+                  "allow_custom" : true,
+                  "allowed_lookup" : {
+                     "field_name" : "name",
+                     "search_path" : "/api/v1/radius_attributes",
+                     "value_name" : "name"
+                  },
+                  "default" : null,
+                  "implied" : null,
+                  "pattern" : {
+                     "message" : "A RADIUS attribute name",
+                     "regex" : "^[0-9A-Za-z-.:_-]+$"
+                  },
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "reply:Reply-Message = hi"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "Reply-Message = hi"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "Reply-Message = hi"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.prefix",
+                  "message" : "'bad' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "Type field is required"
+               }
+            ]
          }
       ]
    },
@@ -3162,6 +5202,319 @@
          }
       ]
    },
+   "switchparam" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "type" : "_RoleMap",
+                  "value" : "Y"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "_RoleMap",
+                  "value" : "Y"
+               }
+            ]
+         },
+         {
+            "value" : [
+               {
+                  "type" : "_RoleMap",
+                  "value" : null
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "type" : {
+                  "allow_custom" : false,
+                  "allowed" : [
+                     {
+                        "text" : "ExternalPortalEnforcement",
+                        "value" : "ExternalPortalEnforcement"
+                     },
+                     {
+                        "text" : "RoleMap",
+                        "value" : "RoleMap"
+                     },
+                     {
+                        "text" : "SNMPAuthPasswordRead",
+                        "value" : "SNMPAuthPasswordRead"
+                     },
+                     {
+                        "text" : "SNMPAuthPasswordTrap",
+                        "value" : "SNMPAuthPasswordTrap"
+                     },
+                     {
+                        "text" : "SNMPAuthPasswordWrite",
+                        "value" : "SNMPAuthPasswordWrite"
+                     },
+                     {
+                        "text" : "SNMPAuthProtocolRead",
+                        "value" : "SNMPAuthProtocolRead"
+                     },
+                     {
+                        "text" : "SNMPAuthProtocolTrap",
+                        "value" : "SNMPAuthProtocolTrap"
+                     },
+                     {
+                        "text" : "SNMPAuthProtocolWrite",
+                        "value" : "SNMPAuthProtocolWrite"
+                     },
+                     {
+                        "text" : "SNMPCommunityRead",
+                        "value" : "SNMPCommunityRead"
+                     },
+                     {
+                        "text" : "SNMPCommunityTrap",
+                        "value" : "SNMPCommunityTrap"
+                     },
+                     {
+                        "text" : "SNMPCommunityWrite",
+                        "value" : "SNMPCommunityWrite"
+                     },
+                     {
+                        "text" : "SNMPEngineID",
+                        "value" : "SNMPEngineID"
+                     },
+                     {
+                        "text" : "SNMPPrivPasswordRead",
+                        "value" : "SNMPPrivPasswordRead"
+                     },
+                     {
+                        "text" : "SNMPPrivPasswordTrap",
+                        "value" : "SNMPPrivPasswordTrap"
+                     },
+                     {
+                        "text" : "SNMPPrivPasswordWrite",
+                        "value" : "SNMPPrivPasswordWrite"
+                     },
+                     {
+                        "text" : "SNMPPrivProtocolRead",
+                        "value" : "SNMPPrivProtocolRead"
+                     },
+                     {
+                        "text" : "SNMPPrivProtocolTrap",
+                        "value" : "SNMPPrivProtocolTrap"
+                     },
+                     {
+                        "text" : "SNMPPrivProtocolWrite",
+                        "value" : "SNMPPrivProtocolWrite"
+                     },
+                     {
+                        "text" : "SNMPUseConnector",
+                        "value" : "SNMPUseConnector"
+                     },
+                     {
+                        "text" : "SNMPUserNameRead",
+                        "value" : "SNMPUserNameRead"
+                     },
+                     {
+                        "text" : "SNMPUserNameTrap",
+                        "value" : "SNMPUserNameTrap"
+                     },
+                     {
+                        "text" : "SNMPUserNameWrite",
+                        "value" : "SNMPUserNameWrite"
+                     },
+                     {
+                        "text" : "SNMPVersion",
+                        "value" : "SNMPVersion"
+                     },
+                     {
+                        "text" : "SNMPVersionTrap",
+                        "value" : "SNMPVersionTrap"
+                     },
+                     {
+                        "text" : "UrlMap",
+                        "value" : "UrlMap"
+                     },
+                     {
+                        "text" : "VlanMap",
+                        "value" : "VlanMap"
+                     },
+                     {
+                        "text" : "VoIPEnabled",
+                        "value" : "VoIPEnabled"
+                     },
+                     {
+                        "text" : "cliEnablePwd",
+                        "value" : "cliEnablePwd"
+                     },
+                     {
+                        "text" : "cliPwd",
+                        "value" : "cliPwd"
+                     },
+                     {
+                        "text" : "cliTransport",
+                        "value" : "cliTransport"
+                     },
+                     {
+                        "text" : "cliUser",
+                        "value" : "cliUser"
+                     },
+                     {
+                        "text" : "coaPort",
+                        "value" : "coaPort"
+                     },
+                     {
+                        "text" : "controllerIp",
+                        "value" : "controllerIp"
+                     },
+                     {
+                        "text" : "deauthMethod",
+                        "value" : "deauthMethod"
+                     },
+                     {
+                        "text" : "disconnectPort",
+                        "value" : "disconnectPort"
+                     },
+                     {
+                        "text" : "id",
+                        "value" : "id"
+                     },
+                     {
+                        "text" : "inlineTrigger",
+                        "value" : "inlineTrigger"
+                     },
+                     {
+                        "text" : "ip",
+                        "value" : "ip"
+                     },
+                     {
+                        "text" : "macSearchesMaxNb",
+                        "value" : "macSearchesMaxNb"
+                     },
+                     {
+                        "text" : "macSearchesSleepInterval",
+                        "value" : "macSearchesSleepInterval"
+                     },
+                     {
+                        "text" : "mode",
+                        "value" : "mode"
+                     },
+                     {
+                        "text" : "radiusDeauthUseConnector",
+                        "value" : "radiusDeauthUseConnector"
+                     },
+                     {
+                        "text" : "roles",
+                        "value" : "roles"
+                     },
+                     {
+                        "text" : "switchIp",
+                        "value" : "switchIp"
+                     },
+                     {
+                        "text" : "switchMac",
+                        "value" : "switchMac"
+                     },
+                     {
+                        "text" : "type",
+                        "value" : "type"
+                     },
+                     {
+                        "text" : "uplink",
+                        "value" : "uplink"
+                     },
+                     {
+                        "text" : "useCoA",
+                        "value" : "useCoA"
+                     },
+                     {
+                        "text" : "vlans",
+                        "value" : "vlans"
+                     },
+                     {
+                        "text" : "wsPwd",
+                        "value" : "wsPwd"
+                     },
+                     {
+                        "text" : "wsPath",
+                        "value" : "wsPath"
+                     },
+                     {
+                        "text" : "wsTransport",
+                        "value" : "wsTransport"
+                     },
+                     {
+                        "text" : "wsUser",
+                        "value" : "wsUser"
+                     },
+                     {
+                        "text" : "group",
+                        "value" : "group"
+                     }
+                  ],
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "'_RoleMap' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "'nope' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "'_RoleMap' is not a valid value"
+               },
+               {
+                  "field" : "f.0.value",
+                  "message" : "Value field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "="
+            ]
+         }
+      ]
+   },
    "text_hfh" : {
       "format" : [
          {
@@ -3320,6 +5673,139 @@
          {
             "exists" : false,
             "value" : null
+         }
+      ]
+   },
+   "userpass" : {
+      "format" : [
+         {
+            "value" : {
+               "pass" : "p",
+               "user" : "u"
+            }
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "pass" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : "**************",
+               "required" : false,
+               "type" : "string"
+            },
+            "user" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : false,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : {
+               "pass" : "PF_ENC[p]",
+               "user" : "u"
+            }
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "user" : "u"
+            }
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "pass" : "PF_ENC[p]"
+            }
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "userpass_list" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "pass" : "p",
+                  "user" : "u"
+               }
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "pass" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : "**************",
+                  "required" : false,
+                  "type" : "string"
+               },
+               "user" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "pass" : "PF_ENC[p]",
+                  "user" : "u"
+               },
+               {
+                  "user" : "v"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
          }
       ]
    }
