@@ -215,13 +215,13 @@ func TestLoadConfUnclosedSection(t *testing.T) {
 func TestEnvOrDefaultEmptyEnvUsesDefault(t *testing.T) {
 	// pf::IniFiles env_or_default: empty value -> default
 	t.Setenv("PFCONFIG_TEST_EMPTY", "")
-	if got := perlExpand(`[% ENV.env_or_default("PFCONFIG_TEST_EMPTY", "dflt") %]`); got != "dflt" {
+	if got := expandEnv(`[% ENV.env_or_default("PFCONFIG_TEST_EMPTY", "dflt") %]`); got != "dflt" {
 		t.Errorf("got %q, want dflt", got)
 	}
 }
 
 func TestEnvOrDefaultEmptyDefault(t *testing.T) {
-	if got := perlExpand(`x[% ENV.env_or_default("PFCONFIG_TEST_UNSET_X", "") %]y`); got != "xy" {
+	if got := expandEnv(`x[% ENV.env_or_default("PFCONFIG_TEST_UNSET_X", "") %]y`); got != "xy" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -233,8 +233,8 @@ func TestEnvOrDefaultMalformedLeftAlone(t *testing.T) {
 		`[% ENV.other("A", "b") %]`,
 		`ENV.env_or_default("A", "b")`,
 	} {
-		if got := perlExpand(in); got != in {
-			t.Errorf("perlExpand(%q)=%q, must be left untouched", in, got)
+		if got := expandEnv(in); got != in {
+			t.Errorf("expandEnv(%q)=%q, must be left untouched", in, got)
 		}
 	}
 }
@@ -245,5 +245,15 @@ func TestEnvOrDefaultInSectionAndValue(t *testing.T) {
 	c := loadString(t, "[[% ENV.env_or_default(\"PFCONFIG_TEST_SECT\", \"dev\") %]]\nhost=[% ENV.env_or_default(\"PFCONFIG_TEST_HOST\", \"localhost\") %]:5432\n")
 	if c.Sections["prod"]["host"] != "db.local:5432" {
 		t.Errorf("got %v", c.Sections)
+	}
+}
+
+func TestLoadConfParamsOutsideSectionIgnored(t *testing.T) {
+	c := loadString(t, "orphan=1\n[s]\nk=v\n")
+	if !slices.Equal(c.SectionsOrdered, []string{"s"}) || len(c.Sections) != 1 {
+		t.Errorf("sections %q", c.SectionsOrdered)
+	}
+	if c.Sections["s"]["k"] != "v" {
+		t.Errorf("s=%v", c.Sections["s"])
 	}
 }

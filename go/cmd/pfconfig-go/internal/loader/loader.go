@@ -2,19 +2,22 @@
 package loader
 
 import (
+	"fmt"
 	"os"
 	"regexp"
 	"strings"
 	"time"
 
-	ini "go/ini"
+	inifiles "github.com/inverse-inc/go-config-inifiles"
 )
 
 const (
-	ConfFilesDir          = "conf"
-	ControlFilesDir       = "var/control"
-	PfconfigFilePath      = "pfconfig.conf"
-	defaultIniSectionName = "__DEFAULT__"
+	ConfFilesDir     = "conf"
+	ControlFilesDir  = "var/control"
+	PfconfigFilePath = "pfconfig.conf"
+	// orphanSection collects parameters found before any section header;
+	// it is dropped from the result so such lines are ignored.
+	orphanSection = "__PFCONFIG_ORPHAN__"
 )
 
 type (
@@ -27,12 +30,12 @@ type (
 
 var perlExpandRegex = regexp.MustCompile(`\[%\s*ENV\.env_or_default\(\s*(?:"(?P<g1>(?:[^"\\]|\\.)*)"|'(?P<g2>(?:[^'\\]|\\.)*)')\s*,\s*(?:"(?P<g3>(?:[^"\\]|\\.)*)"|'(?P<g4>(?:[^'\\]|\\.)*)')\s*\)\s*%\]`)
 
-func perlExpand(value string) string {
-	data := perlExpandRegex.FindAllStringSubmatch(value, -1)
-	if len(data) == 0 {
-		return strings.TrimSpace(value)
-	}
-	for _, match := range data {
+// expandEnv mirrors pf::IniFiles -envsubst: the whole file goes through
+// Template Toolkit, where ENV.env_or_default(name, default) is the only
+// construct used in PacketFence configuration files.
+func expandEnv(text string) string {
+	return perlExpandRegex.ReplaceAllStringFunc(text, func(m string) string {
+		match := perlExpandRegex.FindStringSubmatch(m)
 		envVar := match[1]
 		if len(envVar) == 0 {
 			envVar = match[2]
@@ -41,64 +44,61 @@ func perlExpand(value string) string {
 		if len(defaultVar) == 0 {
 			defaultVar = match[4]
 		}
-		var newVar string
 		if len(envVar) != 0 {
-			var ok bool
-			newVar, ok = os.LookupEnv(envVar)
-			if !ok || len(newVar) == 0 {
-				newVar = defaultVar
+			if v, ok := os.LookupEnv(envVar); ok && len(v) != 0 {
+				return v
 			}
-		} else {
-			newVar = defaultVar
 		}
-		value = strings.Replace(value, match[0], newVar, 1)
-	}
-	return strings.TrimSpace(value)
+		return defaultVar
+	})
 }
 
-// LoadConf loads a configuration from file and its defaults if applicable.
-func LoadConf(path string) (*Conf, error) {
-	var err error
-	var confFile *ini.File
-	defaultsFilePath := path + ".defaults"
-	var sources []any
-	if _, err = os.Stat(defaultsFilePath); err == nil {
-		sources = append(sources, defaultsFilePath)
-	}
-	sources = append(sources, path)
-	timeRead := time.Now()
-	confFile, err = ini.LoadSources(
-		sources,
-		ini.IgnoreContinuation(true),
-		ini.PreserveSurroundingQuotes(true),
-		ini.IgnoreInlineComment(true),
-		ini.ValueMapping(perlExpand), // values
-		ini.NameMapping(perlExpand),  // struct map names
-		ini.AllowHeredocMultilineValues(true),
-		ini.DefaultSectionName(defaultIniSectionName), // some conf have [DEFAULT] sections, so use an other one
-	)
+func loadIni(path string, opts ...inifiles.Option) (*inifiles.Config, error) {
+	opts = append([]inifiles.Option{inifiles.WithAllowEmpty(true), inifiles.WithFallback(orphanSection)}, opts...)
+	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
 	}
-	iniSections := confFile.Sections()
-	sections := make(map[string]map[string]string, len(iniSections)-1)
-	sectionsOrdered := make([]string, 0, len(iniSections)-1)
-	for _, section := range iniSections {
-		sectionName := section.Name()
-		if sectionName == defaultIniSectionName {
-			// ignore default section when params are not in any section, should be empty
-			//if len(section.Keys()) != 0 {
-			//return nil, fmt.Errorf("file %s contains field outside of a section", path)
-			//}
+	cfg, err := inifiles.NewFromBytes([]byte(expandEnv(string(data))), opts...)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	return cfg, nil
+}
+
+// LoadConf loads a configuration from file, importing its .defaults file
+// (Config::IniFiles -import) when one exists.
+func LoadConf(path string) (*Conf, error) {
+	var opts []inifiles.Option
+	defaultsFilePath := path + ".defaults"
+	if _, err := os.Stat(defaultsFilePath); err == nil {
+		defaults, err := loadIni(defaultsFilePath)
+		if err != nil {
+			return nil, err
+		}
+		opts = append(opts, inifiles.WithImport(defaults))
+	}
+	timeRead := time.Now()
+	confFile, err := loadIni(path, opts...)
+	if err != nil {
+		return nil, err
+	}
+	sectionNames := confFile.Sections()
+	sections := make(map[string]map[string]string, len(sectionNames))
+	sectionsOrdered := make([]string, 0, len(sectionNames))
+	for _, sectionName := range sectionNames {
+		if sectionName == orphanSection {
 			continue
 		}
-		sectionName = perlExpand(sectionName)
-		keys := section.Keys()
-		tmp := make(map[string]string, len(keys))
-		sectionsOrdered = append(sectionsOrdered, sectionName)
-		for _, key := range keys {
-			tmp[key.Name()] = key.MustString("")
+		params, _ := confFile.SectionMap(sectionName)
+		tmp := make(map[string]string, len(params))
+		for name, vals := range params {
+			// pfconfig unarray_parameters: multi-values are joined with "\n".
+			// Values are trimmed like pfconfig cleanup_whitespaces; the Go
+			// namespaces rely on it.
+			tmp[name] = strings.TrimSpace(strings.Join(vals, "\n"))
 		}
+		sectionsOrdered = append(sectionsOrdered, sectionName)
 		sections[sectionName] = tmp
 	}
 	return &Conf{ReadAt: timeRead, Sections: sections, SectionsOrdered: sectionsOrdered}, nil

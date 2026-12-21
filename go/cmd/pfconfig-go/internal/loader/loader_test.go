@@ -55,9 +55,6 @@ func TestLoadConfNoDefaultLeak(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.HasSection(defaultIniSectionName) {
-		t.Errorf("section %q leaked", defaultIniSectionName)
-	}
 	if len(c.Sections) != 2 {
 		t.Errorf("sections: %v", c.Sections)
 	}
@@ -128,10 +125,10 @@ func TestLoadConfComments(t *testing.T) {
 
 func TestPerlExpandMultiple(t *testing.T) {
 	t.Setenv("PF_PX_A", "A")
-	if got := perlExpand(`[% ENV.env_or_default( 'PF_PX_A' , 'x' ) %]-[% ENV.env_or_default('PF_PX_NO','y') %]`); got != "A-y" {
+	if got := expandEnv(`[% ENV.env_or_default( 'PF_PX_A' , 'x' ) %]-[% ENV.env_or_default('PF_PX_NO','y') %]`); got != "A-y" {
 		t.Errorf("got %q", got)
 	}
-	if got := perlExpand(`[% not a template %]`); got != "[% not a template %]" {
+	if got := expandEnv(`[% not a template %]`); got != "[% not a template %]" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -141,7 +138,7 @@ func TestPerlExpand(t *testing.T) {
 	t.Setenv("PF_TEST_EMPTY", "")
 	tests := []struct{ in, want string }{
 		{`plain`, "plain"},
-		{`  spaced  `, "spaced"},
+		{`  spaced  `, "  spaced  "},
 		{`[% ENV.env_or_default('PF_TEST_UNSET','1') %]`, "1"},
 		{`[% ENV.env_or_default("PF_TEST_UNSET","1") %]`, "1"},
 		{`[% ENV.env_or_default('PF_TEST_SET','1') %]`, "fromenv"},
@@ -153,8 +150,8 @@ func TestPerlExpand(t *testing.T) {
 		{`[% ENV.env_or_default('PF_TEST_UNSET',"'\"a'b'") %]`, "'\\\"a'b'"},
 	}
 	for _, tt := range tests {
-		if got := perlExpand(tt.in); got != tt.want {
-			t.Errorf("perlExpand(%q) = %q, want %q", tt.in, got, tt.want)
+		if got := expandEnv(tt.in); got != tt.want {
+			t.Errorf("expandEnv(%q) = %q, want %q", tt.in, got, tt.want)
 		}
 	}
 }
