@@ -1,0 +1,96 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "access_duration": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "name": "value",
+        "price": "10.00",
+        "role": "Machine",
+        "use_time_balance": "enabled"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "access_duration",
+         "message": "Access duration field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "name",
+         "message": "Name field is required"
+        },
+        {
+         "field": "price",
+         "message": "Price field is required"
+        },
+        {
+         "field": "role",
+         "message": "Role field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "access_duration": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "name": "value1",
+        "price": "12.5",
+        "role": "REJECT",
+        "use_time_balance": "disabled"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "name": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "price": "10.00",
+      "role": "Machine",
+      "use_time_balance": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\nname=value1\ndescription=value1\nprice=12.50\nrole=REJECT\naccess_duration=2s\nuse_time_balance=disabled\n\n[configapi_test_import]\naccess_duration=1s\ndescription=value\nname=value\nprice=10.00\nrole=Machine\nuse_time_balance=enabled\n"
+ }
+}

@@ -3943,6 +3943,14 @@
          },
          {
             "exists" : true,
+            "value" : "5.55"
+         },
+         {
+            "exists" : true,
+            "value" : "2.67"
+         },
+         {
+            "exists" : true,
             "value" : "1.50"
          },
          {

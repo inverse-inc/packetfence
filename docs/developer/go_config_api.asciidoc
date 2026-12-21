@@ -268,7 +268,7 @@ A `Schema` does three things:
 | `Checkbox` | A `Checkbox` field: missing from the request, its value is `"0"`.
 | `InputWithoutParam` | The value of a `Checkbox` missing from the request when it is not `"0"` (`input_without_param => 'disabled'`).
 | `Toggle` | A pfappserver `Toggle` field (`EnabledDisabled` for `checkbox_value => 'enabled'`): a value is `On` when it is enabled (`isenabled`), `Off` otherwise. OPTIONS lists the two values in `allowed`.
-| `Options` | A `Select` field (single value): the value must be one of the options (`'<value>' is not a valid value`), a missing one is undef like Perl's `input_without_param`. `StaticOptions(...)` for a fixed list; a function for an `options_method`: `storeIDOptions(store, ...)` when it lists the ids of another config store (`readAllIds`), the test points that store at fixture files with `pointStore` (see `tls_profiles.go`). OPTIONS lists them in `allowed`, without the empty option of a required field.
+| `Options` | A `Select` field (single value): the value must be one of the options (`'<value>' is not a valid value`), a missing one is undef like Perl's `input_without_param`. `StaticOptions(...)` for a fixed list; a function for an `options_method`: `storeIDOptions(store, ...)` when it lists the ids of another config store (`readAllIds`), the test points that store at fixture files with `pointStore` (see `tls_profiles.go`); `roleOptions` for the roles (`RolesAttribute`). OPTIONS lists them in `allowed`, without the empty option of a required field.
 | `Multiple` | With `Options`, a multiple `Select`: a list of options (duplicates kept), a scalar is a list of one, no value (missing, `null`, `""`) an empty list; only the first invalid value is reported. Read, no value is `[]`. OPTIONS gives the `array` type and the options in the `allowed` of its `item`. A store joining the list (`expand_list`, `flatten_list`) uses `expandLists` and `flattenLists`. With `Defaulted`, its `Default` is the default list joined by commas: the value of an item without one, and the OPTIONS `default` of its `item`.
 | `RangeStart`, `RangeEnd` | `range_start` and `range_end`: after the actions, the value as a Perl number must be in the range (`Value must be between <start> and <end>`, `... greater than or equal to ...`, `... less than or equal to ...`). Skipped for a field with an error or with options. On an `Integer` field, OPTIONS gives them as `min_value` and `max_value` (`field_integer_meta`): a `Port` field is `PosIntegerActions()` with the range 1 to 65535.
 | `Suggested` | With `Options`, a pfappserver `SelectSuggested`: any value is accepted, the options are suggestions.
@@ -341,8 +341,9 @@ The other pfappserver and HTML::FormHandler field types are in `field_types.go`:
 | `JSON` | `JSONActions()`: the messages are Go's, Perl gives the Cpanel::JSON::XS error with a file path
 | `IPAssigned`, `PSKLength`, `Path` | `IPAssignedActions()`, `PSKLengthActions()`, `PathActions(fileType)`
 | `DatePicker` | `DatePickerActions()` (`validate_date`)
-| HFH `Float`, `Email`, `Money` | `FloatActions(size, precision)`, `EmailActions()` (lowercased), `MoneyActions()` (rounded to 2 decimals)
+| HFH `Float`, `Email`, `Money` | `FloatActions(size, precision)`, `EmailActions()` (lowercased), `MoneyActions()` (rounded to 2 decimals as Perl 5.26 does: it reads `1.555` as a double above it, see `perlAtof`)
 | HFH `IntRange` | `IntRangeField(name, start, end)`: a `Select` of the numbers
+| `id_validator` (an `apply` of the `id` fields) | `IDValidatorActions(name)`
 | `Country` | `Options: CountryOptions` (the countries of `Locale::Country`, see <<Generated options>>)
 | `SelectSuggested` | `Options` with `Suggested`
 | pf `Text`, `Password`, `TimePicker`, `Uneditable` | a plain string field
@@ -439,7 +440,7 @@ The constructors:
 | `DefaultSection` | The section the others inherit from (`default_section`), optional.
 | `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
 | `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
-| `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`).
+| `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`.
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
 |===
 

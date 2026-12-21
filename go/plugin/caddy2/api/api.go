@@ -236,6 +236,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewEventLoggers(DBP).AddToRouter(router)
 	configapi.NewMfas(DBP).AddToRouter(router)
 	configapi.NewSyslogForwarders(DBP).AddToRouter(router)
+	configapi.NewBillingTiers(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

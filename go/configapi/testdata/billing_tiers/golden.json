@@ -1,0 +1,1659 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nname=value1\ndescription=value1\nprice=12.5\nrole=REJECT\naccess_duration=HASH(0x560a4804eab0)\nuse_time_balance=disabled\n\n[configapi_test_import]\nrole=Machine\naccess_duration=HASH(0x560a48064068)\nprice=10.00\nuse_time_balance=enabled\ndescription=value\nname=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "access_duration" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "description" : "value",
+                        "id" : "configapi_test_import",
+                        "name" : "value",
+                        "price" : "10.00",
+                        "role" : "Machine",
+                        "use_time_balance" : "enabled"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "errors" : [
+                        {
+                           "field" : "price",
+                           "message" : "Price field is required"
+                        },
+                        {
+                           "field" : "access_duration",
+                           "message" : "Access duration field is required"
+                        },
+                        {
+                           "field" : "role",
+                           "message" : "Role field is required"
+                        },
+                        {
+                           "field" : "name",
+                           "message" : "Name field is required"
+                        },
+                        {
+                           "field" : "description",
+                           "message" : "Description field is required"
+                        }
+                     ],
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "access_duration" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "description" : "value1",
+                        "id" : "configapi_test",
+                        "name" : "value1",
+                        "price" : "12.5",
+                        "role" : "REJECT",
+                        "use_time_balance" : "disabled"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test_import",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nname=value1\ndescription=value1\nprice=12.50\nrole=REJECT\naccess_duration=2s\nuse_time_balance=disabled\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "description" : "value1",
+                  "id" : "configapi_test",
+                  "name" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "12.50",
+                  "role" : "REJECT",
+                  "use_time_balance" : "disabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\ndescription=value\nuse_time_balance=enabled\nname=value\naccess_duration=1s\nrole=Machine\nprice=10.00\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "access_duration" : "1s",
+                     "description" : "value",
+                     "id" : "configapi_test",
+                     "name" : "value",
+                     "price" : "10.00",
+                     "role" : "Machine",
+                     "use_time_balance" : "enabled"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "The billing tier is invalid. The billing tier can only contain alphanumeric characters, dashes, period and underscores."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "The billing tier is invalid. The billing tier can only contain alphanumeric characters, dashes, period and underscores."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_bad_price" : {
+      "file" : "[t2]\nprice=5.55\naccess_duration=1D\nrole=guest\nname=n\ndescription=d\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "price",
+                     "message" : "Value must be a real number Value cannot be converted to money"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "id" : "t2",
+               "message" : "'t2' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "D"
+                  },
+                  "description" : "d",
+                  "id" : "t2",
+                  "name" : "n",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "5.55",
+                  "role" : "guest",
+                  "use_time_balance" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_role" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "role",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_missing_access_duration" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "access_duration",
+                     "message" : "Access duration field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_description" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_name" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "name",
+                     "message" : "Name field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_price" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "price",
+                     "message" : "Price field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_role" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "role",
+                     "message" : "Role field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "access_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "description" : "value",
+                     "id" : "configapi_test",
+                     "name" : "value",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "price" : "10.00",
+                     "role" : "Machine",
+                     "use_time_balance" : "enabled"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "access_duration" : "1s",
+                     "description" : "value",
+                     "id" : "configapi_test",
+                     "name" : "value",
+                     "price" : "10.00",
+                     "role" : "Machine",
+                     "use_time_balance" : "enabled"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "access_duration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : null,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : null,
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : true,
+                     "type" : "object"
+                  },
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "name" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "price" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "role" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Machine",
+                           "value" : "Machine"
+                        },
+                        {
+                           "text" : "REJECT",
+                           "value" : "REJECT"
+                        },
+                        {
+                           "text" : "User",
+                           "value" : "User"
+                        },
+                        {
+                           "text" : "aruba-test",
+                           "value" : "aruba-test"
+                        },
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        },
+                        {
+                           "text" : "gaming",
+                           "value" : "gaming"
+                        },
+                        {
+                           "text" : "guest",
+                           "value" : "guest"
+                        },
+                        {
+                           "text" : "r1",
+                           "value" : "r1"
+                        },
+                        {
+                           "text" : "r2",
+                           "value" : "r2"
+                        },
+                        {
+                           "text" : "r3",
+                           "value" : "r3"
+                        },
+                        {
+                           "text" : "voice",
+                           "value" : "voice"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "use_time_balance" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\nname=n\ndescription=d\nprice=10.00\nrole=guest\naccess_duration=1D\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete configapi_used - Used in a profile",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "message" : "Deleted configapi_free successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_used",
+                     "index" : 0,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_access_duration_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "access_duration",
+                     "message" : "Access duration field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_access_duration_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "access_duration",
+                     "message" : "Access duration field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_access_duration_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=2s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value1\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value1",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_name_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "name",
+                     "message" : "Name field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_name_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "name",
+                     "message" : "Name field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_name_value" : {
+      "file" : "[configapi_test]\nname=value1\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_price_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "price",
+                     "message" : "Price field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_price_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "price",
+                     "message" : "Price field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_price_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=12.50\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "12.50",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_role_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "role",
+                     "message" : "Role field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_role_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "role",
+                     "message" : "Role field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_role_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=REJECT\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "REJECT",
+                  "use_time_balance" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_use_time_balance_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_use_time_balance_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_use_time_balance_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=disabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "description" : "value",
+                  "id" : "configapi_test",
+                  "name" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "10.00",
+                  "role" : "Machine",
+                  "use_time_balance" : "disabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nname=value1\ndescription=value1\nprice=12.50\nrole=REJECT\naccess_duration=2s\nuse_time_balance=disabled\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "description" : "value1",
+                  "id" : "configapi_test",
+                  "name" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "12.50",
+                  "role" : "REJECT",
+                  "use_time_balance" : "disabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nname=value1\ndescription=value1\nprice=12.50\nrole=REJECT\naccess_duration=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "access_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "description" : "value1",
+                  "id" : "configapi_test",
+                  "name" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "price" : "12.50",
+                  "role" : "REJECT",
+                  "use_time_balance" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "access_duration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : null,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : null,
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : true,
+                     "type" : "object"
+                  },
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "name" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "price" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "role" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Machine",
+                           "value" : "Machine"
+                        },
+                        {
+                           "text" : "REJECT",
+                           "value" : "REJECT"
+                        },
+                        {
+                           "text" : "User",
+                           "value" : "User"
+                        },
+                        {
+                           "text" : "aruba-test",
+                           "value" : "aruba-test"
+                        },
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        },
+                        {
+                           "text" : "gaming",
+                           "value" : "gaming"
+                        },
+                        {
+                           "text" : "guest",
+                           "value" : "guest"
+                        },
+                        {
+                           "text" : "r1",
+                           "value" : "r1"
+                        },
+                        {
+                           "text" : "r2",
+                           "value" : "r2"
+                        },
+                        {
+                           "text" : "r3",
+                           "value" : "r3"
+                        },
+                        {
+                           "text" : "voice",
+                           "value" : "voice"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "use_time_balance" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n\n[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

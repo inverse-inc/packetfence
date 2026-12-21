@@ -749,6 +749,11 @@ sub analyze_field {
     # the actions of the class: built with the required attributes of the field
     my %required = map { my $a = $_->name; ($a => $f->$a) } grep { $_->is_required && $_->name ne 'name' } eval { $fclass->meta->get_all_attributes };
     my $base = eval { scalar(field_actions($fclass->new(name => $name, %required))) } // 0;
+    # pfappserver::Base::Form::id_validator: IDValidatorActions
+    if (@apply == $base + 1 && !$gf{actions} && ref $apply[-1] eq 'HASH' && ($apply[-1]{message} // '') =~ /^The (.+) is invalid\. The \1 can only contain alphanumeric characters, dashes, period and underscores\.$/) {
+        $gf{actions} = 'IDValidatorActions(' . go_str($1) . ')';
+        pop @apply;
+    }
     if (@apply > $base) {
         $issue->(cat => 'field', what => "$at: " . (@apply - $base) . " custom apply action(s): port them to the Actions of the field", code => dump_code([@apply[$base .. $#apply]]));
     }

@@ -1,0 +1,851 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers/bulk_import",
+            {
+               "items" : [
+                  {
+                     "access_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "description" : "value",
+                     "id" : "configapi_test_import",
+                     "name" : "value",
+                     "price" : "10.00",
+                     "role" : "Machine",
+                     "use_time_balance" : "enabled"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "name" : "value1",
+                     "price" : "12.5",
+                     "role" : "REJECT",
+                     "use_time_balance" : "disabled"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tiers/bulk_update",
+            {
+               "items" : [
+                  {
+                     "access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "name" : "value1",
+                     "price" : "12.5",
+                     "role" : "REJECT",
+                     "use_time_balance" : "disabled"
+                  },
+                  {
+                     "access_duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "name" : "value1",
+                     "price" : "12.5",
+                     "role" : "REJECT",
+                     "use_time_balance" : "disabled"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "name" : "value",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tiers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "D"
+               },
+               "description" : "d",
+               "id" : "bad id",
+               "name" : "n",
+               "price" : "10",
+               "role" : "guest"
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "D"
+               },
+               "description" : "d",
+               "id" : "-bad",
+               "name" : "n",
+               "price" : "10",
+               "role" : "guest"
+            }
+         ]
+      ]
+   },
+   "create_bad_price" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "D"
+               },
+               "description" : "d",
+               "id" : "t1",
+               "name" : "n",
+               "price" : "abc",
+               "role" : "guest"
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "D"
+               },
+               "description" : "d",
+               "id" : "t2",
+               "name" : "n",
+               "price" : "$5.555",
+               "role" : "guest"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/t2",
+            null
+         ]
+      ]
+   },
+   "create_bad_role" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "D"
+               },
+               "description" : "d",
+               "id" : "t1",
+               "name" : "n",
+               "price" : "10",
+               "role" : "nope"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "name" : "value",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_access_duration" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "description" : "value",
+               "id" : "configapi_test",
+               "name" : "value",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_description" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "name" : "value",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_name" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_price" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "name" : "value",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_role" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "name" : "value",
+               "price" : "10.00",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/billing_tiers",
+            {
+               "access_duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "description" : "value",
+               "name" : "value",
+               "price" : "10.00",
+               "role" : "Machine",
+               "use_time_balance" : "enabled"
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/billing_tiers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tiers?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\nname=n\ndescription=d\nprice=10.00\nrole=guest\naccess_duration=1D\n\n[configapi_free]\nname=n\ndescription=d\nprice=10.00\nrole=guest\naccess_duration=1D\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/billing_tier/configapi_used",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/billing_tier/configapi_free",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/billing_tiers/bulk_delete",
+            {
+               "items" : [
+                  "configapi_used"
+               ]
+            }
+         ]
+      ]
+   },
+   "patch_access_duration_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "access_duration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_access_duration_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "access_duration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_access_duration_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "access_duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "description" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "description" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "description" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_name_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "name" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_name_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "name" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_name_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "name" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_price_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "price" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_price_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "price" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_price_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "price" : "12.5"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_role_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "role" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_role_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "role" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_role_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "role" : "REJECT"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_use_time_balance_empty" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "use_time_balance" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_use_time_balance_null" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "use_time_balance" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_use_time_balance_value" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "use_time_balance" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "access_duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               },
+               "description" : "value1",
+               "name" : "value1",
+               "price" : "12.5",
+               "role" : "REJECT",
+               "use_time_balance" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/billing_tier/configapi_test",
+            {
+               "access_duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               },
+               "description" : "value1",
+               "name" : "value1",
+               "price" : "12.5",
+               "role" : "REJECT"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/configapi_test",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/billing_tiers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tiers?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/billing_tiers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tier/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/billing_tier/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/billing_tiers/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n\n[configapi_test2]\nname=value\ndescription=value\nprice=10.00\nrole=Machine\naccess_duration=1s\nuse_time_balance=enabled\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/billing_tiers/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/billing_tiers?fields=id",
+            null
+         ]
+      ]
+   }
+}

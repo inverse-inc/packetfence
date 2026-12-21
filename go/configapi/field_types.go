@@ -4,7 +4,6 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"fmt"
-	"math/big"
 	"net"
 	"os"
 	"regexp"
@@ -465,15 +464,73 @@ func MoneyActions() []Action {
 	}
 }
 
-// roundDecimal is sprintf "%.<places>f" of a decimal string, rounded half
-// away from zero on its decimal digits (as Perl with long doubles)
+// roundDecimal is sprintf "%.<places>f" of a decimal string in Perl: the
+// number Perl reads (perlAtof), correctly rounded
 func roundDecimal(v string, places int) string {
-	r, ok := new(big.Rat).SetString(v)
+	f, ok := perlAtof(v)
 	if !ok {
 		return v
 	}
 
-	return r.FloatString(places)
+	return strconv.FormatFloat(f, 'f', places, 64)
+}
+
+// perlAtof is the number Perl 5.26 (Perl_my_atof3) reads from a decimal
+// string [-+]<digits>[.<digits>]: the integer part plus the fraction
+// divided by its power of 10, in doubles. It is not always the double
+// nearest to the string: "1.555" is 1.5550000000000001599 (sprintf "%.2f"
+// gives "1.56") while "5.555" is 5.5549999999999997158 ("5.55").
+func perlAtof(v string) (float64, bool) {
+	s := strings.TrimSpace(v)
+	negative := false
+	if s != "" && (s[0] == '-' || s[0] == '+') {
+		negative = s[0] == '-'
+		s = s[1:]
+	}
+
+	intDigits, fracDigits, _ := strings.Cut(s, ".")
+	if intDigits == "" && fracDigits == "" || len(intDigits)+len(fracDigits) > 18 {
+		// beyond what Perl accumulates in an integer: the nearest double
+		f, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
+		return f, err == nil
+	}
+
+	part := func(digits string) (float64, bool) {
+		var n uint64
+		for _, c := range digits {
+			if c < '0' || c > '9' {
+				return 0, false
+			}
+			n = n*10 + uint64(c-'0')
+		}
+
+		return float64(n), true
+	}
+
+	result, ok := part(intDigits)
+	if !ok {
+		return 0, false
+	}
+
+	if fracDigits != "" {
+		frac, ok := part(fracDigits)
+		if !ok {
+			return 0, false
+		}
+
+		// S_mulexp10 with a negative exponent: a division by the power
+		power := 1.0
+		for range fracDigits {
+			power *= 10
+		}
+		result += frac / power
+	}
+
+	if negative {
+		result = -result
+	}
+
+	return result, true
 }
 
 // IntRangeField is a HTML::FormHandler::Field::IntRange: a Select of the
@@ -501,4 +558,18 @@ func IntRangeField(name string, start, end int) Field {
 // CountryOptions are the options of pfappserver::Form::Field::Country
 func CountryOptions() []Option {
 	return countryOptions
+}
+
+var idValidatorRe = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9._-]*$`)
+
+// IDValidatorActions are the actions of pfappserver::Base::Form::id_validator:
+// the identifier of a <name>
+func IDValidatorActions(name string) []Action {
+	return []Action{func(v string) (string, string) {
+		if !idValidatorRe.MatchString(v) {
+			return v, "The " + name + " is invalid. The " + name + " can only contain alphanumeric characters, dashes, period and underscores."
+		}
+
+		return v, ""
+	}}
 }
