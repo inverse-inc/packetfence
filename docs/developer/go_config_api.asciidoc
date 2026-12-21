@@ -290,6 +290,7 @@ A `Schema` does three things:
 | `Defaulted` | The field has a `default_method`: `Schema.WithDefaults(values)` gives it its `Default`.
 | `Default` | The stored default value: `Format` uses it when the item has none, inflated it is the OPTIONS `default`.
 | `DefaultNumber` | The `Default` is a Perl number (`default => 514`): the OPTIONS `default` is a JSON number. A default read from a file is a string.
+| `StaticDefault` | The static `default` of a `Compound` (`default => { interval => 60, unit => 's' }`): the OPTIONS `default` as is, not inflated. Its stored form is `Default`. The generator sets both for a `Duration`.
 | `Actions` | The validation and transformations of the value, see <<Actions>>. On a `Compound` or `Repeatable`, they run on a deflated string value (a `Duration`'s `<interval><unit>`).
 |===
 

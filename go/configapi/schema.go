@@ -107,6 +107,9 @@ type Field struct {
 	// DefaultNumber marks a Default that is a Perl number (default => 514):
 	// the OPTIONS default is a JSON number
 	DefaultNumber bool
+	// StaticDefault is the static default of a Compound (default => {...}):
+	// the OPTIONS default as is, not inflated. Default is its stored value.
+	StaticDefault map[string]any
 	Actions       []Action
 }
 
@@ -671,6 +674,8 @@ func (f *Field) metaDefault() any {
 	}
 
 	switch {
+	case f.StaticDefault != nil:
+		return f.StaticDefault
 	case f.Fields != nil && f.Inflate != nil:
 		var stored any
 		if f.Default != nil {

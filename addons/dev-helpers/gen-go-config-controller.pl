@@ -705,7 +705,13 @@ sub analyze_field {
         $issue->(cat => 'field', what => "$at: default_method: Go needs Field.Defaulted and a Hooks.SchemaFor that sets the defaults (Schema.WithDefaults), see maintenanceTaskHooks");
     }
     elsif (defined(my $d = $f->default)) {
-        if (ref $d) {
+        if (ref $d eq 'HASH' && $gf{duration} && defined $d->{interval} && defined $d->{unit}) {
+            # the static default of a Duration: stored as <interval><unit>,
+            # the OPTIONS default is the hash as is
+            @gf{qw(defaulted default)} = (1, "$d->{interval}$d->{unit}");
+            $gf{static_default} = 'map[string]any{' . join(', ', map { go_str($_) . ': ' . ($d->{$_} =~ /^\d+$/ ? $d->{$_} : go_str($d->{$_})) } sort keys %$d) . '}';
+        }
+        elsif (ref $d) {
             $issue->(cat => 'field', what => "$at: static default " . short_dump($d) . " is not a string: set it by hand");
         }
         else {
@@ -1083,6 +1089,7 @@ sub go_field_expr {
         push @set, "f.Defaulted = true" if $gf->{defaulted};
         push @set, "f.Default = strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
         push @set, "f.DefaultNumber = true" if $gf->{default_number};
+        push @set, "f.StaticDefault = $gf->{static_default}" if $gf->{static_default};
         push @set, "f.Actions = $gf->{actions}" if $gf->{actions};
         return @set ? "$ctor.With(func(f *Field) { " . join('; ', @set) . " })" : $ctor;
     }

@@ -1,0 +1,2852 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=HASH(0x555dcd75e9b0)\npost_mfa_validation_cache_duration=HASH(0x555dcd765ae8)\nsplit_char=value1\napp_id=value1\nsigning_key=value1\nverify_key=value1\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value1\n\n[configapi_test_import]\ncallback_url=value\napp_id=value\nscope=value\npost_mfa_validation_cache_duration=HASH(0x555dcd75e848)\nradius_mfa_method=push\nsplit_char=value\nhost=value\nverify_key=value\nsigning_key=value\ntype=Akamai\ncache_duration=HASH(0x555dcd75e800)\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "app_id" : "value",
+                        "cache_duration" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "callback_url" : "value",
+                        "host" : "value",
+                        "id" : "configapi_test_import",
+                        "post_mfa_validation_cache_duration" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "radius_mfa_method" : "push",
+                        "scope" : "value",
+                        "signing_key" : "value",
+                        "split_char" : "value",
+                        "type" : "Akamai",
+                        "verify_key" : "value"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "app_id" : "value1",
+                        "cache_duration" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "callback_url" : "value1",
+                        "host" : "value1",
+                        "id" : "configapi_test",
+                        "post_mfa_validation_cache_duration" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "radius_mfa_method" : "sms",
+                        "scope" : "value1",
+                        "signing_key" : "value1",
+                        "split_char" : "value1",
+                        "type" : "Akamai",
+                        "verify_key" : "value1"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_Akamai" : {
+      "file" : "[configapi_test]\nradius_mfa_method=push\npost_mfa_validation_cache_duration=1s\nscope=value\napp_id=value\ncallback_url=value\nsigning_key=PF_ENC[data:DCBjAZI=,tag:5Pt9BjFtBdkBKgffLGn+xw==,iv:nM2G4s0H5f1izr2h,ad:]\ncache_duration=1s\ntype=Akamai\nverify_key=PF_ENC[data:LPz5Bkg=,tag:aPPw3Cssv32pM3D27ha3Ig==,iv:43z9zqCpLuWKqQDs,ad:]\nhost=value\nsplit_char=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "app_id" : "value",
+                     "cache_duration" : "1s",
+                     "callback_url" : "value",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "post_mfa_validation_cache_duration" : "1s",
+                     "radius_mfa_method" : "push",
+                     "scope" : "value",
+                     "signing_key" : "PF_ENC[data:DCBjAZI=,tag:5Pt9BjFtBdkBKgffLGn+xw==,iv:nM2G4s0H5f1izr2h,ad:]",
+                     "split_char" : "value",
+                     "type" : "Akamai",
+                     "verify_key" : "PF_ENC[data:LPz5Bkg=,tag:aPPw3Cssv32pM3D27ha3Ig==,iv:43z9zqCpLuWKqQDs,ad:]"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_TOTP" : {
+      "file" : "[configapi_test]\nsplit_char=value\nscope=value\npost_mfa_validation_cache_duration=1s\ncache_duration=1s\nradius_mfa_method=strip-otp\ntype=TOTP\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "strip-otp",
+                  "scope" : "value",
+                  "split_char" : "value",
+                  "type" : "TOTP"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cache_duration" : "1s",
+                     "id" : "configapi_test",
+                     "post_mfa_validation_cache_duration" : "1s",
+                     "radius_mfa_method" : "strip-otp",
+                     "scope" : "value",
+                     "split_char" : "value",
+                     "type" : "TOTP"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_radius_mfa_method" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  },
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "'push' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_minimal_Akamai" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "Radius mfa method field is required"
+                  },
+                  {
+                     "field" : "callback_url",
+                     "message" : "Please specify the Callback URL"
+                  },
+                  {
+                     "field" : "host",
+                     "message" : "Please specify the host"
+                  },
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_min) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_minimal_TOTP" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  },
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "Radius mfa method field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_min) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_missing_app_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "app_id",
+                     "message" : "Please specify the Application ID"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_callback_url" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "callback_url",
+                     "message" : "Please specify the Callback URL"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_host" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Please specify the host"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_radius_mfa_method" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "Radius mfa method field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_signing_key" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "signing_key",
+                     "message" : "Please specify the signing key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_split_char" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_verify_key" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "verify_key",
+                     "message" : "Please specify the verify key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "app_id" : "value",
+                     "cache_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "callback_url" : "value",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "post_mfa_validation_cache_duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "radius_mfa_method" : "push",
+                     "scope" : "value",
+                     "signing_key" : "value",
+                     "split_char" : "value",
+                     "type" : "Akamai",
+                     "verify_key" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "app_id" : "value",
+                     "cache_duration" : "1s",
+                     "callback_url" : "value",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "post_mfa_validation_cache_duration" : "1s",
+                     "radius_mfa_method" : "push",
+                     "scope" : "value",
+                     "signing_key" : "value",
+                     "split_char" : "value",
+                     "type" : "Akamai",
+                     "verify_key" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "app_id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "cache_duration" : {
+                     "default" : {
+                        "interval" : 60,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 60,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "callback_url" : {
+                     "default" : "http://packetfence_portal_url/mfa",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : "mfa.akamai.com",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "post_mfa_validation_cache_duration" : {
+                     "default" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 5,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "radius_mfa_method" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Push",
+                           "value" : "push"
+                        },
+                        {
+                           "text" : "SMS",
+                           "value" : "sms"
+                        },
+                        {
+                           "text" : "Phone Call",
+                           "value" : "phone"
+                        },
+                        {
+                           "text" : "Strip OTP",
+                           "value" : "strip-otp"
+                        },
+                        {
+                           "text" : "Second Password Field",
+                           "value" : "second-password"
+                        }
+                     ],
+                     "default" : "push",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "scope" : {
+                     "default" : "Radius,Portal",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "signing_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "split_char" : {
+                     "default" : ",",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "Akamai",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "verify_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "patch_app_id_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "app_id",
+                     "message" : "Please specify the Application ID"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_app_id_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "app_id",
+                     "message" : "Please specify the Application ID"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_app_id_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value1\nsigning_key=PF_ENC[data:KVJzF9o=,tag:5gwTLJrZKaGT/DdndjjS9g==,iv:HRSiVFFHcsuJr9ba,ad:]\nverify_key=PF_ENC[data:MgpuGaI=,tag:BtNJlZDQ4w+D3+TpP1ARgw==,iv:SlbU9FJxc2rPbNPT,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value1",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cache_duration_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:d2R+sdI=,tag:+hpGbtqDt6dD9SBLVZbomw==,iv:/qf0JZKHjuyMey4J,ad:]\nverify_key=PF_ENC[data:G4eadw4=,tag:l+7N5fPLEUelTmIc+bnrTw==,iv:Tt0RIfdGzlZDJN+P,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 60,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cache_duration_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:qAP/h0Q=,tag:Df4Vot7pAOaepDCMP+3D1g==,iv:x92caauS8oQK6pxm,ad:]\nverify_key=PF_ENC[data:gqJVUWM=,tag:to/7rydcvcKQIN2algNp3Q==,iv:fZKF5EaWM/H4NXEV,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 60,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cache_duration_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=2s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:Gy2gzW4=,tag:4UQdE4/clnYEaHilOwFAfQ==,iv:dtL4+Q92K09+IeUZ,ad:]\nverify_key=PF_ENC[data:M4zDuPc=,tag:ZBgQV7YWbUBcBc/cZzRXqQ==,iv:yvPzCHUn9IeSBEH4,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_callback_url_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "callback_url",
+                     "message" : "Please specify the Callback URL"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_callback_url_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "callback_url",
+                     "message" : "Please specify the Callback URL"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_callback_url_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:77USg20=,tag:ajputlIEStQe2Dl3Z3t3lQ==,iv:3GC7lr98XGNNnGZj,ad:]\nverify_key=PF_ENC[data:6Wk0528=,tag:p6Knq1N0dNtBi4BMCiurtQ==,iv:xocro6aKw5aZFqmM,ad:]\nhost=value\ncallback_url=value1\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value1",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Please specify the host"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Please specify the host"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:0bGsME4=,tag:9s4nt8eWjtmTSm5oXbEWCg==,iv:Yqz1gmBUoD8+Dj9n,ad:]\nverify_key=PF_ENC[data:sQAcNxI=,tag:Wzph6oz43X9fHfy5ZHVwaw==,iv:Cgvc3nGyD0xzEPcd,ad:]\nhost=value1\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_mfa_validation_cache_duration_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:EkZxnVw=,tag:PFnlujm8mvySiVCx3AVXhg==,iv:/tNHaLSrD3MYSoIH,ad:]\nverify_key=PF_ENC[data:SKeYfyk=,tag:16x4PcU51hfK1TiDievH1w==,iv:v+cQxCzia8nS2g2a,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 5,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_mfa_validation_cache_duration_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:aBEKsbQ=,tag:v6L+NeUCMcGMcL+RB43Vhg==,iv:4LLGe0nqqlo9Wfc4,ad:]\nverify_key=PF_ENC[data:0nDXbWY=,tag:7mFgkLvij9tpeVWMmcxtOQ==,iv:SzNL1OH8OIv+1aQe,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 5,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_mfa_validation_cache_duration_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=2s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:GKtYKUM=,tag:2+QjRWLHnMcF95gCTivVDg==,iv:xOBvT+l5Dm/vuSBC,ad:]\nverify_key=PF_ENC[data:6UOy9ds=,tag:KJHD5wYqsoQPyoSA6Si2KQ==,iv:rCpLTnkFyq/ZjydP,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_radius_mfa_method_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "Radius mfa method field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_radius_mfa_method_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "radius_mfa_method",
+                     "message" : "Radius mfa method field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_radius_mfa_method_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:JsHYrD4=,tag:sYeZYPScL9ZSEgdH4mhw7A==,iv:1xsHA5ctMgM2LWLO,ad:]\nverify_key=PF_ENC[data:7obZ6NQ=,tag:0ngqkTlIm0V3C+jxOiu73g==,iv:f2ttqFARWwOW/loQ,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=sms\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "sms",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_scope_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:4ROqCGQ=,tag:RZE5Z2FWsRCBa11qNPz/WA==,iv:whCyfpKICxwS149q,ad:]\nverify_key=PF_ENC[data:G0uIixo=,tag:RhKUbN3lHYnwJ9cEX7AqFw==,iv:B6PQu1A8dHpsOY1F,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "Radius,Portal",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_scope_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:HCnNQb0=,tag:PKWUyVrUyFoEK29KS3Aqbg==,iv:iFZ85UgCmBiIZ7d2,ad:]\nverify_key=PF_ENC[data:+dkJNFI=,tag:Be8IAXcKKQad6m5uGgZiAQ==,iv:WYJvakgHgyzP1NZ2,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "Radius,Portal",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_scope_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:KIs02nk=,tag:9+XapNAJ/3GRin6B08/SQA==,iv:5oLS3nOuvxcNOddK,ad:]\nverify_key=PF_ENC[data:xC19foA=,tag:wNi+fZsHvEYu/RPMBVtcew==,iv:uWUi1hyW4qhZbFEF,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value1",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_signing_key_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "signing_key",
+                     "message" : "Please specify the signing key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_signing_key_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "signing_key",
+                     "message" : "Please specify the signing key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_signing_key_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:HwOC28Aa,tag:+BugZiQh1WMZBjSXvjHv1w==,iv:o80I6LY0K+aKfzfq,ad:]\nverify_key=PF_ENC[data:R4bhihw=,tag:78iQ3tOa5CdX45COn03MQQ==,iv:qe6mR625Yey6FqvB,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value1",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_split_char_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_split_char_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "split_char",
+                     "message" : "Please specify the char to split password field to get the code"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_split_char_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value1\napp_id=value\nsigning_key=PF_ENC[data:oWJ7Xw8=,tag:QW1W8Kvhe+85dzRVltfaNA==,iv:3t18YmmEeP8lk964,ad:]\nverify_key=PF_ENC[data:fBZYyVc=,tag:9UPlhccYwPriEP4IgQPH7Q==,iv:ec2r9pguq7kUIXxy,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value1",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_verify_key_empty" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "verify_key",
+                     "message" : "Please specify the verify key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_verify_key_null" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "verify_key",
+                     "message" : "Please specify the verify key"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_verify_key_value" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=PF_ENC[data:G+EJhHY=,tag:X+iiFl2YlVcMymYLyF7qtw==,iv:AkmbzKZFAwei16Rg,ad:]\nverify_key=PF_ENC[data:9yRZq0sb,tag:0C0aKEOMddnO4NNvsP3dHA==,iv:lGG5sPMaQvBHOK89,ad:]\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value",
+                  "cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "value",
+                  "signing_key" : "value",
+                  "split_char" : "value",
+                  "type" : "Akamai",
+                  "verify_key" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=2s\npost_mfa_validation_cache_duration=2s\nsplit_char=value1\napp_id=value1\nsigning_key=PF_ENC[data:woBxZ0+i,tag:4V9kYaXiTI21xNJyf8o2aQ==,iv:w+NfQIeXi6xpt2kq,ad:]\nverify_key=PF_ENC[data:1AaDkpD0,tag:7yxemmgt0006dIHKmPzJgA==,iv:D35/4/HfgxJrTGED,ad:]\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value1",
+                  "cache_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "value1",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "sms",
+                  "scope" : "value1",
+                  "signing_key" : "value1",
+                  "split_char" : "value1",
+                  "type" : "Akamai",
+                  "verify_key" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=Akamai\ncache_duration=HASH(0x555dcdc05548)\npost_mfa_validation_cache_duration=HASH(0x555dcd7e0270)\nsplit_char=value1\napp_id=value1\nsigning_key=PF_ENC[data:9mi8CNf1,tag:GEvwL/B6PGhhTqyjqxykIA==,iv:ixnmjiYWMT3beiVG,ad:]\nverify_key=PF_ENC[data:0KqmrCB3,tag:HrOe0kvkoEo9WxynDE/oBQ==,iv:joNe8XSQMK9Il2cC,ad:]\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : "value1",
+                  "cache_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "callback_url" : "value1",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "radius_mfa_method" : "sms",
+                  "scope" : "value",
+                  "signing_key" : "value1",
+                  "split_char" : "value1",
+                  "type" : "Akamai",
+                  "verify_key" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_defaults" : {
+      "file" : "[t1]\ntype=TOTP\n\n[a1]\ntype=Akamai\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "cache_duration" : {
+                     "interval" : 60,
+                     "unit" : "s"
+                  },
+                  "id" : "t1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 5,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "strip-otp",
+                  "scope" : "Radius,Portal",
+                  "split_char" : ",",
+                  "type" : "TOTP"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "app_id" : null,
+                  "cache_duration" : {
+                     "interval" : 60,
+                     "unit" : "s"
+                  },
+                  "callback_url" : "http://packetfence_portal_url/mfa",
+                  "host" : "mfa.akamai.com",
+                  "id" : "a1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "post_mfa_validation_cache_duration" : {
+                     "interval" : 5,
+                     "unit" : "s"
+                  },
+                  "radius_mfa_method" : "push",
+                  "scope" : "Radius,Portal",
+                  "signing_key" : null,
+                  "split_char" : ",",
+                  "type" : "Akamai",
+                  "verify_key" : null
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cache_duration" : {
+                        "interval" : 60,
+                        "unit" : "s"
+                     },
+                     "id" : "t1",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "post_mfa_validation_cache_duration" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "radius_mfa_method" : "strip-otp",
+                     "scope" : "Radius,Portal",
+                     "split_char" : ",",
+                     "type" : "TOTP"
+                  },
+                  {
+                     "app_id" : null,
+                     "cache_duration" : {
+                        "interval" : 60,
+                        "unit" : "s"
+                     },
+                     "callback_url" : "http://packetfence_portal_url/mfa",
+                     "host" : "mfa.akamai.com",
+                     "id" : "a1",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "post_mfa_validation_cache_duration" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "radius_mfa_method" : "push",
+                     "scope" : "Radius,Portal",
+                     "signing_key" : null,
+                     "split_char" : ",",
+                     "type" : "Akamai",
+                     "verify_key" : null
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Akamai",
+                           "value" : "Akamai"
+                        },
+                        {
+                           "text" : "TOTP",
+                           "value" : "TOTP"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "app_id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "cache_duration" : {
+                     "default" : {
+                        "interval" : 60,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 60,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "callback_url" : {
+                     "default" : "http://packetfence_portal_url/mfa",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : "mfa.akamai.com",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "post_mfa_validation_cache_duration" : {
+                     "default" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 5,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "radius_mfa_method" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Push",
+                           "value" : "push"
+                        },
+                        {
+                           "text" : "SMS",
+                           "value" : "sms"
+                        },
+                        {
+                           "text" : "Phone Call",
+                           "value" : "phone"
+                        },
+                        {
+                           "text" : "Strip OTP",
+                           "value" : "strip-otp"
+                        },
+                        {
+                           "text" : "Second Password Field",
+                           "value" : "second-password"
+                        }
+                     ],
+                     "default" : "push",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "scope" : {
+                     "default" : "Radius,Portal",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "signing_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "split_char" : {
+                     "default" : ",",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "Akamai",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "verify_key" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "cache_duration" : {
+                     "default" : {
+                        "interval" : 60,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 60,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "post_mfa_validation_cache_duration" : {
+                     "default" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 5,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "radius_mfa_method" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Strip OTP",
+                           "value" : "strip-otp"
+                        },
+                        {
+                           "text" : "Second Password Field",
+                           "value" : "second-password"
+                        }
+                     ],
+                     "default" : "strip-otp",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "scope" : {
+                     "default" : "Radius,Portal",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "split_char" : {
+                     "default" : ",",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "TOTP",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "Akamai",
+                           "value" : "Akamai"
+                        },
+                        {
+                           "text" : "TOTP",
+                           "value" : "TOTP"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n\n[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value\napp_id=value\nsigning_key=value\nverify_key=value\nhost=value\ncallback_url=value\nradius_mfa_method=push\nscope=value\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

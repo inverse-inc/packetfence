@@ -1,0 +1,189 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "app_id": "value",
+        "cache_duration": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "callback_url": "value",
+        "host": "value",
+        "id": "configapi_test_import",
+        "post_mfa_validation_cache_duration": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "radius_mfa_method": "push",
+        "scope": "value",
+        "signing_key": "value",
+        "split_char": "value",
+        "type": "Akamai",
+        "verify_key": "value"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "app_id": "value1",
+        "cache_duration": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "callback_url": "value1",
+        "host": "value1",
+        "id": "configapi_test",
+        "post_mfa_validation_cache_duration": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "radius_mfa_method": "sms",
+        "scope": "value1",
+        "signing_key": "value1",
+        "split_char": "value1",
+        "type": "Akamai",
+        "verify_key": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "app_id": "value",
+      "cache_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "callback_url": "value",
+      "host": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "post_mfa_validation_cache_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "radius_mfa_method": "push",
+      "scope": "value",
+      "signing_key": "value",
+      "split_char": "value",
+      "type": "Akamai",
+      "verify_key": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=Akamai\ncache_duration=2s\npost_mfa_validation_cache_duration=2s\nsplit_char=value1\napp_id=value1\nsigning_key=PF_ENC[data:0vh15g7y,iv:kzzmiTo/Un7m03nz,tag:gTDj32cH6LvLCLxGzGK7wQ==,ad:]\nverify_key=PF_ENC[data:xj7ut3gI,iv:9u4GSRI9Eo1f7sxE,tag:j5joGWj2FFJbBl+7Zy64dQ==,ad:]\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value1\n\n[configapi_test_import]\napp_id=value\ncache_duration=1s\ncallback_url=value\nhost=value\npost_mfa_validation_cache_duration=1s\nradius_mfa_method=push\nscope=value\nsigning_key=PF_ENC[data:OZ+alnI=,iv:97nWuBwK+86IlpAM,tag:/viiN3cfwvNswxvUASYA3Q==,ad:]\nsplit_char=value\ntype=Akamai\nverify_key=PF_ENC[data:SzDHAeM=,iv:RA2WmIsjzJzY350t,tag:0wpUGZLFg44yNuFBEdZH7g==,ad:]\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "app_id": "value1",
+      "cache_duration": {
+       "interval": 2,
+       "unit": "s"
+      },
+      "callback_url": "value1",
+      "host": "value1",
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "post_mfa_validation_cache_duration": {
+       "interval": 2,
+       "unit": "s"
+      },
+      "radius_mfa_method": "sms",
+      "scope": "value1",
+      "signing_key": "value1",
+      "split_char": "value1",
+      "type": "Akamai",
+      "verify_key": "value1"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=Akamai\ncache_duration=2s\npost_mfa_validation_cache_duration=2s\nsplit_char=value1\napp_id=value1\nsigning_key=PF_ENC[data:3zMQNoT/,iv:mbJswAqaeOBEzILO,tag:iBfO3i6ed7OIYScLkXKhNA==,ad:]\nverify_key=PF_ENC[data:JZLLqJoX,iv:hbvdhQaLLXUyaRzH,tag:BuoQz+X9kdFPEcrEPK4rdA==,ad:]\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value1\n"
+ },
+ "put_required_only": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "app_id": "value1",
+      "cache_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "callback_url": "value1",
+      "host": "value1",
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "post_mfa_validation_cache_duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "radius_mfa_method": "sms",
+      "scope": "value",
+      "signing_key": "value1",
+      "split_char": "value1",
+      "type": "Akamai",
+      "verify_key": "value1"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=Akamai\ncache_duration=1s\npost_mfa_validation_cache_duration=1s\nsplit_char=value1\napp_id=value1\nsigning_key=PF_ENC[data:DF7cR1TB,iv:3QuiajFMfFx5wLdM,tag:HtmJIkFuMMv6w0mrctTsHQ==,ad:]\nverify_key=PF_ENC[data:jGVZffwt,iv:c2zMG61upeyP155A,tag:ah86GFBnECmCxOedG46qMA==,ad:]\nhost=value1\ncallback_url=value1\nradius_mfa_method=sms\nscope=value\n"
+ }
+}
