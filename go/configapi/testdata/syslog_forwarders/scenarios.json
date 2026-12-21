@@ -1,0 +1,688 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope",
+                  "local"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders/bulk_import",
+            {
+               "items" : [
+                  {
+                     "all_logs" : "yes",
+                     "id" : "configapi_test_import",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "all_logs" : "yes",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log"
+                     ],
+                     "type" : "file"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarders/bulk_update",
+            {
+               "items" : [
+                  {
+                     "all_logs" : "yes",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "yes",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log"
+                     ],
+                     "type" : "file"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_all_logs_disabled" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "disabled",
+               "host" : "h",
+               "id" : "t1",
+               "logs" : [
+                  "packetfence.log"
+               ],
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "create_all_logs_enabled" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "enabled",
+               "host" : "h",
+               "id" : "t1",
+               "logs" : [
+                  "packetfence.log"
+               ],
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "create_bad_log" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "disabled",
+               "host" : "h",
+               "id" : "t1",
+               "logs" : [
+                  "nope",
+                  "packetfence.log"
+               ],
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "id" : "configapi_test",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "type" : "nope"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "id" : "configapi_test",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "type" : "file"
+            }
+         ]
+      ]
+   },
+   "create_file" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "id" : "configapi_test",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "type" : "file"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_minimal" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "host" : "h",
+               "id" : "t1",
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "id" : "configapi_test",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ]
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "type" : "file"
+            }
+         ]
+      ]
+   },
+   "create_server" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "yes",
+               "host" : "value",
+               "id" : "configapi_test",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "port" : 1,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_without_all_logs" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "host" : "h",
+               "id" : "t1",
+               "logs" : [
+                  "packetfence.log",
+                  "radius.log"
+               ],
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "create_without_logs" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders",
+            {
+               "all_logs" : "disabled",
+               "host" : "h",
+               "id" : "t1",
+               "port" : 514,
+               "proto" : "udp",
+               "type" : "server"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/t1",
+            null
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/syslog_forwarder/local",
+            null
+         ]
+      ]
+   },
+   "patch_all_logs_empty" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "all_logs" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_all_logs_null" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "all_logs" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_all_logs_value" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "all_logs" : "yes"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_logs_empty" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "logs" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_logs_null" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "logs" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_logs_value" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "all_logs" : "yes",
+               "logs" : [
+                  "packetfence.log",
+                  "pfacct.log"
+               ],
+               "type" : "file"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            {
+               "type" : "file"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/configapi_test",
+            null
+         ]
+      ]
+   },
+   "read_lists" : {
+      "file" : "[a]\ntype=file\nlogs=ALL\n\n[b]\ntype=server\nproto=tcp\nhost=h\nport=514\nlogs=packetfence.log,radius.log\n\n[c]\ntype=file\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/a",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/b",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/c",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders",
+            null
+         ],
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/b",
+            {
+               "all_logs" : "enabled"
+            }
+         ],
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarder/a",
+            {
+               "all_logs" : "disabled",
+               "logs" : [
+                  "pfacct.log"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?raw=1",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarders",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarders?type=file",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarders?type=server",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarders?type=nope",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/local",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarder/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarder/local",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/syslog_forwarder/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/syslog_forwarders/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "local"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n\n[configapi_test2]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/syslog_forwarders/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/syslog_forwarders?fields=id",
+            null
+         ]
+      ]
+   }
+}

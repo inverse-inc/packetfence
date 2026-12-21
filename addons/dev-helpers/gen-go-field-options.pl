@@ -168,6 +168,15 @@ for my $set (@SETS) {
     $source .= "\n// $var are $comment\nvar $var = stringSet(\n$entries)\n";
 }
 
+# the logs of the syslog forwarders (@pf::constants::syslog::SyslogInfo), in
+# their order: the options of the logs field, and ALL_LOGS
+require pf::constants::syslog;
+{
+    no warnings qw(once);
+    my $entries = join "", map { "\t" . go_string($_->{name}) . ",\n" } @pf::constants::syslog::SyslogInfo;
+    $source .= "\n// syslogLogNames are the logs of the syslog forwarders (\@pf::constants::syslog::SyslogInfo)\nvar syslogLogNames = []string{\n$entries}\n";
+}
+
 if (@ARGV && $ARGV[0] eq '--stdout') {
     print $source;
     exit 0;

@@ -38,6 +38,9 @@ type Field struct {
 	// Checkbox is a checkbox field: missing from the request, it is "0"
 	// (input_without_param)
 	Checkbox bool
+	// InputWithoutParam is the value of a Checkbox missing from the request
+	// when it is not "0" (input_without_param => 'disabled')
+	InputWithoutParam *string
 	// Toggle makes a pfappserver Toggle field: a value is On when it is
 	// enabled (isenabled), Off otherwise
 	Toggle *ToggleValues
@@ -382,6 +385,9 @@ func (f *Field) validateList(list []any, path string, errs *errorList) (any, boo
 func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorList) (any, bool) {
 	if !exists && f.Checkbox {
 		raw, exists = "0", true
+		if f.InputWithoutParam != nil {
+			raw = *f.InputWithoutParam
+		}
 	}
 
 	// pfappserver::Form::Field::Toggle has an undef input_without_param:
@@ -497,6 +503,13 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 		f := &s.Fields[i]
 		v, ok := item[f.Name]
 		if f.isSelect() && f.Multiple {
+			if v == nil {
+				if d := f.multipleDefault(); d != nil {
+					out[f.Name] = d
+					continue
+				}
+			}
+
 			out[f.Name] = formatMultiple(v)
 			continue
 		}
@@ -639,10 +652,17 @@ func (f *Field) scalarMeta(m map[string]any) {
 		}
 
 		if f.Multiple {
+			// field_meta_array_items: the default list is the one of the
+			// item
+			var def any
+			if d := f.multipleDefault(); d != nil {
+				def = d
+			}
+
 			m["type"] = "array"
 			m["default"] = []any{}
 			m["item"] = map[string]any{
-				"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
+				"type": "string", "required": false, "default": def, "implied": nil, "placeholder": nil,
 				"allowed": allowed, "allow_custom": false,
 			}
 		} else {

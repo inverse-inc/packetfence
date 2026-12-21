@@ -1,0 +1,2944 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "local",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=ALL\n\n[configapi_test_import]\ntype=file\nlogs=ALL\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_import",
+                        "logs" : "ALL",
+                        "type" : "file"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "id" : "configapi_test",
+                        "logs" : "ALL",
+                        "type" : "file"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "id" : "configapi_test_import",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log",
+                     "y"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_all_logs_disabled" : {
+      "file" : "[t1]\nlogs=packetfence.log\nport=514\nhost=h\nproto=udp\ntype=server\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "t1",
+               "message" : "'t1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "host" : "h",
+                  "id" : "t1",
+                  "logs" : [
+                     "packetfence.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_all_logs_enabled" : {
+      "file" : "[t1]\ntype=server\nlogs=ALL\nport=514\nhost=h\nproto=udp\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "t1",
+               "message" : "'t1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "host" : "h",
+                  "id" : "t1",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_log" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "logs",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (t1) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_file" : {
+      "file" : "[configapi_test]\ntype=file\nlogs=ALL\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_minimal" : {
+      "file" : "[t1]\nproto=udp\nhost=h\nport=514\nlogs=\ntype=server\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "t1",
+               "message" : "'t1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "host" : "h",
+                  "id" : "t1",
+                  "logs" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is required'",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_server" : {
+      "file" : "[configapi_test]\ntype=server\nproto=udp\nhost=value\nport=1\nlogs=ALL\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 1,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "enabled",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "port" : "1",
+                     "proto" : "udp",
+                     "type" : "server"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_without_all_logs" : {
+      "file" : "[t1]\ntype=server\nproto=udp\nport=514\nhost=h\nlogs=packetfence.log,radius.log\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "t1",
+               "message" : "'t1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "host" : "h",
+                  "id" : "t1",
+                  "logs" : [
+                     "packetfence.log",
+                     "radius.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_without_logs" : {
+      "file" : "[t1]\ntype=server\nproto=udp\nport=514\nlogs=\nhost=h\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "t1",
+               "message" : "'t1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "host" : "h",
+                  "id" : "t1",
+                  "logs" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "udp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log",
+                        "y"
+                     ],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "id" : "configapi_test",
+                     "logs" : [
+                        "packetfence.log",
+                        "pfacct.log",
+                        "y"
+                     ],
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log",
+                     "y"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "all_logs" : {
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "logs" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "fingerbank.log",
+                              "value" : "fingerbank.log"
+                           },
+                           {
+                              "text" : "packetfence.log",
+                              "value" : "packetfence.log"
+                           },
+                           {
+                              "text" : "httpd.apache",
+                              "value" : "httpd.apache"
+                           },
+                           {
+                              "text" : "api-frontend.log",
+                              "value" : "api-frontend.log"
+                           },
+                           {
+                              "text" : "pfacct.log",
+                              "value" : "pfacct.log"
+                           },
+                           {
+                              "text" : "pfstats.log",
+                              "value" : "pfstats.log"
+                           },
+                           {
+                              "text" : "pfdhcp.log",
+                              "value" : "pfdhcp.log"
+                           },
+                           {
+                              "text" : "pfconfig.log",
+                              "value" : "pfconfig.log"
+                           },
+                           {
+                              "text" : "pfdetect.log",
+                              "value" : "pfdetect.log"
+                           },
+                           {
+                              "text" : "pfdhcplistener.log",
+                              "value" : "pfdhcplistener.log"
+                           },
+                           {
+                              "text" : "pfdns.log",
+                              "value" : "pfdns.log"
+                           },
+                           {
+                              "text" : "pffilter.log",
+                              "value" : "pffilter.log"
+                           },
+                           {
+                              "text" : "pfcron.log",
+                              "value" : "pfcron.log"
+                           },
+                           {
+                              "text" : "pfsso.log",
+                              "value" : "pfsso.log"
+                           },
+                           {
+                              "text" : "radius-acct.log",
+                              "value" : "radius-acct.log"
+                           },
+                           {
+                              "text" : "radius-cli.log",
+                              "value" : "radius-cli.log"
+                           },
+                           {
+                              "text" : "radius-eduroam.log",
+                              "value" : "radius-eduroam.log"
+                           },
+                           {
+                              "text" : "radius-load_balancer.log",
+                              "value" : "radius-load_balancer.log"
+                           },
+                           {
+                              "text" : "radius.log",
+                              "value" : "radius.log"
+                           },
+                           {
+                              "text" : "redis_cache.log",
+                              "value" : "redis_cache.log"
+                           },
+                           {
+                              "text" : "redis_ntlm_cache.log",
+                              "value" : "redis_ntlm_cache.log"
+                           },
+                           {
+                              "text" : "redis_queue.log",
+                              "value" : "redis_queue.log"
+                           },
+                           {
+                              "text" : "redis_server.log",
+                              "value" : "redis_server.log"
+                           },
+                           {
+                              "text" : "mariadb.log",
+                              "value" : "mariadb.log"
+                           },
+                           {
+                              "text" : "mysql-probe.log",
+                              "value" : "mysql-probe.log"
+                           },
+                           {
+                              "text" : "galera-autofix.log",
+                              "value" : "galera-autofix.log"
+                           },
+                           {
+                              "text" : "proxysql.log",
+                              "value" : "proxysql.log"
+                           },
+                           {
+                              "text" : "haproxy_portal.log",
+                              "value" : "haproxy_portal.log"
+                           },
+                           {
+                              "text" : "haproxy_admin.log",
+                              "value" : "haproxy_admin.log"
+                           },
+                           {
+                              "text" : "haproxy_db.log",
+                              "value" : "haproxy_db.log"
+                           },
+                           {
+                              "text" : "haproxy.log",
+                              "value" : "haproxy.log"
+                           },
+                           {
+                              "text" : "firewall.log",
+                              "value" : "firewall.log"
+                           },
+                           {
+                              "text" : "pfconnector-client.log",
+                              "value" : "pfconnector-client.log"
+                           },
+                           {
+                              "text" : "pfconnector-server.log",
+                              "value" : "pfconnector-server.log"
+                           },
+                           {
+                              "text" : "pfdns-connector.log",
+                              "value" : "pfdns-connector.log"
+                           },
+                           {
+                              "text" : "keepalived.log",
+                              "value" : "keepalived.log"
+                           },
+                           {
+                              "text" : "ntlm-auth-api.log",
+                              "value" : "ntlm-auth-api.log"
+                           }
+                        ],
+                        "default" : [
+                           "fingerbank.log",
+                           "packetfence.log",
+                           "httpd.apache",
+                           "api-frontend.log",
+                           "pfacct.log",
+                           "pfstats.log",
+                           "pfdhcp.log",
+                           "pfconfig.log",
+                           "pfdetect.log",
+                           "pfdhcplistener.log",
+                           "pfdns.log",
+                           "pffilter.log",
+                           "pfcron.log",
+                           "pfsso.log",
+                           "radius-acct.log",
+                           "radius-cli.log",
+                           "radius-eduroam.log",
+                           "radius-load_balancer.log",
+                           "radius.log",
+                           "redis_cache.log",
+                           "redis_ntlm_cache.log",
+                           "redis_queue.log",
+                           "redis_server.log",
+                           "mariadb.log",
+                           "mysql-probe.log",
+                           "galera-autofix.log",
+                           "proxysql.log",
+                           "haproxy_portal.log",
+                           "haproxy_admin.log",
+                           "haproxy_db.log",
+                           "haproxy.log",
+                           "firewall.log",
+                           "pfconnector-client.log",
+                           "pfconnector-server.log",
+                           "pfdns-connector.log",
+                           "keepalived.log",
+                           "ntlm-auth-api.log"
+                        ],
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "type" : {
+                     "default" : "file",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete local - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "patch_all_logs_empty" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "logs",
+                     "message" : "'y' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log",
+                     "y"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_all_logs_null" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "logs",
+                     "message" : "'y' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log",
+                     "y"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_all_logs_value" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "logs",
+                     "message" : "'y' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log",
+                     "y"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_logs_empty" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_logs_null" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_logs_value" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "packetfence.log",
+                     "pfacct.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=ALL\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "id" : "configapi_test",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=file\nall_logs=yes\nlogs=\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "configapi_test",
+                  "logs" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_lists" : {
+      "file" : "[a]\ntype=file\nlogs=pfacct.log\n\n[b]\ntype=server\nproto=tcp\nhost=h\nport=514\nlogs=ALL\n\n[c]\ntype=file\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "id" : "a",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "host" : "h",
+                  "id" : "b",
+                  "logs" : [
+                     "packetfence.log",
+                     "radius.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "proto" : "tcp",
+                  "type" : "server"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "disabled",
+                  "id" : "c",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "a",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "host" : "h",
+                     "id" : "b",
+                     "logs" : [
+                        "packetfence.log",
+                        "radius.log"
+                     ],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "port" : 514,
+                     "proto" : "tcp",
+                     "type" : "server"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "id" : "c",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 4
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "id" : "b",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "id" : "a",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "id" : "a",
+                     "logs" : [
+                        "pfacct.log"
+                     ],
+                     "type" : "file"
+                  },
+                  {
+                     "all_logs" : "enabled",
+                     "host" : "h",
+                     "id" : "b",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "port" : "514",
+                     "proto" : "tcp",
+                     "type" : "server"
+                  },
+                  {
+                     "all_logs" : "disabled",
+                     "id" : "c",
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 4
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "file",
+                           "value" : "file"
+                        },
+                        {
+                           "text" : "server",
+                           "value" : "server"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "all_logs" : {
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "logs" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "fingerbank.log",
+                              "value" : "fingerbank.log"
+                           },
+                           {
+                              "text" : "packetfence.log",
+                              "value" : "packetfence.log"
+                           },
+                           {
+                              "text" : "httpd.apache",
+                              "value" : "httpd.apache"
+                           },
+                           {
+                              "text" : "api-frontend.log",
+                              "value" : "api-frontend.log"
+                           },
+                           {
+                              "text" : "pfacct.log",
+                              "value" : "pfacct.log"
+                           },
+                           {
+                              "text" : "pfstats.log",
+                              "value" : "pfstats.log"
+                           },
+                           {
+                              "text" : "pfdhcp.log",
+                              "value" : "pfdhcp.log"
+                           },
+                           {
+                              "text" : "pfconfig.log",
+                              "value" : "pfconfig.log"
+                           },
+                           {
+                              "text" : "pfdetect.log",
+                              "value" : "pfdetect.log"
+                           },
+                           {
+                              "text" : "pfdhcplistener.log",
+                              "value" : "pfdhcplistener.log"
+                           },
+                           {
+                              "text" : "pfdns.log",
+                              "value" : "pfdns.log"
+                           },
+                           {
+                              "text" : "pffilter.log",
+                              "value" : "pffilter.log"
+                           },
+                           {
+                              "text" : "pfcron.log",
+                              "value" : "pfcron.log"
+                           },
+                           {
+                              "text" : "pfsso.log",
+                              "value" : "pfsso.log"
+                           },
+                           {
+                              "text" : "radius-acct.log",
+                              "value" : "radius-acct.log"
+                           },
+                           {
+                              "text" : "radius-cli.log",
+                              "value" : "radius-cli.log"
+                           },
+                           {
+                              "text" : "radius-eduroam.log",
+                              "value" : "radius-eduroam.log"
+                           },
+                           {
+                              "text" : "radius-load_balancer.log",
+                              "value" : "radius-load_balancer.log"
+                           },
+                           {
+                              "text" : "radius.log",
+                              "value" : "radius.log"
+                           },
+                           {
+                              "text" : "redis_cache.log",
+                              "value" : "redis_cache.log"
+                           },
+                           {
+                              "text" : "redis_ntlm_cache.log",
+                              "value" : "redis_ntlm_cache.log"
+                           },
+                           {
+                              "text" : "redis_queue.log",
+                              "value" : "redis_queue.log"
+                           },
+                           {
+                              "text" : "redis_server.log",
+                              "value" : "redis_server.log"
+                           },
+                           {
+                              "text" : "mariadb.log",
+                              "value" : "mariadb.log"
+                           },
+                           {
+                              "text" : "mysql-probe.log",
+                              "value" : "mysql-probe.log"
+                           },
+                           {
+                              "text" : "galera-autofix.log",
+                              "value" : "galera-autofix.log"
+                           },
+                           {
+                              "text" : "proxysql.log",
+                              "value" : "proxysql.log"
+                           },
+                           {
+                              "text" : "haproxy_portal.log",
+                              "value" : "haproxy_portal.log"
+                           },
+                           {
+                              "text" : "haproxy_admin.log",
+                              "value" : "haproxy_admin.log"
+                           },
+                           {
+                              "text" : "haproxy_db.log",
+                              "value" : "haproxy_db.log"
+                           },
+                           {
+                              "text" : "haproxy.log",
+                              "value" : "haproxy.log"
+                           },
+                           {
+                              "text" : "firewall.log",
+                              "value" : "firewall.log"
+                           },
+                           {
+                              "text" : "pfconnector-client.log",
+                              "value" : "pfconnector-client.log"
+                           },
+                           {
+                              "text" : "pfconnector-server.log",
+                              "value" : "pfconnector-server.log"
+                           },
+                           {
+                              "text" : "pfdns-connector.log",
+                              "value" : "pfdns-connector.log"
+                           },
+                           {
+                              "text" : "keepalived.log",
+                              "value" : "keepalived.log"
+                           },
+                           {
+                              "text" : "ntlm-auth-api.log",
+                              "value" : "ntlm-auth-api.log"
+                           }
+                        ],
+                        "default" : [
+                           "fingerbank.log",
+                           "packetfence.log",
+                           "httpd.apache",
+                           "api-frontend.log",
+                           "pfacct.log",
+                           "pfstats.log",
+                           "pfdhcp.log",
+                           "pfconfig.log",
+                           "pfdetect.log",
+                           "pfdhcplistener.log",
+                           "pfdns.log",
+                           "pffilter.log",
+                           "pfcron.log",
+                           "pfsso.log",
+                           "radius-acct.log",
+                           "radius-cli.log",
+                           "radius-eduroam.log",
+                           "radius-load_balancer.log",
+                           "radius.log",
+                           "redis_cache.log",
+                           "redis_ntlm_cache.log",
+                           "redis_queue.log",
+                           "redis_server.log",
+                           "mariadb.log",
+                           "mysql-probe.log",
+                           "galera-autofix.log",
+                           "proxysql.log",
+                           "haproxy_portal.log",
+                           "haproxy_admin.log",
+                           "haproxy_db.log",
+                           "haproxy.log",
+                           "firewall.log",
+                           "pfconnector-client.log",
+                           "pfconnector-server.log",
+                           "pfdns-connector.log",
+                           "keepalived.log",
+                           "ntlm-auth-api.log"
+                        ],
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "type" : {
+                     "default" : "file",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "all_logs" : {
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "logs" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "fingerbank.log",
+                              "value" : "fingerbank.log"
+                           },
+                           {
+                              "text" : "packetfence.log",
+                              "value" : "packetfence.log"
+                           },
+                           {
+                              "text" : "httpd.apache",
+                              "value" : "httpd.apache"
+                           },
+                           {
+                              "text" : "api-frontend.log",
+                              "value" : "api-frontend.log"
+                           },
+                           {
+                              "text" : "pfacct.log",
+                              "value" : "pfacct.log"
+                           },
+                           {
+                              "text" : "pfstats.log",
+                              "value" : "pfstats.log"
+                           },
+                           {
+                              "text" : "pfdhcp.log",
+                              "value" : "pfdhcp.log"
+                           },
+                           {
+                              "text" : "pfconfig.log",
+                              "value" : "pfconfig.log"
+                           },
+                           {
+                              "text" : "pfdetect.log",
+                              "value" : "pfdetect.log"
+                           },
+                           {
+                              "text" : "pfdhcplistener.log",
+                              "value" : "pfdhcplistener.log"
+                           },
+                           {
+                              "text" : "pfdns.log",
+                              "value" : "pfdns.log"
+                           },
+                           {
+                              "text" : "pffilter.log",
+                              "value" : "pffilter.log"
+                           },
+                           {
+                              "text" : "pfcron.log",
+                              "value" : "pfcron.log"
+                           },
+                           {
+                              "text" : "pfsso.log",
+                              "value" : "pfsso.log"
+                           },
+                           {
+                              "text" : "radius-acct.log",
+                              "value" : "radius-acct.log"
+                           },
+                           {
+                              "text" : "radius-cli.log",
+                              "value" : "radius-cli.log"
+                           },
+                           {
+                              "text" : "radius-eduroam.log",
+                              "value" : "radius-eduroam.log"
+                           },
+                           {
+                              "text" : "radius-load_balancer.log",
+                              "value" : "radius-load_balancer.log"
+                           },
+                           {
+                              "text" : "radius.log",
+                              "value" : "radius.log"
+                           },
+                           {
+                              "text" : "redis_cache.log",
+                              "value" : "redis_cache.log"
+                           },
+                           {
+                              "text" : "redis_ntlm_cache.log",
+                              "value" : "redis_ntlm_cache.log"
+                           },
+                           {
+                              "text" : "redis_queue.log",
+                              "value" : "redis_queue.log"
+                           },
+                           {
+                              "text" : "redis_server.log",
+                              "value" : "redis_server.log"
+                           },
+                           {
+                              "text" : "mariadb.log",
+                              "value" : "mariadb.log"
+                           },
+                           {
+                              "text" : "mysql-probe.log",
+                              "value" : "mysql-probe.log"
+                           },
+                           {
+                              "text" : "galera-autofix.log",
+                              "value" : "galera-autofix.log"
+                           },
+                           {
+                              "text" : "proxysql.log",
+                              "value" : "proxysql.log"
+                           },
+                           {
+                              "text" : "haproxy_portal.log",
+                              "value" : "haproxy_portal.log"
+                           },
+                           {
+                              "text" : "haproxy_admin.log",
+                              "value" : "haproxy_admin.log"
+                           },
+                           {
+                              "text" : "haproxy_db.log",
+                              "value" : "haproxy_db.log"
+                           },
+                           {
+                              "text" : "haproxy.log",
+                              "value" : "haproxy.log"
+                           },
+                           {
+                              "text" : "firewall.log",
+                              "value" : "firewall.log"
+                           },
+                           {
+                              "text" : "pfconnector-client.log",
+                              "value" : "pfconnector-client.log"
+                           },
+                           {
+                              "text" : "pfconnector-server.log",
+                              "value" : "pfconnector-server.log"
+                           },
+                           {
+                              "text" : "pfdns-connector.log",
+                              "value" : "pfdns-connector.log"
+                           },
+                           {
+                              "text" : "keepalived.log",
+                              "value" : "keepalived.log"
+                           },
+                           {
+                              "text" : "ntlm-auth-api.log",
+                              "value" : "ntlm-auth-api.log"
+                           }
+                        ],
+                        "default" : [
+                           "fingerbank.log",
+                           "packetfence.log",
+                           "httpd.apache",
+                           "api-frontend.log",
+                           "pfacct.log",
+                           "pfstats.log",
+                           "pfdhcp.log",
+                           "pfconfig.log",
+                           "pfdetect.log",
+                           "pfdhcplistener.log",
+                           "pfdns.log",
+                           "pffilter.log",
+                           "pfcron.log",
+                           "pfsso.log",
+                           "radius-acct.log",
+                           "radius-cli.log",
+                           "radius-eduroam.log",
+                           "radius-load_balancer.log",
+                           "radius.log",
+                           "redis_cache.log",
+                           "redis_ntlm_cache.log",
+                           "redis_queue.log",
+                           "redis_server.log",
+                           "mariadb.log",
+                           "mysql-probe.log",
+                           "galera-autofix.log",
+                           "proxysql.log",
+                           "haproxy_portal.log",
+                           "haproxy_admin.log",
+                           "haproxy_db.log",
+                           "haproxy.log",
+                           "firewall.log",
+                           "pfconnector-client.log",
+                           "pfconnector-server.log",
+                           "pfdns-connector.log",
+                           "keepalived.log",
+                           "ntlm-auth-api.log"
+                        ],
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "port" : {
+                     "default" : "514",
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "integer"
+                  },
+                  "proto" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "udp",
+                           "value" : "udp"
+                        },
+                        {
+                           "text" : "tcp",
+                           "value" : "tcp"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "server",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "file",
+                           "value" : "file"
+                        },
+                        {
+                           "text" : "server",
+                           "value" : "server"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "all_logs" : "enabled",
+                  "id" : "local",
+                  "logs" : [
+                     "fingerbank.log",
+                     "packetfence.log",
+                     "httpd.apache",
+                     "api-frontend.log",
+                     "pfacct.log",
+                     "pfstats.log",
+                     "pfdhcp.log",
+                     "pfconfig.log",
+                     "pfdetect.log",
+                     "pfdhcplistener.log",
+                     "pfdns.log",
+                     "pffilter.log",
+                     "pfcron.log",
+                     "pfsso.log",
+                     "radius-acct.log",
+                     "radius-cli.log",
+                     "radius-eduroam.log",
+                     "radius-load_balancer.log",
+                     "radius.log",
+                     "redis_cache.log",
+                     "redis_ntlm_cache.log",
+                     "redis_queue.log",
+                     "redis_server.log",
+                     "mariadb.log",
+                     "mysql-probe.log",
+                     "galera-autofix.log",
+                     "proxysql.log",
+                     "haproxy_portal.log",
+                     "haproxy_admin.log",
+                     "haproxy_db.log",
+                     "haproxy.log",
+                     "firewall.log",
+                     "pfconnector-client.log",
+                     "pfconnector-server.log",
+                     "pfdns-connector.log",
+                     "keepalived.log",
+                     "ntlm-auth-api.log"
+                  ],
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "type" : "file"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "all_logs" : {
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : "enabled",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "logs" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "fingerbank.log",
+                              "value" : "fingerbank.log"
+                           },
+                           {
+                              "text" : "packetfence.log",
+                              "value" : "packetfence.log"
+                           },
+                           {
+                              "text" : "httpd.apache",
+                              "value" : "httpd.apache"
+                           },
+                           {
+                              "text" : "api-frontend.log",
+                              "value" : "api-frontend.log"
+                           },
+                           {
+                              "text" : "pfacct.log",
+                              "value" : "pfacct.log"
+                           },
+                           {
+                              "text" : "pfstats.log",
+                              "value" : "pfstats.log"
+                           },
+                           {
+                              "text" : "pfdhcp.log",
+                              "value" : "pfdhcp.log"
+                           },
+                           {
+                              "text" : "pfconfig.log",
+                              "value" : "pfconfig.log"
+                           },
+                           {
+                              "text" : "pfdetect.log",
+                              "value" : "pfdetect.log"
+                           },
+                           {
+                              "text" : "pfdhcplistener.log",
+                              "value" : "pfdhcplistener.log"
+                           },
+                           {
+                              "text" : "pfdns.log",
+                              "value" : "pfdns.log"
+                           },
+                           {
+                              "text" : "pffilter.log",
+                              "value" : "pffilter.log"
+                           },
+                           {
+                              "text" : "pfcron.log",
+                              "value" : "pfcron.log"
+                           },
+                           {
+                              "text" : "pfsso.log",
+                              "value" : "pfsso.log"
+                           },
+                           {
+                              "text" : "radius-acct.log",
+                              "value" : "radius-acct.log"
+                           },
+                           {
+                              "text" : "radius-cli.log",
+                              "value" : "radius-cli.log"
+                           },
+                           {
+                              "text" : "radius-eduroam.log",
+                              "value" : "radius-eduroam.log"
+                           },
+                           {
+                              "text" : "radius-load_balancer.log",
+                              "value" : "radius-load_balancer.log"
+                           },
+                           {
+                              "text" : "radius.log",
+                              "value" : "radius.log"
+                           },
+                           {
+                              "text" : "redis_cache.log",
+                              "value" : "redis_cache.log"
+                           },
+                           {
+                              "text" : "redis_ntlm_cache.log",
+                              "value" : "redis_ntlm_cache.log"
+                           },
+                           {
+                              "text" : "redis_queue.log",
+                              "value" : "redis_queue.log"
+                           },
+                           {
+                              "text" : "redis_server.log",
+                              "value" : "redis_server.log"
+                           },
+                           {
+                              "text" : "mariadb.log",
+                              "value" : "mariadb.log"
+                           },
+                           {
+                              "text" : "mysql-probe.log",
+                              "value" : "mysql-probe.log"
+                           },
+                           {
+                              "text" : "galera-autofix.log",
+                              "value" : "galera-autofix.log"
+                           },
+                           {
+                              "text" : "proxysql.log",
+                              "value" : "proxysql.log"
+                           },
+                           {
+                              "text" : "haproxy_portal.log",
+                              "value" : "haproxy_portal.log"
+                           },
+                           {
+                              "text" : "haproxy_admin.log",
+                              "value" : "haproxy_admin.log"
+                           },
+                           {
+                              "text" : "haproxy_db.log",
+                              "value" : "haproxy_db.log"
+                           },
+                           {
+                              "text" : "haproxy.log",
+                              "value" : "haproxy.log"
+                           },
+                           {
+                              "text" : "firewall.log",
+                              "value" : "firewall.log"
+                           },
+                           {
+                              "text" : "pfconnector-client.log",
+                              "value" : "pfconnector-client.log"
+                           },
+                           {
+                              "text" : "pfconnector-server.log",
+                              "value" : "pfconnector-server.log"
+                           },
+                           {
+                              "text" : "pfdns-connector.log",
+                              "value" : "pfdns-connector.log"
+                           },
+                           {
+                              "text" : "keepalived.log",
+                              "value" : "keepalived.log"
+                           },
+                           {
+                              "text" : "ntlm-auth-api.log",
+                              "value" : "ntlm-auth-api.log"
+                           }
+                        ],
+                        "default" : [
+                           "fingerbank.log",
+                           "packetfence.log",
+                           "httpd.apache",
+                           "api-frontend.log",
+                           "pfacct.log",
+                           "pfstats.log",
+                           "pfdhcp.log",
+                           "pfconfig.log",
+                           "pfdetect.log",
+                           "pfdhcplistener.log",
+                           "pfdns.log",
+                           "pffilter.log",
+                           "pfcron.log",
+                           "pfsso.log",
+                           "radius-acct.log",
+                           "radius-cli.log",
+                           "radius-eduroam.log",
+                           "radius-load_balancer.log",
+                           "radius.log",
+                           "redis_cache.log",
+                           "redis_ntlm_cache.log",
+                           "redis_queue.log",
+                           "redis_server.log",
+                           "mariadb.log",
+                           "mysql-probe.log",
+                           "galera-autofix.log",
+                           "proxysql.log",
+                           "haproxy_portal.log",
+                           "haproxy_admin.log",
+                           "haproxy_db.log",
+                           "haproxy.log",
+                           "firewall.log",
+                           "pfconnector-client.log",
+                           "pfconnector-server.log",
+                           "pfdns-connector.log",
+                           "keepalived.log",
+                           "ntlm-auth-api.log"
+                        ],
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "type" : {
+                     "default" : "file",
+                     "implied" : null,
+                     "placeholder" : "file",
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "all_logs" : "enabled",
+                     "id" : "local",
+                     "logs" : [
+                        "fingerbank.log",
+                        "packetfence.log",
+                        "httpd.apache",
+                        "api-frontend.log",
+                        "pfacct.log",
+                        "pfstats.log",
+                        "pfdhcp.log",
+                        "pfconfig.log",
+                        "pfdetect.log",
+                        "pfdhcplistener.log",
+                        "pfdns.log",
+                        "pffilter.log",
+                        "pfcron.log",
+                        "pfsso.log",
+                        "radius-acct.log",
+                        "radius-cli.log",
+                        "radius-eduroam.log",
+                        "radius-load_balancer.log",
+                        "radius.log",
+                        "redis_cache.log",
+                        "redis_ntlm_cache.log",
+                        "redis_queue.log",
+                        "redis_server.log",
+                        "mariadb.log",
+                        "mysql-probe.log",
+                        "galera-autofix.log",
+                        "proxysql.log",
+                        "haproxy_portal.log",
+                        "haproxy_admin.log",
+                        "haproxy_db.log",
+                        "haproxy.log",
+                        "firewall.log",
+                        "pfconnector-client.log",
+                        "pfconnector-server.log",
+                        "pfdns-connector.log",
+                        "keepalived.log",
+                        "ntlm-auth-api.log"
+                     ],
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "type" : "file"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n\n[configapi_test]\ntype=file\nall_logs=yes\nlogs=packetfence.log,pfacct.log,y\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "local"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

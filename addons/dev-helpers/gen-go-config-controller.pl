@@ -556,8 +556,12 @@ sub analyze_field {
     elsif ($kind eq 'checkbox') {
         $gf{checkbox} = 1;
         my $without = $f->input_without_param;
-        $issue->(cat => 'field', what => "$at: Checkbox input_without_param is " . short_dump($without) . ', Go writes "0" when the field is missing')
-          unless defined $without && $without eq '0';
+        if (!defined $without || ref $without) {
+            $issue->(cat => 'field', what => "$at: Checkbox input_without_param is " . short_dump($without) . ', Go writes "0" when the field is missing');
+        }
+        elsif ($without ne '0') {
+            $gf{input_without_param} = $without;
+        }
     }
     elsif ($kind eq 'toggle') {
         $gf{toggle} = [$f->checkbox_value, $f->unchecked_value];
@@ -1108,6 +1112,7 @@ sub go_field_expr {
     }
 
     push @parts, "Checkbox: true" if $gf->{checkbox};
+    push @parts, "InputWithoutParam: strPtr(" . go_str($gf->{input_without_param}) . ")" if defined $gf->{input_without_param};
     if (my $t = $gf->{toggle}) {
         push @parts, ($t->[0] eq 'enabled' && $t->[1] eq 'disabled')
           ? "Toggle: EnabledDisabled"

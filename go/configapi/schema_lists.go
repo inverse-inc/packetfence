@@ -76,6 +76,21 @@ func formatMultiple(v any) []any {
 	return out
 }
 
+// multipleDefault is the default list of a Defaulted multiple Select, its
+// Default is the stored form (joined by commas): nil without one
+func (f *Field) multipleDefault() []any {
+	if !f.Defaulted || f.Default == nil {
+		return nil
+	}
+
+	out := []any{}
+	for _, s := range strings.Split(*f.Default, ",") {
+		out = append(out, s)
+	}
+
+	return out
+}
+
 // rangeError is test_ranges: the error when the value, as a Perl number, is
 // out of RangeStart and RangeEnd
 func (f *Field) rangeError(v string) string {
