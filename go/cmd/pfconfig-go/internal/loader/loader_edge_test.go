@@ -220,6 +220,19 @@ func TestEnvOrDefaultEmptyEnvUsesDefault(t *testing.T) {
 	}
 }
 
+func TestEnvOrDefaultUnresolvedPlaceholderUsesDefault(t *testing.T) {
+	// pf::IniFiles env_or_default: Apache leaves unset variables as "${NAME}" -> default
+	t.Setenv("PFCONFIG_TEST_PLACEHOLDER", "${PFCONFIG_TEST_PLACEHOLDER}")
+	if got := expandEnv(`[% ENV.env_or_default("PFCONFIG_TEST_PLACEHOLDER", "dflt") %]`); got != "dflt" {
+		t.Errorf("got %q, want dflt", got)
+	}
+	// A placeholder naming a different variable is a real value.
+	t.Setenv("PFCONFIG_TEST_PLACEHOLDER", "${OTHER}")
+	if got := expandEnv(`[% ENV.env_or_default("PFCONFIG_TEST_PLACEHOLDER", "dflt") %]`); got != "${OTHER}" {
+		t.Errorf("got %q, want ${OTHER}", got)
+	}
+}
+
 func TestEnvOrDefaultEmptyDefault(t *testing.T) {
 	if got := expandEnv(`x[% ENV.env_or_default("PFCONFIG_TEST_UNSET_X", "") %]y`); got != "xy" {
 		t.Errorf("got %q", got)

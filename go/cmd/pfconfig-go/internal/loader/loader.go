@@ -45,7 +45,9 @@ func expandEnv(text string) string {
 			defaultVar = match[4]
 		}
 		if len(envVar) != 0 {
-			if v, ok := os.LookupEnv(envVar); ok && len(v) != 0 {
+			// Apache leaves unset variables as the literal "${NAME}";
+			// pf::IniFiles treats that value as unset too.
+			if v, ok := os.LookupEnv(envVar); ok && len(v) != 0 && v != "${"+envVar+"}" {
 				return v
 			}
 		}
