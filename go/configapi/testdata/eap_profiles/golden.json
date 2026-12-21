@@ -1,0 +1,3755 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "default",
+                     "index" : 2,
+                     "message" : "unable to delete",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndefault_eap_type=md5\ntimer_expire=value1\nmax_sessions=value1\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-eap-fast\nttls_tlsprofile=tls-eap-fast\npeap_tlsprofile=tls-eap-fast\n\n[configapi_test_import]\ndefault_eap_type=gtc\neap_authentication_types=PEAP,TLS\nmax_sessions=value\nignore_unknown_eap_types=yes\ntimer_expire=value\ncisco_accounting_username_bug=yes\n\n[configapi_test_partial]\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "cisco_accounting_username_bug" : "yes",
+                        "default_eap_type" : "gtc",
+                        "eap_authentication_types" : "PEAP,TLS",
+                        "fast_config" : "default",
+                        "id" : "configapi_test_import",
+                        "ignore_unknown_eap_types" : "yes",
+                        "max_sessions" : "value",
+                        "peap_tlsprofile" : "tls-common",
+                        "teap_config" : "default",
+                        "timer_expire" : "value",
+                        "tls_tlsprofile" : "tls-common",
+                        "ttls_tlsprofile" : "tls-common"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "cisco_accounting_username_bug" : "no",
+                        "default_eap_type" : "md5",
+                        "eap_authentication_types" : "PEAP,TLS",
+                        "fast_config" : "default",
+                        "id" : "configapi_test",
+                        "ignore_unknown_eap_types" : "no",
+                        "max_sessions" : "value1",
+                        "peap_tlsprofile" : "tls-eap-fast",
+                        "teap_config" : "default",
+                        "timer_expire" : "value1",
+                        "tls_tlsprofile" : "tls-eap-fast",
+                        "ttls_tlsprofile" : "tls-eap-fast"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test_import",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ndefault_eap_type=md5\ntimer_expire=value1\nmax_sessions=value1\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-eap-fast\nttls_tlsprofile=tls-eap-fast\npeap_tlsprofile=tls-eap-fast\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "md5",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-eap-fast",
+                  "teap_config" : "default",
+                  "timer_expire" : "value1",
+                  "tls_tlsprofile" : "tls-eap-fast",
+                  "ttls_tlsprofile" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update_teap_without_config" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "errors" : [
+                        {
+                           "field" : "fast_config",
+                           "message" : "A FAST profile is required when FAST is in the EAP authentication types."
+                        }
+                     ],
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "message" : "Unable to validate",
+                     "status" : 422
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "index" : 1,
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\neap_authentication_types=PEAP,TLS\nmax_sessions=value\nignore_unknown_eap_types=yes\ntimer_expire=value\ncisco_accounting_username_bug=yes\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "yes",
+                     "default_eap_type" : "gtc",
+                     "eap_authentication_types" : [
+                        "PEAP",
+                        "TLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "configapi_test",
+                     "ignore_unknown_eap_types" : "yes",
+                     "max_sessions" : "value",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "value",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_minimal" : {
+      "file" : "[configapi_test]\neap_authentication_types=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [],
+                     "fast_config" : "default",
+                     "id" : "configapi_test",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_teap_empty_config" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_teap_without_config" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "fast_config",
+                     "message" : "A FAST profile is required when FAST is in the EAP authentication types."
+                  },
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "yes",
+                     "default_eap_type" : "gtc",
+                     "eap_authentication_types" : [
+                        "PEAP",
+                        "TLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "configapi_test",
+                     "ignore_unknown_eap_types" : "yes",
+                     "max_sessions" : "value",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "value",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "yes",
+                     "default_eap_type" : "gtc",
+                     "eap_authentication_types" : [
+                        "PEAP",
+                        "TLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "configapi_test",
+                     "ignore_unknown_eap_types" : "yes",
+                     "max_sessions" : "value",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "value",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "cisco_accounting_username_bug" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "default_eap_type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "GTC",
+                           "value" : "gtc"
+                        },
+                        {
+                           "text" : "MD5",
+                           "value" : "md5"
+                        },
+                        {
+                           "text" : "MSCHAPv2",
+                           "value" : "mschapv2"
+                        },
+                        {
+                           "text" : "LEAP",
+                           "value" : "leap"
+                        },
+                        {
+                           "text" : "PEAP",
+                           "value" : "peap"
+                        },
+                        {
+                           "text" : "FAST",
+                           "value" : "fast"
+                        },
+                        {
+                           "text" : "TLS",
+                           "value" : "tls"
+                        },
+                        {
+                           "text" : "TTLS",
+                           "value" : "ttls"
+                        },
+                        {
+                           "text" : "TEAP",
+                           "value" : "teap"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "peap",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "eap_authentication_types" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "GTC",
+                              "value" : "GTC"
+                           },
+                           {
+                              "text" : "MD5",
+                              "value" : "MD5"
+                           },
+                           {
+                              "text" : "MSCHAPv2",
+                              "value" : "MSCHAPv2"
+                           },
+                           {
+                              "text" : "LEAP",
+                              "value" : "LEAP"
+                           },
+                           {
+                              "text" : "PEAP",
+                              "value" : "PEAP"
+                           },
+                           {
+                              "text" : "FAST",
+                              "value" : "FAST"
+                           },
+                           {
+                              "text" : "TLS",
+                              "value" : "TLS"
+                           },
+                           {
+                              "text" : "TTLS",
+                              "value" : "TTLS"
+                           },
+                           {
+                              "text" : "TEAP",
+                              "value" : "TEAP"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "fast_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ignore_unknown_eap_types" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "max_sessions" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${max_requests}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "peap_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "teap_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "timer_expire" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "60",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ttls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete default - Cannot delete a standard item",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "patch_cisco_accounting_username_bug_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cisco_accounting_username_bug_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_cisco_accounting_username_bug_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_clear_teap_config_teap_enabled" : {
+      "file" : "[configapi_test]\neap_authentication_types=TEAP\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "TEAP"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_default" : {
+      "file" : "[default]\ntimer_expire=30\neap_authentication_types=PEAP,TLS,TEAP\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "default",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS",
+                     "TEAP"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "default",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "30",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "PEAP",
+                        "TLS",
+                        "TEAP"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "30",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_default_eap_type_empty" : {
+      "file" : "[configapi_test]\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_default_eap_type_null" : {
+      "file" : "[configapi_test]\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_default_eap_type_upper" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "default_eap_type",
+                     "message" : "'PEAP' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_default_eap_type_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=md5\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "md5",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_authentication_types_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_authentication_types_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_authentication_types_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_duplicates" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=TLS,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "TLS",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_joined" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "eap_authentication_types",
+                     "message" : "'PEAP,TLS' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_lowercase" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "eap_authentication_types",
+                     "message" : "'peap' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_object" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "eap_authentication_types",
+                     "message" : "'HASH(0x55f03d007bc0)' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_scalar" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_eap_types_unknown" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "eap_authentication_types",
+                     "message" : "'bogus' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_fast_config_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_fast_config_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_fast_config_unknown" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "fast_config",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_fast_config_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_fast_without_config" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "fast_config",
+                     "message" : "A FAST profile is required when FAST is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ignore_unknown_eap_types_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ignore_unknown_eap_types_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ignore_unknown_eap_types_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_max_sessions_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_max_sessions_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_max_sessions_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value1\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_peap_tlsprofile_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_peap_tlsprofile_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_peap_tlsprofile_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\npeap_tlsprofile=tls-eap-fast\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-eap-fast",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_config_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_config_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  },
+                  {
+                     "field" : "fast_config",
+                     "message" : "A FAST profile is required when FAST is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_config_unknown" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_config_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_inherited_config" : {
+      "file" : "[configapi_test]\neap_authentication_types=TEAP,FAST\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "TEAP",
+                     "FAST"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_with_config" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=TEAP\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "TEAP"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_teap_without_config" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_timer_expire_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_timer_expire_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_timer_expire_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value1\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value1",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_tlsprofile_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_tlsprofile_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_tlsprofile_unknown" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "tls_tlsprofile",
+                     "message" : "'nope' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_tls_tlsprofile_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-eap-fast\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-eap-fast",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ttls_tlsprofile_empty" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ttls_tlsprofile_null" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ttls_tlsprofile_value" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\nttls_tlsprofile=tls-eap-fast\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ndefault_eap_type=md5\ntimer_expire=value1\nmax_sessions=value1\neap_authentication_types=MD5,TTLS,TEAP\ntls_tlsprofile=tls-eap-fast\nttls_tlsprofile=tls-eap-fast\npeap_tlsprofile=tls-eap-fast\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "md5",
+                  "eap_authentication_types" : [
+                     "MD5",
+                     "TTLS",
+                     "TEAP"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-eap-fast",
+                  "teap_config" : "default",
+                  "timer_expire" : "value1",
+                  "tls_tlsprofile" : "tls-eap-fast",
+                  "ttls_tlsprofile" : "tls-eap-fast"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntimer_expire=value\nmax_sessions=value\neap_authentication_types=\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_teap_without_config" : {
+      "file" : "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "teap_config",
+                     "message" : "A TEAP profile is required when TEAP is in the EAP authentication types."
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "yes",
+                  "default_eap_type" : "gtc",
+                  "eap_authentication_types" : [
+                     "PEAP",
+                     "TLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "yes",
+                  "max_sessions" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "value",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_inherited" : {
+      "file" : "[configapi_test]\ntimer_expire=10\n\n[configapi_test2]\neap_authentication_types=\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "GTC",
+                     "MD5",
+                     "MSCHAPv2",
+                     "PEAP",
+                     "TLS",
+                     "TTLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "configapi_test",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "10",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [],
+                  "fast_config" : "default",
+                  "id" : "configapi_test2",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "configapi_test",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "10",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  },
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [],
+                     "fast_config" : "default",
+                     "id" : "configapi_test2",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "cisco_accounting_username_bug" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "default_eap_type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "GTC",
+                           "value" : "gtc"
+                        },
+                        {
+                           "text" : "MD5",
+                           "value" : "md5"
+                        },
+                        {
+                           "text" : "MSCHAPv2",
+                           "value" : "mschapv2"
+                        },
+                        {
+                           "text" : "LEAP",
+                           "value" : "leap"
+                        },
+                        {
+                           "text" : "PEAP",
+                           "value" : "peap"
+                        },
+                        {
+                           "text" : "FAST",
+                           "value" : "fast"
+                        },
+                        {
+                           "text" : "TLS",
+                           "value" : "tls"
+                        },
+                        {
+                           "text" : "TTLS",
+                           "value" : "ttls"
+                        },
+                        {
+                           "text" : "TEAP",
+                           "value" : "teap"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "peap",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "eap_authentication_types" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "GTC",
+                              "value" : "GTC"
+                           },
+                           {
+                              "text" : "MD5",
+                              "value" : "MD5"
+                           },
+                           {
+                              "text" : "MSCHAPv2",
+                              "value" : "MSCHAPv2"
+                           },
+                           {
+                              "text" : "LEAP",
+                              "value" : "LEAP"
+                           },
+                           {
+                              "text" : "PEAP",
+                              "value" : "PEAP"
+                           },
+                           {
+                              "text" : "FAST",
+                              "value" : "FAST"
+                           },
+                           {
+                              "text" : "TLS",
+                              "value" : "TLS"
+                           },
+                           {
+                              "text" : "TTLS",
+                              "value" : "TTLS"
+                           },
+                           {
+                              "text" : "TEAP",
+                              "value" : "TEAP"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "fast_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ignore_unknown_eap_types" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "max_sessions" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${max_requests}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "peap_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "teap_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "timer_expire" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "60",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ttls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "cisco_accounting_username_bug" : "no",
+                  "default_eap_type" : "peap",
+                  "eap_authentication_types" : [
+                     "GTC",
+                     "MD5",
+                     "MSCHAPv2",
+                     "PEAP",
+                     "TLS",
+                     "TTLS"
+                  ],
+                  "fast_config" : "default",
+                  "id" : "default",
+                  "ignore_unknown_eap_types" : "no",
+                  "max_sessions" : "${max_requests}",
+                  "not_deletable" : true,
+                  "not_sortable" : true,
+                  "peap_tlsprofile" : "tls-common",
+                  "teap_config" : "default",
+                  "timer_expire" : "60",
+                  "tls_tlsprofile" : "tls-common",
+                  "ttls_tlsprofile" : "tls-common"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "cisco_accounting_username_bug" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "default_eap_type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "GTC",
+                           "value" : "gtc"
+                        },
+                        {
+                           "text" : "MD5",
+                           "value" : "md5"
+                        },
+                        {
+                           "text" : "MSCHAPv2",
+                           "value" : "mschapv2"
+                        },
+                        {
+                           "text" : "LEAP",
+                           "value" : "leap"
+                        },
+                        {
+                           "text" : "PEAP",
+                           "value" : "peap"
+                        },
+                        {
+                           "text" : "FAST",
+                           "value" : "fast"
+                        },
+                        {
+                           "text" : "TLS",
+                           "value" : "tls"
+                        },
+                        {
+                           "text" : "TTLS",
+                           "value" : "ttls"
+                        },
+                        {
+                           "text" : "TEAP",
+                           "value" : "teap"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "peap",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "eap_authentication_types" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "GTC",
+                              "value" : "GTC"
+                           },
+                           {
+                              "text" : "MD5",
+                              "value" : "MD5"
+                           },
+                           {
+                              "text" : "MSCHAPv2",
+                              "value" : "MSCHAPv2"
+                           },
+                           {
+                              "text" : "LEAP",
+                              "value" : "LEAP"
+                           },
+                           {
+                              "text" : "PEAP",
+                              "value" : "PEAP"
+                           },
+                           {
+                              "text" : "FAST",
+                              "value" : "FAST"
+                           },
+                           {
+                              "text" : "TLS",
+                              "value" : "TLS"
+                           },
+                           {
+                              "text" : "TTLS",
+                              "value" : "TTLS"
+                           },
+                           {
+                              "text" : "TEAP",
+                              "value" : "TEAP"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "fast_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ignore_unknown_eap_types" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "yes",
+                           "value" : "yes"
+                        },
+                        {
+                           "text" : "no",
+                           "value" : "no"
+                        }
+                     ],
+                     "default" : "no",
+                     "implied" : null,
+                     "placeholder" : "no",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "max_sessions" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "${max_requests}",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "peap_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "teap_config" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "default",
+                           "value" : "default"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "default",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "timer_expire" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "60",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "tls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "ttls_tlsprofile" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "tls-common",
+                           "value" : "tls-common"
+                        },
+                        {
+                           "text" : "tls-eap-fast",
+                           "value" : "tls-eap-fast"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "tls-common",
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "cisco_accounting_username_bug" : "no",
+                     "default_eap_type" : "peap",
+                     "eap_authentication_types" : [
+                        "GTC",
+                        "MD5",
+                        "MSCHAPv2",
+                        "PEAP",
+                        "TLS",
+                        "TTLS"
+                     ],
+                     "fast_config" : "default",
+                     "id" : "default",
+                     "ignore_unknown_eap_types" : "no",
+                     "max_sessions" : "${max_requests}",
+                     "not_deletable" : true,
+                     "not_sortable" : true,
+                     "peap_tlsprofile" : "tls-common",
+                     "teap_config" : "default",
+                     "timer_expire" : "60",
+                     "tls_tlsprofile" : "tls-common",
+                     "ttls_tlsprofile" : "tls-common"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n\n[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "default"
+                  },
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 3
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

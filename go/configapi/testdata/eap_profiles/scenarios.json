@@ -1,0 +1,1392 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope",
+            "default"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles/bulk_import",
+        {
+          "items": [
+            {
+              "cisco_accounting_username_bug": "yes",
+              "default_eap_type": "gtc",
+              "eap_authentication_types": [
+                "PEAP",
+                "TLS"
+              ],
+              "fast_config": "default",
+              "id": "configapi_test_import",
+              "ignore_unknown_eap_types": "yes",
+              "max_sessions": "value",
+              "peap_tlsprofile": "tls-common",
+              "teap_config": "default",
+              "timer_expire": "value",
+              "tls_tlsprofile": "tls-common",
+              "ttls_tlsprofile": "tls-common"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "cisco_accounting_username_bug": "no",
+              "default_eap_type": "md5",
+              "eap_authentication_types": [
+                "PEAP",
+                "TLS"
+              ],
+              "fast_config": "default",
+              "id": "configapi_test",
+              "ignore_unknown_eap_types": "no",
+              "max_sessions": "value1",
+              "peap_tlsprofile": "tls-eap-fast",
+              "teap_config": "default",
+              "timer_expire": "value1",
+              "tls_tlsprofile": "tls-eap-fast",
+              "ttls_tlsprofile": "tls-eap-fast"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profiles/bulk_update",
+        {
+          "items": [
+            {
+              "cisco_accounting_username_bug": "no",
+              "default_eap_type": "md5",
+              "eap_authentication_types": [
+                "PEAP",
+                "TLS"
+              ],
+              "fast_config": "default",
+              "id": "configapi_test",
+              "ignore_unknown_eap_types": "no",
+              "max_sessions": "value1",
+              "peap_tlsprofile": "tls-eap-fast",
+              "teap_config": "default",
+              "timer_expire": "value1",
+              "tls_tlsprofile": "tls-eap-fast",
+              "ttls_tlsprofile": "tls-eap-fast"
+            },
+            {
+              "cisco_accounting_username_bug": "no",
+              "default_eap_type": "md5",
+              "eap_authentication_types": [
+                "PEAP",
+                "TLS"
+              ],
+              "fast_config": "default",
+              "id": "configapi_test",
+              "ignore_unknown_eap_types": "no",
+              "max_sessions": "value1",
+              "peap_tlsprofile": "tls-eap-fast",
+              "teap_config": "default",
+              "timer_expire": "value1",
+              "tls_tlsprofile": "tls-eap-fast",
+              "ttls_tlsprofile": "tls-eap-fast"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "bulk_update_teap_without_config": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profiles/bulk_update",
+        {
+          "items": [
+            {
+              "eap_authentication_types": [
+                "FAST"
+              ],
+              "fast_config": "",
+              "id": "configapi_test"
+            },
+            {
+              "eap_authentication_types": [
+                "TLS"
+              ],
+              "id": "configapi_test"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "cisco_accounting_username_bug": "yes",
+          "default_eap_type": "gtc",
+          "eap_authentication_types": [
+            "PEAP",
+            "TLS"
+          ],
+          "fast_config": "default",
+          "id": "configapi_test",
+          "ignore_unknown_eap_types": "yes",
+          "max_sessions": "value",
+          "peap_tlsprofile": "tls-common",
+          "teap_config": "default",
+          "timer_expire": "value",
+          "tls_tlsprofile": "tls-common",
+          "ttls_tlsprofile": "tls-common"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "cisco_accounting_username_bug": "yes",
+          "default_eap_type": "gtc",
+          "eap_authentication_types": [
+            "PEAP",
+            "TLS"
+          ],
+          "fast_config": "default",
+          "id": "configapi_test",
+          "ignore_unknown_eap_types": "yes",
+          "max_sessions": "value",
+          "peap_tlsprofile": "tls-common",
+          "teap_config": "default",
+          "timer_expire": "value",
+          "tls_tlsprofile": "tls-common",
+          "ttls_tlsprofile": "tls-common"
+        }
+      ]
+    ]
+  },
+  "create_minimal": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "id": "configapi_test"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "cisco_accounting_username_bug": "yes",
+          "default_eap_type": "gtc",
+          "eap_authentication_types": [
+            "PEAP",
+            "TLS"
+          ],
+          "fast_config": "default",
+          "ignore_unknown_eap_types": "yes",
+          "max_sessions": "value",
+          "peap_tlsprofile": "tls-common",
+          "teap_config": "default",
+          "timer_expire": "value",
+          "tls_tlsprofile": "tls-common",
+          "ttls_tlsprofile": "tls-common"
+        }
+      ]
+    ]
+  },
+  "create_teap_empty_config": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "eap_authentication_types": [
+            "TEAP"
+          ],
+          "fast_config": "",
+          "id": "configapi_test",
+          "teap_config": ""
+        }
+      ]
+    ]
+  },
+  "create_teap_without_config": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles",
+        {
+          "eap_authentication_types": [
+            "TEAP",
+            "FAST"
+          ],
+          "id": "configapi_test"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/radiusd/eap_profile/default",
+        null
+      ]
+    ]
+  },
+  "patch_cisco_accounting_username_bug_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "cisco_accounting_username_bug": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cisco_accounting_username_bug_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "cisco_accounting_username_bug": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_cisco_accounting_username_bug_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "cisco_accounting_username_bug": "no"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_clear_teap_config_teap_enabled": {
+    "file": "[configapi_test]\neap_authentication_types=TEAP\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "teap_config": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default": {
+    "file": "",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/default",
+        {
+          "eap_authentication_types": [
+            "PEAP",
+            "TLS",
+            "TEAP"
+          ],
+          "timer_expire": "30"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "default_eap_type": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "default_eap_type": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_upper": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "default_eap_type": "PEAP"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_default_eap_type_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "default_eap_type": "md5"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_authentication_types_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_authentication_types_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_authentication_types_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "PEAP",
+            "TLS"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_duplicates": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TLS",
+            "TLS"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_joined": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": "PEAP,TLS"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_lowercase": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "peap"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_object": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            {
+              "a": 1
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_scalar": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": "TLS"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_eap_types_unknown": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "PEAP",
+            "bogus",
+            "other"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_fast_config_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "fast_config": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_fast_config_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "fast_config": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_fast_config_unknown": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "fast_config": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_fast_config_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "fast_config": "default"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_fast_without_config": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "FAST",
+            "PEAP"
+          ],
+          "fast_config": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ignore_unknown_eap_types_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ignore_unknown_eap_types": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ignore_unknown_eap_types_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ignore_unknown_eap_types": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ignore_unknown_eap_types_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ignore_unknown_eap_types": "no"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_max_sessions_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "max_sessions": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_max_sessions_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "max_sessions": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_max_sessions_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "max_sessions": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_peap_tlsprofile_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "peap_tlsprofile": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_peap_tlsprofile_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "peap_tlsprofile": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_peap_tlsprofile_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "peap_tlsprofile": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_config_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "teap_config": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_config_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TEAP",
+            "FAST"
+          ],
+          "fast_config": null,
+          "teap_config": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_config_unknown": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "teap_config": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_config_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "teap_config": "default"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_inherited_config": {
+    "file": "[configapi_test]\neap_authentication_types=PEAP\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TEAP",
+            "FAST"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_with_config": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TEAP"
+          ],
+          "teap_config": "default"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_teap_without_config": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TEAP"
+          ],
+          "teap_config": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_timer_expire_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "timer_expire": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_timer_expire_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "timer_expire": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_timer_expire_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "timer_expire": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_tlsprofile_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "tls_tlsprofile": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_tlsprofile_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "tls_tlsprofile": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_tlsprofile_unknown": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "tls_tlsprofile": "nope"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_tls_tlsprofile_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "tls_tlsprofile": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ttls_tlsprofile_empty": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ttls_tlsprofile": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ttls_tlsprofile_null": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ttls_tlsprofile": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_ttls_tlsprofile_value": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "ttls_tlsprofile": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "cisco_accounting_username_bug": "no",
+          "default_eap_type": "md5",
+          "eap_authentication_types": [
+            "MD5",
+            "TTLS",
+            "TEAP"
+          ],
+          "fast_config": "default",
+          "ignore_unknown_eap_types": "no",
+          "max_sessions": "value1",
+          "peap_tlsprofile": "tls-eap-fast",
+          "teap_config": "default",
+          "timer_expire": "value1",
+          "tls_tlsprofile": "tls-eap-fast",
+          "ttls_tlsprofile": "tls-eap-fast"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {}
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_teap_without_config": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        {
+          "eap_authentication_types": [
+            "TEAP"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ]
+    ]
+  },
+  "read_inherited": {
+    "file": "[configapi_test]\ntimer_expire=10\n\n[configapi_test2]\neap_authentication_types=\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/configapi_test2",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles/search",
+        {
+          "query": {
+            "field": "eap_authentication_types",
+            "op": "contains",
+            "value": "TLS"
+          }
+        }
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/eap_profiles",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/default",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profile/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/eap_profile/default",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/radiusd/eap_profile/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/radiusd/eap_profiles/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "default"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n\n[configapi_test2]\ndefault_eap_type=gtc\ntimer_expire=value\nignore_unknown_eap_types=yes\ncisco_accounting_username_bug=yes\nmax_sessions=value\neap_authentication_types=PEAP,TLS\ntls_tlsprofile=tls-common\nttls_tlsprofile=tls-common\npeap_tlsprofile=tls-common\nfast_config=default\nteap_config=default\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/radiusd/eap_profiles/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/radiusd/eap_profiles?fields=id",
+        null
+      ]
+    ]
+  }
+}
