@@ -17,9 +17,14 @@ var fieldsTestSchema = &Schema{Fields: []Field{
 	{Name: "description", Type: "string", FormatOnly: true},
 	{Name: "rotate", Type: "string", Toggle: EnabledDisabled, Defaulted: true},
 	{Name: "batch", Type: "integer", Integer: true, MinValue: intPtr(0), Actions: PosIntegerActions(), Defaulted: true},
-	{Name: "window", Duration: true, Defaulted: true},
+	withDefaulted(DurationField("window")),
 	{Name: "other", Type: "string"},
 }}
+
+func withDefaulted(f Field) Field {
+	f.Defaulted = true
+	return f
+}
 
 // toJSON is the value as rendered
 func toJSON(t *testing.T, v any) any {
@@ -98,7 +103,8 @@ func TestFieldsValidate(t *testing.T) {
 }
 
 func TestFieldsDurationActions(t *testing.T) {
-	s := &Schema{Fields: []Field{{Name: "window", Duration: true, Actions: []Action{
+	window := DurationField("window")
+	window.Actions = []Action{
 		func(v string) (string, string) {
 			if v != "60D" {
 				return v, "The window cannot be less than 60D"
@@ -106,7 +112,8 @@ func TestFieldsDurationActions(t *testing.T) {
 
 			return v, ""
 		},
-	}}}}
+	}
+	s := &Schema{Fields: []Field{window}}
 
 	// the actions of a Duration run on its "<interval><unit>" value
 	if _, errs := s.Validate(map[string]any{"window": map[string]any{"interval": "1", "unit": "D"}}); !reflect.DeepEqual(errs, []FieldError{{"window", "The window cannot be less than 60D"}}) {
@@ -292,7 +299,7 @@ func TestStaticPlaceholder(t *testing.T) {
 // A Repeatable of RadiusAttribute: {type, value} objects in the API,
 // "<type> = <value>" lines in the file
 func TestRadiusAttributesField(t *testing.T) {
-	s := &Schema{Fields: []Field{{Name: "attrs", Type: "array", RadiusAttributes: true}}}
+	s := &Schema{Fields: []Field{RadiusAttributesField("attrs")}}
 	tests := []struct {
 		params string
 		value  string

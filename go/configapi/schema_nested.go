@@ -1,0 +1,301 @@
+package configapi
+
+import (
+	"strconv"
+)
+
+// The nested fields: HTML::FormHandler::Field::Compound (Field.Fields, an
+// object of sub-fields) and HTML::FormHandler::Field::Repeatable
+// (Field.Contains, a list of one field). A pfappserver compound type is a
+// compound with an inflate_default_method (Field.Inflate) and a
+// deflate_value_method (Field.Deflate). The errors of the sub-fields are
+// named by their HTML::FormHandler id: <field>.<sub-field>, <field>.<index>.
+
+// validate is validate_field: the value of the field, and whether the form
+// value has it. The errors are added under path.
+func (f *Field) validate(raw any, exists bool, path string, errs *errorList) (any, bool) {
+	switch {
+	case f.Contains != nil:
+		return f.validateRepeatable(raw, path, errs)
+	case f.Fields != nil:
+		if !exists {
+			if f.Required {
+				errs.add(path, f.requiredMessage())
+			}
+
+			return nil, false
+		}
+
+		return f.validateCompound(raw, path, errs)
+	case f.Options != nil && f.Multiple:
+		return f.validateMultiple(raw, path, errs)
+	}
+
+	return f.validateScalar(raw, exists, path, errs)
+}
+
+// validateCompound validates the input of a Compound: an object of the
+// sub-fields with an input, null without a value. The value is checked
+// (Check) and deflated (Deflate), the Actions run on a deflated string.
+func (f *Field) validateCompound(raw any, path string, errs *errorList) (any, bool) {
+	in, isObject := raw.(map[string]any)
+	if s, isString := raw.(string); isString && f.FromStored != nil {
+		// a stored value, the merged item of a PATCH
+		in, isObject = f.FromStored(s)
+	}
+
+	if !hasSomeValue(raw) || (isObject && !hasSomeValue(in)) {
+		if f.Required {
+			errs.add(path, f.requiredMessage())
+		}
+
+		return nil, true
+	}
+
+	if !isObject {
+		// Perl dies (a 500): HTML::FormHandler has no result for it
+		errs.add(path, "Value must be an object")
+		return nil, true
+	}
+
+	before := errs.count()
+	value := map[string]any{}
+	for i := range f.Fields {
+		sub := &f.Fields[i]
+		raw, exists := in[sub.Name]
+		if v, set := sub.validate(raw, exists, path+"."+sub.Name, errs); set {
+			value[sub.Name] = v
+		}
+	}
+
+	if errs.count() > before {
+		return nil, true
+	}
+
+	return f.finishNested(value, path, errs), true
+}
+
+// validateRepeatable validates the input of a Repeatable: a list of the
+// values of its elements. An input that is not a list has no element, a
+// null element is skipped (not indexed), an element without a value is
+// dropped. It always has a value: the empty list without an element.
+func (f *Field) validateRepeatable(raw any, path string, errs *errorList) (any, bool) {
+	var elements []any
+	switch raw := raw.(type) {
+	case []any:
+		elements = raw
+	case []string:
+		// a stored item, the merged item of a PATCH
+		for _, e := range raw {
+			elements = append(elements, e)
+		}
+	}
+
+	if f.Required && !hasSomeValue(elements) {
+		errs.add(path, f.requiredMessage())
+		return nil, true
+	}
+
+	before := errs.count()
+	values := []any{}
+	index := 0
+	for _, e := range elements {
+		if e == nil {
+			continue
+		}
+
+		element := *f.Contains
+		element.Name = strconv.Itoa(index)
+		elementPath := path + "." + element.Name
+		index++
+		if v, set := element.validate(e, true, elementPath, errs); set && v != nil {
+			values = append(values, v)
+		}
+	}
+
+	if errs.count() > before {
+		return nil, true
+	}
+
+	return f.finishNested(values, path, errs), true
+}
+
+// finishNested runs the validate method of a nested field (Check) on its
+// value, then deflates it, then runs the Actions on a deflated string
+func (f *Field) finishNested(value any, path string, errs *errorList) any {
+	before := errs.count()
+	if f.Check != nil {
+		f.Check(value, func(msg string) { errs.add(path, msg) })
+		if errs.count() > before {
+			return nil
+		}
+	}
+
+	if f.Deflate != nil {
+		value = f.Deflate(value)
+	}
+
+	if s, isString := value.(string); isString && s != "" {
+		for _, action := range f.Actions {
+			nv, msg := action(s)
+			if msg != "" {
+				errs.add(path, msg)
+				continue
+			}
+
+			s = nv
+		}
+
+		value = s
+	}
+
+	return value
+}
+
+// format is the form value of a stored value v, with the integers as
+// numbers when ints (ensure_integer_fields: the fields of the form and the
+// sub-fields of its compounds)
+func (f *Field) format(v any, ints bool) any {
+	switch {
+	case f.Contains != nil:
+		var stored []any
+		switch v := v.(type) {
+		case nil:
+			return nil
+		case string:
+			if v != "" {
+				stored = []any{v}
+			}
+		case []string:
+			for _, e := range v {
+				stored = append(stored, e)
+			}
+		case []any:
+			stored = v
+		}
+
+		out := []any{}
+		for _, e := range stored {
+			if s, isString := e.(string); isString && s == "" {
+				continue
+			}
+
+			out = append(out, f.Contains.format(e, false))
+		}
+
+		return out
+	case f.Fields != nil:
+		if f.Inflate != nil {
+			v = f.Inflate(v)
+		}
+
+		stored, ok := v.(map[string]any)
+		if !ok {
+			return nil
+		}
+
+		out := make(map[string]any, len(f.Fields))
+		for i := range f.Fields {
+			sub := &f.Fields[i]
+			out[sub.Name] = sub.format(stored[sub.Name], ints)
+		}
+
+		return out
+	}
+
+	return f.formatScalar(v, ints)
+}
+
+// meta is field_meta: the OPTIONS meta of the field, with the placeholder and
+// the default its parent gives it (a parent sets those of its sub-fields)
+func (f *Field) meta(placeholder, def any) map[string]any {
+	if d := f.metaDefault(); d != nil {
+		def = d
+	}
+
+	m := map[string]any{
+		"type":        f.Type,
+		"required":    f.Required,
+		"placeholder": placeholder,
+		"default":     def,
+		"implied":     nil,
+	}
+
+	if m["placeholder"] == nil && f.Placeholder != nil {
+		m["placeholder"] = *f.Placeholder
+	}
+
+	switch {
+	case f.Contains != nil:
+		// field_meta_array_items: the element without defaults
+		m["type"] = "array"
+		m["default"] = []any{}
+		m["item"] = f.Contains.meta(nil, nil)
+		return m
+	case f.Fields != nil:
+		m["type"] = "object"
+		placeholders, _ := m["placeholder"].(map[string]any)
+		defaults, _ := m["default"].(map[string]any)
+		properties := make(map[string]any, len(f.Fields))
+		for i := range f.Fields {
+			sub := &f.Fields[i]
+			properties[sub.Name] = sub.meta(placeholders[sub.Name], defaults[sub.Name])
+		}
+
+		m["properties"] = properties
+		return m
+	}
+
+	f.scalarMeta(m)
+	return m
+}
+
+// hasSomeValue is HTML::FormHandler::Field::has_some_value: a defined
+// scalar with a non-space character, or a list or object with one
+func hasSomeValue(v any) bool {
+	switch v := v.(type) {
+	case nil:
+		return false
+	case string:
+		return hasSomeValueRe.MatchString(v)
+	case []any:
+		for _, e := range v {
+			if hasSomeValue(e) {
+				return true
+			}
+		}
+
+		return false
+	case []string:
+		for _, e := range v {
+			if hasSomeValue(e) {
+				return true
+			}
+		}
+
+		return false
+	case map[string]any:
+		for _, e := range v {
+			if hasSomeValue(e) {
+				return true
+			}
+		}
+
+		return false
+	}
+
+	return true
+}
+
+// With is the field with the attributes set by set: the attributes of the
+// form on a field built by a constructor (DurationField(...).With(...))
+func (f Field) With(set func(f *Field)) Field {
+	set(&f)
+	return f
+}
+
+// fieldPtr is a pointer to a copy of f: the Contains of a Repeatable built by
+// a constructor
+func fieldPtr(f Field) *Field {
+	return &f
+}

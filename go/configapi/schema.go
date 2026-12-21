@@ -41,10 +41,6 @@ type Field struct {
 	// Toggle makes a pfappserver Toggle field: a value is On when it is
 	// enabled (isenabled), Off otherwise
 	Toggle *ToggleValues
-	// Duration makes a pfappserver Duration field: an {interval, unit} object
-	// in the API, "<interval><unit>" in the file. Its Actions run on that
-	// value (a validate_method).
-	Duration bool
 	// Options makes a Select field (HTML::FormHandler::Field::Select, not
 	// multiple): the value must be one of them, a missing value is undef
 	// (input_without_param ''). OPTIONS lists them in allowed.
@@ -55,10 +51,33 @@ type Field struct {
 	// RangeStart and RangeEnd are range_start and range_end: a numeric
 	// check of the value after the actions (test_ranges)
 	RangeStart, RangeEnd *int
-	// RadiusAttributes makes a Repeatable of pfappserver RadiusAttribute: a
-	// list of {type, value} objects in the API, "<type> = <value>" lines in
-	// the file
-	RadiusAttributes bool
+	// Suggested makes the Select a pfappserver SelectSuggested: any value is
+	// accepted, the options are suggestions
+	Suggested bool
+	// NumericOptions gives the values of the options as numbers in the
+	// OPTIONS (the options of an IntRange)
+	NumericOptions bool
+	// AllowedLookup is the OPTIONS allowed_lookup of the field (the
+	// allowed_lookup tag): where the UI searches its values
+	AllowedLookup map[string]any
+	// Fields makes a Compound (HTML::FormHandler::Field::Compound): an object
+	// of these sub-fields, see schema_nested.go
+	Fields []Field
+	// Contains makes a Repeatable (HTML::FormHandler::Field::Repeatable): a
+	// list of this field (its name is the index)
+	Contains *Field
+	// Inflate is the inflate_default_method of a Compound: the object of a
+	// stored value (Format, and the OPTIONS default)
+	Inflate func(stored any) any
+	// FromStored reads a stored value given as the input of a Compound (the
+	// merged item of a PATCH): its object, false when it is not one
+	FromStored func(stored string) (map[string]any, bool)
+	// Deflate is the deflate_value_method of a Compound or a Repeatable: the
+	// stored value of its validated value
+	Deflate func(value any) any
+	// Check is the validate method of a Compound or a Repeatable, on its
+	// value before Deflate
+	Check func(value any, addError func(message string))
 	// Obfuscated makes a pfappserver ObfuscatedText field: the value is
 	// encrypted in the file (pf_encrypt), decrypted in the items
 	Obfuscated bool
@@ -152,6 +171,12 @@ type Schema struct {
 type errorList struct {
 	order    []string
 	messages map[string][]string
+	n        int
+}
+
+// count is the number of messages
+func (e *errorList) count() int {
+	return e.n
 }
 
 func (e *errorList) add(field, message string) {
@@ -164,6 +189,7 @@ func (e *errorList) add(field, message string) {
 	}
 
 	e.messages[field] = append(e.messages[field], message)
+	e.n++
 }
 
 // list is pfappserver::Base::Form::field_errors: the messages of a field
@@ -259,122 +285,9 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		raw, exists := params[f.Name]
-		if f.Options != nil && f.Multiple {
-			if v, ok := f.validateMultiple(raw, &errs); ok {
-				value[f.Name] = v
-			}
-
-			continue
+		if v, set := f.validate(raw, exists, f.Name, &errs); set {
+			value[f.Name] = v
 		}
-
-		if f.RadiusAttributes {
-			if v, ok := f.validateRadiusAttributes(raw, &errs); ok {
-				value[f.Name] = v
-			}
-
-			continue
-		}
-
-		if exists && f.Duration {
-			if v, ok := f.validateDuration(raw, &errs); ok {
-				value[f.Name] = v
-			}
-
-			continue
-		}
-
-		if !exists && f.Checkbox {
-			raw, exists = "0", true
-		}
-
-		// pfappserver::Form::Field::Toggle has an undef input_without_param:
-		// a Toggle missing from the request is undef, its parameter is
-		// deleted (a PUT removes it, a PATCH sends the merged item)
-		if !exists && f.Toggle != nil {
-			raw, exists = nil, true
-		}
-
-		// the input_without_param of a Select is ''
-		if !exists && f.Options != nil {
-			raw, exists = "", true
-		}
-
-		input, kind := "", inputUndef
-		if exists {
-			input, kind = toInput(raw)
-		}
-
-		if f.Required && kind == inputUndef {
-			errs.add(f.Name, f.requiredMessage())
-			if exists {
-				value[f.Name] = nil
-			}
-
-			continue
-		}
-
-		if !exists {
-			continue
-		}
-
-		if kind == inputUndef {
-			value[f.Name] = nil
-			continue
-		}
-
-		if kind == inputMultiple {
-			if f.Options != nil {
-				errs.add(f.Name, "This field does not take multiple values")
-				continue
-			}
-
-			// Perl also runs the actions on the array ref, only this error is kept
-			errs.add(f.Name, "Field must contain a single value")
-			continue
-		}
-
-		v := strings.TrimSpace(input)
-		failed := false
-		for _, action := range f.Actions {
-			nv, msg := action(v)
-			if msg != "" {
-				errs.add(f.Name, msg)
-				failed = true
-				continue
-			}
-
-			v = nv
-		}
-
-		if !failed && f.Options == nil {
-			if msg := f.rangeError(v); msg != "" {
-				errs.add(f.Name, msg)
-			}
-		}
-
-		if f.Toggle != nil {
-			v = f.Toggle.inflate(v)
-		}
-
-		if f.Options != nil {
-			if msg := f.validOption(v); msg != "" {
-				errs.add(f.Name, msg)
-				continue
-			}
-		}
-
-		if f.Obfuscated && v != "" {
-			// an encrypted value is kept as is, as pf_encrypt
-			enc, err := pfcrypt.PfEncrypt([]byte(v))
-			if err != nil {
-				errs.add(f.Name, "Unable to encrypt the value")
-				continue
-			}
-
-			v = enc
-		}
-
-		value[f.Name] = v
 	}
 
 	if s.CrossValidate != nil {
@@ -386,6 +299,105 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 	}
 
 	return value, nil
+}
+
+// validateScalar validates the input of a field with a single value
+func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorList) (any, bool) {
+	if !exists && f.Checkbox {
+		raw, exists = "0", true
+	}
+
+	// pfappserver::Form::Field::Toggle has an undef input_without_param:
+	// a Toggle missing from the request is undef, its parameter is
+	// deleted (a PUT removes it, a PATCH sends the merged item)
+	if !exists && f.Toggle != nil {
+		raw, exists = nil, true
+	}
+
+	// the input_without_param of a Select is ''
+	if !exists && f.Options != nil {
+		raw, exists = "", true
+	}
+
+	input, kind := "", inputUndef
+	if exists {
+		input, kind = toInput(raw)
+	}
+
+	if f.Required && kind == inputUndef {
+		errs.add(path, f.requiredMessage())
+		return nil, exists
+	}
+
+	if !exists {
+		return nil, false
+	}
+
+	if kind == inputUndef {
+		return nil, true
+	}
+
+	if kind == inputMultiple {
+		if f.Options != nil {
+			errs.add(path, "This field does not take multiple values")
+			return nil, true
+		}
+
+		// Perl also runs the actions on the array ref, only this error is kept
+		errs.add(path, "Field must contain a single value")
+		return nil, true
+	}
+
+	v := strings.TrimSpace(input)
+	failed, invalidOption := false, false
+	// the options are checked before the actions (_inner_validate_field),
+	// their errors add up
+	if f.Options != nil && !f.Suggested {
+		if msg := f.validOption(v); msg != "" {
+			errs.add(path, msg)
+			invalidOption = true
+		}
+	}
+
+	for _, action := range f.Actions {
+		nv, msg := action(v)
+		if msg != "" {
+			errs.add(path, msg)
+			failed = true
+			continue
+		}
+
+		v = nv
+	}
+
+	if !failed && f.Options == nil {
+		if msg := f.rangeError(v); msg != "" {
+			errs.add(path, msg)
+		}
+	}
+
+	// with an error of the actions the value is kept: the validate method
+	// of the form sees it (ex: a port both out of range and taken)
+	if invalidOption {
+		return nil, true
+	}
+
+	if f.Toggle != nil {
+		v = f.Toggle.inflate(v)
+	}
+
+	if f.Obfuscated && v != "" {
+		// an encrypted value is kept as is, as pf_encrypt
+		enc, err := pfcrypt.PfEncrypt([]byte(v))
+		if err != nil {
+			errs.add(path, "Unable to encrypt the value")
+			return nil, true
+		}
+
+		v = enc
+	}
+
+	return v, true
 }
 
 var looksLikeNumberRe = regexp.MustCompile(`^\s*[-+]?(\d+\.?\d*([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?)\s*$`)
@@ -404,11 +416,6 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 			continue
 		}
 
-		if ok && f.RadiusAttributes {
-			out[f.Name] = formatRadiusAttributes(v)
-			continue
-		}
-
 		if !ok {
 			if !f.Defaulted {
 				out[f.Name] = nil
@@ -422,45 +429,41 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 			}
 		}
 
-		if f.Duration {
-			out[f.Name] = formatDuration(v)
-			continue
-		}
-
-		if f.Toggle != nil {
-			// a missing value with an undef default is inflated too
-			str, _ := v.(string)
-			out[f.Name] = f.Toggle.inflate(str)
-			continue
-		}
-
-		if v == nil {
-			out[f.Name] = nil
-			continue
-		}
-
-		if s, isString := v.(string); isString && f.Obfuscated {
-			// pf_decrypt: a plain value as is, undef when it cannot be decrypted
-			if plain, err := pfcrypt.PfDecrypt(s); err == nil {
-				out[f.Name] = string(plain)
-			} else {
-				out[f.Name] = nil
-			}
-
-			continue
-		}
-
-		if s, isString := v.(string); isString && f.Integer && looksLikeNumberRe.MatchString(s) {
-			if n, err := strconv.ParseFloat(strings.TrimSpace(s), 64); err == nil {
-				out[f.Name] = int64(n)
-				continue
-			}
-		}
-
-		out[f.Name] = v
+		out[f.Name] = f.format(v, true)
 	}
 
 	return out
+}
+
+// formatScalar is the form value of a stored single value: a Toggle
+// inflated, an obfuscated value decrypted, an integer a number when ints
+func (f *Field) formatScalar(v any, ints bool) any {
+	if f.Toggle != nil {
+		// a missing value with an undef default is inflated too
+		str, _ := v.(string)
+		return f.Toggle.inflate(str)
+	}
+
+	if v == nil {
+		return nil
+	}
+
+	if s, isString := v.(string); isString && f.Obfuscated {
+		// pf_decrypt: a plain value as is, undef when it cannot be decrypted
+		if plain, err := pfcrypt.PfDecrypt(s); err == nil {
+			return string(plain)
+		}
+
+		return nil
+	}
+
+	if s, isString := v.(string); isString && ints && f.Integer && looksLikeNumberRe.MatchString(s) {
+		if n, err := strconv.ParseFloat(strings.TrimSpace(s), 64); err == nil {
+			return int64(n)
+		}
+	}
+
+	return v
 }
 
 // Meta is the OPTIONS meta of the fields, placeholders are the inherited
@@ -473,99 +476,78 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			continue
 		}
 
-		m := map[string]any{
-			"type":        f.Type,
-			"required":    f.Required,
-			"placeholder": placeholders[f.Name],
-			"default":     f.metaDefault(),
-			"implied":     nil,
-		}
-
-		if m["placeholder"] == nil && f.Placeholder != nil {
-			m["placeholder"] = *f.Placeholder
-		}
-
-		if f.Obfuscated {
-			// field_placeholder of a field with the password type_attr
-			m["placeholder"] = "**************"
-		}
-
-		if f.MinValue != nil {
-			m["min_value"] = *f.MinValue
-		}
-
-		if f.Integer {
-			// field_integer_meta: the range of the field
-			if f.RangeStart != nil {
-				m["min_value"] = *f.RangeStart
-			}
-
-			if f.RangeEnd != nil {
-				m["max_value"] = *f.RangeEnd
-			}
-		}
-
-		if f.Pattern != nil {
-			m["pattern"] = f.Pattern
-		}
-
-		if f.Options != nil {
-			// map_options: the label is the text, the empty option of a
-			// required field is dropped
-			allowed := []map[string]string{}
-			for _, o := range f.Options() {
-				if o.Value == "" && f.Required {
-					continue
-				}
-
-				allowed = append(allowed, map[string]string{"text": o.Label, "value": o.Value})
-			}
-
-			if f.Multiple {
-				m["type"] = "array"
-				m["default"] = []any{}
-				m["item"] = map[string]any{
-					"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
-					"allowed": allowed, "allow_custom": false,
-				}
-			} else {
-				m["allowed"] = allowed
-				m["allow_custom"] = false
-			}
-		}
-
-		if f.Toggle != nil {
-			m["allowed"] = []map[string]string{{"text": f.Toggle.On, "value": f.Toggle.On}, {"text": f.Toggle.Off, "value": f.Toggle.Off}}
-			m["allow_custom"] = false
-		}
-
-		if f.RadiusAttributes {
-			m["type"] = "array"
-			m["default"] = []any{}
-			m["item"] = radiusAttributeMeta
-		}
-
-		if f.Duration {
-			m["type"] = "object"
-			def, _ := m["default"].(map[string]any)
-			ph, _ := m["placeholder"].(map[string]any)
-			m["properties"] = map[string]any{
-				"interval": map[string]any{
-					"type": "integer", "required": false, "min_value": 0, "implied": nil,
-					"default": def["interval"], "placeholder": ph["interval"],
-				},
-				"unit": map[string]any{
-					"type": "string", "required": false, "implied": nil,
-					"allowed": durationUnitOptions, "allow_custom": false,
-					"default": def["unit"], "placeholder": ph["unit"],
-				},
-			}
-		}
-
-		meta[f.Name] = m
+		meta[f.Name] = f.meta(placeholders[f.Name], nil)
 	}
 
 	return meta
+}
+
+// scalarMeta adds the meta of a field with a single value
+// (field_extra_meta, the allowed values)
+func (f *Field) scalarMeta(m map[string]any) {
+	if f.Obfuscated {
+		// field_placeholder of a field with the password type_attr
+		m["placeholder"] = "**************"
+	}
+
+	if f.MinValue != nil {
+		m["min_value"] = *f.MinValue
+	}
+
+	if f.Integer {
+		// field_integer_meta: the range of the field
+		if f.RangeStart != nil {
+			m["min_value"] = *f.RangeStart
+		}
+
+		if f.RangeEnd != nil {
+			m["max_value"] = *f.RangeEnd
+		}
+	}
+
+	if f.Pattern != nil {
+		m["pattern"] = f.Pattern
+	}
+
+	if f.Options != nil {
+		// map_options: the label is the text, the empty option of a
+		// required field is dropped
+		allowed := []map[string]any{}
+		for _, o := range f.Options() {
+			if o.Value == "" && f.Required {
+				continue
+			}
+
+			var value any = o.Value
+			if f.NumericOptions {
+				if n, err := strconv.ParseFloat(o.Value, 64); err == nil {
+					value = n
+				}
+			}
+
+			allowed = append(allowed, map[string]any{"text": o.Label, "value": value})
+		}
+
+		if f.Multiple {
+			m["type"] = "array"
+			m["default"] = []any{}
+			m["item"] = map[string]any{
+				"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
+				"allowed": allowed, "allow_custom": false,
+			}
+		} else {
+			m["allowed"] = allowed
+			m["allow_custom"] = false
+		}
+	} else if f.AllowedLookup != nil {
+		m["allowed_lookup"] = f.AllowedLookup
+		m["allow_custom"] = false
+	}
+
+	if f.Toggle != nil {
+		m["allowed"] = []map[string]string{{"text": f.Toggle.On, "value": f.Toggle.On}, {"text": f.Toggle.Off, "value": f.Toggle.Off}}
+		m["allow_custom"] = false
+	}
 }
 
 // metaDefault is field_default: the inflated default of a Defaulted field
@@ -575,8 +557,13 @@ func (f *Field) metaDefault() any {
 	}
 
 	switch {
-	case f.Duration:
-		return inflateDuration(f.Default)
+	case f.Fields != nil && f.Inflate != nil:
+		var stored any
+		if f.Default != nil {
+			stored = *f.Default
+		}
+
+		return f.Inflate(stored)
 	case f.Toggle != nil:
 		if f.Default == nil {
 			return f.Toggle.Off
@@ -611,12 +598,11 @@ var (
 	durationRe          = regexp.MustCompile(`([+\-])?(\d+)([smhDWMY])`)
 	durationIntervalRe  = regexp.MustCompile(`^[0-9]+$`)
 	timeModifierRe      = regexp.MustCompile(`[smhDWMY]`)
-	durationUnits       = []string{"s", "m", "h", "D", "W", "M", "Y"}
-	durationUnitOptions = []map[string]string{
-		{"text": "seconds", "value": "s"}, {"text": "minutes", "value": "m"}, {"text": "hours", "value": "h"},
-		{"text": "days", "value": "D"}, {"text": "weeks", "value": "W"}, {"text": "months", "value": "M"},
-		{"text": "years", "value": "Y"},
-	}
+	durationUnitOptions = StaticOptions(
+		Option{Value: "s", Label: "seconds"}, Option{Value: "m", Label: "minutes"}, Option{Value: "h", Label: "hours"},
+		Option{Value: "D", Label: "days"}, Option{Value: "W", Label: "weeks"}, Option{Value: "M", Label: "months"},
+		Option{Value: "Y", Label: "years"},
+	)
 )
 
 // inflateDuration is duration_inflate: {} when the value is not a duration
@@ -638,141 +624,58 @@ func inflateDuration(v *string) map[string]any {
 	return map[string]any{"operator": operator, "interval": m[2], "unit": m[3]}
 }
 
-// formatDuration is the value of a Duration: its interval and unit
-func formatDuration(v any) map[string]any {
-	var d map[string]any
-	if s, ok := v.(string); ok {
-		d = inflateDuration(&s)
+// DurationField is a pfappserver::Form::Field::Duration (with_time): an
+// {interval, unit} object in the API, "<interval><unit>" in the file. Its
+// Actions run on that value (the validate_method of the form).
+func DurationField(name string) Field {
+	return Field{
+		Name: name,
+		Type: "object",
+		Fields: []Field{
+			{Name: "interval", Type: "integer", Integer: true, MinValue: intPtr(0), Actions: append(PosIntegerActions(), matchAction(durationIntervalRe))},
+			{Name: "unit", Type: "string", Options: durationUnitOptions, Actions: []Action{matchAction(timeModifierRe)}},
+		},
+		Inflate:    func(stored any) any { s, _ := stored.(string); return inflateDuration(&s) },
+		FromStored: parseStoredDuration,
+		Deflate:    deflateDuration,
 	}
-
-	out := map[string]any{"interval": nil, "unit": nil}
-	if interval, ok := d["interval"].(string); ok {
-		n, _ := strconv.ParseInt(interval, 10, 64)
-		out["interval"] = n
-		out["unit"] = d["unit"]
-	}
-
-	return out
 }
 
 var storedDurationRe = regexp.MustCompile(`^\s*(\d+)([smhDWMY])\s*$`)
 
-// validateDuration validates the input of a Duration: an object with the
-// interval and the unit, or the stored form "<interval><unit>" (Perl dies on
-// a string). ok is false on an error.
-func (f *Field) validateDuration(raw any, errs *errorList) (any, bool) {
-	in, isObject := raw.(map[string]any)
-	if !isObject {
-		input, kind := toInput(raw)
-		if kind == inputUndef {
-			return nil, true
-		}
-
-		m := storedDurationRe.FindStringSubmatch(input)
-		if kind == inputMultiple || m == nil {
-			errs.add(f.Name, "Value must be an object")
-			return nil, false
-		}
-
-		in = map[string]any{"interval": m[1], "unit": m[2]}
-	}
-
-	failed := false
-	sub := func(name string, check func(string) []string) (string, bool) {
-		input, kind := toInput(in[name])
-		switch kind {
-		case inputUndef:
-			return "", false
-		case inputMultiple:
-			errs.add(f.Name+"."+name, "Field must contain a single value")
-			failed = true
-			return "", false
-		}
-
-		v := strings.TrimSpace(input)
-		msgs := check(v)
-		if len(msgs) > 0 {
-			errs.add(f.Name+"."+name, strings.Join(msgs, " "))
-			failed = true
-			return "", false
-		}
-
-		return v, true
-	}
-
-	interval, hasInterval := sub("interval", func(v string) []string {
-		var msgs []string
-		for _, action := range PosIntegerActions() {
-			nv, msg := action(v)
-			if msg != "" {
-				msgs = append(msgs, msg)
-				continue
-			}
-
-			v = nv
-		}
-
-		if !durationIntervalRe.MatchString(v) {
-			msgs = append(msgs, v+" does not match")
-		}
-
-		return msgs
-	})
-	if hasInterval {
-		interval = strings.TrimPrefix(interval, "+")
-	}
-
-	unit, hasUnit := sub("unit", func(v string) []string {
-		var msgs []string
-		valid := false
-		for _, u := range durationUnits {
-			if u == v {
-				valid = true
-			}
-		}
-
-		if !valid {
-			msgs = append(msgs, "'"+v+"' is not a valid value")
-		}
-
-		if !timeModifierRe.MatchString(v) {
-			msgs = append(msgs, v+" does not match")
-		}
-
-		return msgs
-	})
-
-	if failed {
+// parseStoredDuration reads a stored "<interval><unit>"
+func parseStoredDuration(s string) (map[string]any, bool) {
+	m := storedDurationRe.FindStringSubmatch(s)
+	if m == nil {
 		return nil, false
 	}
 
-	if !hasInterval && !hasUnit {
-		_, intervalKind := toInput(in["interval"])
-		_, unitKind := toInput(in["unit"])
-		if intervalKind == inputUndef && unitKind == inputUndef {
-			return nil, true
+	return map[string]any{"interval": m[1], "unit": m[2]}, true
+}
+
+// deflateDuration is duration_deflate: "<interval><unit>", the false value
+// of its condition ("") without both
+func deflateDuration(value any) any {
+	d, _ := value.(map[string]any)
+	interval, _ := d["interval"].(string)
+	unit, _ := d["unit"].(string)
+	if interval == "" || unit == "" {
+		return ""
+	}
+
+	return interval + unit
+}
+
+// matchAction is the check of a regex of HTML::FormHandler (apply with a
+// regex): "<value> does not match"
+func matchAction(re *regexp.Regexp) Action {
+	return func(v string) (string, string) {
+		if !re.MatchString(v) {
+			return v, v + " does not match"
 		}
+
+		return v, ""
 	}
-
-	if !hasInterval || !hasUnit {
-		// duration_deflate returns the false value of its condition
-		return "", true
-	}
-
-	v := interval + unit
-	ok := true
-	for _, action := range f.Actions {
-		nv, msg := action(v)
-		if msg != "" {
-			errs.add(f.Name, msg)
-			ok = false
-			continue
-		}
-
-		v = nv
-	}
-
-	return v, ok
 }
 
 // Common actions

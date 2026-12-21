@@ -128,7 +128,9 @@ func mtToggle(name string) Field {
 }
 
 func mtDuration(name string, actions ...Action) Field {
-	return Field{Name: name, Duration: true, Defaulted: true, Actions: actions}
+	f := DurationField(name)
+	f.Defaulted, f.Actions = true, actions
+	return f
 }
 
 // saasBillingMinWindow is validate_saas_billing_min_window: in SaaS

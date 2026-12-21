@@ -1,0 +1,3326 @@
+{
+   "cidr" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/8"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.1/32"
+         },
+         {
+            "exists" : true,
+            "value" : "0.0.0.0/0"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "256.0.0.0/8"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/08"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/8"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "cidr_accept" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "none"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/8"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address in CIDR notation (e.g. 192.168.1.0/24)"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "compound_int" : {
+      "format" : [
+         {
+            "value" : {
+               "n" : 5,
+               "t" : "x"
+            }
+         },
+         {
+            "value" : {
+               "n" : "abc",
+               "t" : null
+            }
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "n" : {
+               "default" : null,
+               "implied" : null,
+               "min_value" : 0,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "integer"
+            },
+            "t" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : false,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : {
+               "n" : "5",
+               "t" : "x"
+            }
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.n",
+                  "message" : "Value must be a positive integer"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.n",
+                  "message" : "Value must be an integer Value must be a positive integer"
+               }
+            ]
+         }
+      ]
+   },
+   "compound_required" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "a" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            },
+            "b" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : true,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : "x"
+            }
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         }
+      ]
+   },
+   "compound_text" : {
+      "format" : [
+         {
+            "value" : {
+               "a" : "x",
+               "b" : "y"
+            }
+         },
+         {
+            "value" : {
+               "a" : "x",
+               "b" : null
+            }
+         },
+         {
+            "die" : "Can't use string (\"str\") as a HASH ref while \"strict refs\" in use"
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "a" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : true,
+               "type" : "string"
+            },
+            "b" : {
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : false,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : {
+               "a" : "x",
+               "b" : "y"
+            }
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : "x"
+            }
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.a",
+                  "message" : "A field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : "x",
+               "b" : null
+            }
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : "x"
+            }
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : [
+                  "x"
+               ]
+            }
+         },
+         {
+            "exists" : false,
+            "value" : null
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "die" : "Cannot delegate clear_errors to clear_errors because the value of result is not defined at inline delegation in HTML::FormHandler::Field for result->clear_errors (attribute declared in /usr/local/pf/lib_perl/lib/perl5/HTML/FormHandler/Field.pm at line 33) line 6"
+         },
+         {
+            "die" : "Cannot delegate clear_errors to clear_errors because the value of result is not defined at inline delegation in HTML::FormHandler::Field for result->clear_errors (attribute declared in /usr/local/pf/lib_perl/lib/perl5/HTML/FormHandler/Field.pm at line 33) line 6"
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "die" : "Cannot delegate clear_errors to clear_errors because the value of result is not defined at inline delegation in HTML::FormHandler::Field for result->clear_errors (attribute declared in /usr/local/pf/lib_perl/lib/perl5/HTML/FormHandler/Field.pm at line 33) line 6"
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.a",
+                  "message" : "A field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : null
+         }
+      ]
+   },
+   "country" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "allow_custom" : false,
+         "allowed" : [
+            {
+               "text" : "Afghanistan",
+               "value" : "AF"
+            },
+            {
+               "text" : "Aland Islands",
+               "value" : "AX"
+            },
+            {
+               "text" : "Albania",
+               "value" : "AL"
+            },
+            {
+               "text" : "Algeria",
+               "value" : "DZ"
+            },
+            {
+               "text" : "American Samoa",
+               "value" : "AS"
+            },
+            {
+               "text" : "Andorra",
+               "value" : "AD"
+            },
+            {
+               "text" : "Angola",
+               "value" : "AO"
+            },
+            {
+               "text" : "Anguilla",
+               "value" : "AI"
+            },
+            {
+               "text" : "Antarctica",
+               "value" : "AQ"
+            },
+            {
+               "text" : "Antigua and Barbuda",
+               "value" : "AG"
+            },
+            {
+               "text" : "Argentina",
+               "value" : "AR"
+            },
+            {
+               "text" : "Armenia",
+               "value" : "AM"
+            },
+            {
+               "text" : "Aruba",
+               "value" : "AW"
+            },
+            {
+               "text" : "Australia",
+               "value" : "AU"
+            },
+            {
+               "text" : "Austria",
+               "value" : "AT"
+            },
+            {
+               "text" : "Azerbaijan",
+               "value" : "AZ"
+            },
+            {
+               "text" : "Bahamas",
+               "value" : "BS"
+            },
+            {
+               "text" : "Bahrain",
+               "value" : "BH"
+            },
+            {
+               "text" : "Bangladesh",
+               "value" : "BD"
+            },
+            {
+               "text" : "Barbados",
+               "value" : "BB"
+            },
+            {
+               "text" : "Belarus",
+               "value" : "BY"
+            },
+            {
+               "text" : "Belgium",
+               "value" : "BE"
+            },
+            {
+               "text" : "Belize",
+               "value" : "BZ"
+            },
+            {
+               "text" : "Benin",
+               "value" : "BJ"
+            },
+            {
+               "text" : "Bermuda",
+               "value" : "BM"
+            },
+            {
+               "text" : "Bhutan",
+               "value" : "BT"
+            },
+            {
+               "text" : "Bolivia (Plurinational State of)",
+               "value" : "BO"
+            },
+            {
+               "text" : "Bonaire, Sint Eustatius and Saba",
+               "value" : "BQ"
+            },
+            {
+               "text" : "Bosnia and Herzegovina",
+               "value" : "BA"
+            },
+            {
+               "text" : "Botswana",
+               "value" : "BW"
+            },
+            {
+               "text" : "Bouvet Island",
+               "value" : "BV"
+            },
+            {
+               "text" : "Brazil",
+               "value" : "BR"
+            },
+            {
+               "text" : "British Indian Ocean Territory",
+               "value" : "IO"
+            },
+            {
+               "text" : "Brunei Darussalam",
+               "value" : "BN"
+            },
+            {
+               "text" : "Bulgaria",
+               "value" : "BG"
+            },
+            {
+               "text" : "Burkina Faso",
+               "value" : "BF"
+            },
+            {
+               "text" : "Burundi",
+               "value" : "BI"
+            },
+            {
+               "text" : "Cabo Verde",
+               "value" : "CV"
+            },
+            {
+               "text" : "Cambodia",
+               "value" : "KH"
+            },
+            {
+               "text" : "Cameroon",
+               "value" : "CM"
+            },
+            {
+               "text" : "Canada",
+               "value" : "CA"
+            },
+            {
+               "text" : "Cayman Islands",
+               "value" : "KY"
+            },
+            {
+               "text" : "Central African Republic",
+               "value" : "CF"
+            },
+            {
+               "text" : "Chad",
+               "value" : "TD"
+            },
+            {
+               "text" : "Chile",
+               "value" : "CL"
+            },
+            {
+               "text" : "China",
+               "value" : "CN"
+            },
+            {
+               "text" : "Christmas Island",
+               "value" : "CX"
+            },
+            {
+               "text" : "Cocos (Keeling) Islands",
+               "value" : "CC"
+            },
+            {
+               "text" : "Colombia",
+               "value" : "CO"
+            },
+            {
+               "text" : "Comoros",
+               "value" : "KM"
+            },
+            {
+               "text" : "Congo",
+               "value" : "CG"
+            },
+            {
+               "text" : "Congo (The Democratic Republic of the)",
+               "value" : "CD"
+            },
+            {
+               "text" : "Cook Islands",
+               "value" : "CK"
+            },
+            {
+               "text" : "Costa Rica",
+               "value" : "CR"
+            },
+            {
+               "text" : "Cote d'Ivoire",
+               "value" : "CI"
+            },
+            {
+               "text" : "Croatia",
+               "value" : "HR"
+            },
+            {
+               "text" : "Cuba",
+               "value" : "CU"
+            },
+            {
+               "text" : "Curacao",
+               "value" : "CW"
+            },
+            {
+               "text" : "Cyprus",
+               "value" : "CY"
+            },
+            {
+               "text" : "Czechia",
+               "value" : "CZ"
+            },
+            {
+               "text" : "Denmark",
+               "value" : "DK"
+            },
+            {
+               "text" : "Djibouti",
+               "value" : "DJ"
+            },
+            {
+               "text" : "Dominica",
+               "value" : "DM"
+            },
+            {
+               "text" : "Dominican Republic",
+               "value" : "DO"
+            },
+            {
+               "text" : "Ecuador",
+               "value" : "EC"
+            },
+            {
+               "text" : "Egypt",
+               "value" : "EG"
+            },
+            {
+               "text" : "El Salvador",
+               "value" : "SV"
+            },
+            {
+               "text" : "Equatorial Guinea",
+               "value" : "GQ"
+            },
+            {
+               "text" : "Eritrea",
+               "value" : "ER"
+            },
+            {
+               "text" : "Estonia",
+               "value" : "EE"
+            },
+            {
+               "text" : "Eswatini",
+               "value" : "SZ"
+            },
+            {
+               "text" : "Ethiopia",
+               "value" : "ET"
+            },
+            {
+               "text" : "Falkland Islands (The) [Malvinas]",
+               "value" : "FK"
+            },
+            {
+               "text" : "Faroe Islands",
+               "value" : "FO"
+            },
+            {
+               "text" : "Fiji",
+               "value" : "FJ"
+            },
+            {
+               "text" : "Finland",
+               "value" : "FI"
+            },
+            {
+               "text" : "France",
+               "value" : "FR"
+            },
+            {
+               "text" : "French Guiana",
+               "value" : "GF"
+            },
+            {
+               "text" : "French Polynesia",
+               "value" : "PF"
+            },
+            {
+               "text" : "French Southern Territories",
+               "value" : "TF"
+            },
+            {
+               "text" : "Gabon",
+               "value" : "GA"
+            },
+            {
+               "text" : "Gambia",
+               "value" : "GM"
+            },
+            {
+               "text" : "Georgia",
+               "value" : "GE"
+            },
+            {
+               "text" : "Germany",
+               "value" : "DE"
+            },
+            {
+               "text" : "Ghana",
+               "value" : "GH"
+            },
+            {
+               "text" : "Gibraltar",
+               "value" : "GI"
+            },
+            {
+               "text" : "Greece",
+               "value" : "GR"
+            },
+            {
+               "text" : "Greenland",
+               "value" : "GL"
+            },
+            {
+               "text" : "Grenada",
+               "value" : "GD"
+            },
+            {
+               "text" : "Guadeloupe",
+               "value" : "GP"
+            },
+            {
+               "text" : "Guam",
+               "value" : "GU"
+            },
+            {
+               "text" : "Guatemala",
+               "value" : "GT"
+            },
+            {
+               "text" : "Guernsey",
+               "value" : "GG"
+            },
+            {
+               "text" : "Guinea",
+               "value" : "GN"
+            },
+            {
+               "text" : "Guinea-Bissau",
+               "value" : "GW"
+            },
+            {
+               "text" : "Guyana",
+               "value" : "GY"
+            },
+            {
+               "text" : "Haiti",
+               "value" : "HT"
+            },
+            {
+               "text" : "Heard Island and McDonald Islands",
+               "value" : "HM"
+            },
+            {
+               "text" : "Holy See",
+               "value" : "VA"
+            },
+            {
+               "text" : "Honduras",
+               "value" : "HN"
+            },
+            {
+               "text" : "Hong Kong",
+               "value" : "HK"
+            },
+            {
+               "text" : "Hungary",
+               "value" : "HU"
+            },
+            {
+               "text" : "Iceland",
+               "value" : "IS"
+            },
+            {
+               "text" : "India",
+               "value" : "IN"
+            },
+            {
+               "text" : "Indonesia",
+               "value" : "ID"
+            },
+            {
+               "text" : "Iran (Islamic Republic of)",
+               "value" : "IR"
+            },
+            {
+               "text" : "Iraq",
+               "value" : "IQ"
+            },
+            {
+               "text" : "Ireland",
+               "value" : "IE"
+            },
+            {
+               "text" : "Isle of Man",
+               "value" : "IM"
+            },
+            {
+               "text" : "Israel",
+               "value" : "IL"
+            },
+            {
+               "text" : "Italy",
+               "value" : "IT"
+            },
+            {
+               "text" : "Jamaica",
+               "value" : "JM"
+            },
+            {
+               "text" : "Japan",
+               "value" : "JP"
+            },
+            {
+               "text" : "Jersey",
+               "value" : "JE"
+            },
+            {
+               "text" : "Jordan",
+               "value" : "JO"
+            },
+            {
+               "text" : "Kazakhstan",
+               "value" : "KZ"
+            },
+            {
+               "text" : "Kenya",
+               "value" : "KE"
+            },
+            {
+               "text" : "Kiribati",
+               "value" : "KI"
+            },
+            {
+               "text" : "Korea, The Democratic People's Republic of",
+               "value" : "KP"
+            },
+            {
+               "text" : "Korea, The Republic of",
+               "value" : "KR"
+            },
+            {
+               "text" : "Kuwait",
+               "value" : "KW"
+            },
+            {
+               "text" : "Kyrgyzstan",
+               "value" : "KG"
+            },
+            {
+               "text" : "Lao People's Democratic Republic",
+               "value" : "LA"
+            },
+            {
+               "text" : "Latvia",
+               "value" : "LV"
+            },
+            {
+               "text" : "Lebanon",
+               "value" : "LB"
+            },
+            {
+               "text" : "Lesotho",
+               "value" : "LS"
+            },
+            {
+               "text" : "Liberia",
+               "value" : "LR"
+            },
+            {
+               "text" : "Libya",
+               "value" : "LY"
+            },
+            {
+               "text" : "Liechtenstein",
+               "value" : "LI"
+            },
+            {
+               "text" : "Lithuania",
+               "value" : "LT"
+            },
+            {
+               "text" : "Luxembourg",
+               "value" : "LU"
+            },
+            {
+               "text" : "Macao",
+               "value" : "MO"
+            },
+            {
+               "text" : "Madagascar",
+               "value" : "MG"
+            },
+            {
+               "text" : "Malawi",
+               "value" : "MW"
+            },
+            {
+               "text" : "Malaysia",
+               "value" : "MY"
+            },
+            {
+               "text" : "Maldives",
+               "value" : "MV"
+            },
+            {
+               "text" : "Mali",
+               "value" : "ML"
+            },
+            {
+               "text" : "Malta",
+               "value" : "MT"
+            },
+            {
+               "text" : "Marshall Islands",
+               "value" : "MH"
+            },
+            {
+               "text" : "Martinique",
+               "value" : "MQ"
+            },
+            {
+               "text" : "Mauritania",
+               "value" : "MR"
+            },
+            {
+               "text" : "Mauritius",
+               "value" : "MU"
+            },
+            {
+               "text" : "Mayotte",
+               "value" : "YT"
+            },
+            {
+               "text" : "Mexico",
+               "value" : "MX"
+            },
+            {
+               "text" : "Micronesia (Federated States of)",
+               "value" : "FM"
+            },
+            {
+               "text" : "Moldova, The Republic of",
+               "value" : "MD"
+            },
+            {
+               "text" : "Monaco",
+               "value" : "MC"
+            },
+            {
+               "text" : "Mongolia",
+               "value" : "MN"
+            },
+            {
+               "text" : "Montenegro",
+               "value" : "ME"
+            },
+            {
+               "text" : "Montserrat",
+               "value" : "MS"
+            },
+            {
+               "text" : "Morocco",
+               "value" : "MA"
+            },
+            {
+               "text" : "Mozambique",
+               "value" : "MZ"
+            },
+            {
+               "text" : "Myanmar",
+               "value" : "MM"
+            },
+            {
+               "text" : "Namibia",
+               "value" : "NA"
+            },
+            {
+               "text" : "Nauru",
+               "value" : "NR"
+            },
+            {
+               "text" : "Nepal",
+               "value" : "NP"
+            },
+            {
+               "text" : "Netherlands",
+               "value" : "NL"
+            },
+            {
+               "text" : "New Caledonia",
+               "value" : "NC"
+            },
+            {
+               "text" : "New Zealand",
+               "value" : "NZ"
+            },
+            {
+               "text" : "Nicaragua",
+               "value" : "NI"
+            },
+            {
+               "text" : "Niger",
+               "value" : "NE"
+            },
+            {
+               "text" : "Nigeria",
+               "value" : "NG"
+            },
+            {
+               "text" : "Niue",
+               "value" : "NU"
+            },
+            {
+               "text" : "Norfolk Island",
+               "value" : "NF"
+            },
+            {
+               "text" : "North Macedonia",
+               "value" : "MK"
+            },
+            {
+               "text" : "Northern Mariana Islands",
+               "value" : "MP"
+            },
+            {
+               "text" : "Norway",
+               "value" : "NO"
+            },
+            {
+               "text" : "Oman",
+               "value" : "OM"
+            },
+            {
+               "text" : "Pakistan",
+               "value" : "PK"
+            },
+            {
+               "text" : "Palau",
+               "value" : "PW"
+            },
+            {
+               "text" : "Palestine, State of",
+               "value" : "PS"
+            },
+            {
+               "text" : "Panama",
+               "value" : "PA"
+            },
+            {
+               "text" : "Papua New Guinea",
+               "value" : "PG"
+            },
+            {
+               "text" : "Paraguay",
+               "value" : "PY"
+            },
+            {
+               "text" : "Peru",
+               "value" : "PE"
+            },
+            {
+               "text" : "Philippines",
+               "value" : "PH"
+            },
+            {
+               "text" : "Pitcairn",
+               "value" : "PN"
+            },
+            {
+               "text" : "Poland",
+               "value" : "PL"
+            },
+            {
+               "text" : "Portugal",
+               "value" : "PT"
+            },
+            {
+               "text" : "Puerto Rico",
+               "value" : "PR"
+            },
+            {
+               "text" : "Qatar",
+               "value" : "QA"
+            },
+            {
+               "text" : "Reunion",
+               "value" : "RE"
+            },
+            {
+               "text" : "Romania",
+               "value" : "RO"
+            },
+            {
+               "text" : "Russian Federation",
+               "value" : "RU"
+            },
+            {
+               "text" : "Rwanda",
+               "value" : "RW"
+            },
+            {
+               "text" : "Saint Barthelemy",
+               "value" : "BL"
+            },
+            {
+               "text" : "Saint Helena, Ascension and Tristan da Cunha",
+               "value" : "SH"
+            },
+            {
+               "text" : "Saint Kitts and Nevis",
+               "value" : "KN"
+            },
+            {
+               "text" : "Saint Lucia",
+               "value" : "LC"
+            },
+            {
+               "text" : "Saint Martin (French part)",
+               "value" : "MF"
+            },
+            {
+               "text" : "Saint Pierre and Miquelon",
+               "value" : "PM"
+            },
+            {
+               "text" : "Saint Vincent and the Grenadines",
+               "value" : "VC"
+            },
+            {
+               "text" : "Samoa",
+               "value" : "WS"
+            },
+            {
+               "text" : "San Marino",
+               "value" : "SM"
+            },
+            {
+               "text" : "Sao Tome and Principe",
+               "value" : "ST"
+            },
+            {
+               "text" : "Saudi Arabia",
+               "value" : "SA"
+            },
+            {
+               "text" : "Senegal",
+               "value" : "SN"
+            },
+            {
+               "text" : "Serbia",
+               "value" : "RS"
+            },
+            {
+               "text" : "Seychelles",
+               "value" : "SC"
+            },
+            {
+               "text" : "Sierra Leone",
+               "value" : "SL"
+            },
+            {
+               "text" : "Singapore",
+               "value" : "SG"
+            },
+            {
+               "text" : "Sint Maarten (Dutch part)",
+               "value" : "SX"
+            },
+            {
+               "text" : "Slovakia",
+               "value" : "SK"
+            },
+            {
+               "text" : "Slovenia",
+               "value" : "SI"
+            },
+            {
+               "text" : "Solomon Islands",
+               "value" : "SB"
+            },
+            {
+               "text" : "Somalia",
+               "value" : "SO"
+            },
+            {
+               "text" : "South Africa",
+               "value" : "ZA"
+            },
+            {
+               "text" : "South Georgia and the South Sandwich Islands",
+               "value" : "GS"
+            },
+            {
+               "text" : "South Sudan",
+               "value" : "SS"
+            },
+            {
+               "text" : "Spain",
+               "value" : "ES"
+            },
+            {
+               "text" : "Sri Lanka",
+               "value" : "LK"
+            },
+            {
+               "text" : "Sudan",
+               "value" : "SD"
+            },
+            {
+               "text" : "Suriname",
+               "value" : "SR"
+            },
+            {
+               "text" : "Svalbard and Jan Mayen",
+               "value" : "SJ"
+            },
+            {
+               "text" : "Sweden",
+               "value" : "SE"
+            },
+            {
+               "text" : "Switzerland",
+               "value" : "CH"
+            },
+            {
+               "text" : "Syrian Arab Republic",
+               "value" : "SY"
+            },
+            {
+               "text" : "Taiwan (Province of China)",
+               "value" : "TW"
+            },
+            {
+               "text" : "Tajikistan",
+               "value" : "TJ"
+            },
+            {
+               "text" : "Tanzania, the United Republic of",
+               "value" : "TZ"
+            },
+            {
+               "text" : "Thailand",
+               "value" : "TH"
+            },
+            {
+               "text" : "Timor-Leste",
+               "value" : "TL"
+            },
+            {
+               "text" : "Togo",
+               "value" : "TG"
+            },
+            {
+               "text" : "Tokelau",
+               "value" : "TK"
+            },
+            {
+               "text" : "Tonga",
+               "value" : "TO"
+            },
+            {
+               "text" : "Trinidad and Tobago",
+               "value" : "TT"
+            },
+            {
+               "text" : "Tunisia",
+               "value" : "TN"
+            },
+            {
+               "text" : "Turkey",
+               "value" : "TR"
+            },
+            {
+               "text" : "Turkmenistan",
+               "value" : "TM"
+            },
+            {
+               "text" : "Turks and Caicos Islands",
+               "value" : "TC"
+            },
+            {
+               "text" : "Tuvalu",
+               "value" : "TV"
+            },
+            {
+               "text" : "Uganda",
+               "value" : "UG"
+            },
+            {
+               "text" : "Ukraine",
+               "value" : "UA"
+            },
+            {
+               "text" : "United Arab Emirates",
+               "value" : "AE"
+            },
+            {
+               "text" : "United Kingdom of Great Britain and Northern Ireland",
+               "value" : "GB"
+            },
+            {
+               "text" : "United States Minor Outlying Islands",
+               "value" : "UM"
+            },
+            {
+               "text" : "United States of America",
+               "value" : "US"
+            },
+            {
+               "text" : "Uruguay",
+               "value" : "UY"
+            },
+            {
+               "text" : "Uzbekistan",
+               "value" : "UZ"
+            },
+            {
+               "text" : "Vanuatu",
+               "value" : "VU"
+            },
+            {
+               "text" : "Venezuela (Bolivarian Republic of)",
+               "value" : "VE"
+            },
+            {
+               "text" : "Viet Nam",
+               "value" : "VN"
+            },
+            {
+               "text" : "Virgin Islands (British)",
+               "value" : "VG"
+            },
+            {
+               "text" : "Virgin Islands (U.S.)",
+               "value" : "VI"
+            },
+            {
+               "text" : "Wallis and Futuna",
+               "value" : "WF"
+            },
+            {
+               "text" : "Western Sahara",
+               "value" : "EH"
+            },
+            {
+               "text" : "Yemen",
+               "value" : "YE"
+            },
+            {
+               "text" : "Zambia",
+               "value" : "ZM"
+            },
+            {
+               "text" : "Zimbabwe",
+               "value" : "ZW"
+            }
+         ],
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "CA"
+         },
+         {
+            "exists" : true,
+            "value" : "US"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "'XX' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "'ca' is not a valid value"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : null
+         }
+      ]
+   },
+   "datepicker" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : "yyyy-mm-dd",
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "2020-01-01"
+         },
+         {
+            "exists" : true,
+            "value" : "2038-01-18"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Date shouldn't exceed 2038-01-18"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "1970-01-01"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Date shouldn't exceed 2038-01-18"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Date shouldn't exceed 2038-01-18"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Date shouldn't exceed 2038-01-18"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "2020-02-30"
+         },
+         {
+            "exists" : true,
+            "value" : "2020-1-1"
+         },
+         {
+            "exists" : true,
+            "value" : "2020-01-01 10:00"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "duration" : {
+      "format" : [
+         {
+            "value" : {
+               "interval" : 5,
+               "unit" : "m"
+            }
+         },
+         {
+            "value" : {
+               "interval" : null,
+               "unit" : null
+            }
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "properties" : {
+            "interval" : {
+               "default" : null,
+               "implied" : null,
+               "min_value" : 0,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "integer"
+            },
+            "unit" : {
+               "allow_custom" : false,
+               "allowed" : [
+                  {
+                     "text" : "seconds",
+                     "value" : "s"
+                  },
+                  {
+                     "text" : "minutes",
+                     "value" : "m"
+                  },
+                  {
+                     "text" : "hours",
+                     "value" : "h"
+                  },
+                  {
+                     "text" : "days",
+                     "value" : "D"
+                  },
+                  {
+                     "text" : "weeks",
+                     "value" : "W"
+                  },
+                  {
+                     "text" : "months",
+                     "value" : "M"
+                  },
+                  {
+                     "text" : "years",
+                     "value" : "Y"
+                  }
+               ],
+               "default" : null,
+               "implied" : null,
+               "placeholder" : null,
+               "required" : false,
+               "type" : "string"
+            }
+         },
+         "required" : false,
+         "type" : "object"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "5m"
+         },
+         {
+            "die" : "Cannot delegate clear_errors to clear_errors because the value of result is not defined at inline delegation in HTML::FormHandler::Field for result->clear_errors (attribute declared in /usr/local/pf/lib_perl/lib/perl5/HTML/FormHandler/Field.pm at line 33) line 6"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.interval",
+                  "message" : "Value must be an integer Value must be a positive integer x does not match"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : ""
+         },
+         {
+            "exists" : true,
+            "value" : ""
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "exists" : true,
+            "value" : null
+         },
+         {
+            "exists" : false,
+            "value" : null
+         },
+         {
+            "die" : "Cannot delegate clear_errors to clear_errors because the value of result is not defined at inline delegation in HTML::FormHandler::Field for result->clear_errors (attribute declared in /usr/local/pf/lib_perl/lib/perl5/HTML/FormHandler/Field.pm at line 33) line 6"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.unit",
+                  "message" : "'x' is not a valid value x does not match"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "5m"
+         },
+         {
+            "exists" : true,
+            "value" : "5m"
+         }
+      ]
+   },
+   "email" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "a@b.com"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Email should be of the format someuser@example.com"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Email should be of the format someuser@example.com"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "a@b.com"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Email should be of the format someuser@example.com"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "a@b.com"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "float" : {
+      "format" : [
+         {
+            "value" : "1.5"
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "1.5"
+         },
+         {
+            "exists" : true,
+            "value" : "1"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Must be a number. May contain numbers, +, - and decimal separator '.'"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "-1.5"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "May have a maximum of 2 digits after the decimal point, but has 3"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "2.5"
+         },
+         {
+            "exists" : true,
+            "value" : "3"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Must be a number. May contain numbers, +, - and decimal separator '.'"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Must be a number. May contain numbers, +, - and decimal separator '.'"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "intrange" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "allow_custom" : false,
+         "allowed" : [
+            {
+               "text" : "1",
+               "value" : 1
+            },
+            {
+               "text" : "2",
+               "value" : 2
+            },
+            {
+               "text" : "3",
+               "value" : 3
+            },
+            {
+               "text" : "4",
+               "value" : 4
+            },
+            {
+               "text" : "5",
+               "value" : 5
+            }
+         ],
+         "default" : null,
+         "implied" : null,
+         "max_value" : 5,
+         "min_value" : 1,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "integer"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "3"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "'6' is not a valid value"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "'x' is not a valid value"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "1"
+         },
+         {
+            "exists" : true,
+            "value" : "5"
+         },
+         {
+            "exists" : true,
+            "value" : null
+         }
+      ]
+   },
+   "ip6" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "::1"
+         },
+         {
+            "exists" : true,
+            "value" : "2001:db8::1"
+         },
+         {
+            "exists" : true,
+            "value" : "2001:DB8::1"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv6 address"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv6 address"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv6 address"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "::ffff:1.2.3.4"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "ip6_accept" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "any"
+         },
+         {
+            "exists" : true,
+            "value" : "::1"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv6 address"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "ipaddresses" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "1.2.3.4"
+         },
+         {
+            "exists" : true,
+            "value" : "1.2.3.4,5.6.7.8"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "1.2.3.4,"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an IPv4 address"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "256.1.1.1"
+         },
+         {
+            "exists" : true,
+            "value" : "01.2.3.4"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "ipassigned" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "00:11:22:33:44:55:1.2.3.4"
+         },
+         {
+            "exists" : true,
+            "value" : "00:11:22:33:44:55:1.2.3.4,00:11:22:33:44:66:1.2.3.5"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid ip assigned list"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "x 00:11:22:33:44:55:1.2.3.4 y"
+         },
+         {
+            "exists" : true,
+            "value" : "00:11:22:33:44:55:1x2x3x4"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "json" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "{\"a\":1}"
+         },
+         {
+            "exists" : true,
+            "value" : "[1,2]"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "JSON text must be an object or array (but found number, string, true, false or null, use allow_nonref to allow this) at /root/configapi-test/src/lib/pfappserver/Form/Field/JSON.pm line 23.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "JSON text must be an object or array (but found number, string, true, false or null, use allow_nonref to allow this) at /root/configapi-test/src/lib/pfappserver/Form/Field/JSON.pm line 23.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "malformed JSON string, neither tag, array, object, number, string or atom, at character offset 0 (before \"abc\") at /root/configapi-test/src/lib/pfappserver/Form/Field/JSON.pm line 23.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "'\"' expected, at character offset 1 (before \"a:1}\") at /root/configapi-test/src/lib/pfappserver/Form/Field/JSON.pm line 23.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "JSON text must be an object or array (but found number, string, true, false or null, use allow_nonref to allow this) at /root/configapi-test/src/lib/pfappserver/Form/Field/JSON.pm line 23.\n"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "money" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "1.50"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be a real number Value cannot be converted to money"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "1.56"
+         },
+         {
+            "exists" : true,
+            "value" : "1.50"
+         },
+         {
+            "exists" : true,
+            "value" : "-2.00"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "password_pf" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : "**************",
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "secret"
+         },
+         {
+            "exists" : true,
+            "value" : "s"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "path" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "/etc/passwd"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "A valid path is required."
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "/etc"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "path_dir" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "A valid path is required."
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "/etc"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "path_file" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "/etc/passwd"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "A valid path is required."
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "A valid path is required."
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "psklength" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "8"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be greater or equal to 8"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an integer Value must be greater or equal to 8"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "12"
+         },
+         {
+            "exists" : true,
+            "value" : "9"
+         },
+         {
+            "exists" : true,
+            "value" : "10"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Value must be an integer"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "radius_attributes" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "type" : "Reply-Message",
+                  "value" : "x"
+               },
+               {
+                  "type" : "Filter-Id",
+                  "value" : "y"
+               }
+            ]
+         },
+         {
+            "value" : []
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "type" : {
+                  "allow_custom" : false,
+                  "allowed_lookup" : {
+                     "field_name" : "name",
+                     "search_path" : "/api/v1/radius_attributes",
+                     "value_name" : "name"
+                  },
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "value" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "Reply-Message = x"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.type",
+                  "message" : "Type field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.value",
+                  "message" : "Value field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         }
+      ]
+   },
+   "re2" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "^a.*$"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "\\d+"
+         },
+         {
+            "exists" : true,
+            "value" : "(?i)abc"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "(?P<name>x)"
+         },
+         {
+            "exists" : true,
+            "value" : "\\p{L}+"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid RE2 regex"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "regex" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "^a.*$"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid regex"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "a(?<=b)c"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid regex"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "\\d+"
+         },
+         {
+            "exists" : true,
+            "value" : "(?i)abc"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "It must be a valid regex"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "(?<name>x)\\k<name>"
+         },
+         {
+            "exists" : true,
+            "value" : "\\p{L}+"
+         },
+         {
+            "exists" : true,
+            "value" : "a++"
+         },
+         {
+            "exists" : true,
+            "value" : "(?#comment)a"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "repeatable_compound" : {
+      "format" : [
+         {
+            "value" : [
+               {
+                  "a" : "x",
+                  "b" : "2"
+               }
+            ]
+         },
+         {
+            "value" : []
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "properties" : {
+               "a" : {
+                  "default" : null,
+                  "implied" : null,
+                  "placeholder" : null,
+                  "required" : true,
+                  "type" : "string"
+               },
+               "b" : {
+                  "default" : null,
+                  "implied" : null,
+                  "min_value" : 0,
+                  "placeholder" : null,
+                  "required" : false,
+                  "type" : "integer"
+               }
+            },
+            "required" : false,
+            "type" : "object"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "a" : "x",
+                  "b" : "1"
+               },
+               {
+                  "a" : "y"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.a",
+                  "message" : "A field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.0.b",
+                  "message" : "Value must be a positive integer"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : [
+               {}
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "a" : "x"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         }
+      ]
+   },
+   "repeatable_integer" : {
+      "format" : [
+         {
+            "value" : [
+               "3",
+               "4"
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "min_value" : 0,
+            "placeholder" : null,
+            "required" : false,
+            "type" : "integer"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "errors" : [
+               {
+                  "field" : "f.1",
+                  "message" : "Value must be an integer Value must be a positive integer"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "2",
+               3
+            ]
+         }
+      ]
+   },
+   "repeatable_required" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "required" : true,
+            "type" : "string"
+         },
+         "placeholder" : null,
+         "required" : true,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "errors" : [
+               {
+                  "field" : "f.1",
+                  "message" : "1 field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "F field is required"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a"
+            ]
+         }
+      ]
+   },
+   "repeatable_select" : {
+      "format" : [
+         {
+            "value" : [
+               "a"
+            ]
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "allow_custom" : false,
+            "allowed" : [
+               {
+                  "text" : "A",
+                  "value" : "a"
+               },
+               {
+                  "text" : "B",
+                  "value" : "b"
+               }
+            ],
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "required" : false,
+            "type" : "string"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f.1",
+                  "message" : "'z' is not a valid value"
+               }
+            ]
+         }
+      ]
+   },
+   "repeatable_text" : {
+      "format" : [
+         {
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "value" : []
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : [],
+         "implied" : null,
+         "item" : {
+            "default" : null,
+            "implied" : null,
+            "placeholder" : null,
+            "required" : false,
+            "type" : "string"
+         },
+         "placeholder" : null,
+         "required" : false,
+         "type" : "array"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a",
+               "b"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               [
+                  "x"
+               ]
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : [
+               {
+                  "x" : 1
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "x"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : []
+         },
+         {
+            "exists" : true,
+            "value" : []
+         }
+      ]
+   },
+   "selectsuggested" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "allow_custom" : false,
+         "allowed" : [
+            {
+               "text" : "A",
+               "value" : "a"
+            }
+         ],
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "a"
+         },
+         {
+            "exists" : true,
+            "value" : "z"
+         },
+         {
+            "exists" : true,
+            "value" : null
+         }
+      ]
+   },
+   "switchid" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "10.0.0.1"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/24"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.1"
+         },
+         {
+            "exists" : true,
+            "value" : "00:11:22:33:44:55"
+         },
+         {
+            "exists" : true,
+            "value" : "00:11:22:33:44:55"
+         },
+         {
+            "exists" : true,
+            "value" : "aa:bb:cc:dd:ee:ff"
+         },
+         {
+            "exists" : true,
+            "value" : "switch.example.com"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "default"
+         },
+         {
+            "exists" : true,
+            "value" : "1.2.0.3"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : "0:0:0:0:0:0:0:1"
+         },
+         {
+            "exists" : true,
+            "value" : "10.0.0.0/255.255.255.0"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "switchid_accept" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "default"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Wrong value Can't call method \"num\" on an undefined value at /root/configapi-test/src/lib/pfappserver/Form/Field/SwitchID.pm line 61.\n"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "text_hfh" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "errors" : [
+               {
+                  "field" : "f",
+                  "message" : "Field must contain a single value"
+               }
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "text_pf" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "text_plain" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : true,
+            "value" : [
+               "a"
+            ]
+         },
+         {
+            "exists" : true,
+            "value" : {
+               "a" : 1
+            }
+         }
+      ]
+   },
+   "timepicker" : {
+      "format" : [
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : "HH:MM",
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "10:00"
+         },
+         {
+            "exists" : true,
+            "value" : "abc"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   },
+   "uneditable" : {
+      "format" : [
+         {
+            "value" : "x"
+         },
+         {
+            "value" : null
+         }
+      ],
+      "meta" : {
+         "default" : null,
+         "implied" : null,
+         "placeholder" : null,
+         "required" : false,
+         "type" : "string"
+      },
+      "validate" : [
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : true,
+            "value" : "x"
+         },
+         {
+            "exists" : false,
+            "value" : null
+         }
+      ]
+   }
+}

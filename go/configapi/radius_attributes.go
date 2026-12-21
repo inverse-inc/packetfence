@@ -2,120 +2,72 @@ package configapi
 
 import (
 	"regexp"
-	"strconv"
-	"strings"
 )
 
-// The Repeatable of pfappserver::Form::Field::RadiusAttribute: a compound of
-// a required type and a required value, deflated to "<type> = <value>"
+// RadiusAttributesField is a Repeatable of
+// pfappserver::Form::Field::RadiusAttribute: a list of {type, value} objects
+// in the API. An attribute is deflated to "<type> = <value>", a string
+// element is a stored line (the merged item of a PATCH: Perl writes it as
+// "="). The value is the stored one: "" without an attribute, the line of
+// one, the lines of more.
+func RadiusAttributesField(name string) Field {
+	return Field{
+		Name:     name,
+		Type:     "array",
+		Contains: &radiusAttributeField,
+		Deflate:  storedLines,
+	}
+}
 
-// radiusAttributeMeta is the OPTIONS item of a RadiusAttributes field
-var radiusAttributeMeta = map[string]any{
-	"type": "object", "required": false, "default": nil, "implied": nil, "placeholder": nil,
-	"properties": map[string]any{
-		"type": map[string]any{
-			"type": "string", "required": true, "default": nil, "implied": nil, "placeholder": nil,
-			"allow_custom": false,
-			"allowed_lookup": map[string]any{
-				"search_path": "/api/v1/radius_attributes",
-				"field_name":  "name",
-				"value_name":  "name",
-			},
-		},
-		"value": map[string]any{
-			"type": "string", "required": true, "default": nil, "implied": nil, "placeholder": nil,
-		},
+// radiusAttributeField is pfappserver::Form::Field::RadiusAttribute
+var radiusAttributeField = Field{
+	Type: "object",
+	Fields: []Field{
+		{Name: "type", Type: "string", Required: true, AllowedLookup: map[string]any{
+			"search_path": "/api/v1/radius_attributes",
+			"field_name":  "name",
+			"value_name":  "name",
+		}},
+		{Name: "value", Type: "string", Required: true},
+	},
+	Inflate: func(stored any) any {
+		if line, ok := stored.(string); ok {
+			return inflateRadiusAttribute(line)
+		}
+
+		return stored
+	},
+	FromStored: func(line string) (map[string]any, bool) { return inflateRadiusAttribute(line), true },
+	Deflate: func(value any) any {
+		attr, _ := value.(map[string]any)
+		typ, _ := attr["type"].(string)
+		val, _ := attr["value"].(string)
+		return typ + " = " + val
 	},
 }
 
-// validateRadiusAttributes validates the input of a RadiusAttributes field:
-// the stored value, "" without an attribute, a line for one, the lines for
-// more. Not an array (missing, null, a string, an object), the input has no
-// attribute. A string element is a stored "<type> = <value>" line, inflated
-// as the form does: the stored item bulk_update merges with the request has
-// them (Perl writes them as "="). An element without a type and a value is
-// skipped (null, {}, ""), one with only one of them is an error of
-// <field>.<index>.<type|value>.
-func (f *Field) validateRadiusAttributes(raw any, errs *errorList) (any, bool) {
-	var elements []any
-	switch raw := raw.(type) {
-	case []any:
-		elements = raw
-	case []string:
-		for _, line := range raw {
-			elements = append(elements, line)
+// storedLines is the stored value of a list of lines: "" for none, the line
+// of one, the lines of more
+func storedLines(value any) any {
+	elements, _ := value.([]any)
+	lines := make([]string, 0, len(elements))
+	for _, e := range elements {
+		if line, ok := e.(string); ok {
+			lines = append(lines, line)
 		}
 	}
 
-	lines := []string{}
-	ok := true
-	for i, element := range elements {
-		if line, isLine := element.(string); isLine {
-			element = inflateRadiusAttribute(line)
-		}
-
-		attr, _ := element.(map[string]any)
-		typ, typeKind := toInput(attr["type"])
-		val, valueKind := toInput(attr["value"])
-		if typeKind != inputScalar && valueKind != inputScalar {
-			continue
-		}
-
-		prefix := f.Name + "." + strconv.Itoa(i) + "."
-		if typeKind != inputScalar {
-			errs.add(prefix+"type", "Type field is required")
-			ok = false
-		}
-
-		if valueKind != inputScalar {
-			errs.add(prefix+"value", "Value field is required")
-			ok = false
-		}
-
-		lines = append(lines, strings.TrimSpace(typ)+" = "+strings.TrimSpace(val))
-	}
-
-	switch {
-	case !ok:
-		return nil, false
-	case len(lines) == 0:
-		return "", true
-	case len(lines) == 1:
-		return lines[0], true
+	switch len(lines) {
+	case 0:
+		return ""
+	case 1:
+		return lines[0]
 	default:
-		return lines, true
+		return lines
 	}
 }
 
 var radiusAttributeSeparator = regexp.MustCompile(`\s*=\s*`)
-
-// formatRadiusAttributes is the inflated value of a stored RadiusAttributes
-// field: the {type, value} of each line, value is null without "=". An
-// empty line is skipped.
-func formatRadiusAttributes(v any) any {
-	var lines []string
-	switch v := v.(type) {
-	case nil:
-		return nil
-	case string:
-		if v != "" {
-			lines = []string{v}
-		}
-	case []string:
-		lines = v
-	}
-
-	out := []any{}
-	for _, line := range lines {
-		if line == "" {
-			continue
-		}
-
-		out = append(out, inflateRadiusAttribute(line))
-	}
-
-	return out
-}
 
 // inflateRadiusAttribute is the inflate of RadiusAttribute: a stored line as
 // {type, value}, split on the first "=", value is null without "="

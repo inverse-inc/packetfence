@@ -103,6 +103,52 @@ my %KINDS = (
     'pfappserver::Form::Field::IPAddress'  => 'ip',
     'pfappserver::Form::Field::ObfuscatedText' => 'obfuscated',
     'HTML::FormHandler::Field::Select'     => 'select',
+    # nested fields (schema_nested.go)
+    'HTML::FormHandler::Field::Compound'   => 'compound',
+    # the element of a Repeatable declared with its sub-fields (X.contains.y)
+    'HTML::FormHandler::Field::Repeatable::Instance' => 'compound',
+    'HTML::FormHandler::Field::Repeatable' => 'repeatable',
+    # the simple types (field_types.go)
+    'pfappserver::Form::Field::IP6Address'  => 'ip6',
+    'pfappserver::Form::Field::IPAddresses' => 'ips',
+    'pfappserver::Form::Field::CIDR'        => 'cidr',
+    'pfappserver::Form::Field::SwitchID'    => 'switchid',
+    'pfappserver::Form::Field::Regex'       => 'regex',
+    'pfappserver::Form::Field::RE2'         => 're2',
+    'pfappserver::Form::Field::JSON'        => 'json',
+    'pfappserver::Form::Field::IPAssigned'  => 'ipassigned',
+    'pfappserver::Form::Field::PSKLength'   => 'psklength',
+    'pfappserver::Form::Field::Path'        => 'path',
+    'pfappserver::Form::Field::DatePicker'  => 'datepicker',
+    'pfappserver::Form::Field::TimePicker'  => 'string',
+    'pfappserver::Form::Field::Uneditable'  => 'string',
+    'pfappserver::Form::Field::Password'    => 'string',
+    'HTML::FormHandler::Field::Float'       => 'float',
+    'HTML::FormHandler::Field::Email'       => 'email',
+    'HTML::FormHandler::Field::Money'       => 'money',
+    'HTML::FormHandler::Field::IntRange'    => 'intrange',
+    'pfappserver::Form::Field::Country'     => 'country',
+    'pfappserver::Form::Field::SelectSuggested' => 'select',
+);
+
+# the actions of the simple types without attributes
+my %TYPE_ACTIONS = (
+    regex      => 'RegexActions()',
+    re2        => 'RE2Actions()',
+    json       => 'JSONActions()',
+    ipassigned => 'IPAssignedActions()',
+    psklength  => 'PSKLengthActions()',
+    datepicker => 'DatePickerActions()',
+    email      => 'EmailActions()',
+    money      => 'MoneyActions()',
+);
+
+# the simple types with an accept list
+my %ACCEPT_ACTIONS = (
+    ip6      => 'IP6AddressActions',
+    ips      => 'IPAddressesActions',
+    cidr     => 'CIDRActions',
+    switchid => 'SwitchIDActions',
 );
 
 # the controller methods and the Go mechanism that replaces them
@@ -437,11 +483,13 @@ sub analyze_field {
         $gf{required_message} = $msg;
     }
 
-    # a Repeatable of RadiusAttribute is a RadiusAttributes field
+    # a Repeatable of RadiusAttribute is a RadiusAttributesField
     if ($fclass eq 'HTML::FormHandler::Field::Repeatable'
         && (eval { field_class($f->contains) } // '') eq 'pfappserver::Form::Field::RadiusAttribute') {
         $kind = 'radius_attributes';
     }
+
+    $kind = 'string' if $fclass eq 'pfappserver::Form::Field::Text';
 
     if (!$kind) {
         $gf{unsupported} = 1;
@@ -475,7 +523,7 @@ sub analyze_field {
         $gf{toggle} = [$f->checkbox_value, $f->unchecked_value];
     }
     elsif ($kind eq 'duration') {
-        $gf{duration} = 1;
+        @gf{qw(duration constructor)} = (1, 'DurationField(' . go_str($name) . ')');
         for my $a (qw(with_operator with_time_only)) {
             $issue->(cat => 'field', what => "$at: Duration $a is not supported in Go") if $f->$a;
         }
@@ -484,12 +532,13 @@ sub analyze_field {
         $gf{obfuscated} = 1;
     }
     elsif ($kind eq 'radius_attributes') {
-        $gf{radius_attributes} = 1;
+        @gf{qw(radius_attributes constructor)} = (1, 'RadiusAttributesField(' . go_str($name) . ')');
         $issue->(cat => 'store', what => "$at: a list of RADIUS attributes: the store must list its value (cleanupAfterRead), listifyRadiusAttributes (radius_attributes.go)");
     }
     elsif ($kind eq 'select') {
         my @options = eval { $f->_load_options; @{ $f->options || [] } };
         $gf{multiple} = 1 if $f->multiple;
+        $gf{suggested} = 1 if $fclass eq 'pfappserver::Form::Field::SelectSuggested';
         if (grep { exists $_->{group} || exists $_->{options} } @options) {
             $gf{unsupported} = 1;
             $issue->(cat => 'field', what => "$at: a Select with option groups is not supported by the Go Schema; generated as a plain $gf{type} field");
@@ -509,13 +558,58 @@ sub analyze_field {
     elsif ($kind eq 'mac') {
         $gf{actions} = 'MACAddressActions()';
     }
+    elsif ($kind eq 'compound') {
+        # its sub-fields, checked as the fields of the form
+        $gf{nested} = 1;
+        $gf{fields} = [map { analyze_field($c, $form, $_, "$at > ", $issue) } grep { !$_->inactive } $f->fields];
+    }
+    elsif ($kind eq 'repeatable') {
+        # its element, as field_meta_array_items gives it
+        $gf{nested} = 1;
+        my $element = eval { $f->init_state; $f->clone_element($name . '_temp') };
+        if ($element) {
+            $gf{contains} = analyze_field($c, $form, $element, "$at > element: ", $issue);
+        }
+        else {
+            $issue->(cat => 'field', what => "$at: cannot build the element of the Repeatable: " . ($@ || 'unknown error'));
+        }
+    }
+    elsif ($ACCEPT_ACTIONS{$kind}) {
+        my @accept = @{ (eval { $f->accept }) || [] };
+        $gf{actions} = "$ACCEPT_ACTIONS{$kind}(" . join(', ', map { go_str($_) } @accept) . ')';
+    }
+    elsif ($TYPE_ACTIONS{$kind}) {
+        $gf{actions} = $TYPE_ACTIONS{$kind};
+        $issue->(cat => 'field', what => "$at: email_valid_params or preserve_case are not supported in Go")
+          if $kind eq 'email' && (eval { $f->email_valid_params } || eval { $f->preserve_case });
+        $issue->(cat => 'field', what => "$at: a currency_symbol other than \$ or allow_commas are not supported in Go")
+          if $kind eq 'money' && ((eval { $f->currency_symbol } // '$') ne '$' || eval { $f->allow_commas });
+    }
+    elsif ($kind eq 'path') {
+        $gf{actions} = 'PathActions(' . go_str(eval { $f->file_type } // '') . ')';
+    }
+    elsif ($kind eq 'float') {
+        $gf{actions} = sprintf('FloatActions(%d, %d)', eval { $f->size } // 0, eval { $f->precision } // 0);
+        $issue->(cat => 'field', what => "$at: a decimal_symbol other than '.' is not supported in Go")
+          if (eval { $f->decimal_symbol } // '.') ne '.' || (eval { $f->decimal_symbol_for_db } // '.') ne '.';
+    }
+    elsif ($kind eq 'intrange') {
+        $gf{constructor} = sprintf('IntRangeField(%s, %d, %d)', go_str($name), $f->range_start, $f->range_end);
+        $gf{intrange} = 1;
+        $issue->(cat => 'field', what => "$at: an IntRange label_format other than %d is not supported in Go")
+          if (eval { $f->label_format } // '%d') ne '%d';
+    }
+    elsif ($kind eq 'country') {
+        $gf{options_func} = 'CountryOptions';
+        $gf{named_options} = 1;
+    }
     elsif ($kind eq 'ip') {
         my @accept = @{ $f->accept || [] };
         $gf{actions} = 'IPAddressActions(' . join(', ', map { go_str($_) } @accept) . ')';
     }
 
     # range_start and range_end (test_ranges), not checked on a Select
-    if (!$f->can('options')) {
+    if (!$f->can('options') && !$gf{constructor}) {
         for my $r (qw(range_start range_end)) {
             my $v = eval { $f->$r };
             $gf{$r} = $v if defined $v;
@@ -523,7 +617,8 @@ sub analyze_field {
     }
 
     if (!$gf{obfuscated} && eval { $f->type_attr eq 'password' }) {
-        $issue->(cat => 'meta', what => "$at: a password field: Perl gives it the placeholder \"**************\" in the OPTIONS, Go only for the Obfuscated fields");
+        # field_placeholder of a password field
+        $gf{placeholder} = '**************';
     }
 
     $gf{pattern} = $perl->{pattern} if ref $perl->{pattern} eq 'HASH';
@@ -581,6 +676,10 @@ sub analyze_field {
     my $go = go_meta(\%gf);
     for my $k ($gf{inactive} ? () : sort keys %{ { %$perl, %$go } }) {
         next if $gf{duration} && ($k eq 'properties' || $k eq 'default');
+        # the sub-fields and the element are checked on their own
+        next if ($gf{nested} || $gf{radius_attributes}) && ($k eq 'properties' || $k eq 'item');
+        # checked by TestFieldTypesGolden
+        next if ($gf{named_options} || $gf{intrange}) && ($k eq 'allowed' || $k eq 'allow_custom' || $k eq 'min_value' || $k eq 'max_value');
         next if $gf{defaulted} && !defined $gf{default} && $k eq 'default';
         next if $gf{options_func} && ($k eq 'allowed' || $k eq 'allow_custom' || ($gf{multiple} && $k eq 'item'));
         my ($p, $g) = map { $JSON->encode($_) } $perl->{$k}, $go->{$k};
@@ -648,22 +747,13 @@ sub go_meta {
         }
     }
 
-    $m{type} = 'object' if $gf->{duration};
-    if ($gf->{radius_attributes}) {
-        my %sub = (type => 'string', required => JSON::PP::true, default => undef, implied => undef, placeholder => undef);
+    $m{type} = 'object' if $gf->{duration} || $gf->{fields};
+    if ($gf->{radius_attributes} || $gf->{contains}) {
         $m{type} = 'array';
         $m{default} = [];
-        $m{item} = {
-            type => 'object', required => JSON::PP::false, default => undef, implied => undef, placeholder => undef,
-            properties => {
-                type => {
-                    %sub, allow_custom => JSON::PP::false,
-                    allowed_lookup => { search_path => '/api/v1/radius_attributes', field_name => 'name', value_name => 'name' },
-                },
-                value => {%sub},
-            },
-        };
     }
+
+    $m{type} = 'integer' if $gf->{intrange};
 
     return normalize_json(\%m);
 }
@@ -903,9 +993,26 @@ sub camel {
     return join('', map { ucfirst } split /[^A-Za-z0-9]+/, $s);
 }
 
-sub go_field {
+# go_field_expr is the Go expression of a field: a Field literal, or the
+# constructor of its type with the attributes of the form set by With
+sub go_field_expr {
     my ($gf) = @_;
-    my @parts = ("Name: " . go_str($gf->{name}));
+    if (my $ctor = $gf->{constructor}) {
+        my @set;
+        push @set, "f.Label = " . go_str($gf->{label}) if defined $gf->{label};
+        push @set, "f.Required = true" if $gf->{required};
+        push @set, "f.RequiredMessage = " . go_str($gf->{required_message}) if defined $gf->{required_message};
+        push @set, "f.Placeholder = strPtr(" . go_str($gf->{placeholder}) . ")" if defined $gf->{placeholder};
+        push @set, "f.FormatOnly = true" if $gf->{inactive};
+        push @set, "f.Defaulted = true" if $gf->{defaulted};
+        push @set, "f.Default = strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
+        push @set, "f.DefaultNumber = true" if $gf->{default_number};
+        push @set, "f.Actions = $gf->{actions}" if $gf->{actions};
+        return @set ? "$ctor.With(func(f *Field) { " . join('; ', @set) . " })" : $ctor;
+    }
+
+    my @parts;
+    push @parts, "Name: " . go_str($gf->{name}) unless $gf->{element};
     push @parts, "Label: " . go_str($gf->{label}) if defined $gf->{label};
     push @parts, "Type: " . go_str($gf->{type});
     push @parts, "Required: true" if $gf->{required};
@@ -924,9 +1031,7 @@ sub go_field {
           : "Toggle: &ToggleValues{On: " . go_str($t->[0]) . ", Off: " . go_str($t->[1]) . "}";
     }
 
-    push @parts, "Duration: true" if $gf->{duration};
     push @parts, "Obfuscated: true" if $gf->{obfuscated};
-    push @parts, "RadiusAttributes: true" if $gf->{radius_attributes};
     if ($gf->{options}) {
         push @parts, "Options: StaticOptions(" . join(', ', map { "Option{Value: " . go_str($_->[0]) . ", Label: " . go_str($_->[1]) . "}" } @{ $gf->{options} }) . ")";
     }
@@ -934,15 +1039,34 @@ sub go_field {
         push @parts, "Options: $gf->{options_func}";
     }
     push @parts, "Multiple: true" if $gf->{multiple};
+    push @parts, "Suggested: true" if $gf->{suggested};
     push @parts, "RangeStart: intPtr($gf->{range_start})" if defined $gf->{range_start};
     push @parts, "RangeEnd: intPtr($gf->{range_end})" if defined $gf->{range_end};
+    push @parts, "Fields: []Field{" . join(', ', map { go_field_expr($_) } @{ $gf->{fields} }) . "}" if $gf->{fields};
+    if (my $e = $gf->{contains}) {
+        $e->{element} = 1;
+        my $expr = go_field_expr($e);
+        push @parts, "Contains: " . ($e->{constructor} ? "fieldPtr($expr)" : "&Field$expr");
+    }
+
     push @parts, "FormatOnly: true" if $gf->{inactive};
     push @parts, "Defaulted: true" if $gf->{defaulted};
     push @parts, "Default: strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
     push @parts, "DefaultNumber: true" if $gf->{default_number};
     push @parts, "Actions: $gf->{actions}" if $gf->{actions};
-    my $comment = $gf->{unsupported} ? "\t\t// TODO(gen): $gf->{class} is not supported, see PORTING.md\n" : '';
-    return "$comment\t\t{" . join(', ', @parts) . "},\n";
+    return "{" . join(', ', @parts) . "}";
+}
+
+sub go_field {
+    my ($gf) = @_;
+    my $comment = join '', map { "\t\t// TODO(gen): $_->{class} is not supported, see PORTING.md\n" } grep { $_->{unsupported} } all_fields($gf);
+    return "$comment\t\t" . go_field_expr($gf) . ",\n";
+}
+
+# all_fields is a field and its nested fields
+sub all_fields {
+    my ($gf) = @_;
+    return ($gf, (map { all_fields($_) } @{ $gf->{fields} || [] }), ($gf->{contains} ? all_fields($gf->{contains}) : ()));
 }
 
 sub render_go {
@@ -963,8 +1087,10 @@ sub render_go {
     my $options_funcs = '';
     for my $type (sort keys %{ $info->{schemas} }) {
         my $s = $info->{schemas}{$type};
-        for my $gf (grep { $_->{options_func} } @{ $s->{fields} }) {
-            my $name = $ident . camel($type) . camel($gf->{name}) . 'Options';
+        for my $top (@{ $s->{fields} }) {
+        for my $gf (grep { $_->{options_func} && !$_->{named_options} } all_fields($top)) {
+            # a nested field is named after its top field too
+            my $name = $ident . camel($type) . ($gf == $top ? '' : camel($top->{name})) . camel($gf->{name}) . 'Options';
             $gf->{options_func} = $name;
             $options_funcs .= <<"EOF2";
 
@@ -974,6 +1100,7 @@ func $name() []Option {
 	return nil
 }
 EOF2
+        }
         }
     }
 
@@ -1111,6 +1238,17 @@ sub sample {
     }
 
     return ($gf->{toggle}[$n % 2], $gf->{toggle}[$n % 2]) if $gf->{toggle};
+    return ([{ type => 'Reply-Message', value => "value$n" }], "Reply-Message = value$n") if $gf->{radius_attributes};
+    if ($gf->{fields}) {
+        # the stored form is the deflate of the type: written by hand
+        return ({ map { $_->{name} => (sample($_, $n))[0] } @{ $gf->{fields} } }, undef);
+    }
+
+    if (my $e = $gf->{contains}) {
+        my ($in, $stored) = sample($e, $n);
+        return ([$in], $stored);
+    }
+
     return ({ interval => $n + 1, unit => 's' }, ($n + 1) . 's') if $gf->{duration};
     return ($n + 1, $n + 1) if $gf->{integer};
     return ('yes', 'yes') if $gf->{checkbox};
@@ -1150,7 +1288,8 @@ sub render_scenarios {
         for my $gf ($fields->($t)) {
             next if $gf->{name} eq 'type';
             my (undef, $stored) = sample($gf, 0);
-            $out .= "$gf->{name}=$stored\n";
+            # a compound without a known stored form is left out of the file
+            $out .= "$gf->{name}=$stored\n" if defined $stored;
         }
 
         return $out;

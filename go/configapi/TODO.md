@@ -69,21 +69,31 @@ or the config forms use a feature: they tell what the next resources will need.
 
 Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 `IPAddress`, `Integer`, `PosInteger`, `Checkbox`, `Toggle`, `Duration`
-(without `with_operator` and `with_time_only`).
+(without `with_operator` and `with_time_only`), and the types of
+`field_types.go` (checked field by field in `testdata/fields`): `IP6Address`,
+`IPAddresses`, `CIDR`, `SwitchID`, `Regex`, `RE2`, `JSON`, `IPAssigned`,
+`PSKLength`, `Path`, `DatePicker`, `TimePicker`, `Uneditable`, pf `Text` and
+`Password`, `Float`, `Email`, `Money`, `IntRange`, `Country`,
+`SelectSuggested`.
 
 - [ ] `Select` (about 140 uses): done for a single value (`Field.Options`,
       `StaticOptions`, an options function for `options_method`) and
       `multiple` (`Field.Multiple`); not done: option groups, `allow_custom`.
 - [x] `ObfuscatedText` (30): `Field.Obfuscated`.
-- [ ] `PathUpload`, `Path`, `file` (about 50).
-- [ ] `Repeatable` (16): done for the `RadiusAttribute` lists
-      (`Field.RadiusAttributes`), not the others.
+- [ ] `PathUpload`, `file` (about 50). `Path` is done.
+- [x] `Compound` and `Repeatable`: `Field.Fields`, `Field.Contains`,
+      `Inflate`/`Deflate`/`Check` (`schema_nested.go`). `Duration` and the
+      `RadiusAttribute` lists are built on them (`DurationField`,
+      `RadiusAttributesField`).
+- [ ] The compound types of pfappserver, on the engine: `UserPass`, `NameVal`,
+      `EnvVar`, `ApiAction`, `SwitchParam`, `DHCPAnswer`, `RadiusAnswer`,
+      `PersonMapping`, `ProfileFilter`, `PortalModuleAction`,
+      `ExtendedDuration`, `DateTimePicker`.
 - [x] `Port` (20): `PosIntegerActions()` with `RangeStart`/`RangeEnd` 1 to
       65535, the generator emits it.
-- [ ] `Float` (5).
-- [ ] `FingerbankSelect`, `DynamicList`, `DynamicTable`, `Dynamic`, `NameVal`,
-      `UserPass`, `IPAddresses`, `PSKLength`, `ApiAction`, `SourceRule`,
-      `FilterCondition` (2 to 5 each).
+- [ ] `FingerbankSelect`, `Trigger`, `DynamicList`, `DynamicTable`,
+      `Dynamic`, `SourceRule`, `FilterCondition`, `PfdetectRegexRule` (2 to 5
+      each).
 
 ## Schema: field behaviour
 
@@ -92,8 +102,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 - [ ] The static `default` of the fields (most of the 800 uses).
 - [ ] The Template Toolkit expressions of the `.defaults` files: only
       `[% ENV.env_or_default(...) %]` is rendered (`envOrDefault`).
-- [ ] Multi-value fields: done for a multiple `Select` and the lists of
-      RADIUS attributes, the other `Repeatable` fields are not.
+- [x] Multi-value fields: a multiple `Select`, a `Repeatable`.
 - [x] `range_start` and `range_end` (8): `Field.RangeStart`, `Field.RangeEnd`.
 - [ ] `required_when` (12), `inactive` (7), `noupdate` (1).
 - [ ] The custom `apply` actions (47) and `validate_method` (8) of the forms:
@@ -103,13 +112,13 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 
 ## OPTIONS meta
 
-- [ ] `allowed`, `allowed_lookup`, `allow_custom` (select lists).
+- [ ] `allow_custom` (select lists). `allowed` and `allowed_lookup` are done.
 - [ ] `required_when`.
 - [ ] `implied` (always `null`).
 - [ ] `max_value`, `min_length`, `max_length`.
 - [ ] `accept` of the file fields.
-- [ ] The `array` type with its `item`. The `object` type of a `Duration` is
-      done.
+- [x] The `array` type with its `item`, the `object` type with its
+      `properties`.
 - [x] The placeholders inherited from the import file
       (`resourceInheritedValues`).
 
@@ -156,6 +165,12 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
   - `bulk_update` of every `Subtype` resource answers 422 `Unable to create
     form`: the form is built from an item without type.
   - A `Duration` string or array in a request is a 500 (HTML::FormHandler).
+- [ ] The field types (see `fieldDivergences` in `schema_types_test.go`): a
+      non-object `Compound` input is a 500 in Perl, `Value must be an object`
+      in Go; Go keeps `Field must contain a single value` on a pf `Text`;
+      `SwitchID` errors show the Perl crash text (`Can't call method "num"`),
+      Go says `Value must be an IPv4 address or a mac address`; the `JSON`
+      messages are Go's (Perl includes a module path).
 - [ ] Template switches (see `templateSwitchesDivergences`): `bulk_import`
       writes the RADIUS attributes as `HASH(0x...)` lines (#9940), a string
       element of a list of RADIUS attributes is written as `=`, and a

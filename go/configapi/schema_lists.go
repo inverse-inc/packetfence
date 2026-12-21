@@ -11,7 +11,7 @@ import (
 // options, duplicates kept. A scalar is a list of one, no value (missing,
 // null, "") an empty list. Only the first invalid value is reported, a null
 // element is ”.
-func (f *Field) validateMultiple(raw any, errs *errorList) (any, bool) {
+func (f *Field) validateMultiple(raw any, path string, errs *errorList) (any, bool) {
 	var elements []any
 	switch raw := raw.(type) {
 	case nil:
@@ -41,16 +41,16 @@ func (f *Field) validateMultiple(raw any, errs *errorList) (any, bool) {
 
 		v = strings.TrimSpace(v)
 		if msg := f.validOption(v); msg != "" {
-			errs.add(f.Name, msg)
-			return nil, false
+			errs.add(path, msg)
+			return nil, true
 		}
 
 		values = append(values, v)
 	}
 
 	if f.Required && len(values) == 0 {
-		errs.add(f.Name, f.requiredMessage())
-		return nil, false
+		errs.add(path, f.requiredMessage())
+		return nil, true
 	}
 
 	return values, true

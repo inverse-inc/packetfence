@@ -1,0 +1,1663 @@
+[
+ {
+  "name": "compound_text",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Compound"
+    }
+   ],
+   [
+    "f.a",
+    {
+     "type": "Text",
+     "required": true
+    }
+   ],
+   [
+    "f.b",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "a": "x",
+     "b": "y"
+    }
+   },
+   {
+    "f": {
+     "a": "x"
+    }
+   },
+   {
+    "f": {
+     "b": "y"
+    }
+   },
+   {
+    "f": {
+     "a": " x ",
+     "b": ""
+    }
+   },
+   {
+    "f": {
+     "a": "x",
+     "c": "z"
+    }
+   },
+   {
+    "f": {
+     "a": [
+      "x"
+     ]
+    }
+   },
+   {},
+   {
+    "f": null
+   },
+   {
+    "f": "str"
+   },
+   {
+    "f": [
+     "x"
+    ]
+   },
+   {
+    "f": {}
+   },
+   {
+    "f": 5
+   },
+   {
+    "f": {
+     "a": ""
+    }
+   },
+   {
+    "f": {
+     "a": "",
+     "b": "y"
+    }
+   },
+   {
+    "f": {
+     "a": null
+    }
+   }
+  ],
+  "format": [
+   {
+    "f": {
+     "a": "x",
+     "b": "y"
+    }
+   },
+   {
+    "f": {
+     "a": "x"
+    }
+   },
+   {
+    "f": "str"
+   },
+   {}
+  ]
+ },
+ {
+  "name": "compound_required",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Compound",
+     "required": true
+    }
+   ],
+   [
+    "f.a",
+    {
+     "type": "Text"
+    }
+   ],
+   [
+    "f.b",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {},
+   {
+    "f": {}
+   },
+   {
+    "f": {
+     "a": ""
+    }
+   },
+   {
+    "f": {
+     "a": "x"
+    }
+   },
+   {
+    "f": null
+   },
+   {
+    "f": ""
+   }
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "compound_int",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Compound"
+    }
+   ],
+   [
+    "f.n",
+    {
+     "type": "PosInteger"
+    }
+   ],
+   [
+    "f.t",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "n": "5",
+     "t": "x"
+    }
+   },
+   {
+    "f": {
+     "n": "-1"
+    }
+   },
+   {
+    "f": {
+     "n": "x",
+     "t": "y"
+    }
+   }
+  ],
+  "format": [
+   {
+    "f": {
+     "n": "5",
+     "t": "x"
+    }
+   },
+   {
+    "f": {
+     "n": "abc"
+    }
+   }
+  ]
+ },
+ {
+  "name": "repeatable_text",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "f": []
+   },
+   {
+    "f": [
+     "a",
+     null,
+     "b"
+    ]
+   },
+   {
+    "f": [
+     "a",
+     "",
+     " "
+    ]
+   },
+   {
+    "f": [
+     " a "
+    ]
+   },
+   {
+    "f": [
+     [
+      "x"
+     ]
+    ]
+   },
+   {
+    "f": [
+     {
+      "x": 1
+     }
+    ]
+   },
+   {},
+   {
+    "f": null
+   },
+   {
+    "f": "str"
+   },
+   {
+    "f": [
+     "x"
+    ]
+   },
+   {
+    "f": {}
+   },
+   {
+    "f": 5
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "f": "a"
+   },
+   {
+    "f": []
+   },
+   {}
+  ]
+ },
+ {
+  "name": "repeatable_required",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable",
+     "required": true
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Text",
+     "required": true
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "a",
+     ""
+    ]
+   },
+   {
+    "f": []
+   },
+   {
+    "f": [
+     ""
+    ]
+   },
+   {},
+   {
+    "f": [
+     "a"
+    ]
+   }
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "repeatable_compound",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Compound"
+    }
+   ],
+   [
+    "f.contains.a",
+    {
+     "type": "Text",
+     "required": true
+    }
+   ],
+   [
+    "f.contains.b",
+    {
+     "type": "PosInteger"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "a": "x",
+      "b": "1"
+     },
+     {
+      "a": "y"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "b": "1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "a": "x",
+      "b": "-1"
+     },
+     {
+      "a": "",
+      "b": ""
+     }
+    ]
+   },
+   {
+    "f": [
+     {}
+    ]
+   },
+   {
+    "f": [
+     "str"
+    ]
+   },
+   {
+    "f": [
+     null,
+     {
+      "a": "x"
+     }
+    ]
+   },
+   {
+    "f": []
+   },
+   {
+    "f": {
+     "a": "x"
+    }
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "a": "x",
+      "b": "2"
+     }
+    ]
+   },
+   {
+    "f": []
+   },
+   {}
+  ]
+ },
+ {
+  "name": "repeatable_integer",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "PosInteger"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "1",
+     "x"
+    ]
+   },
+   {
+    "f": [
+     "2",
+     3
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "3",
+     "4"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "repeatable_select",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Select",
+     "options": [
+      {
+       "value": "a",
+       "label": "A"
+      },
+      {
+       "value": "b",
+       "label": "B"
+      }
+     ]
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "a",
+     "b"
+    ]
+   },
+   {
+    "f": [
+     "a",
+     "z"
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "a"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "duration",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Duration"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "interval": "5",
+     "unit": "m"
+    }
+   },
+   {
+    "f": "5m"
+   },
+   {
+    "f": {
+     "interval": "x",
+     "unit": "m"
+    }
+   },
+   {
+    "f": {
+     "interval": "5"
+    }
+   },
+   {
+    "f": {
+     "unit": "m"
+    }
+   },
+   {
+    "f": {}
+   },
+   {
+    "f": null
+   },
+   {},
+   {
+    "f": "abc"
+   },
+   {
+    "f": {
+     "interval": "5",
+     "unit": "x"
+    }
+   },
+   {
+    "f": {
+     "interval": " 5 ",
+     "unit": "m"
+    }
+   },
+   {
+    "f": {
+     "interval": "+5",
+     "unit": "m"
+    }
+   }
+  ],
+  "format": [
+   {
+    "f": "5m"
+   },
+   {
+    "f": "abc"
+   },
+   {}
+  ]
+ },
+ {
+  "name": "radius_attributes",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "+pfappserver::Form::Field::RadiusAttribute"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "type": "Reply-Message",
+      "value": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "",
+      "value": ""
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "value": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "type": "Reply-Message"
+     }
+    ]
+   },
+   {
+    "f": []
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "Reply-Message = x",
+     "Filter-Id = y"
+    ]
+   },
+   {
+    "f": []
+   },
+   {}
+  ]
+ },
+ {
+  "name": "ip6",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "IP6Address"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "::1"
+   },
+   {
+    "f": "2001:db8::1"
+   },
+   {
+    "f": " 2001:DB8::1 "
+   },
+   {
+    "f": "1.2.3.4"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "fe80::1%eth0"
+   },
+   {
+    "f": "::ffff:1.2.3.4"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "ip6_accept",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "IP6Address",
+     "accept": [
+      "any"
+     ]
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "any"
+   },
+   {
+    "f": "::1"
+   },
+   {
+    "f": "none"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "ipaddresses",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "IPAddresses"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "1.2.3.4"
+   },
+   {
+    "f": "1.2.3.4,5.6.7.8"
+   },
+   {
+    "f": "1.2.3.4, 5.6.7.8"
+   },
+   {
+    "f": "1.2.3"
+   },
+   {
+    "f": "1.2.3.4,"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "256.1.1.1"
+   },
+   {
+    "f": "01.2.3.4"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "cidr",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "CIDR"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "10.0.0.0/8"
+   },
+   {
+    "f": "10.0.0.1/32"
+   },
+   {
+    "f": "0.0.0.0/0"
+   },
+   {
+    "f": "10.0.0.0/33"
+   },
+   {
+    "f": "10.0.0.0"
+   },
+   {
+    "f": "10.0.0.0/8/1"
+   },
+   {
+    "f": "10.0.0.0/a"
+   },
+   {
+    "f": "256.0.0.0/8"
+   },
+   {
+    "f": "::1/128"
+   },
+   {
+    "f": "10.0.0.0/08"
+   },
+   {
+    "f": " 10.0.0.0/8 "
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "cidr_accept",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "CIDR",
+     "accept": [
+      "none"
+     ]
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "none"
+   },
+   {
+    "f": "10.0.0.0/8"
+   },
+   {
+    "f": "x"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "switchid",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "SwitchID"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "10.0.0.1"
+   },
+   {
+    "f": "10.0.0.0/24"
+   },
+   {
+    "f": "10.0.0.1/32"
+   },
+   {
+    "f": "00:11:22:33:44:55"
+   },
+   {
+    "f": "0011.2233.4455"
+   },
+   {
+    "f": "AA-BB-CC-DD-EE-FF"
+   },
+   {
+    "f": "switch.example.com"
+   },
+   {
+    "f": "sw1"
+   },
+   {
+    "f": "default"
+   },
+   {
+    "f": "1.2.3"
+   },
+   {
+    "f": "10.0.0.1-10.0.0.5"
+   },
+   {
+    "f": "abc def"
+   },
+   {
+    "f": "::1"
+   },
+   {
+    "f": "10.0.0.0/255.255.255.0"
+   },
+   {
+    "f": "10.0.0.300"
+   },
+   {
+    "f": "00:00:00:00:00:00"
+   },
+   {
+    "f": "under_score.example.com"
+   },
+   {
+    "f": "-bad.example.com"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "switchid_accept",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "SwitchID",
+     "accept": [
+      "default"
+     ]
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "default"
+   },
+   {
+    "f": "x y"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "regex",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Regex"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "^a.*$"
+   },
+   {
+    "f": "("
+   },
+   {
+    "f": "a(?<=b)c"
+   },
+   {
+    "f": "["
+   },
+   {
+    "f": "\\d+"
+   },
+   {
+    "f": "(?i)abc"
+   },
+   {
+    "f": "a{2,1}"
+   },
+   {
+    "f": "(?<name>x)\\k<name>"
+   },
+   {
+    "f": "\\p{L}+"
+   },
+   {
+    "f": "a++"
+   },
+   {
+    "f": "(?#comment)a"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "re2",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "RE2"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "^a.*$"
+   },
+   {
+    "f": "("
+   },
+   {
+    "f": "a(?<=b)c"
+   },
+   {
+    "f": "["
+   },
+   {
+    "f": "\\d+"
+   },
+   {
+    "f": "(?i)abc"
+   },
+   {
+    "f": "a{2,1}"
+   },
+   {
+    "f": "(?P<name>x)"
+   },
+   {
+    "f": "\\p{L}+"
+   },
+   {
+    "f": "a++"
+   },
+   {
+    "f": "\\1"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "json",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "JSON"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "{\"a\":1}"
+   },
+   {
+    "f": "[1,2]"
+   },
+   {
+    "f": "\"str\""
+   },
+   {
+    "f": "1"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "{a:1}"
+   },
+   {
+    "f": "null"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "ipassigned",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "IPAssigned"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "00:11:22:33:44:55:1.2.3.4"
+   },
+   {
+    "f": "00:11:22:33:44:55:1.2.3.4,00:11:22:33:44:66:1.2.3.5"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "x 00:11:22:33:44:55:1.2.3.4 y"
+   },
+   {
+    "f": "00:11:22:33:44:55:1x2x3x4"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "psklength",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "PSKLength"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "8"
+   },
+   {
+    "f": "7"
+   },
+   {
+    "f": "x"
+   },
+   {
+    "f": "12"
+   },
+   {
+    "f": "+9"
+   },
+   {
+    "f": " 10 "
+   },
+   {
+    "f": "8.5"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "path",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Path"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "/etc/passwd"
+   },
+   {
+    "f": "/nonexistent"
+   },
+   {
+    "f": "/etc"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "path_file",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Path",
+     "file_type": "file"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "/etc/passwd"
+   },
+   {
+    "f": "/etc"
+   },
+   {
+    "f": "/nonexistent"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "path_dir",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Path",
+     "file_type": "dir"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "/etc/passwd"
+   },
+   {
+    "f": "/etc"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "datepicker",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DatePicker"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "2020-01-01"
+   },
+   {
+    "f": "2038-01-18"
+   },
+   {
+    "f": "2038-01-19"
+   },
+   {
+    "f": "1970-01-01"
+   },
+   {
+    "f": "1969-12-31"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "2020-13-01"
+   },
+   {
+    "f": "2020-02-30"
+   },
+   {
+    "f": "2020-1-1"
+   },
+   {
+    "f": "2020-01-01 10:00"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "uneditable",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Uneditable"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "x"
+   },
+   {
+    "f": " x "
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": "x"
+   },
+   {}
+  ]
+ },
+ {
+  "name": "timepicker",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "TimePicker"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "10:00"
+   },
+   {
+    "f": "abc"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "text_pf",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "+pfappserver::Form::Field::Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "x"
+   },
+   {
+    "f": " x "
+   },
+   {
+    "f": [
+     "a"
+    ]
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "text_hfh",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "+HTML::FormHandler::Field::Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "x"
+   },
+   {
+    "f": " x "
+   },
+   {
+    "f": [
+     "a"
+    ]
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "password_pf",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "+pfappserver::Form::Field::Password"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "secret"
+   },
+   {
+    "f": " s "
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "float",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Float"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "1.5"
+   },
+   {
+    "f": "1"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "-1.5"
+   },
+   {
+    "f": "1.234"
+   },
+   {
+    "f": "+2.5"
+   },
+   {
+    "f": " 3 "
+   },
+   {
+    "f": "1e3"
+   },
+   {
+    "f": ".5"
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": "1.5"
+   },
+   {}
+  ]
+ },
+ {
+  "name": "email",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Email"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "a@b.com"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "a@b"
+   },
+   {
+    "f": " a@b.com "
+   },
+   {
+    "f": "a b@c.com"
+   },
+   {
+    "f": "A@B.COM"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "money",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Money"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "1.50"
+   },
+   {
+    "f": "abc"
+   },
+   {
+    "f": "1.555"
+   },
+   {
+    "f": "$1.50"
+   },
+   {
+    "f": "-2"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "intrange",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "IntRange",
+     "range_start": 1,
+     "range_end": 5
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "3"
+   },
+   {
+    "f": "6"
+   },
+   {
+    "f": "x"
+   },
+   {
+    "f": "1"
+   },
+   {
+    "f": "5"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "country",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Country"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "CA"
+   },
+   {
+    "f": "US"
+   },
+   {
+    "f": "XX"
+   },
+   {
+    "f": "ca"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "selectsuggested",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "SelectSuggested",
+     "options": [
+      {
+       "value": "a",
+       "label": "A"
+      }
+     ]
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "a"
+   },
+   {
+    "f": "z"
+   },
+   {}
+  ],
+  "format": [
+   {}
+  ]
+ },
+ {
+  "name": "text_plain",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Text"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "x"
+   },
+   {
+    "f": [
+     "a"
+    ]
+   },
+   {
+    "f": {
+     "a": 1
+    }
+   }
+  ],
+  "format": [
+   {}
+  ]
+ }
+]
