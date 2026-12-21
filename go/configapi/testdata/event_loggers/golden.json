@@ -1,0 +1,2881 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=auth_log,dns_audit_log\nfacility=authpriv\npriority=alert\nport=1514\nhost=value1\n\n[configapi_test_import]\nhost=value\ntype=syslog\npriority=emergency\nfacility=auth\nport=514\nnamespaces=auth_log,dns_audit_log\ndescription=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "description" : "value",
+                        "facility" : "auth",
+                        "host" : "value",
+                        "id" : "configapi_test_import",
+                        "namespaces" : "auth_log,dns_audit_log",
+                        "port" : "514",
+                        "priority" : "emergency",
+                        "type" : "syslog"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "description" : "value1",
+                        "facility" : "authpriv",
+                        "host" : "value1",
+                        "id" : "configapi_test",
+                        "namespaces" : "auth_log,dns_audit_log",
+                        "port" : "1514",
+                        "priority" : "alert",
+                        "type" : "syslog"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test_import",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_minimal" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "priority",
+                     "message" : "Priority field is required"
+                  },
+                  {
+                     "field" : "port",
+                     "message" : "Port field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_missing_description" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_facility" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "facility",
+                     "message" : "Facility field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_host" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Host field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_port" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Port field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_priority" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "priority",
+                     "message" : "Priority field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is required'",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_port_default_explicit" : {
+      "file" : "[configapi_test]\nfacility=local0\ndescription=d\nport=514\nnamespaces=\npriority=notice\nhost=h\ntype=syslog\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "d",
+                     "facility" : "local0",
+                     "host" : "h",
+                     "id" : "configapi_test",
+                     "namespaces" : [],
+                     "port" : "514",
+                     "priority" : "notice",
+                     "type" : "syslog"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_syslog" : {
+      "file" : "[configapi_test]\nfacility=auth\nport=514\nnamespaces=auth_log,dns_audit_log\ndescription=value\npriority=emergency\nhost=value\ntype=syslog\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "value",
+                     "facility" : "auth",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "namespaces" : [
+                        "auth_log",
+                        "dns_audit_log"
+                     ],
+                     "port" : "514",
+                     "priority" : "emergency",
+                     "type" : "syslog"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "value",
+                     "facility" : "auth",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "namespaces" : [
+                        "auth_log",
+                        "dns_audit_log"
+                     ],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "port" : 514,
+                     "priority" : "emergency",
+                     "type" : "syslog"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : "value",
+                     "facility" : "auth",
+                     "host" : "value",
+                     "id" : "configapi_test",
+                     "namespaces" : [
+                        "auth_log",
+                        "dns_audit_log"
+                     ],
+                     "port" : "514",
+                     "priority" : "emergency",
+                     "type" : "syslog"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "facility" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "auth",
+                           "value" : "auth"
+                        },
+                        {
+                           "text" : "authpriv",
+                           "value" : "authpriv"
+                        },
+                        {
+                           "text" : "console",
+                           "value" : "console"
+                        },
+                        {
+                           "text" : "cron",
+                           "value" : "cron"
+                        },
+                        {
+                           "text" : "daemon",
+                           "value" : "daemon"
+                        },
+                        {
+                           "text" : "ftp",
+                           "value" : "ftp"
+                        },
+                        {
+                           "text" : "kernel",
+                           "value" : "kernel"
+                        },
+                        {
+                           "text" : "local0",
+                           "value" : "local0"
+                        },
+                        {
+                           "text" : "local1",
+                           "value" : "local1"
+                        },
+                        {
+                           "text" : "local2",
+                           "value" : "local2"
+                        },
+                        {
+                           "text" : "local3",
+                           "value" : "local3"
+                        },
+                        {
+                           "text" : "local4",
+                           "value" : "local4"
+                        },
+                        {
+                           "text" : "local5",
+                           "value" : "local5"
+                        },
+                        {
+                           "text" : "local6",
+                           "value" : "local6"
+                        },
+                        {
+                           "text" : "local7",
+                           "value" : "local7"
+                        },
+                        {
+                           "text" : "lpr",
+                           "value" : "lpr"
+                        },
+                        {
+                           "text" : "mail",
+                           "value" : "mail"
+                        },
+                        {
+                           "text" : "news",
+                           "value" : "news"
+                        },
+                        {
+                           "text" : "ntp",
+                           "value" : "ntp"
+                        },
+                        {
+                           "text" : "security",
+                           "value" : "security"
+                        },
+                        {
+                           "text" : "solaris-cron",
+                           "value" : "solaris-cron"
+                        },
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        },
+                        {
+                           "text" : "user",
+                           "value" : "user"
+                        },
+                        {
+                           "text" : "uucp",
+                           "value" : "uucp"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "namespaces" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "admin_api_audit_log",
+                              "value" : "admin_api_audit_log"
+                           },
+                           {
+                              "text" : "auth_log",
+                              "value" : "auth_log"
+                           },
+                           {
+                              "text" : "dhcp_option82",
+                              "value" : "dhcp_option82"
+                           },
+                           {
+                              "text" : "dns_audit_log",
+                              "value" : "dns_audit_log"
+                           },
+                           {
+                              "text" : "radius_audit_log",
+                              "value" : "radius_audit_log"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "port" : {
+                     "default" : 514,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "integer"
+                  },
+                  "priority" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "emergency",
+                           "value" : "emergency"
+                        },
+                        {
+                           "text" : "alert",
+                           "value" : "alert"
+                        },
+                        {
+                           "text" : "critical",
+                           "value" : "critical"
+                        },
+                        {
+                           "text" : "error",
+                           "value" : "error"
+                        },
+                        {
+                           "text" : "warning",
+                           "value" : "warning"
+                        },
+                        {
+                           "text" : "notice",
+                           "value" : "notice"
+                        },
+                        {
+                           "text" : "informational",
+                           "value" : "informational"
+                        },
+                        {
+                           "text" : "debug",
+                           "value" : "debug"
+                        }
+                     ],
+                     "default" : "notice",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "syslog",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "description",
+                     "message" : "Description field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_facility_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "facility",
+                     "message" : "Facility field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_facility_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "facility",
+                     "message" : "Facility field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_facility_unknown" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "facility",
+                     "message" : "'local9' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_facility_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=authpriv\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "authpriv",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Host field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "host",
+                     "message" : "Host field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_host_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_namespaces_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_namespaces_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_namespaces_scalar" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_namespaces_unknown" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "namespaces",
+                     "message" : "'bogus' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_namespaces_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_decimal" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Value must be an integer"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_int" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=600\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 600,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_max" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=65535\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 65535,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_negative" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Value must be a positive integer"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Port field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_one" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=1\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 1,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_over" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Value must be between 1 and 65535"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_plus" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=600\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 600,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_spaces" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=600\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 600,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_text" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Value must be an integer Value must be a positive integer"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=1514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 1514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_zero" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "port",
+                     "message" : "Value must be between 1 and 65535"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_priority_empty" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "priority",
+                     "message" : "Priority field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_priority_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "priority",
+                     "message" : "Priority field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_priority_unknown" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "priority",
+                     "message" : "'info' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_priority_value" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=alert\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "alert",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_type_change" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'other''",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_type_null" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is required'",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value",
+                  "facility" : "auth",
+                  "host" : "value",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "emergency",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=auth_log,dns_audit_log\nfacility=authpriv\npriority=alert\nport=1514\nhost=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "facility" : "authpriv",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "namespaces" : [
+                     "auth_log",
+                     "dns_audit_log"
+                  ],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 1514,
+                  "priority" : "alert",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=\nfacility=authpriv\npriority=alert\nport=1514\nhost=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "description" : "value1",
+                  "facility" : "authpriv",
+                  "host" : "value1",
+                  "id" : "configapi_test",
+                  "namespaces" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 1514,
+                  "priority" : "alert",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_minimal" : {
+      "file" : "[configapi_test]\ntype=syslog\n\n[notype]\ndescription=x\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "description" : null,
+                  "facility" : null,
+                  "host" : null,
+                  "id" : "configapi_test",
+                  "namespaces" : [],
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "port" : 514,
+                  "priority" : "notice",
+                  "type" : "syslog"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unknown error getting item",
+               "status" : 500
+            },
+            "code" : 500
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "description" : null,
+                     "facility" : null,
+                     "host" : null,
+                     "id" : "configapi_test",
+                     "namespaces" : [],
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "port" : 514,
+                     "priority" : "notice",
+                     "type" : "syslog"
+                  },
+                  null
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "facility" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "auth",
+                           "value" : "auth"
+                        },
+                        {
+                           "text" : "authpriv",
+                           "value" : "authpriv"
+                        },
+                        {
+                           "text" : "console",
+                           "value" : "console"
+                        },
+                        {
+                           "text" : "cron",
+                           "value" : "cron"
+                        },
+                        {
+                           "text" : "daemon",
+                           "value" : "daemon"
+                        },
+                        {
+                           "text" : "ftp",
+                           "value" : "ftp"
+                        },
+                        {
+                           "text" : "kernel",
+                           "value" : "kernel"
+                        },
+                        {
+                           "text" : "local0",
+                           "value" : "local0"
+                        },
+                        {
+                           "text" : "local1",
+                           "value" : "local1"
+                        },
+                        {
+                           "text" : "local2",
+                           "value" : "local2"
+                        },
+                        {
+                           "text" : "local3",
+                           "value" : "local3"
+                        },
+                        {
+                           "text" : "local4",
+                           "value" : "local4"
+                        },
+                        {
+                           "text" : "local5",
+                           "value" : "local5"
+                        },
+                        {
+                           "text" : "local6",
+                           "value" : "local6"
+                        },
+                        {
+                           "text" : "local7",
+                           "value" : "local7"
+                        },
+                        {
+                           "text" : "lpr",
+                           "value" : "lpr"
+                        },
+                        {
+                           "text" : "mail",
+                           "value" : "mail"
+                        },
+                        {
+                           "text" : "news",
+                           "value" : "news"
+                        },
+                        {
+                           "text" : "ntp",
+                           "value" : "ntp"
+                        },
+                        {
+                           "text" : "security",
+                           "value" : "security"
+                        },
+                        {
+                           "text" : "solaris-cron",
+                           "value" : "solaris-cron"
+                        },
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        },
+                        {
+                           "text" : "user",
+                           "value" : "user"
+                        },
+                        {
+                           "text" : "uucp",
+                           "value" : "uucp"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "namespaces" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "admin_api_audit_log",
+                              "value" : "admin_api_audit_log"
+                           },
+                           {
+                              "text" : "auth_log",
+                              "value" : "auth_log"
+                           },
+                           {
+                              "text" : "dhcp_option82",
+                              "value" : "dhcp_option82"
+                           },
+                           {
+                              "text" : "dns_audit_log",
+                              "value" : "dns_audit_log"
+                           },
+                           {
+                              "text" : "radius_audit_log",
+                              "value" : "radius_audit_log"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "port" : {
+                     "default" : 514,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "integer"
+                  },
+                  "priority" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "emergency",
+                           "value" : "emergency"
+                        },
+                        {
+                           "text" : "alert",
+                           "value" : "alert"
+                        },
+                        {
+                           "text" : "critical",
+                           "value" : "critical"
+                        },
+                        {
+                           "text" : "error",
+                           "value" : "error"
+                        },
+                        {
+                           "text" : "warning",
+                           "value" : "warning"
+                        },
+                        {
+                           "text" : "notice",
+                           "value" : "notice"
+                        },
+                        {
+                           "text" : "informational",
+                           "value" : "informational"
+                        },
+                        {
+                           "text" : "debug",
+                           "value" : "debug"
+                        }
+                     ],
+                     "default" : "notice",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "syslog",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "facility" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "auth",
+                           "value" : "auth"
+                        },
+                        {
+                           "text" : "authpriv",
+                           "value" : "authpriv"
+                        },
+                        {
+                           "text" : "console",
+                           "value" : "console"
+                        },
+                        {
+                           "text" : "cron",
+                           "value" : "cron"
+                        },
+                        {
+                           "text" : "daemon",
+                           "value" : "daemon"
+                        },
+                        {
+                           "text" : "ftp",
+                           "value" : "ftp"
+                        },
+                        {
+                           "text" : "kernel",
+                           "value" : "kernel"
+                        },
+                        {
+                           "text" : "local0",
+                           "value" : "local0"
+                        },
+                        {
+                           "text" : "local1",
+                           "value" : "local1"
+                        },
+                        {
+                           "text" : "local2",
+                           "value" : "local2"
+                        },
+                        {
+                           "text" : "local3",
+                           "value" : "local3"
+                        },
+                        {
+                           "text" : "local4",
+                           "value" : "local4"
+                        },
+                        {
+                           "text" : "local5",
+                           "value" : "local5"
+                        },
+                        {
+                           "text" : "local6",
+                           "value" : "local6"
+                        },
+                        {
+                           "text" : "local7",
+                           "value" : "local7"
+                        },
+                        {
+                           "text" : "lpr",
+                           "value" : "lpr"
+                        },
+                        {
+                           "text" : "mail",
+                           "value" : "mail"
+                        },
+                        {
+                           "text" : "news",
+                           "value" : "news"
+                        },
+                        {
+                           "text" : "ntp",
+                           "value" : "ntp"
+                        },
+                        {
+                           "text" : "security",
+                           "value" : "security"
+                        },
+                        {
+                           "text" : "solaris-cron",
+                           "value" : "solaris-cron"
+                        },
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        },
+                        {
+                           "text" : "user",
+                           "value" : "user"
+                        },
+                        {
+                           "text" : "uucp",
+                           "value" : "uucp"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "namespaces" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "admin_api_audit_log",
+                              "value" : "admin_api_audit_log"
+                           },
+                           {
+                              "text" : "auth_log",
+                              "value" : "auth_log"
+                           },
+                           {
+                              "text" : "dhcp_option82",
+                              "value" : "dhcp_option82"
+                           },
+                           {
+                              "text" : "dns_audit_log",
+                              "value" : "dns_audit_log"
+                           },
+                           {
+                              "text" : "radius_audit_log",
+                              "value" : "radius_audit_log"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "port" : {
+                     "default" : 514,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "integer"
+                  },
+                  "priority" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "emergency",
+                           "value" : "emergency"
+                        },
+                        {
+                           "text" : "alert",
+                           "value" : "alert"
+                        },
+                        {
+                           "text" : "critical",
+                           "value" : "critical"
+                        },
+                        {
+                           "text" : "error",
+                           "value" : "error"
+                        },
+                        {
+                           "text" : "warning",
+                           "value" : "warning"
+                        },
+                        {
+                           "text" : "notice",
+                           "value" : "notice"
+                        },
+                        {
+                           "text" : "informational",
+                           "value" : "informational"
+                        },
+                        {
+                           "text" : "debug",
+                           "value" : "debug"
+                        }
+                     ],
+                     "default" : "notice",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "syslog",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "description" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "facility" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "auth",
+                           "value" : "auth"
+                        },
+                        {
+                           "text" : "authpriv",
+                           "value" : "authpriv"
+                        },
+                        {
+                           "text" : "console",
+                           "value" : "console"
+                        },
+                        {
+                           "text" : "cron",
+                           "value" : "cron"
+                        },
+                        {
+                           "text" : "daemon",
+                           "value" : "daemon"
+                        },
+                        {
+                           "text" : "ftp",
+                           "value" : "ftp"
+                        },
+                        {
+                           "text" : "kernel",
+                           "value" : "kernel"
+                        },
+                        {
+                           "text" : "local0",
+                           "value" : "local0"
+                        },
+                        {
+                           "text" : "local1",
+                           "value" : "local1"
+                        },
+                        {
+                           "text" : "local2",
+                           "value" : "local2"
+                        },
+                        {
+                           "text" : "local3",
+                           "value" : "local3"
+                        },
+                        {
+                           "text" : "local4",
+                           "value" : "local4"
+                        },
+                        {
+                           "text" : "local5",
+                           "value" : "local5"
+                        },
+                        {
+                           "text" : "local6",
+                           "value" : "local6"
+                        },
+                        {
+                           "text" : "local7",
+                           "value" : "local7"
+                        },
+                        {
+                           "text" : "lpr",
+                           "value" : "lpr"
+                        },
+                        {
+                           "text" : "mail",
+                           "value" : "mail"
+                        },
+                        {
+                           "text" : "news",
+                           "value" : "news"
+                        },
+                        {
+                           "text" : "ntp",
+                           "value" : "ntp"
+                        },
+                        {
+                           "text" : "security",
+                           "value" : "security"
+                        },
+                        {
+                           "text" : "solaris-cron",
+                           "value" : "solaris-cron"
+                        },
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        },
+                        {
+                           "text" : "user",
+                           "value" : "user"
+                        },
+                        {
+                           "text" : "uucp",
+                           "value" : "uucp"
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "namespaces" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "admin_api_audit_log",
+                              "value" : "admin_api_audit_log"
+                           },
+                           {
+                              "text" : "auth_log",
+                              "value" : "auth_log"
+                           },
+                           {
+                              "text" : "dhcp_option82",
+                              "value" : "dhcp_option82"
+                           },
+                           {
+                              "text" : "dns_audit_log",
+                              "value" : "dns_audit_log"
+                           },
+                           {
+                              "text" : "radius_audit_log",
+                              "value" : "radius_audit_log"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "port" : {
+                     "default" : 514,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "integer"
+                  },
+                  "priority" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "emergency",
+                           "value" : "emergency"
+                        },
+                        {
+                           "text" : "alert",
+                           "value" : "alert"
+                        },
+                        {
+                           "text" : "critical",
+                           "value" : "critical"
+                        },
+                        {
+                           "text" : "error",
+                           "value" : "error"
+                        },
+                        {
+                           "text" : "warning",
+                           "value" : "warning"
+                        },
+                        {
+                           "text" : "notice",
+                           "value" : "notice"
+                        },
+                        {
+                           "text" : "informational",
+                           "value" : "informational"
+                        },
+                        {
+                           "text" : "debug",
+                           "value" : "debug"
+                        }
+                     ],
+                     "default" : "notice",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "syslog",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "syslog",
+                           "value" : "syslog"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n\n[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

@@ -233,6 +233,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewTemplateSwitches(DBP).AddToRouter(router)
 	configapi.NewConnectorsDnsConnectors(DBP).AddToRouter(router)
 	configapi.NewRadiusdEAPProfiles(DBP).AddToRouter(router)
+	configapi.NewEventLoggers(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

@@ -94,6 +94,8 @@ my %KINDS = (
     'HTML::FormHandler::Field::Hidden'     => 'string',
     'HTML::FormHandler::Field::Integer'    => 'integer',
     'HTML::FormHandler::Field::PosInteger' => 'posinteger',
+    # a PosInteger of 1 to 65535 (range_start, range_end)
+    'pfappserver::Form::Field::Port'       => 'posinteger',
     'HTML::FormHandler::Field::Checkbox'   => 'checkbox',
     'pfappserver::Form::Field::Toggle'     => 'toggle',
     'pfappserver::Form::Field::Duration'   => 'duration',
@@ -380,6 +382,9 @@ sub analyze {
     # a method defined in several forms (one per type) is one item
     for my $name (sort keys %form_subs) {
         my @subs = @{ $form_subs{$name} };
+        # default_type gives the field its type name: generated as its Default
+        next if $name eq 'default_type'
+          && !grep { !defined $_->{default} } grep { $_->{name} eq 'type' } map { @{ $_->{fields} } } values %schemas;
         my $go = $name eq 'validate' ? 'Schema.CrossValidate'
           : $name =~ /^validate_/ ? 'the Actions of the field'
           : $name =~ /^default_/ ? 'Field.Defaulted and Hooks.SchemaFor'
@@ -522,7 +527,16 @@ sub analyze_field {
     }
 
     $gf{pattern} = $perl->{pattern} if ref $perl->{pattern} eq 'HASH';
-    if ($f->can('has_default_method') && $f->has_default_method) {
+    my $default_method = $f->can('has_default_method') && $f->has_default_method
+      ? eval { B::svref_2object($f->default_method)->GV->NAME } // '__ANON__' : '';
+    # HTML::FormHandler wraps the default_<field> method of the form
+    $default_method = 'default_' . $f->name
+      if $default_method eq '__ANON__' && eval { $f->form->can('default_' . $f->name) };
+    if ($default_method eq 'default_type' && defined(my $type = eval { $f->get_default_value })) {
+        # the default_type of a typed form: the name of its type
+        @gf{qw(defaulted default)} = (1, "$type");
+    }
+    elsif ($default_method) {
         $gf{defaulted} = 1;
         $issue->(cat => 'field', what => "$at: default_method: Go needs Field.Defaulted and a Hooks.SchemaFor that sets the defaults (Schema.WithDefaults), see maintenanceTaskHooks");
     }
@@ -531,6 +545,10 @@ sub analyze_field {
             $issue->(cat => 'field', what => "$at: static default " . short_dump($d) . " is not a string: set it by hand");
         }
         else {
+            # a Perl number (default => 514) is a number in the OPTIONS:
+            # checked before the stringification sets its string flag
+            my $flags = B::svref_2object(\$d)->FLAGS;
+            $gf{default_number} = 1 if ($flags & (B::SVf_IOK | B::SVf_NOK)) && !($flags & B::SVf_POK);
             @gf{qw(defaulted default)} = (1, "$d");
             $issue->(cat => 'field', what => "$at: static default " . go_str("$d") . " generated as Defaulted/Default: check the GET and OPTIONS against Perl");
         }
@@ -596,12 +614,18 @@ sub go_meta {
     );
     if ($gf->{defaulted} && defined $gf->{default}) {
         $m{default} = $gf->{toggle} ? ($gf->{default} =~ /^\s*(?:y|yes|true|enabled?|1)\s*$/i ? $gf->{toggle}[0] : $gf->{toggle}[1]) : $gf->{default};
+        $m{default} += 0 if $gf->{default_number};
     }
     elsif ($gf->{toggle} && $gf->{defaulted}) {
         $m{default} = $gf->{toggle}[1];
     }
 
     $m{min_value} = $gf->{min_value} if defined $gf->{min_value};
+    if ($gf->{integer}) {
+        # field_integer_meta: the range of the field
+        $m{min_value} = $gf->{range_start} if defined $gf->{range_start};
+        $m{max_value} = $gf->{range_end} if defined $gf->{range_end};
+    }
     $m{pattern} = $gf->{pattern} if $gf->{pattern};
     if ($gf->{toggle}) {
         $m{allowed} = [map { { text => $_, value => $_ } } @{ $gf->{toggle} }];
@@ -915,6 +939,7 @@ sub go_field {
     push @parts, "FormatOnly: true" if $gf->{inactive};
     push @parts, "Defaulted: true" if $gf->{defaulted};
     push @parts, "Default: strPtr(" . go_str($gf->{default}) . ")" if defined $gf->{default};
+    push @parts, "DefaultNumber: true" if $gf->{default_number};
     push @parts, "Actions: $gf->{actions}" if $gf->{actions};
     my $comment = $gf->{unsupported} ? "\t\t// TODO(gen): $gf->{class} is not supported, see PORTING.md\n" : '';
     return "$comment\t\t{" . join(', ', @parts) . "},\n";

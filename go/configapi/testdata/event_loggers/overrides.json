@@ -1,0 +1,121 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "description": "value",
+        "facility": "auth",
+        "host": "value",
+        "id": "configapi_test_import",
+        "namespaces": [
+         "auth_log",
+         "dns_audit_log"
+        ],
+        "port": "514",
+        "priority": "emergency",
+        "type": "syslog"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "description": "value1",
+        "facility": "authpriv",
+        "host": "value1",
+        "id": "configapi_test",
+        "namespaces": [
+         "auth_log",
+         "dns_audit_log"
+        ],
+        "port": "1514",
+        "priority": "alert",
+        "type": "syslog"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "description": "value",
+      "facility": "auth",
+      "host": "value",
+      "id": "configapi_test_import",
+      "namespaces": [
+       "auth_log",
+       "dns_audit_log"
+      ],
+      "not_deletable": false,
+      "not_sortable": false,
+      "port": 514,
+      "priority": "emergency",
+      "type": "syslog"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=auth_log,dns_audit_log\nfacility=authpriv\npriority=alert\nport=1514\nhost=value1\n\n[configapi_test_import]\ndescription=value\nfacility=auth\nhost=value\nnamespaces=auth_log,dns_audit_log\nport=514\npriority=emergency\ntype=syslog\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "description": "value1",
+      "facility": "authpriv",
+      "host": "value1",
+      "id": "configapi_test",
+      "namespaces": [
+       "auth_log",
+       "dns_audit_log"
+      ],
+      "not_deletable": false,
+      "not_sortable": false,
+      "port": 1514,
+      "priority": "alert",
+      "type": "syslog"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=syslog\ndescription=value1\nnamespaces=auth_log,dns_audit_log\nfacility=authpriv\npriority=alert\nport=1514\nhost=value1\n"
+ }
+}

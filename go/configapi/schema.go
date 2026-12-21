@@ -70,7 +70,10 @@ type Field struct {
 	// Default is the stored default value: Format uses it when the item has
 	// no value, inflated it is the OPTIONS default. nil is undef.
 	Default *string
-	Actions []Action
+	// DefaultNumber marks a Default that is a Perl number (default => 514):
+	// the OPTIONS default is a JSON number
+	DefaultNumber bool
+	Actions       []Action
 }
 
 // Option is an option of a Select field
@@ -491,6 +494,17 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 			m["min_value"] = *f.MinValue
 		}
 
+		if f.Integer {
+			// field_integer_meta: the range of the field
+			if f.RangeStart != nil {
+				m["min_value"] = *f.RangeStart
+			}
+
+			if f.RangeEnd != nil {
+				m["max_value"] = *f.RangeEnd
+			}
+		}
+
 		if f.Pattern != nil {
 			m["pattern"] = f.Pattern
 		}
@@ -571,6 +585,12 @@ func (f *Field) metaDefault() any {
 		return f.Toggle.inflate(*f.Default)
 	case f.Default == nil:
 		return nil
+	case f.DefaultNumber:
+		if n, err := strconv.ParseFloat(*f.Default, 64); err == nil {
+			return n
+		}
+
+		return *f.Default
 	default:
 		return *f.Default
 	}

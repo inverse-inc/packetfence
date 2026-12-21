@@ -1,0 +1,1158 @@
+{
+  "bulk_delete": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers/bulk_delete",
+        {
+          "items": [
+            "configapi_test",
+            "nope"
+          ]
+        }
+      ]
+    ]
+  },
+  "bulk_import": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers/bulk_import",
+        {
+          "items": [
+            {
+              "description": "value",
+              "facility": "auth",
+              "host": "value",
+              "id": "configapi_test_import",
+              "namespaces": [
+                "auth_log",
+                "dns_audit_log"
+              ],
+              "port": "514",
+              "priority": "emergency",
+              "type": "syslog"
+            },
+            {
+              "id": "configapi_test_partial"
+            },
+            {
+              "description": "value1",
+              "facility": "authpriv",
+              "host": "value1",
+              "id": "configapi_test",
+              "namespaces": [
+                "auth_log",
+                "dns_audit_log"
+              ],
+              "port": "1514",
+              "priority": "alert",
+              "type": "syslog"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test_import",
+        null
+      ]
+    ]
+  },
+  "bulk_update": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_loggers/bulk_update",
+        {
+          "items": [
+            {
+              "description": "value1",
+              "facility": "authpriv",
+              "host": "value1",
+              "id": "configapi_test",
+              "namespaces": [
+                "auth_log",
+                "dns_audit_log"
+              ],
+              "port": "1514",
+              "priority": "alert",
+              "type": "syslog"
+            },
+            {
+              "description": "value1",
+              "facility": "authpriv",
+              "host": "value1",
+              "id": "configapi_test",
+              "namespaces": [
+                "auth_log",
+                "dns_audit_log"
+              ],
+              "port": "1514",
+              "priority": "alert",
+              "type": "syslog"
+            }
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "create_bad_type": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "nope"
+        }
+      ]
+    ]
+  },
+  "create_duplicate": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_minimal": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "d",
+          "facility": "local0",
+          "host": "10.0.0.1",
+          "id": "configapi_test",
+          "type": "syslog"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_missing_description": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_missing_facility": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_missing_host": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_missing_port": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_missing_priority": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_missing_type": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency"
+        }
+      ]
+    ]
+  },
+  "create_no_id": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ]
+    ]
+  },
+  "create_port_default_explicit": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "d",
+          "facility": "local0",
+          "host": "h",
+          "id": "configapi_test",
+          "port": 514,
+          "priority": "notice",
+          "type": "syslog"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?raw=1",
+        null
+      ]
+    ]
+  },
+  "create_syslog": {
+    "file": "",
+    "steps": [
+      [
+        "POST",
+        "/api/v1/config/event_loggers",
+        {
+          "description": "value",
+          "facility": "auth",
+          "host": "value",
+          "id": "configapi_test",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "514",
+          "priority": "emergency",
+          "type": "syslog"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?raw=1",
+        null
+      ]
+    ]
+  },
+  "custom_reads": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/event_loggers",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?raw=1",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "delete": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "DELETE",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "DELETE",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "description": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "description": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_description_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "description": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_facility_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "facility": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_facility_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "facility": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_facility_unknown": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "facility": "local9"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_facility_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "facility": "authpriv"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_host_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "host": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_host_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "host": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_host_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "host": "value1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_namespaces_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "namespaces": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_namespaces_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "namespaces": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_namespaces_scalar": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "namespaces": "auth_log"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_namespaces_unknown": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "namespaces": [
+            "auth_log",
+            "bogus"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_namespaces_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_decimal": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "600.5"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "514"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_int": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": 600
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_max": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "65535"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_negative": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "-5"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_one": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "1"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_over": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "65536"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_plus": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "+600"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_spaces": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": " 600 "
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_text": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "abc"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "1514"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_port_zero": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "port": "0"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_priority_empty": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "priority": ""
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_priority_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "priority": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_priority_unknown": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "priority": "info"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_priority_value": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "priority": "alert"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_type_change": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "type": "other"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "patch_type_null": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "type": null
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "description": "value1",
+          "facility": "authpriv",
+          "host": "value1",
+          "namespaces": [
+            "auth_log",
+            "dns_audit_log"
+          ],
+          "port": "1514",
+          "priority": "alert",
+          "type": "syslog"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "put_required_only": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PUT",
+        "/api/v1/config/event_logger/configapi_test",
+        {
+          "description": "value1",
+          "facility": "authpriv",
+          "host": "value1",
+          "port": "1514",
+          "priority": "alert",
+          "type": "syslog"
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ]
+    ]
+  },
+  "read_minimal": {
+    "file": "[configapi_test]\ntype=syslog\n\n[notype]\ndescription=x\n",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/notype",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_logger/configapi_test",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_loggers?type=syslog",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_loggers?type=nope",
+        null
+      ]
+    ]
+  },
+  "reads": {
+    "file": "",
+    "steps": [
+      [
+        "GET",
+        "/api/v1/config/event_loggers",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?raw=1",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_loggers",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_loggers?type=syslog",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_loggers?type=nope",
+        null
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_logger/nope",
+        null
+      ],
+      [
+        "OPTIONS",
+        "/api/v1/config/event_logger/nope",
+        null
+      ],
+      [
+        "POST",
+        "/api/v1/config/event_loggers/search",
+        {
+          "query": {
+            "field": "id",
+            "op": "equals",
+            "value": "configapi_test"
+          }
+        }
+      ]
+    ]
+  },
+  "sort": {
+    "file": "[configapi_test]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n\n[configapi_test2]\ntype=syslog\ndescription=value\nnamespaces=auth_log,dns_audit_log\nfacility=auth\npriority=emergency\nport=514\nhost=value\n",
+    "steps": [
+      [
+        "PATCH",
+        "/api/v1/config/event_loggers/sort_items",
+        {
+          "items": [
+            "configapi_test2",
+            "configapi_test"
+          ]
+        }
+      ],
+      [
+        "GET",
+        "/api/v1/config/event_loggers?fields=id",
+        null
+      ]
+    ]
+  }
+}

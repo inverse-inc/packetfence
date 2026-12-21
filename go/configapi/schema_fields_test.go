@@ -468,3 +468,20 @@ func TestRangeField(t *testing.T) {
 		}
 	}
 }
+
+// The OPTIONS of an integer field: field_integer_meta gives its range as
+// min_value and max_value, and a numeric default is a number
+func TestIntegerRangeMeta(t *testing.T) {
+	s := &Schema{Fields: []Field{
+		{Name: "port", Type: "integer", Integer: true, MinValue: intPtr(0), Actions: PosIntegerActions(), RangeStart: intPtr(1), RangeEnd: intPtr(65535), Defaulted: true, Default: strPtr("514"), DefaultNumber: true},
+		{Name: "batch", Type: "integer", Integer: true, MinValue: intPtr(0), Actions: PosIntegerActions(), Defaulted: true, Default: strPtr("100")},
+		{Name: "high", Type: "integer", Integer: true, Actions: IntegerActions(), RangeEnd: intPtr(20)},
+		{Name: "text", Type: "string", RangeStart: intPtr(10), RangeEnd: intPtr(20)},
+	}}
+	assertJSON(t, toJSON(t, s.Meta(nil, false)), `{
+		"port": {"type":"integer","required":false,"default":514,"implied":null,"placeholder":null,"min_value":1,"max_value":65535},
+		"batch": {"type":"integer","required":false,"default":"100","implied":null,"placeholder":null,"min_value":0},
+		"high": {"type":"integer","required":false,"default":null,"implied":null,"placeholder":null,"max_value":20},
+		"text": {"type":"string","required":false,"default":null,"implied":null,"placeholder":null}
+	}`)
+}
