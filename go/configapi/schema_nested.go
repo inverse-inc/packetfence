@@ -22,13 +22,20 @@ func (f *Field) validate(raw any, exists bool, path string, errs *errorList) (an
 		if !exists {
 			if f.Required {
 				errs.add(path, f.requiredMessage())
+				return nil, false
+			}
+
+			// _result_from_fields: the defaults of the field or of its
+			// sub-fields, as is
+			if d := f.missingDefault(); d != nil {
+				return d, true
 			}
 
 			return nil, false
 		}
 
 		return f.validateCompound(raw, path, errs)
-	case f.Options != nil && f.Multiple:
+	case f.isSelect() && f.Multiple:
 		return f.validateMultiple(raw, path, errs)
 	}
 
@@ -73,13 +80,35 @@ func (f *Field) validateCompound(raw any, path string, errs *errorList) (any, bo
 		if f.Check != nil {
 			// the validate method of HTML::FormHandler runs on the value
 			// of the sub-fields, with the ones in error
-			f.Check(withInputs(value, in, f.Fields), func(msg string) { errs.add(path, msg) })
+			f.Check(withInputs(value, in, f.Fields), errs.under(path))
 		}
 
 		return nil, true
 	}
 
 	return f.finishNested(value, path, errs), true
+}
+
+// missingDefault is the value of a Compound missing from the input: the
+// defaults of its sub-fields, nil without any. Its own default is not used:
+// Perl writes the hash of a default_method as HASH(0x...).
+func (f *Field) missingDefault() map[string]any {
+	var defaults map[string]any
+	for _, sub := range f.Fields {
+		if sub.Defaulted && sub.Default != nil {
+			if defaults == nil {
+				defaults = map[string]any{}
+			}
+
+			defaults[sub.Name] = *sub.Default
+		}
+	}
+
+	if defaults == nil {
+		return nil
+	}
+
+	return defaults
 }
 
 // withInputs adds to the value of a Compound the trimmed string input of the
@@ -92,6 +121,9 @@ func withInputs(value map[string]any, in map[string]any, fields []Field) map[str
 			all[sub.Name] = v
 		} else if s, ok := in[sub.Name].(string); ok && strings.TrimSpace(s) != "" {
 			all[sub.Name] = strings.TrimSpace(s)
+		} else if v, ok := in[sub.Name]; ok && hasSomeValue(v) {
+			// a list or an object, as sent
+			all[sub.Name] = v
 		}
 	}
 
@@ -148,7 +180,7 @@ func (f *Field) validateRepeatable(raw any, path string, errs *errorList) (any, 
 func (f *Field) finishNested(value any, path string, errs *errorList) any {
 	before := errs.count()
 	if f.Check != nil {
-		f.Check(value, func(msg string) { errs.add(path, msg) })
+		f.Check(value, errs.under(path))
 		if errs.count() > before {
 			return nil
 		}
@@ -208,6 +240,16 @@ func (f *Field) format(v any, ints bool) any {
 
 		return out
 	case f.Fields != nil:
+		if v == nil && !f.Defaulted {
+			// not stored and without a default_method (an undef default is
+			// inflated): the defaults of its sub-fields, as is
+			if d := f.missingDefault(); d != nil {
+				return d
+			}
+
+			return nil
+		}
+
 		if f.Inflate != nil {
 			v = f.Inflate(v)
 		}
@@ -220,7 +262,18 @@ func (f *Field) format(v any, ints bool) any {
 		out := make(map[string]any, len(f.Fields))
 		for i := range f.Fields {
 			sub := &f.Fields[i]
-			out[sub.Name] = sub.format(stored[sub.Name], ints)
+			sv, set := stored[sub.Name]
+			switch {
+			case set:
+			case sub.Defaulted && sub.Default != nil:
+				sv = *sub.Default
+			case sub.Fields == nil && sub.Contains == nil:
+				// a missing value without a default is undef
+				out[sub.Name] = nil
+				continue
+			}
+
+			out[sub.Name] = sub.format(sv, ints)
 		}
 
 		return out

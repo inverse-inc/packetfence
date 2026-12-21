@@ -15,7 +15,9 @@ TestFieldTypesGolden (go/configapi/schema_types_test.go).
 
 Each case defines the fields of a throwaway form (an id field, then the
 has_field list of the case, as [name, attributes] pairs, and form_code, Perl
-code defining the methods of the form a field calls) and:
+code defining the methods of the form a field calls, and uploads, a
+directory whose files written by a validation are recorded then removed)
+and:
 
 =over
 
@@ -51,6 +53,8 @@ our $ROOT;
 BEGIN { $ROOT = abs_path("$FindBin::Bin/../../../..") }
 use lib "$ROOT/lib", "$ROOT/html/pfappserver/lib", "$ROOT/html/captive-portal/lib", '/usr/local/pf/lib_perl/lib/perl5', '/usr/local/fingerbank/lib';
 
+use File::Find ();
+use File::Path ();
 use JSON::PP ();
 use Scalar::Util qw(blessed);
 use pfappserver::Base::Form;
@@ -86,6 +90,18 @@ for my $case (@$cases) {
             my $value = $form->value;
             $r{exists} = exists $value->{f} ? JSON::PP::true : JSON::PP::false;
             $r{value} = decrypted($value->{f});
+        }
+
+        # uploads: the files written under this directory, by path, then removed
+        if (my $dir = $case->{uploads}) {
+            $r{files} = {};
+            File::Find::find({ no_chdir => 1, wanted => sub {
+                return unless -f $_;
+                open(my $fh, '<', $_) or die "$_: $!";
+                local $/;
+                $r{files}{ substr($_, length($dir) + 1) } = <$fh>;
+            } }, $dir) if -d $dir;
+            File::Path::remove_tree($dir);
         }
 
         push @{ $out{validate} }, \%r;

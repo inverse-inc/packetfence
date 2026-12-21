@@ -2628,5 +2628,1463 @@
    },
    {}
   ]
+ },
+ {
+  "name": "filtercondition",
+  "form_code": "sub options_field { ({ value => 'mac', label => 'mac' }, { value => 'ssid', label => 'ssid', siblings => { value => { allowed => [] } } }) }",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "FilterCondition"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": {
+     "op": "equals",
+     "field": "mac",
+     "value": "00:11:22:33:44:55"
+    }
+   },
+   {
+    "f": {
+     "op": "and",
+     "values": [
+      {
+       "op": "equals",
+       "field": "mac",
+       "value": "x"
+      },
+      {
+       "op": "or",
+       "values": [
+        {
+         "op": "contains",
+         "field": "ssid",
+         "value": "y"
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "f": {
+     "op": "nope",
+     "field": "mac"
+    }
+   },
+   {
+    "f": {
+     "field": "other",
+     "value": "v"
+    }
+   },
+   {
+    "f": {
+     "op": "and",
+     "values": []
+    }
+   },
+   {
+    "f": {
+     "op": "and",
+     "values": [
+      "str",
+      null,
+      ""
+     ]
+    }
+   },
+   {
+    "f": {
+     "op": "true"
+    }
+   },
+   {
+    "f": {}
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": {
+     "op": "equals",
+     "field": "mac",
+     "value": "x"
+    }
+   },
+   {
+    "f": {
+     "op": "and",
+     "values": [
+      {
+       "op": "equals",
+       "field": "mac",
+       "value": "x"
+      }
+     ]
+    }
+   },
+   {}
+  ]
+ },
+ {
+  "name": "pfdetectregexrule",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DynamicList"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "PfdetectRegexRule"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)",
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, ip, $ip"
+       }
+      ],
+      "last_if_match": "enabled",
+      "ip_mac_translation": "enabled",
+      "rate_limit": {
+       "interval": "5",
+       "unit": "s"
+      }
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "(?P<ip>\\S+)",
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "(?P<ip>\\S+)",
+      "ip_mac_translation": "disabled",
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, $foo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "(unclosed"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "(?<=x)y"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "regex": "x"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "x"
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "x",
+      "actions": [
+       "modify_node: mac, $mac"
+      ],
+      "last_if_match": "enabled",
+      "ip_mac_translation": "disabled",
+      "rate_limit": "5s"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "name": "r1",
+      "regex": "x"
+     }
+    ]
+   },
+   {}
+  ]
+ },
+ {
+  "name": "fingerbank_device",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "FingerbankSelect",
+     "fingerbank_model": "fingerbank::Model::Device",
+     "multiple": true,
+     "no_options": true
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "1",
+     "2"
+    ]
+   },
+   {
+    "f": [
+     "2",
+     "1",
+     "2"
+    ]
+   },
+   {
+    "f": [
+     "999999999"
+    ]
+   },
+   {
+    "f": "5"
+   },
+   {
+    "f": []
+   },
+   {
+    "f": [
+     "L1"
+    ]
+   },
+   {
+    "f": [
+     "1",
+     "nope"
+    ]
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": "1,2"
+   },
+   {
+    "f": [
+     "1",
+     "2"
+    ]
+   },
+   {}
+  ]
+ },
+ {
+  "name": "fingerbank_device_options",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "FingerbankSelect",
+     "fingerbank_model": "fingerbank::Model::Device",
+     "multiple": true
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     "1",
+     "33453"
+    ]
+   },
+   {
+    "f": [
+     "999999999"
+    ]
+   },
+   {
+    "f": [
+     "l1"
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": "1"
+   }
+  ]
+ },
+ {
+  "name": "fingerbank_dhcp_fingerprint",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "FingerbankSelect",
+     "fingerbank_model": "fingerbank::Model::DHCP_Fingerprint",
+     "no_options": true
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "2"
+   },
+   {
+    "f": "1"
+   },
+   {
+    "f": ""
+   },
+   {}
+  ],
+  "format": [
+   {
+    "f": "2"
+   }
+  ]
+ },
+ {
+  "name": "fingerbank_mac_vendor",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "FingerbankSelect",
+     "fingerbank_model": "fingerbank::Model::MAC_Vendor",
+     "no_options": true
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "1"
+   },
+   {
+    "f": "x"
+   }
+  ],
+  "format": [
+   {
+    "f": "1"
+   }
+  ]
+ },
+ {
+  "name": "trigger",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "Repeatable"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "Trigger"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "mac": "00:11:22:33:44:55"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "role": "default"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "role": "nope"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "device": "1"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "device": "999999999"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "internal": "node_discovered"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "internal": "custom_event"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "provisioner": "check"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "provisioner": "nope"
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "accounting": " x "
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "mac": "a",
+      "accounting": ""
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "mac": null
+     }
+    ]
+   },
+   {
+    "f": [
+     "mac::a"
+    ]
+   },
+   {
+    "f": [
+     {}
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     "mac::00:11"
+    ]
+   },
+   {
+    "f": [
+     "(MAC::a&accounting::b)"
+    ]
+   },
+   {
+    "f": [
+     "x"
+    ]
+   },
+   {
+    "f": [
+     "(mac::a)"
+    ]
+   },
+   {
+    "f": [
+     "role::default&mac::b"
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sourcerule",
+  "form_code": "use pf::authentication; sub get_source { pf::authentication::newAuthenticationSource('SQL', 'source', { id => 'source', rules => [] }) } sub _get_allowed_options { () }",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DynamicList"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "SourceRule",
+     "rule_class": "authentication"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "description": "d",
+      "status": "enabled",
+      "conditions": [
+       {
+        "attribute": "SSID",
+        "operator": "equals",
+        "value": "guest"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_role",
+        "value": "guest"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       },
+       {
+        "type": "set_unreg_date",
+        "value": "2030-01-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_unreg_date",
+        "value": "2099-01-01"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "nope"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "mark_as_sponsor",
+        "value": "1"
+       },
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a b",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "custom_attr",
+        "operator": "starts",
+        "value": "x"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "SSID",
+        "operator": "nope",
+        "value": "x"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "SSID",
+        "operator": "equals"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=x"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "type": "radius",
+        "attribute": "Called-Station-Id",
+        "operator": "equals",
+        "value": "x"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_access_level",
+        "value": [
+         "ALL",
+         "Node Manager"
+        ]
+       },
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "nope",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": []
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(&(cn=x)(uid=y))"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "cn=x"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=x))"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(&(cn=x)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=x)(uid=y)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(!(cn=*))"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=a*b*c)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn:dn:2.4.6:=x)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "  (cn=x)  "
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=\\28x\\29)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(=x)"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "match": "all",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       },
+       {
+        "type": "set_access_duration",
+        "value": "1h"
+       }
+      ],
+      "conditions": [
+       {
+        "attribute": "memberOf",
+        "operator": "match filter",
+        "value": "(cn=x(y)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "id": "r1",
+      "description": "d",
+      "match": "all",
+      "status": "enabled",
+      "actions": [
+       "set_role=default",
+       "set_access_duration=1h"
+      ],
+      "conditions": [
+       "SSID,equals,guest",
+       "radius:Called-Station-Id,starts,x"
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1",
+      "actions": [
+       "set_access_level=ALL,Node Manager"
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "r1"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sourcerule_admin",
+  "form_code": "use pf::authentication; sub get_source { pf::authentication::newAuthenticationSource('SQL', 'source', { id => 'source', rules => [] }) } sub _get_allowed_options { () }",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "DynamicList"
+    }
+   ],
+   [
+    "f.contains",
+    {
+     "type": "SourceRule",
+     "rule_class": "administration"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": [
+     {
+      "id": "a1",
+      "match": "any",
+      "actions": [
+       {
+        "type": "set_access_level",
+        "value": [
+         "ALL",
+         "Node Manager"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "type": "set_access_level",
+        "value": "ALL"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "type": "set_access_level",
+        "value": [
+         " ALL ",
+         ""
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "type": "set_access_level",
+        "value": []
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "type": "set_role",
+        "value": "default"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "type": "set_tenant_id",
+        "value": {
+         "a": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       {
+        "value": "x"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": [
+       "set_access_level=ALL , Node Manager",
+       "set_tenant_id=1"
+      ]
+     }
+    ]
+   },
+   {
+    "f": [
+     {
+      "id": "a1",
+      "actions": "set_access_level=ALL"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "pathupload",
+  "form_code": "BEGIN { require pf::file_paths; $pf::file_paths::conf_uploads = '/tmp/configapi-uploads' }",
+  "fields": [
+   [
+    "f",
+    {
+     "type": "PathUpload",
+     "upload_namespace": "sources",
+     "config_prefix": ".crt"
+    }
+   ]
+  ],
+  "validate": [
+   {
+    "f": "LS0tLS1CRUdJTiBDRVJULS0tLS0KYWJjCg=="
+   },
+   {
+    "f": ""
+   },
+   {},
+   {
+    "f": null
+   },
+   {
+    "f": "!!notbase64"
+   },
+   {
+    "f": [
+     "LS0tLS1CRUdJTiBDRVJULS0tLS0KYWJjCg=="
+    ]
+   }
+  ],
+  "format": [
+   {
+    "f": "/usr/local/pf/conf/uploads/sources/x_f.crt"
+   },
+   {}
+  ],
+  "uploads": "/tmp/configapi-uploads"
  }
 ]

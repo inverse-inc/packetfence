@@ -53,6 +53,10 @@ func (f *Field) validateMultiple(raw any, path string, errs *errorList) (any, bo
 		return nil, true
 	}
 
+	if f.Deflate != nil {
+		return f.Deflate(values), true
+	}
+
 	return values, true
 }
 

@@ -80,7 +80,9 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       `StaticOptions`, an options function for `options_method`) and
       `multiple` (`Field.Multiple`); not done: option groups, `allow_custom`.
 - [x] `ObfuscatedText` (30): `Field.Obfuscated`.
-- [ ] `PathUpload`, `file` (about 50). `Path` is done.
+- [x] `PathUpload`, `file` (about 50): `Field.Upload` (`uploads.go`). `Path`
+      is done.
+- [ ] The git storage commit of the uploaded files.
 - [x] `Compound` and `Repeatable`: `Field.Fields`, `Field.Contains`,
       `Inflate`/`Deflate`/`Check` (`schema_nested.go`). `Duration` and the
       `RadiusAttribute` lists are built on them (`DurationField`,
@@ -97,8 +99,11 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       `duration.interval` keys, a stored `1D` reads as null in Perl.
 - [x] `Port` (20): `PosIntegerActions()` with `RangeStart`/`RangeEnd` 1 to
       65535, the generator emits it.
-- [ ] `FingerbankSelect`, `Trigger`, `SourceRule`, `FilterCondition`,
-      `PfdetectRegexRule` (2 to 5 each).
+- [x] `FingerbankSelect` (the sqlite databases, `fingerbank.go`), `Trigger`,
+      `FilterCondition`, `PfdetectRegexRule` (`compound_types.go`), the
+      source rules (`source_rules.go`).
+- [ ] The source rules: the LDAP attributes read from the server, the actions
+      filtered by the admin roles (`allowed_actions`).
 
 ## Schema: field behaviour
 
@@ -122,7 +127,7 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 - [ ] `required_when`.
 - [ ] `implied` (always `null`).
 - [ ] `max_value`, `min_length`, `max_length`.
-- [ ] `accept` of the file fields.
+- [x] `accept` of the file fields.
 - [x] The `array` type with its `item`, the `object` type with its
       `properties`.
 - [x] The placeholders inherited from the import file

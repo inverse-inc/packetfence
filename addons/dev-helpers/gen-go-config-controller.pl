@@ -132,6 +132,9 @@ my %KINDS = (
     'HTML::FormHandler::Field::IntRange'    => 'intrange',
     'pfappserver::Form::Field::Country'     => 'country',
     'pfappserver::Form::Field::SelectSuggested' => 'select',
+    'pfappserver::Form::Field::FingerbankSelect' => 'fingerbank',
+    'pfappserver::Form::Field::PathUpload'  => 'upload',
+    'HTML::FormHandler::Field::Nested'      => 'nested',
 );
 
 # the compound types of pfappserver (compound_types.go): their constructor,
@@ -150,6 +153,21 @@ my %COMPOUND_TYPES = (
         'the profile filter types switch, switch_port, node_role, time, advanced and uri are not checked: give their ProfileFilterValidator (pf::validation::profile_filters)'],
     'pfappserver::Form::Field::PortalModuleAction' => ['PortalModuleActionField(%s, nil)',
         'the options of the type are the actions of the module (for_module->available_actions, the roles of set_role): give them to PortalModuleActionField'],
+    'pfappserver::Form::Field::FilterCondition' => ['FilterConditionField(%s, nil)',
+        'the options of field are the options_field of the form: give them to FilterConditionField'],
+    'pfappserver::Form::Field::PfdetectRegexRule' => ['PfdetectRegexRuleField(%s)'],
+    'pfappserver::Form::Field::Trigger' => ['TriggerField(%s, nil, nil, nil)',
+        'give the options of role (the roles), switch (%ConfigSwitchesList) and switch_group (%ConfigSwitchesGroup) to TriggerField'],
+    # with the source type and the rule class
+    'pfappserver::Form::Field::SourceRule' => ['SourceRuleField(%s, %s, %s, nil)',
+        'give the roles to SourceRuleField (the set_role check); an LDAP source also has the ldap_attributes of pf.conf and its usernameattribute as attributes'],
+);
+
+# the Go models of the fingerbank::Model classes (fingerbank.go)
+my %FINGERBANK_MODELS = (
+    Device => 'FingerbankDevice', DHCP_Fingerprint => 'FingerbankDHCPFingerprint', DHCP6_Fingerprint => 'FingerbankDHCP6Fingerprint',
+    DHCP6_Enterprise => 'FingerbankDHCP6Enterprise', DHCP_Vendor => 'FingerbankDHCPVendor', MAC_Vendor => 'FingerbankMACVendor',
+    User_Agent => 'FingerbankUserAgent',
 );
 
 # the actions of the simple types without attributes
@@ -584,8 +602,30 @@ sub analyze_field {
         # the element of a Repeatable has no name
         my $element = $name =~ /_temp$/ && eval { $f->parent->isa('HTML::FormHandler::Field::Repeatable') };
         my ($ctor, $todo) = @{ $COMPOUND_TYPES{$fclass} };
-        @gf{qw(nested constructor)} = (1, sprintf($ctor, $element ? '""' : go_str($name)));
+        my @args = ($element ? '""' : go_str($name));
+        if ($fclass eq 'pfappserver::Form::Field::SourceRule') {
+            push @args, go_str(eval { $form->source_type } // ''), go_str($f->rule_class // '');
+        }
+
+        @gf{qw(nested constructor)} = (1, sprintf($ctor, @args));
         $issue->(cat => 'field', what => "$at: $todo") if $todo;
+    }
+    elsif ($kind eq 'fingerbank') {
+        my ($model) = ($f->fingerbank_model // '') =~ /::(\w+)$/;
+        my $go = $FINGERBANK_MODELS{$model // ''};
+        if ($go) {
+            $gf{constructor} = sprintf('FingerbankSelectField(%s, %s, %s, %s)', go_str($name), $go, ($f->multiple ? 'true' : 'false'), ($f->no_options ? 'true' : 'false'));
+        }
+        else {
+            $gf{unsupported} = 1;
+            $issue->(cat => 'field', what => "$at: the fingerbank model " . ($f->fingerbank_model // 'undef') . " has no Go FingerbankModel (fingerbank.go)");
+        }
+    }
+    elsif ($kind eq 'upload') {
+        $gf{upload} = [$f->upload_namespace, $f->config_prefix];
+    }
+    elsif ($kind eq 'nested') {
+        $gf{nested_text} = 1;
     }
     elsif ($kind eq 'compound') {
         # its sub-fields, checked as the fields of the form
@@ -683,7 +723,8 @@ sub analyze_field {
         $issue->(cat => 'field', what => "$at: inactive: generated as FormatOnly, check whether Perl activates it (form_process_parameters_for_cleanup) or drops it");
     }
 
-    $issue->(cat => 'field', what => "$at: noupdate is not supported in Go") if eval { $f->noupdate };
+    # an empty upload keeps the stored file: the Go Upload does the same
+    $issue->(cat => 'field', what => "$at: noupdate is not supported in Go") if $kind ne 'upload' && eval { $f->noupdate };
     $issue->(cat => 'field', what => "$at: required_when " . short_dump($f->required_when) . " is not supported in Go")
       if eval { $f->has_required_when };
     # HTML::FormHandler::Field builds a validate_method calling the
@@ -695,7 +736,9 @@ sub analyze_field {
 
     # the validate_<field> methods of the form are reported with its methods
     my @apply = field_actions($f);
-    my $base = eval { scalar(field_actions($fclass->new(name => $name))) } // 0;
+    # the actions of the class: built with the required attributes of the field
+    my %required = map { my $a = $_->name; ($a => $f->$a) } grep { $_->is_required && $_->name ne 'name' } eval { $fclass->meta->get_all_attributes };
+    my $base = eval { scalar(field_actions($fclass->new(name => $name, %required))) } // 0;
     if (@apply > $base) {
         $issue->(cat => 'field', what => "$at: " . (@apply - $base) . " custom apply action(s): port them to the Actions of the field", code => dump_code([@apply[$base .. $#apply]]));
     }
@@ -783,6 +826,10 @@ sub go_meta {
     }
 
     $m{type} = 'integer' if $gf->{intrange};
+    if ($gf->{upload}) {
+        $m{type} = 'file';
+        $m{accept} = { default => '*/*', type => 'String' };
+    }
 
     return normalize_json(\%m);
 }
@@ -1061,6 +1108,8 @@ sub go_field_expr {
     }
 
     push @parts, "Obfuscated: true" if $gf->{obfuscated};
+    push @parts, "Nested: true" if $gf->{nested_text};
+    push @parts, "Upload: &Upload{Namespace: " . go_str($gf->{upload}[0]) . ", Suffix: " . go_str($gf->{upload}[1]) . "}" if $gf->{upload};
     if ($gf->{options}) {
         push @parts, "Options: StaticOptions(" . join(', ', map { "Option{Value: " . go_str($_->[0]) . ", Label: " . go_str($_->[1]) . "}" } @{ $gf->{options} }) . ")";
     }

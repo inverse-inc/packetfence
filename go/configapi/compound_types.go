@@ -1,7 +1,10 @@
 package configapi
 
 import (
+	"errors"
 	"regexp"
+	"regexp/syntax"
+	"strconv"
 	"strings"
 )
 
@@ -203,10 +206,10 @@ func ProfileFilterField(name string, validators map[string]ProfileFilterValidato
 
 		return map[string]any{"type": "ssid", "match": s}
 	}, deflateProfileFilter)
-	f.Check = func(value any, addError func(string)) {
+	f.Check = func(value any, addError func(field, message string)) {
 		v, _ := value.(map[string]any)
 		if msg := validateProfileFilter(deflateProfileFilter(v), validators); msg != "" {
-			addError(msg)
+			addError("", msg)
 		}
 	}
 
@@ -382,4 +385,219 @@ func stringSet(names ...string) map[string]bool {
 	}
 
 	return set
+}
+
+// filterConditionOps are the options of the op of FilterCondition: the
+// fields of the condition each requires
+var filterConditionOps = func() []Option {
+	var ops []Option
+	add := func(requires []any, names ...string) {
+		for _, n := range names {
+			ops = append(ops, Option{Value: n, Label: n, Extra: map[string]any{"requires": requires}})
+		}
+	}
+
+	add([]any{"values"}, "and", "or", "not_and", "not_or")
+	for _, n := range []string{"contains", "equals", "starts_with", "ends_with", "regex", "includes", "fingerbank_device_is_a", "date_is_before", "date_is_after"} {
+		add([]any{"value", "field"}, n, "not_"+n)
+	}
+
+	add([]any{"field"}, "defined", "not_defined")
+	add([]any{"value"}, "time_period", "not_time_period")
+	add([]any{}, "true")
+	return ops
+}()
+
+// FilterConditionField is pfappserver::Form::Field::FilterCondition: a
+// condition on a field, or an op on a list of conditions (values, taken as
+// is). The options of field are the fields of the form (options_field).
+func FilterConditionField(name string, fieldOptions func() []Option) Field {
+	return Field{
+		Name: name,
+		Type: "object",
+		Fields: []Field{
+			{Name: "field", Label: "Field", Type: "string", Options: fieldOptions, Suggested: true},
+			{Name: "value", Label: "Value", Type: "string"},
+			// the label of op is Value in Perl
+			{Name: "op", Label: "Value", Type: "string", Required: true, Defaulted: true, Default: strPtr("and"), Options: StaticOptions(filterConditionOps...)},
+			{Name: "values", Type: "array", Contains: &Field{Type: "string", Nested: true}},
+		},
+	}
+}
+
+// PfdetectRegexRuleField is pfappserver::Form::Field::PfdetectRegexRule: a
+// rule of a regex pfdetect detector. The parameters of its actions must be
+// named captures of its regex ($mac and $ip are translated from each other
+// with ip_mac_translation).
+func PfdetectRegexRuleField(name string) Field {
+	rateLimit := DurationField("rate_limit")
+	rateLimit.Label = "Rate Limit"
+	// default_method { unit => 's', interval => 0 }
+	rateLimit.Defaulted, rateLimit.Default = true, strPtr("0s")
+	return Field{
+		Name: name,
+		Type: "object",
+		Fields: []Field{
+			{Name: "name", Label: "Name", Type: "string", Required: true, RequiredMessage: "Please specify the name of the rule"},
+			{Name: "regex", Label: "Regex", Type: "string", Required: true, RequiredMessage: "Please specify the regex for the rule", Actions: RE2Actions()},
+			{Name: "actions", Type: "array", Contains: fieldPtr(ApiActionField("").With(func(f *Field) { f.Label = "Action" }))},
+			{Name: "last_if_match", Label: "Last If match", Type: "string", Toggle: EnabledDisabled},
+			{Name: "ip_mac_translation", Label: `IP <i class="icon-exchange"></i> MAC`, Type: "string", Toggle: EnabledDisabled, Defaulted: true, Default: strPtr("enabled")},
+			rateLimit,
+		},
+		Check: checkPfdetectRegexRule,
+	}
+}
+
+var apiParametersSeparator = regexp.MustCompile(`\s*,\s*`)
+
+// checkPfdetectRegexRule is the validate of PfdetectRegexRule
+func checkPfdetectRegexRule(value any, addError func(field, message string)) {
+	rule, _ := value.(map[string]any)
+	// re::engine::RE2 compiles the regex of qr//, (?-ims:<regex>)
+	re, err := regexp.Compile("(?-ims:" + str(rule["regex"]) + ")")
+	if err != nil {
+		msg := "Invalid RE2 regex : " + re2ErrorText(err) + "\n"
+		addError("regex", strings.NewReplacer("[", "~[", "]", "~]").Replace(msg))
+		return
+	}
+
+	captures := map[string]bool{}
+	for _, n := range re.SubexpNames() {
+		if n != "" {
+			captures[n] = true
+		}
+	}
+
+	translation := isEnabled(str(rule["ip_mac_translation"]))
+	actions, _ := rule["actions"].([]any)
+	for i, a := range actions {
+		action, _ := a.(string)
+		m := apiActionSpecRe.FindStringSubmatch(action)
+		if m == nil {
+			continue
+		}
+
+		for _, p := range apiParametersSeparator.Split(m[2], -1) {
+			replace, isVar := strings.CutPrefix(p, "$")
+			if !isVar || captures[replace] {
+				continue
+			}
+
+			if translation && ((replace == "mac" && captures["ip"]) || (replace == "ip" && captures["mac"])) {
+				continue
+			}
+
+			addError("actions."+strconv.Itoa(i)+".api_parameters", replace+" is not a named capture")
+		}
+	}
+}
+
+// re2Errors are the messages of the RE2 C++ library (re::engine::RE2) of the
+// errors of Go regexp/syntax
+var re2Errors = map[syntax.ErrorCode]string{
+	syntax.ErrInvalidEscape:         "invalid escape sequence",
+	syntax.ErrInvalidCharClass:      "invalid character class",
+	syntax.ErrInvalidCharRange:      "invalid character class range",
+	syntax.ErrMissingBracket:        "missing ]",
+	syntax.ErrMissingParen:          "missing )",
+	syntax.ErrUnexpectedParen:       "unexpected )",
+	syntax.ErrTrailingBackslash:     "trailing \\",
+	syntax.ErrMissingRepeatArgument: "no argument for repetition operator",
+	syntax.ErrInvalidRepeatSize:     "invalid repetition size",
+	syntax.ErrInvalidRepeatOp:       "bad repetition operator",
+	syntax.ErrInvalidPerlOp:         "invalid perl operator",
+	syntax.ErrInvalidUTF8:           "invalid UTF-8",
+	syntax.ErrInvalidNamedCapture:   "invalid named capture group",
+}
+
+// re2ErrorText is the error of a regex as RE2 C++ gives it: "<error>: <arg>"
+func re2ErrorText(err error) string {
+	var serr *syntax.Error
+	if errors.As(err, &serr) {
+		if serr.Code == syntax.ErrInvalidNamedCapture && strings.HasPrefix(serr.Expr, "(?<") {
+			// the RE2 of re::engine::RE2 only has the (?P<name>) groups
+			return "invalid perl operator: (?<"
+		}
+
+		if text, ok := re2Errors[serr.Code]; ok {
+			return text + ": " + serr.Expr
+		}
+	}
+
+	return err.Error()
+}
+
+// triggerSubField is a sub-field of Trigger: Kind is text, select,
+// suggested, fingerbank (a FingerbankSelect of Model with no_options), or
+// role, switch, switch_group (their options are given to TriggerField)
+type triggerSubField struct {
+	Name, Kind string
+	Options    []Option
+	Model      *FingerbankModel
+}
+
+var (
+	triggerSeparator = regexp.MustCompile(`\s*&\s*`)
+	triggerParensRe  = regexp.MustCompile(`\((.*)\)`)
+)
+
+// TriggerField is pfappserver::Form::Field::Trigger: a trigger of a security
+// event, a sub-field by trigger type (triggerSubFields), "<type>::<value>"
+// in the file, "(<type>::<value>&...)" for more. The options of role,
+// switch and switch_group are the ones of the configuration.
+func TriggerField(name string, roles, switches, switchGroups func() []Option) Field {
+	fields := make([]Field, 0, len(triggerSubFields))
+	for _, t := range triggerSubFields {
+		sub := Field{Name: t.Name, Type: "string"}
+		switch t.Kind {
+		case "select", "suggested":
+			sub.Options, sub.Suggested = StaticOptions(t.Options...), t.Kind == "suggested"
+		case "fingerbank":
+			sub = FingerbankSelectField(t.Name, t.Model, false, true)
+		case "role":
+			sub.Options = roles
+		case "switch":
+			sub.Options = switches
+		case "switch_group":
+			sub.Options = switchGroups
+		}
+
+		fields = append(fields, sub)
+	}
+
+	return storedCompound(Field{Name: name, Type: "object", Fields: fields}, func(s string) map[string]any {
+		if m := triggerParensRe.FindStringSubmatch(s); m != nil {
+			s = m[1]
+		}
+
+		trigger := map[string]any{}
+		for _, t := range triggerSeparator.Split(s, -1) {
+			k, v, found := strings.Cut(t, "::")
+			if found {
+				trigger[strings.ToLower(k)] = v
+			} else {
+				trigger[strings.ToLower(k)] = nil
+			}
+		}
+
+		return trigger
+	}, func(v map[string]any) string {
+		// Perl joins them in hash order, Go by type
+		var vals []string
+		for _, t := range triggerSubFields {
+			if s, ok := v[t.Name].(string); ok {
+				vals = append(vals, t.Name+"::"+s)
+			}
+		}
+
+		switch len(vals) {
+		case 0:
+			return ""
+		case 1:
+			return vals[0]
+		}
+
+		return "(" + strings.Join(vals, "&") + ")"
+	})
 }

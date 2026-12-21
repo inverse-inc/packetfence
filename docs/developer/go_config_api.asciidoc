@@ -273,13 +273,17 @@ A `Schema` does three things:
 | `Suggested` | With `Options`, a pfappserver `SelectSuggested`: any value is accepted, the options are suggestions.
 | `NumericOptions` | The OPTIONS `allowed` values are JSON numbers (an `IntRange`).
 | `AllowedLookup` | The OPTIONS `allowed_lookup` (the `allowed_lookup` tag): where the UI searches the values.
-| `AllowCustom` | The OPTIONS `allow_custom` of a field with an `AllowedLookup` (the `allow_custom` tag).
+| `AllowCustom` | The OPTIONS `allow_custom` of a field with an `AllowedLookup` or `Options` (the `allow_custom` tag).
+| `Lookup` | A `Select` checked by a function instead of a list of options: it returns the error of a value, `""` when it is valid. The `FingerbankSelect` fields.
+| `TakesList` | A `Text` that accepts a list: each value is trimmed, the list is kept as sent (the `value` of a source rule action).
+| `Nested` | An HTML::FormHandler `Nested` field: an object taken as is.
+| `Upload` | A pfappserver `PathUpload`, see <<Uploaded files>>.
 | `Fields` | A `Compound`: an object of these sub-fields, see <<Compound and Repeatable fields>>.
 | `Contains` | A `Repeatable`: a list of this field.
 | `Inflate` | The `inflate_default_method` of a `Compound`: the object of a stored value, for `Format` and the OPTIONS `default`.
 | `FromStored` | Reads a stored value given as the input of a `Compound` (the merged item of a `PATCH`).
 | `Deflate` | The `deflate_value_method`: the stored value of the validated object or list.
-| `Check` | The `validate` method of a `Compound` or `Repeatable` field, on its value before `Deflate`.
+| `Check` | The `validate` method of a `Compound` or `Repeatable` field, on its value before `Deflate`: `func(value any, addError func(field, message string))`, the `field` is `""` for the field itself, the dotted path of a sub-field otherwise (`actions.0.api_parameters`).
 | `Placeholder` | The static OPTIONS placeholder (`element_attr` placeholder, `defaults` tag), when no value is inherited.
 | `Obfuscated` | A pfappserver `ObfuscatedText` field: encrypted in the file (`pfcrypt.PfEncrypt`, the `PF_ENC[...]` of `pf_encrypt`, an encrypted value is kept as is), decrypted in the items (a plain value as is, `null` when it cannot be decrypted). OPTIONS gives the `**************` placeholder. The generator masks these fields in the audit log.
 | `FormatOnly` | An inactive field shown in the items (made active for `cleanup_item`): not validated, not in OPTIONS. The `description` of the maintenance tasks.
@@ -361,7 +365,33 @@ The compound types of pfappserver are in `compound_types.go`. They are mostly th
 | `ProfileFilter` | `ProfileFilterField(name, validators)`: checked as `pf::validation::profile_filters` (format, type, data, `network`, `connection_type`, `connection_sub_type`); the resource gives the `ProfileFilterValidator` of the types that need its data (`switch`, `switch_port`, `node_role`, `time`, `advanced`, `uri`), a type without one is accepted. The check runs even when a sub-field has an error, as in Perl. | `<type>:<match>`
 | `PortalModuleAction` | `PortalModuleActionField(name, options)`: the options are the actions of the module | `<type>(<arg>;...)`
 | `DateTimePicker` | `DateTimePickerField(name)` | `<date> <time>`
+| `FilterCondition` | `FilterConditionField(name, fieldOptions)`: a condition of the filter engines, its `values` are the nested conditions | an object
+| `PfdetectRegexRule` | `PfdetectRegexRuleField(name)`: the `regex` is an RE2 regex (the errors are the texts of the re2 library); the `api_parameters` of the actions may only use the named captures of the regex, and `$mac`/`$ip` when `ip_mac_translation` is enabled | an object
+| `Trigger` | `TriggerField(name, roles, switches, switchGroups)`: the sub-fields are the trigger types of `pf::factory::condition::security_event` (generated, `triggerSubFields`); the options of the roles, switches and switch groups come from the config | `(<type>::<value>&...)`, one item without the parentheses
 |===
+
+A missing `Compound` takes the static defaults of its sub-fields, as HTML::FormHandler does, in `Validate` and `Format`. The default of the compound itself (`default_method`) is never used: Perl writes it as `HASH(0x...)`.
+
+==== Source rules
+
+`SourceRuleField(name, sourceType, ruleClass, roles)` ports the rules of the authentication sources (`pfappserver::Form::Field::*Rule*`). The conditions (`SourceRuleConditionField`) and the actions (`SourceRuleActionField`) depend on the source type and the rule class (`RuleClassAuthentication`, `RuleClassAdministration`): their options are generated per type and class (`sourceRuleAttributeOptions`, `sourceRuleActionOptions`, `sourceRuleOperatorOptions`). The rule checks:
+
+* the duplicate actions, the `unregdate` dates;
+* the actions an authentication rule requires (a role with an access duration or an unregistration date);
+* the LDAP filter of a `match filter` condition (the errors of `Net::LDAP::Filter`);
+* the role of a `set_role` action (`<role> does not exists`).
+
+The LDAP attributes read from the server and the actions filtered by the admin roles are not ported.
+
+==== Fingerbank
+
+`FingerbankSelectField(name, model, multiple, noOptions)` ports `FingerbankSelect`. The model is a `FingerbankModel` (`FingerbankDevice`, `DHCPFingerprint`, `DHCP6Fingerprint`, `DHCP6Enterprise`, `DHCPVendor`, `MACVendor`, `UserAgent`): the value is an id of the model, checked in the Fingerbank sqlite databases (`Fingerbank`, the `Local` and `Upstream` paths). An id starting with `L` is read in the local database. A database is reopened when its file is replaced. OPTIONS gives the `allowed_lookup` of the Fingerbank search. A multiple field removes the duplicates.
+
+`TestFingerbankLive` checks the reader against the real databases of a PacketFence server: `FINGERBANK_LIVE=1`.
+
+==== Uploaded files
+
+A `PathUpload` field (`Upload: &Upload{Namespace, Suffix}`) takes the content of a file, in base64 (decoded as `MIME::Base64`: the characters out of the alphabet are ignored). The file is written in `UploadsDir` (`conf/uploads`) as `<namespace>/<id>_<name><suffix>` (the spaces of the id are `_`) and synced to the other members of the cluster (`distant_download_configfile`); the value of the field is its path. An empty value keeps the stored path. A list is `Field must contain a single value`. Read, the field is `null`: it is write only. OPTIONS gives the type `file` and its `accept`. The commit of the file in the git storage is not ported.
 
 A string given as the element of a list of these types is read as a stored value (the merged item of a `PATCH`); Perl writes an empty one (`=`, `:`). `ExtendedDuration` is not ported: its one use, in `pf.conf`, is a helper of the admin UI without a value (`no_value`).
 
@@ -524,9 +554,9 @@ PF_SYSTEM_INIT_KEY=$(printf '0%.0s' {1..64}) go test ./configapi/ ./configstore/
 
 The field types are checked one by one against HTML::FormHandler, in `go/configapi/testdata/fields`:
 
-. `cases.json` lists the cases: the Perl fields of a form (`f`, its sub-fields `f.a` or its element `f.contains`, with their attributes), the Perl code of the methods of the form a field calls (`form_code`, ex: `for_module`) and the inputs to validate, the stored values to format.
+. `cases.json` lists the cases: the Perl fields of a form (`f`, its sub-fields `f.a` or its element `f.contains`, with their attributes), the Perl code of the methods of the form a field calls (`form_code`, ex: `for_module`, or to point `$pf::file_paths::conf_uploads` to a temporary directory), the directory of the uploaded files to record and remove (`uploads`) and the inputs to validate, the stored values to format.
 . On a development server, from a copy of the repository, `perl go/configapi/testdata/fields/capture_fields.pl [case...]` builds a form per case and writes `golden.json`: the value and errors of each input (`process` with `posted => 1`, or the `die` of Perl), the formatted values (`process` with `init_object` and `ensure_integer_fields`) and the OPTIONS meta (`field_meta`). The encrypted values are replaced by `PF_ENC[<plain value>]`, the Go test does the same. It reads and writes no config file. With case names, only those cases are captured.
-. `TestFieldTypesGolden` (`schema_types_test.go`) gives the Go field of each case in `fieldTypeCases` and compares. Where Go differs from Perl on purpose, `fieldDivergences` has the reason and the Go result; the test fails when a divergence no longer differs.
+. `TestFieldTypesGolden` (`schema_types_test.go`) gives the Go field of each case in `fieldTypeCases` and compares. Where Go differs from Perl on purpose, `fieldDivergences` has the reason and the Go result; the test fails when a divergence no longer differs. `metaDivergences` changes a path of the Perl meta. The options Perl lists in hash order are sorted before the comparison (`hashOrderOptions`). The Fingerbank cases read the databases of `fingerbankFixture`.
 
 === Comparing with the Perl API
 

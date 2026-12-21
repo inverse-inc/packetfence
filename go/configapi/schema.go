@@ -45,6 +45,9 @@ type Field struct {
 	// multiple): the value must be one of them, a missing value is undef
 	// (input_without_param ''). OPTIONS lists them in allowed.
 	Options func() []Option
+	// Lookup makes a Select whose options are looked up: the error of a
+	// value, "" when it is an option (a FingerbankSelect)
+	Lookup func(value string) string
 	// Multiple makes the Select a multiple one: a list of options, see
 	// validateMultiple. OPTIONS lists them in the allowed of its item.
 	Multiple bool
@@ -79,8 +82,17 @@ type Field struct {
 	// stored value of its validated value
 	Deflate func(value any) any
 	// Check is the validate method of a Compound or a Repeatable, on its
-	// value before Deflate
-	Check func(value any, addError func(message string))
+	// value before Deflate: addError adds an error to the field (field "")
+	// or to one of its sub-fields ("regex", "actions.0.api_parameters")
+	Check func(value any, addError func(field, message string))
+	// Upload makes a pfappserver PathUpload field, see Upload
+	Upload *Upload
+	// TakesList makes a Text that also takes a list of values, trimmed (the
+	// value of a SourceRuleAction)
+	TakesList bool
+	// Nested makes an HTML::FormHandler::Field::Nested: a Text that takes an
+	// object as is
+	Nested bool
 	// Obfuscated makes a pfappserver ObfuscatedText field: the value is
 	// encrypted in the file (pf_encrypt), decrypted in the items
 	Obfuscated bool
@@ -117,6 +129,10 @@ var selectEntities = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;",
 // validOption is the check of HTML::FormHandler::Field::Select: the error
 // message when value is not one of the options
 func (f *Field) validOption(value string) string {
+	if f.Lookup != nil {
+		return f.Lookup(value)
+	}
+
 	for _, o := range f.Options() {
 		if o.Value == value {
 			return ""
@@ -124,6 +140,11 @@ func (f *Field) validOption(value string) string {
 	}
 
 	return "'" + selectEntities.Replace(value) + "' is not a valid value"
+}
+
+// isSelect is a Select field: with Options or a Lookup
+func (f *Field) isSelect() bool {
+	return f.Options != nil || f.Lookup != nil
 }
 
 // ToggleValues are the values of a Toggle field
@@ -200,6 +221,20 @@ func (e *errorList) add(field, message string) {
 
 // list is pfappserver::Base::Form::field_errors: the messages of a field
 // joined with a space
+// under is an addError of the field at path: field "" is the field itself,
+// another one is one of its sub-fields
+func (e *errorList) under(path string) func(field, message string) {
+	return func(field, message string) {
+		if field != "" {
+			field = path + "." + field
+		} else {
+			field = path
+		}
+
+		e.add(field, message)
+	}
+}
+
 func (e *errorList) list() []FieldError {
 	out := make([]FieldError, 0, len(e.order))
 	for _, f := range e.order {
@@ -291,6 +326,14 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		raw, exists := params[f.Name]
+		if f.Upload != nil {
+			if v, set := f.validateUpload(raw, exists, params["id"], &errs); set {
+				value[f.Name] = v
+			}
+
+			continue
+		}
+
 		if v, set := f.validate(raw, exists, f.Name, &errs); set {
 			value[f.Name] = v
 		}
@@ -307,6 +350,31 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 	return value, nil
 }
 
+// validateList validates a list given to a TakesList field: its values
+// trimmed, the actions are not run on it (Perl runs them on the reference)
+func (f *Field) validateList(list []any, path string, errs *errorList) (any, bool) {
+	values := []string{}
+	for _, e := range list {
+		s, kind := toInput(e)
+		if kind == inputMultiple {
+			errs.add(path, "Field must contain a single value")
+			return nil, true
+		}
+
+		values = append(values, strings.TrimSpace(s))
+	}
+
+	if !hasSomeValue(list) {
+		if f.Required {
+			errs.add(path, f.requiredMessage())
+		}
+
+		return nil, true
+	}
+
+	return values, true
+}
+
 // validateScalar validates the input of a field with a single value
 func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorList) (any, bool) {
 	if !exists && f.Checkbox {
@@ -321,8 +389,16 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 	}
 
 	// the input_without_param of a Select is ''
-	if !exists && f.Options != nil {
+	if !exists && f.isSelect() {
 		raw, exists = "", true
+	}
+
+	if m, isObject := raw.(map[string]any); isObject && f.Nested {
+		return m, true
+	}
+
+	if list, isList := raw.([]any); isList && f.TakesList {
+		return f.validateList(list, path, errs)
 	}
 
 	input, kind := "", inputUndef
@@ -344,7 +420,7 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 	}
 
 	if kind == inputMultiple {
-		if f.Options != nil {
+		if f.isSelect() {
 			errs.add(path, "This field does not take multiple values")
 			return nil, true
 		}
@@ -358,7 +434,7 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 	failed, invalidOption := false, false
 	// the options are checked before the actions (_inner_validate_field),
 	// their errors add up
-	if f.Options != nil && !f.Suggested {
+	if f.isSelect() && !f.Suggested {
 		if msg := f.validOption(v); msg != "" {
 			errs.add(path, msg)
 			invalidOption = true
@@ -376,7 +452,7 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 		v = nv
 	}
 
-	if !failed && f.Options == nil {
+	if !failed && !f.isSelect() {
 		if msg := f.rangeError(v); msg != "" {
 			errs.add(path, msg)
 		}
@@ -417,14 +493,25 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 	for i := range s.Fields {
 		f := &s.Fields[i]
 		v, ok := item[f.Name]
-		if f.Options != nil && f.Multiple {
+		if f.isSelect() && f.Multiple {
 			out[f.Name] = formatMultiple(v)
+			continue
+		}
+
+		if f.Upload != nil {
+			// writeonly
+			out[f.Name] = nil
 			continue
 		}
 
 		if !ok {
 			if !f.Defaulted {
+				// a Compound has the defaults of its sub-fields
 				out[f.Name] = nil
+				if f.Fields != nil {
+					out[f.Name] = f.format(nil, true)
+				}
+
 				continue
 			}
 
@@ -452,6 +539,10 @@ func (f *Field) formatScalar(v any, ints bool) any {
 
 	if v == nil {
 		return nil
+	}
+
+	if m, isObject := v.(map[string]any); isObject && f.Nested {
+		return m
 	}
 
 	if s, isString := v.(string); isString && f.Obfuscated {
@@ -491,6 +582,11 @@ func (s *Schema) Meta(placeholders map[string]any, skipID bool) map[string]any {
 // scalarMeta adds the meta of a field with a single value
 // (field_extra_meta, the allowed values)
 func (f *Field) scalarMeta(m map[string]any) {
+	if f.Upload != nil {
+		m["type"] = "file"
+		m["accept"] = map[string]any{"default": "*/*", "type": "String"}
+	}
+
 	if f.Obfuscated {
 		// field_placeholder of a field with the password type_attr
 		m["placeholder"] = "**************"
@@ -548,7 +644,14 @@ func (f *Field) scalarMeta(m map[string]any) {
 			}
 		} else {
 			m["allowed"] = allowed
-			m["allow_custom"] = false
+			m["allow_custom"] = f.AllowCustom
+		}
+	} else if f.AllowedLookup != nil && f.Multiple {
+		m["type"] = "array"
+		m["default"] = []any{}
+		m["item"] = map[string]any{
+			"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
+			"allowed_lookup": f.AllowedLookup, "allow_custom": f.AllowCustom,
 		}
 	} else if f.AllowedLookup != nil {
 		m["allowed_lookup"] = f.AllowedLookup

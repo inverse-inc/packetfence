@@ -158,3 +158,41 @@ func (DefaultSyncer) Sync(ctx context.Context, s *Store) error {
 	// TODO: commit to the git storage when it is enabled (commitGitStorage)
 	return pfconfigdriver.ExpireNamespace(ctx, s.PfconfigNamespace, false)
 }
+
+// SafeFileUpdate is safe_file_update of pf::util: the content is written to
+// a temporary file of the directory (created when missing), renamed to the
+// file, readable by its group and given to PF_UID:PF_GID
+func SafeFileUpdate(ctx context.Context, file string, content []byte) error {
+	dir := filepath.Dir(file)
+	if err := os.MkdirAll(dir, 0770); err != nil {
+		return err
+	}
+
+	chownFromEnv(ctx, dir)
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(file)+"-*")
+	if err != nil {
+		return err
+	}
+
+	name := tmp.Name()
+	_, err = tmp.Write(content)
+	if err == nil {
+		err = tmp.Chmod(0660)
+	}
+
+	if cerr := tmp.Close(); err == nil {
+		err = cerr
+	}
+
+	if err == nil {
+		err = os.Rename(name, file)
+	}
+
+	if err != nil {
+		os.Remove(name)
+		return err
+	}
+
+	chownFromEnv(ctx, file)
+	return nil
+}

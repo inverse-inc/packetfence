@@ -15,7 +15,8 @@ the options of the Select fields of the pfappserver field types with a
 computed list (the countries of Locale::Country, the API methods allowed as
 actions, the switch parameters, ...), as OPTIONS gives them: the localized
 labels, the extra keys of an option (sibling) and without the empty option
-of a required field. Also the sets of names a field type checks (the
+of a required field; the sub-fields of the Trigger field; the options of
+the source rules by source type and rule class. Also the sets of names a field type checks (the
 connection types of the profile filters).
 
 It loads the Perl classes of the repository, with the CPAN modules of
@@ -64,6 +65,93 @@ for my $o (@OPTIONS) {
     my $meta = $controller->field_meta($field, {});
     my $entries = join '', map { option($_) } @{ $meta->{allowed} || die "$var: no allowed" };
     $source .= "\n// $var are the options of $comment\nvar $var = []Option{\n$entries}\n";
+}
+
+# the sub-fields of pfappserver::Form::Field::Trigger: one by trigger type
+{
+    my $class = "GenGoFieldOptions" . ++$n;
+    eval "package $class; use HTML::FormHandler::Moose; extends 'pfappserver::Base::Form'; 1" or die $@;
+    $class->meta->add_to_field_list({ name => 'f', type => 'Trigger' });
+    my $form = $class->new;
+    my $entries = '';
+    for my $sub (sort { $a->name cmp $b->name } $form->field('f')->fields) {
+        my $name = $sub->name;
+        my $go;
+        if ($sub->isa('pfappserver::Form::Field::FingerbankSelect')) {
+            my ($model) = $sub->fingerbank_model =~ /::(\w+)$/;
+            $go = "Kind: \"fingerbank\", Model: Fingerbank" . ({ DHCP_Fingerprint => 'DHCPFingerprint', DHCP6_Fingerprint => 'DHCP6Fingerprint', DHCP6_Enterprise => 'DHCP6Enterprise', DHCP_Vendor => 'DHCPVendor', MAC_Vendor => 'MACVendor' }->{$model} // $model);
+        }
+        elsif ($name eq 'role' || $name eq 'switch' || $name eq 'switch_group') {
+            # the options of the configuration (roles, %ConfigSwitchesList,
+            # %ConfigSwitchesGroup), given to TriggerField
+            $go = "Kind: \"$name\"";
+        }
+        elsif ($sub->isa('HTML::FormHandler::Field::Select')) {
+            my $suggested = $sub->isa('pfappserver::Form::Field::SelectSuggested');
+            my $meta = $controller->field_meta($sub, {});
+            my @allowed = sort { $a->{value} cmp $b->{value} } @{ $meta->{allowed} || [] };
+            $go = 'Kind: "' . ($suggested ? 'suggested' : 'select') . '", Options: []Option{' . join(', ', map { "{Value: " . go_string($_->{value}) . ", Label: " . go_string($_->{text}) . "}" } @allowed) . '}';
+        }
+        elsif ($sub->isa('HTML::FormHandler::Field::Text')) {
+            $go = 'Kind: "text"';
+        }
+        else {
+            die "Trigger $name: " . ref($sub) . " is not supported";
+        }
+
+        $entries .= "\t{Name: " . go_string($name) . ", $go},\n";
+    }
+
+    $source .= "\n// triggerSubFields are the sub-fields of pfappserver::Form::Field::Trigger, by\n// name: one by trigger type, the options sorted\nvar triggerSubFields = []triggerSubField{\n$entries}\n";
+}
+
+# the options of the source rules (pfappserver::Form::Field::SourceRule): by
+# source type, the attributes of the conditions and the actions of each rule
+# class
+{
+    require pf::authentication;
+    no warnings qw(once);
+    my (%attributes, %actions, $operators);
+    for my $module (sort values %pf::authentication::TYPE_TO_SOURCE) {
+        my ($type) = $module =~ /::(\w+)Source$/;
+        eval "require $module; 1" or die $@;
+        next unless $module->has_authentication_rules;
+        for my $rule_class (@{ $module->available_rule_classes }) {
+            my $class = "GenGoFieldOptions" . ++$n;
+            # the required attributes of the source, the dummy values of their type
+            my @required = map { $_->name . " => " . (($_->type_constraint // '') =~ /^ArrayRef/ ? '[]' : ($_->type_constraint // '') =~ /^HashRef/ ? '{}' : "'x'") }
+              grep { $_->is_required && !$_->has_default && !$_->has_builder } $module->meta->get_all_attributes;
+            my $args = join(', ', 'id => "source"', 'rules => []', @required);
+            my $code = "use pf::authentication; sub get_source { pf::authentication::newAuthenticationSource('$type', 'source', { $args }) } sub _get_allowed_options { () }";
+            eval "package $class; use HTML::FormHandler::Moose; extends 'pfappserver::Base::Form'; $code; 1" or die $@;
+            $class->meta->add_to_field_list({ name => 'f', type => 'DynamicList' });
+            $class->meta->add_to_field_list({ name => 'f.contains', type => 'SourceRule', rule_class => $rule_class });
+            my $meta = $controller->field_meta($class->new->field('f'), {});
+            my $rule = $meta->{item}{properties};
+            $attributes{$type} //= $rule->{conditions}{item}{properties}{attribute}{allowed};
+            $operators //= [ sort { $a->{value} cmp $b->{value} } @{ $rule->{conditions}{item}{properties}{operator}{allowed} } ];
+            $actions{$type}{$rule_class} = $rule->{actions}{item}{properties}{type}{allowed};
+        }
+    }
+
+    # a list of options, one by line at the indentation $tab
+    my $options = sub {
+        my ($list, $tab) = @_;
+        return '[]Option{}' if !@{ $list || [] };
+        return "[]Option{\n" . join('', map { my $o = option($_); $o =~ s/^\t/$tab\t/; $o } @$list) . "$tab}";
+    };
+    $source .= "\n// sourceRuleOperatorOptions are the options of the operator of\n// pfappserver::Form::Field::SourceRuleCondition, sorted\nvar sourceRuleOperatorOptions = " . $options->($operators, '') . "\n";
+    $source .= "\n// sourceRuleAttributeOptions are the options of the attribute of\n// pfappserver::Form::Field::SourceRuleCondition by source type: the\n// available_attributes of the source (an LDAP source also has the\n// ldap_attributes of pf.conf and its usernameattribute)\nvar sourceRuleAttributeOptions = map[string][]Option{\n";
+    $source .= "\t" . go_string($_) . ": " . $options->($attributes{$_}, "\t") . ",\n" for sort keys %attributes;
+    $source .= "}\n";
+    $source .= "\n// sourceRuleActionOptions are the options of the type of\n// pfappserver::Form::Field::SourceRuleAction by source type and rule class:\n// the available_actions of the source of the class\nvar sourceRuleActionOptions = map[string]map[string][]Option{\n";
+    for my $type (sort keys %actions) {
+        $source .= "\t" . go_string($type) . ": {\n";
+        $source .= "\t\t" . go_string($_) . ": " . $options->($actions{$type}{$_}, "\t\t") . ",\n" for sort keys %{ $actions{$type} };
+        $source .= "\t},\n";
+    }
+
+    $source .= "}\n";
 }
 
 # [Go variable, comment, the names]

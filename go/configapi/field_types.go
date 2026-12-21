@@ -349,22 +349,26 @@ var strptimeDateRe = regexp.MustCompile(`^\s*(\d{1,4})-(\d{1,2})-(\d{1,2})`)
 // date is ignored) from 1970-01-01 to 2038-01-18
 func DatePickerActions() []Action {
 	return []Action{func(v string) (string, string) {
-		const message = "Date shouldn't exceed 2038-01-18"
-		m := strptimeDateRe.FindStringSubmatch(v)
-		if m == nil {
-			return v, message
-		}
-
-		year, _ := strconv.Atoi(m[1])
-		month, _ := strconv.Atoi(m[2])
-		day, _ := strconv.Atoi(m[3])
-		if month < 1 || month > 12 || day < 1 || day > 31 ||
-			year > 2038 || year < 1970 || (year == 2038 && (month > 1 || day > 18)) {
-			return v, message
+		if !validDate(v) {
+			return v, "Date shouldn't exceed 2038-01-18"
 		}
 
 		return v, ""
 	}}
+}
+
+// validDate is validate_date of pf::util
+func validDate(v string) bool {
+	m := strptimeDateRe.FindStringSubmatch(v)
+	if m == nil {
+		return false
+	}
+
+	year, _ := strconv.Atoi(m[1])
+	month, _ := strconv.Atoi(m[2])
+	day, _ := strconv.Atoi(m[3])
+	return month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
+		year <= 2038 && year >= 1970 && !(year == 2038 && (month > 1 || day > 18))
 }
 
 var floatRe = regexp.MustCompile(`^-?([0-9]+)(\.([0-9]+))?$`)
