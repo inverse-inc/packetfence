@@ -13,9 +13,9 @@ or the config forms use a feature: they tell what the next resources will need.
       certificates, RADIUS OCSP profiles, clouds, domains connectors, RADIUS
       FAST, TLS, TEAP and EAP profiles, template switches, DNS connectors,
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
-      realms, self services, event handlers, network behavior policies and
-      admin roles are served in Go (the `dry_run` of the event handlers is
-      left to Perl), the other 17 config
+      realms, self services, event handlers, network behavior policies,
+      admin roles and scans are served in Go (the `dry_run` of the event
+      handlers is left to Perl), the other 16 config
       controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by

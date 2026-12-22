@@ -1,0 +1,4303 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value1\npassword=value1\ncategories=default,guest\nduration=HASH(0x55c8dd861c90)\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=2\nnessus_clientpolicy=value1\n\n[configapi_test_import]\nnessus_clientpolicy=value\npassword=value\nregistration=1\noses=1,5\nip=127.0.0.1\nport=1\npost_registration=1\ntype=nessus\ncategories=default,guest\nduration=HASH(0x55c8dd83c688)\nusername=value\npre_registration=1\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "categories" : "default,guest",
+                        "duration" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "id" : "configapi_test_import",
+                        "ip" : "127.0.0.1",
+                        "nessus_clientpolicy" : "value",
+                        "oses" : "1,5",
+                        "password" : "value",
+                        "port" : 1,
+                        "post_registration" : "1",
+                        "pre_registration" : "1",
+                        "registration" : "1",
+                        "type" : "nessus",
+                        "username" : "value"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "categories" : "default,guest",
+                        "duration" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "id" : "configapi_test",
+                        "ip" : "127.0.0.1",
+                        "nessus_clientpolicy" : "value1",
+                        "oses" : "1,5",
+                        "password" : "value1",
+                        "port" : 2,
+                        "post_registration" : "1",
+                        "pre_registration" : "1",
+                        "registration" : "1",
+                        "type" : "nessus",
+                        "username" : "value1"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "id" : "configapi_test_import",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_bad_values" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "duration.interval",
+                     "message" : "Value must be an integer Value must be a positive integer x does not match"
+                  },
+                  {
+                     "field" : "port",
+                     "message" : "Value must be between 1 and 65535"
+                  },
+                  {
+                     "field" : "categories",
+                     "message" : "'nope' is not a valid value"
+                  },
+                  {
+                     "field" : "oses",
+                     "message" : "'999999999' is not a valid value"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_missing_ip" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "ip",
+                     "message" : "Please specify the hostname or IP of the scan engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_password" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "password",
+                     "message" : "You must specify the password"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_username" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "username",
+                     "message" : "Please specify the username for the Scan Engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_nessus" : {
+      "file" : "[configapi_test]\nnessus_clientpolicy=value\npassword=PF_ENC[data:bUL0y7k=,tag:92IDHQUZZ3sQAOfDemlAhA==,iv:zk+9k5KWqj+f45RN,ad:]\nip=127.0.0.1\noses=1,5\nregistration=1\nport=1\npost_registration=1\ntype=nessus\nduration=1s\ncategories=default,guest\npre_registration=1\nusername=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : "1s",
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "PF_ENC[data:bUL0y7k=,tag:92IDHQUZZ3sQAOfDemlAhA==,iv:zk+9k5KWqj+f45RN,ad:]",
+                     "port" : "1",
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "type" : "nessus",
+                     "username" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_nessus6" : {
+      "file" : "[configapi_test]\nregistration=1\nip=127.0.0.1\nscannername=value\noses=1,5\nport=1\nverify_hostname=enabled\nnessus_clientpolicy=value\npassword=PF_ENC[data:6NU8lSA=,tag:JMt8BDBAPoma+4Qz98QL8A==,iv:cYPmk1N6jkla5kYi,ad:]\nduration=1s\ncategories=default,guest\npre_registration=1\nusername=value\npost_registration=1\ntype=nessus6\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "scannername" : "value",
+                  "type" : "nessus6",
+                  "username" : "value",
+                  "verify_hostname" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : "1s",
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "PF_ENC[data:6NU8lSA=,tag:JMt8BDBAPoma+4Qz98QL8A==,iv:cYPmk1N6jkla5kYi,ad:]",
+                     "port" : "1",
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "scannername" : "value",
+                     "type" : "nessus6",
+                     "username" : "value",
+                     "verify_hostname" : "enabled"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_openvas" : {
+      "file" : "[configapi_test]\nport=1\nregistration=1\nip=127.0.0.1\noses=1,5\npassword=PF_ENC[data:h6/gtL8=,tag:RSqy7X327L9tUzMw1xlAHA==,iv:rwR4YtLeuI9MPxTt,ad:]\nopenvas_reportformatid=value\nusername=value\npre_registration=1\ncategories=default,guest\nduration=1s\ntype=openvas\npost_registration=1\nopenvas_configid=value\nopenvas_alertid=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "openvas_alertid" : "value",
+                  "openvas_configid" : "value",
+                  "openvas_reportformatid" : "value",
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "openvas",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : "1s",
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "openvas_alertid" : "value",
+                     "openvas_configid" : "value",
+                     "openvas_reportformatid" : "value",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "PF_ENC[data:h6/gtL8=,tag:RSqy7X327L9tUzMw1xlAHA==,iv:rwR4YtLeuI9MPxTt,ad:]",
+                     "port" : "1",
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "type" : "openvas",
+                     "username" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_rapid7" : {
+      "file" : "[configapi_test]\npassword=PF_ENC[data:gRTF6ZY=,tag:e80gSufWMUxfeeaUGhO7kg==,iv:+Ymqlq9UgGYnLmXF,ad:]\noses=1,5\nregistration=1\nport=1\nverify_hostname=enabled\nhost=127.0.0.1\npost_registration=1\ntype=rapid7\nduration=1s\ncategories=default,guest\npre_registration=1\nusername=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "engine_id" : null,
+                  "host" : "127.0.0.1",
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "site_id" : null,
+                  "template_id" : null,
+                  "type" : "rapid7",
+                  "username" : "value",
+                  "verify_hostname" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : "1s",
+                     "host" : "127.0.0.1",
+                     "id" : "configapi_test",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "PF_ENC[data:gRTF6ZY=,tag:e80gSufWMUxfeeaUGhO7kg==,iv:+Ymqlq9UgGYnLmXF,ad:]",
+                     "port" : "1",
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "type" : "rapid7",
+                     "username" : "value",
+                     "verify_hostname" : "enabled"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value",
+                     "port" : 1,
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "type" : "nessus",
+                     "username" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : "1s",
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value",
+                     "port" : "1",
+                     "post_registration" : 1,
+                     "pre_registration" : 1,
+                     "registration" : 1,
+                     "type" : "nessus",
+                     "username" : "value"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "nessus_clientpolicy" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 8834,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Nessus",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ntype=nessus\nusername=u\npassword=p\nip=127.0.0.1\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to delete configapi_used - Used in a profile",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "message" : "Deleted configapi_free successfully",
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_categories_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:G4yUBOo=,tag:VaqqiYHNmZqeveNreT9sDg==,iv:jLoZYmKVneFSGl38,ad:]\ncategories=\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_categories_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:nBXrKnk=,tag:akNVDbOVIZZseLf35BJUOQ==,iv:jphZRziVqtBsSrvE,ad:]\ncategories=\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_categories_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:B0TSu1g=,tag:lVEVXB6kmoodmjzwzmcZgg==,iv:9fWx/nfstWwWpEeE,ad:]\ncategories=r1\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "r1"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_duration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:XJug57g=,tag:+Uw0kAdW7OvvX4y3OtcLEQ==,iv:TaCm/sgK2OhdVwvV,ad:]\ncategories=default,guest\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 20,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_duration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:8xuCQvw=,tag:TiX4gWh+8GU7I80P0O4K/Q==,iv:nTI1u66jWYez/f+8,ad:]\ncategories=default,guest\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 20,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_duration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:UDqLzXg=,tag:g/SdZG65dIUmL9yXEvgDDA==,iv:SVGZqkDhpOPMUoaT,ad:]\ncategories=default,guest\nduration=2s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "ip",
+                     "message" : "Please specify the hostname or IP of the scan engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "ip",
+                     "message" : "Please specify the hostname or IP of the scan engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_ip_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:iYpuo1A=,tag:XI1JhoFdUxQJqhdh0l5K7A==,iv:9Ijaxq6MwnY6gHAX,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_nessus_clientpolicy_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:rsXexeY=,tag:Prv1sELyTsAFrPbPHamNIQ==,iv:JBJtv/NwtBmtxkRT,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_nessus_clientpolicy_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:bBmkqt0=,tag:OOJ64tv93AvRCSee9CPuQA==,iv:Aa0meJhN2oEedldo,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : null,
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_nessus_clientpolicy_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:ECiDwS0=,tag:7mQkH7W28NFbP5E9g2hIkA==,iv:WO7o9L44wShII1TM,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_oses_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:sO+rvZ8=,tag:RIRcGGsWH8X6rXCxo++cpA==,iv:NVq2/BWfi7wO+evp,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_oses_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:yNvd5Ls=,tag:2v+mYWl/AzQYqoyzU3MMzA==,iv:yZB56XlwdwlhoJ5i,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_oses_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:Z8IbksA=,tag:0gc/wJkc5K817mZH+6z78A==,iv:9FEd7iY/cjdwDA2g,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=33450\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "33450"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_password_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "password",
+                     "message" : "You must specify the password"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_password_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "password",
+                     "message" : "You must specify the password"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_password_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:uktoNVCX,tag:ESj5MnePPWaolF9Zfu2DYw==,iv:HElhAbaMskDnIDTt,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value1",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:CMcAuls=,tag:Gl3PHMxHNSJaQLvNGUWo0A==,iv:8TidaM5f6goO4yKm,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 8834,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:1gcmc6E=,tag:vK36kHTIse5xQmr1eL5OVA==,iv:WwVioAOF+cdj2Jhp,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 8834,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_port_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:NmkoxgQ=,tag:BvSeR9ocgXJyVusJpC4tUA==,iv:r1pPMn5x7zzXVe8T,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=2\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 2,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:OVldeBQ=,tag:WPeBm7aRexLyqEC7mAXL7Q==,iv:aYNLNrqY23plsM4t,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : null,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:DzAQB5M=,tag:eFBwMIKfzvwLssryoqeaKQ==,iv:ZlJ42w6y1KgUiY69,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : null,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_post_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:d7K9Ft4=,tag:HhwaQoU7Lzt0rakOVA7JHw==,iv:r5E5rxh+KnqlMlTt,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=yes\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 0,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pre_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:rfEppV4=,tag:FY6g2HEfh2p9+LXv7Ip5tw==,iv:tMVrNKy0uuKFhBIw,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : null,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pre_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:sD+SeVc=,tag:nLyInY2nJR0Gdk9vH/VLUg==,iv:JpwHKa4/FNlSEqxl,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : null,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_pre_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:XSbEiEE=,tag:H7qagiydU65nE8rZMMIjXA==,iv:3xHCGh5Pzlc+GS9W,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=yes\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 0,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:8b7aUYs=,tag:kpataaOva0XzBYOBrQf3rg==,iv:G3FD8srHGHSS/Iwg,ad:]\ncategories=default,guest\nduration=1s\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : null,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:yOWLaTg=,tag:bhrjVG8Fjojf0EEOSvne/Q==,iv:iw54N5YiJoZf3KUT,ad:]\ncategories=default,guest\nduration=1s\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : null,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=PF_ENC[data:i5xq7Mg=,tag:nJtgRXXnOpKGqmXucvPGLg==,iv:Jbjp6fJgpecmVMO0,ad:]\ncategories=default,guest\nduration=1s\nregistration=yes\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 0,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_username_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "username",
+                     "message" : "Please specify the username for the Scan Engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_username_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "username",
+                     "message" : "Please specify the username for the Scan Engine"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_username_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:AtP159M=,tag:RXFqsWpI07g1094gGmkpqw==,iv:IkJPK686QTacSkxq,ad:]\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value",
+                  "port" : 1,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:iwczCQKF,tag:cEH2vKKT2/p6VmFHHZTgGg==,iv:1ESJssPNKtjovTaT,ad:]\ncategories=default,guest\nduration=2s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=2\nnessus_clientpolicy=value1\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [
+                     "default",
+                     "guest"
+                  ],
+                  "duration" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [
+                     "1",
+                     "5"
+                  ],
+                  "password" : "value1",
+                  "port" : 2,
+                  "post_registration" : 1,
+                  "pre_registration" : 1,
+                  "registration" : 1,
+                  "type" : "nessus",
+                  "username" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:/SHeQ9Gf,tag:G1T3PNkA3UPzREeNkbh3Ew==,iv:oSnm7royJwaYbSJq,ad:]\ncategories=\nduration=HASH(0x55c8e7ad5c00)\nregistration=0\npre_registration=0\npost_registration=0\noses=\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "id" : "configapi_test",
+                  "ip" : "127.0.0.1",
+                  "nessus_clientpolicy" : "value",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "value1",
+                  "port" : 1,
+                  "post_registration" : 0,
+                  "pre_registration" : 0,
+                  "registration" : 0,
+                  "type" : "nessus",
+                  "username" : "value1"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "rapid7_patch" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u\npassword=PF_ENC[data:Uw==,tag:IPfyo57ym5SGuOTqHYzFkA==,iv:Uartk4uF522MNrwF,ad:]\nhost=127.0.0.1\nport=1\nverify_hostname=disabled\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\noses=\nduration=20s\ncategories=\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_r7",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : 20,
+                     "unit" : "s"
+                  },
+                  "engine_id" : "3",
+                  "host" : "127.0.0.1",
+                  "id" : "configapi_r7",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "p",
+                  "port" : 1,
+                  "post_registration" : null,
+                  "pre_registration" : null,
+                  "registration" : null,
+                  "site_id" : "2",
+                  "template_id" : "full-audit",
+                  "type" : "rapid7",
+                  "username" : "u",
+                  "verify_hostname" : "disabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "rapid7_put" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u2\npassword=PF_ENC[data:gP4=,tag:FHvgX+7DVrt/l1TIFb3Bnw==,iv:5M+v04irb4dZEqve,ad:]\nhost=127.0.0.1\nport=1\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\ncategories=\nduration=HASH(0x55c8df7218c0)\npre_registration=0\npost_registration=0\nregistration=0\noses=\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "engine_id" : "3",
+                  "host" : "127.0.0.1",
+                  "id" : "configapi_r7",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "p2",
+                  "port" : 1,
+                  "post_registration" : 0,
+                  "pre_registration" : 0,
+                  "registration" : 0,
+                  "site_id" : "2",
+                  "template_id" : "full-audit",
+                  "type" : "rapid7",
+                  "username" : "u2",
+                  "verify_hostname" : "enabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "rapid7_reads" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u\npassword=p\nhost=127.0.0.1\nport=1\nverify_hostname=disabled\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "categories" : [],
+                  "duration" : {
+                     "interval" : 20,
+                     "unit" : "s"
+                  },
+                  "engine_id" : "3",
+                  "host" : "127.0.0.1",
+                  "id" : "configapi_r7",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "oses" : [],
+                  "password" : "p",
+                  "port" : 1,
+                  "post_registration" : null,
+                  "pre_registration" : null,
+                  "registration" : null,
+                  "site_id" : "2",
+                  "template_id" : "full-audit",
+                  "type" : "rapid7",
+                  "username" : "u",
+                  "verify_hostname" : "disabled"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "engine_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "",
+                           "value" : null
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 3780,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "site_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "",
+                           "value" : null
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "template_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "",
+                           "value" : null
+                        }
+                     ],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Rapid7",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "verify_hostname" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "engine_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 3780,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "site_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "template_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Rapid7",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "verify_hostname" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "nessus",
+                           "value" : "nessus"
+                        },
+                        {
+                           "text" : "nessus6",
+                           "value" : "nessus6"
+                        },
+                        {
+                           "text" : "openvas",
+                           "value" : "openvas"
+                        },
+                        {
+                           "text" : "rapid7",
+                           "value" : "rapid7"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "nessus_clientpolicy" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 8834,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Nessus",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "nessus_clientpolicy" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 8834,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "scannername" : {
+                     "default" : "Local Scanner",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Nessus6",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "verify_hostname" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "ip" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "openvas_alertid" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "openvas_configid" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "openvas_reportformatid" : {
+                     "default" : "",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 9390,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::OpenVAS",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "categories" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed" : [
+                           {
+                              "text" : "",
+                              "value" : ""
+                           },
+                           {
+                              "text" : "Machine",
+                              "value" : "Machine"
+                           },
+                           {
+                              "text" : "REJECT",
+                              "value" : "REJECT"
+                           },
+                           {
+                              "text" : "User",
+                              "value" : "User"
+                           },
+                           {
+                              "text" : "aruba-test",
+                              "value" : "aruba-test"
+                           },
+                           {
+                              "text" : "default",
+                              "value" : "default"
+                           },
+                           {
+                              "text" : "gaming",
+                              "value" : "gaming"
+                           },
+                           {
+                              "text" : "guest",
+                              "value" : "guest"
+                           },
+                           {
+                              "text" : "r1",
+                              "value" : "r1"
+                           },
+                           {
+                              "text" : "r2",
+                              "value" : "r2"
+                           },
+                           {
+                              "text" : "r3",
+                              "value" : "r3"
+                           },
+                           {
+                              "text" : "voice",
+                              "value" : "voice"
+                           }
+                        ],
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "duration" : {
+                     "default" : {
+                        "interval" : 20,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 20,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "engine_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "host" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "oses" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "allow_custom" : false,
+                        "allowed_lookup" : {
+                           "field_name" : "name",
+                           "search_path" : "/api/v1/fingerbank/all/devices/search",
+                           "value_name" : "id"
+                        },
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "required" : false,
+                        "type" : "string"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "password" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : "**************",
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "port" : {
+                     "default" : 3780,
+                     "implied" : null,
+                     "max_value" : 65535,
+                     "min_value" : 1,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "integer"
+                  },
+                  "post_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "pre_registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "registration" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "site_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "template_id" : {
+                     "allow_custom" : false,
+                     "allowed" : [],
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "pfappserver::Form::Config::Scan::Rapid7",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "username" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "verify_hostname" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "nessus",
+                           "value" : "nessus"
+                        },
+                        {
+                           "text" : "nessus6",
+                           "value" : "nessus6"
+                        },
+                        {
+                           "text" : "openvas",
+                           "value" : "openvas"
+                        },
+                        {
+                           "text" : "rapid7",
+                           "value" : "rapid7"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n\n[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

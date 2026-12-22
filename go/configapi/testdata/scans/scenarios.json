@@ -1,0 +1,1378 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans/bulk_import",
+            {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "id" : "configapi_test_import",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value",
+                     "port" : 1,
+                     "post_registration" : "1",
+                     "pre_registration" : "1",
+                     "registration" : "1",
+                     "type" : "nessus",
+                     "username" : "value"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value1",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value1",
+                     "port" : 2,
+                     "post_registration" : "1",
+                     "pre_registration" : "1",
+                     "registration" : "1",
+                     "type" : "nessus",
+                     "username" : "value1"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scans/bulk_update",
+            {
+               "items" : [
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value1",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value1",
+                     "port" : 2,
+                     "post_registration" : "1",
+                     "pre_registration" : "1",
+                     "registration" : "1",
+                     "type" : "nessus",
+                     "username" : "value1"
+                  },
+                  {
+                     "categories" : [
+                        "default",
+                        "guest"
+                     ],
+                     "duration" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "id" : "configapi_test",
+                     "ip" : "127.0.0.1",
+                     "nessus_clientpolicy" : "value1",
+                     "oses" : [
+                        "1",
+                        "5"
+                     ],
+                     "password" : "value1",
+                     "port" : 2,
+                     "post_registration" : "1",
+                     "pre_registration" : "1",
+                     "registration" : "1",
+                     "type" : "nessus",
+                     "username" : "value1"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nope",
+               "username" : "value"
+            }
+         ]
+      ]
+   },
+   "create_bad_values" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "nope"
+               ],
+               "duration" : {
+                  "interval" : "x",
+                  "unit" : "s"
+               },
+               "id" : "bad",
+               "ip" : "127.0.0.1",
+               "oses" : [
+                  "999999999"
+               ],
+               "password" : "p",
+               "port" : 70000,
+               "type" : "nessus",
+               "username" : "u"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_ip" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_password" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value"
+            }
+         ]
+      ]
+   },
+   "create_missing_username" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus"
+            }
+         ]
+      ]
+   },
+   "create_nessus" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_nessus6" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "scannername" : "value",
+               "type" : "nessus6",
+               "username" : "value",
+               "verify_hostname" : "enabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value"
+            }
+         ]
+      ]
+   },
+   "create_openvas" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "id" : "configapi_test",
+               "ip" : "127.0.0.1",
+               "openvas_alertid" : "value",
+               "openvas_configid" : "value",
+               "openvas_reportformatid" : "value",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "openvas",
+               "username" : "value"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_rapid7" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/scans",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "engine_id" : "value",
+               "host" : "127.0.0.1",
+               "id" : "configapi_test",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value",
+               "port" : 1,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "site_id" : "value",
+               "template_id" : "value",
+               "type" : "rapid7",
+               "username" : "value",
+               "verify_hostname" : "enabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/scans",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete_in_use" : {
+      "file" : "[configapi_used]\ntype=nessus\nusername=u\npassword=p\nip=127.0.0.1\n\n[configapi_free]\ntype=nessus\nusername=u\npassword=p\nip=127.0.0.1\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/scan/configapi_used",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/scan/configapi_free",
+            null
+         ]
+      ]
+   },
+   "patch_categories_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "categories" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_categories_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "categories" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_categories_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "categories" : [
+                  "r1"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_duration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "duration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_duration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "duration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_duration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ip_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "ip" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ip_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "ip" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_ip_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "ip" : "127.0.0.1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_nessus_clientpolicy_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "nessus_clientpolicy" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_nessus_clientpolicy_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "nessus_clientpolicy" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_nessus_clientpolicy_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "nessus_clientpolicy" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_oses_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "oses" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_oses_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "oses" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_oses_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "oses" : [
+                  "33450"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_password_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "password" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_password_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "password" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_password_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "password" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_port_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "port" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_port_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "port" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_port_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "port" : 2
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_post_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "post_registration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_post_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "post_registration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_post_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "post_registration" : "yes"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_pre_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "pre_registration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_pre_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "pre_registration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_pre_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "pre_registration" : "yes"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_registration_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "registration" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_registration_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "registration" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_registration_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "registration" : "yes"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_username_empty" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "username" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_username_null" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "username" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_username_value" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "username" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "categories" : [
+                  "default",
+                  "guest"
+               ],
+               "duration" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               },
+               "ip" : "127.0.0.1",
+               "nessus_clientpolicy" : "value1",
+               "oses" : [
+                  "1",
+                  "5"
+               ],
+               "password" : "value1",
+               "port" : 2,
+               "post_registration" : "1",
+               "pre_registration" : "1",
+               "registration" : "1",
+               "type" : "nessus",
+               "username" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/scan/configapi_test",
+            {
+               "ip" : "127.0.0.1",
+               "password" : "value1",
+               "type" : "nessus",
+               "username" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_test",
+            null
+         ]
+      ]
+   },
+   "rapid7_patch" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u\npassword=p\nhost=127.0.0.1\nport=1\nverify_hostname=disabled\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scan/configapi_r7",
+            {
+               "engine_id" : "4",
+               "site_id" : "",
+               "template_id" : "other"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_r7",
+            null
+         ]
+      ]
+   },
+   "rapid7_put" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u\npassword=p\nhost=127.0.0.1\nport=1\nverify_hostname=disabled\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/scan/configapi_r7",
+            {
+               "engine_id" : "9",
+               "host" : "127.0.0.1",
+               "password" : "p2",
+               "type" : "rapid7",
+               "username" : "u2"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_r7",
+            null
+         ]
+      ]
+   },
+   "rapid7_reads" : {
+      "file" : "[configapi_r7]\ntype=rapid7\nusername=u\npassword=p\nhost=127.0.0.1\nport=1\nverify_hostname=disabled\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/scan/configapi_r7",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scan/configapi_r7",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=rapid7",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/scans",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=nessus",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=nessus6",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=openvas",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=rapid7",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scans?type=nope",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/scan/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/scan/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/scans/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n\n[configapi_test2]\ntype=nessus\nusername=value\npassword=value\ncategories=default,guest\nduration=1s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/scans/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/scans?fields=id",
+            null
+         ]
+      ]
+   }
+}

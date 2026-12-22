@@ -1,0 +1,244 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "categories": [
+         "default",
+         "guest"
+        ],
+        "duration": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "id": "configapi_test_import",
+        "ip": "127.0.0.1",
+        "nessus_clientpolicy": "value",
+        "oses": [
+         "1",
+         "5"
+        ],
+        "password": "value",
+        "port": 1,
+        "post_registration": "1",
+        "pre_registration": "1",
+        "registration": "1",
+        "type": "nessus",
+        "username": "value"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "categories": [
+         "default",
+         "guest"
+        ],
+        "duration": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "id": "configapi_test",
+        "ip": "127.0.0.1",
+        "nessus_clientpolicy": "value1",
+        "oses": [
+         "1",
+         "5"
+        ],
+        "password": "value1",
+        "port": 2,
+        "post_registration": "1",
+        "pre_registration": "1",
+        "registration": "1",
+        "type": "nessus",
+        "username": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "categories": [
+       "default",
+       "guest"
+      ],
+      "duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "id": "configapi_test_import",
+      "ip": "127.0.0.1",
+      "nessus_clientpolicy": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "oses": [
+       "1",
+       "5"
+      ],
+      "password": "value",
+      "port": 1,
+      "post_registration": 1,
+      "pre_registration": 1,
+      "registration": 1,
+      "type": "nessus",
+      "username": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:E36Mh1ZO,iv:tpU+uBKakbPdPKKn,tag:jMicEJdhDDbjU2paqkPxdg==,ad:]\ncategories=default,guest\nduration=2s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=2\nnessus_clientpolicy=value1\n\n[configapi_test_import]\ncategories=default,guest\nduration=1s\nip=127.0.0.1\nnessus_clientpolicy=value\noses=1,5\npassword=PF_ENC[data:TQy7mLM=,iv:2UpXM2VXuc5l3nKP,tag:ikizBilbstLXzzEmfIffzg==,ad:]\nport=1\npost_registration=1\npre_registration=1\nregistration=1\ntype=nessus\nusername=value\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "categories": [
+       "default",
+       "guest"
+      ],
+      "duration": {
+       "interval": 2,
+       "unit": "s"
+      },
+      "id": "configapi_test",
+      "ip": "127.0.0.1",
+      "nessus_clientpolicy": "value1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "oses": [
+       "1",
+       "5"
+      ],
+      "password": "value1",
+      "port": 2,
+      "post_registration": 1,
+      "pre_registration": 1,
+      "registration": 1,
+      "type": "nessus",
+      "username": "value1"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:2f7uAD/M,iv:/wRQAzIVXtQ/N2Ff,tag:4pewyG+mNBlbpDvortNkQA==,ad:]\ncategories=default,guest\nduration=2s\nregistration=1\npre_registration=1\npost_registration=1\noses=1,5\nip=127.0.0.1\nport=2\nnessus_clientpolicy=value1\n"
+ },
+ "put_required_only": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "categories": [],
+      "duration": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "id": "configapi_test",
+      "ip": "127.0.0.1",
+      "nessus_clientpolicy": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "oses": [],
+      "password": "value1",
+      "port": 1,
+      "post_registration": 0,
+      "pre_registration": 0,
+      "registration": 0,
+      "type": "nessus",
+      "username": "value1"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=nessus\nusername=value1\npassword=PF_ENC[data:WY64MY15,iv:1sr5ZpetBUi5LHVT,tag:pe/QAvK5GF458FsYuaznkw==,ad:]\ncategories=\nduration=1s\nregistration=0\npre_registration=0\npost_registration=0\noses=\nip=127.0.0.1\nport=1\nnessus_clientpolicy=value\n"
+ },
+ "rapid7_put": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "categories": [],
+      "duration": {
+       "interval": 20,
+       "unit": "s"
+      },
+      "engine_id": "3",
+      "host": "127.0.0.1",
+      "id": "configapi_r7",
+      "not_deletable": false,
+      "not_sortable": false,
+      "oses": [],
+      "password": "p2",
+      "port": 1,
+      "post_registration": 0,
+      "pre_registration": 0,
+      "registration": 0,
+      "site_id": "2",
+      "template_id": "full-audit",
+      "type": "rapid7",
+      "username": "u2",
+      "verify_hostname": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_r7]\ntype=rapid7\nusername=u2\npassword=PF_ENC[data:SPI=,iv:41ar/dCkCSv88Ltm,tag:lRhytmu5p5XL603zdv/cMg==,ad:]\nhost=127.0.0.1\nport=1\nengine_id=3\ntemplate_id=full-audit\nsite_id=2\ncategories=\noses=\npost_registration=0\npre_registration=0\nregistration=0\n"
+ }
+}

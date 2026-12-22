@@ -63,6 +63,10 @@ type Field struct {
 	// Suggested makes the Select a pfappserver SelectSuggested: any value is
 	// accepted, the options are suggestions
 	Suggested bool
+	// Disabled is the disabled attribute, set by the form when it is built
+	// (update_fields): true leaves the field out of the validation and of
+	// the value, its stored value is kept
+	Disabled func() bool
 	// NoOptionValidation is no_option_validation: any value is accepted, its
 	// Actions check it
 	NoOptionValidation bool
@@ -376,7 +380,7 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 	var errs errorList
 	for i := range s.Fields {
 		f := &s.Fields[i]
-		if f.FormatOnly {
+		if f.FormatOnly || f.Disabled != nil && f.Disabled() {
 			continue
 		}
 
