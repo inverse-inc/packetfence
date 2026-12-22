@@ -1,3 +1,11 @@
+packetfence-perl (1.2.10) unstable; urgency=medium
+
+  * Remove Test::Simple 1.302188: it shadowed the Test::More of trixie's
+    Perl 5.40 (1.302199), and its "*isn't" alias emits an "Old package
+    separator" deprecation warning under Perl 5.40 each time it is loaded.
+
+ -- Inverse <info@inverse.ca>  Tue, 22 Dec 2026 16:00:00 +0000
+
 packetfence-perl (1.2.9) unstable; urgency=medium
 
   * Upgrade Lingua::EN::Inflexion 0.002000 -> 0.002009
