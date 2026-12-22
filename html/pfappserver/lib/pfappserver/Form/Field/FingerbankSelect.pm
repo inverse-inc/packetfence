@@ -115,9 +115,12 @@ sub validate {
         return;
     }
     my $value = $self->value;
-    my ($status, $result) = $self->fingerbank_model->read($value);
-    if (is_error($status)) {
-        $self->add_error("'$value' is not found");
+    # a multiple field is a list of ids: each one is read
+    for my $id ($self->multiple && ref($value) eq 'ARRAY' ? @$value : ($value)) {
+        my ($status, $result) = $self->fingerbank_model->read($id);
+        if (is_error($status)) {
+            $self->add_error("'$id' is not found");
+        }
     }
 
     return ;
