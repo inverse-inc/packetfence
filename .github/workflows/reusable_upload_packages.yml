@@ -43,12 +43,12 @@ jobs:
           name: ${{ env.ARTIFACTORY_NAME }}
           path:  /mnt
         env:
-          ARTIFACTORY_NAME: ${{ inputs._IMAGE_TYPE == 'rhel8' &&  'package-rpm8' || inputs._IMAGE_TYPE == 'debian11' && 'package-deb11' || inputs._IMAGE_TYPE == 'debian12' && 'package-deb12' }}
+          ARTIFACTORY_NAME: package-deb13
 
-      # An image built before the Pulp tools were added lacks the upload and RPM header libraries.
+      # An image built before the Pulp tools were added lacks the upload library.
       - name: Pulp client libraries
         shell: bash
-        run: python3 -c 'import requests_toolbelt, rpm' 2>/dev/null || { apt-get update -qq && apt-get install -yq python3-requests-toolbelt python3-rpm; }
+        run: python3 -c 'import requests_toolbelt' 2>/dev/null || { apt-get update -qq && apt-get install -yq python3-requests-toolbelt; }
 
       - name: Publish the package to the package origin
         shell: bash
@@ -56,7 +56,7 @@ jobs:
           BRANCH_NAME: ${{ inputs._BRANCH_NAME }}
           IMAGE_TYPE: ${{ inputs._IMAGE_TYPE }}
           PACKAGE_NAME: ${{ inputs._PACKAGE_NAME }}
-          PACKAGE_SUFFIX: ${{ inputs._IMAGE_TYPE == 'rhel8' && 'rpm' || 'deb' }}
+          PACKAGE_SUFFIX: deb
           PF_PACKAGE_ORIGIN: ${{ vars.PF_PACKAGE_ORIGIN || 'https://packages.packetfence.com' }}
           PSONO_CI_API_KEY_ID: ${{ secrets.PSONO_API_KEY_ID }}
           PSONO_CI_API_SECRET_KEY_HEX: ${{ secrets.PSONO_API_KEY_SECRET_KEY }}

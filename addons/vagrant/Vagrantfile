@@ -6,6 +6,16 @@ require 'securerandom'
 BRANCH_OR_TAG_NAME = ENV['CI_COMMIT_REF_SLUG'] || ENV['USER']
 DOMAIN_PREFIX = "vagrant-" + BRANCH_OR_TAG_NAME + "-#{SecureRandom.hex(3)}-"
 
+def configure_support_box(vm, name, details)
+  if ENV['VAGRANT_SUPPORT_BOX_VM'] == name && !ENV.fetch('VAGRANT_SUPPORT_BOX', '').empty?
+    vm.box = ENV.fetch('VAGRANT_SUPPORT_BOX')
+  else
+    vm.box = details['box']
+    vm.box_version = details['box_version'] if details['box_version']
+    vm.box_url = details['box_url'] if details['box_url']
+  end
+end
+
 Vagrant.configure("2") do |config|
   ### Global settings for all VMS
   # disable synced folders

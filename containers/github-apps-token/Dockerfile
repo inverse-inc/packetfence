@@ -1,4 +1,4 @@
-FROM debian:12.12-slim
+FROM debian:13-slim
 
 # Switch to root to install packages
 USER 0:0

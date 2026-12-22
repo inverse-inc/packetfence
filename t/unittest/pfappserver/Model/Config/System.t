@@ -20,7 +20,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 30;
+use Test::More tests => 32;
 
 #This test will running last
 use Test::NoWarnings;
@@ -184,6 +184,10 @@ is_deeply(normalize($dhcp)->{iface}{'eth9 inet'}, ['iface eth9 inet dhcp', 'dns-
     is($found->{'eth0.10'}, "$dir/extra/vlans", 'an interface of a file in a source-directory is found');
     ok(!exists $found->{eth5}, 'source-directory skips the file names that ifupdown skips');
 }
+
+# Debian is the only platform: the network configuration is written by the Debian class directly
+can_ok('pfappserver::Model::Config::System::Debian', 'writeNetworkConfigs');
+ok(!pfappserver::Model::Config::SystemFactory->can('getSystem'), 'no OS factory in front of the Debian implementation');
 
 =head1 AUTHOR
 

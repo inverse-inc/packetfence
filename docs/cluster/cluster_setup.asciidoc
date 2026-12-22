@@ -24,21 +24,21 @@ Run these actions on *all cluster members*.
 
 ==== Interfaces names
 
-Ensure interface names are identical on *all servers*. Use these guides for
+Ensure interface names are identical on *all servers*. Use this guide for
 predictable network interface names:
 
 [options="compact"]
-* link:https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/8/html/configuring_and_managing_networking/consistent-network-interface-device-naming_configuring-and-managing-networking[RHEL-based systems]
 * link:https://wiki.debian.org/NetworkInterfaceNames[Debian-based systems]
 
-==== sysctl.conf
+==== Cluster sysctl settings
 
 Configure each server to allow services to bind on IP addresses not currently
 configured. This enables faster service failover.
 
 Disable IPv6.
 
-On *all the servers*, add following lines in [filename]`/etc/sysctl.conf`:
+On *all the servers*, add the following lines to
+[filename]`/etc/sysctl.d/99-packetfence-cluster.conf` so they are applied at boot:
 
 ----
 net.ipv4.ip_nonlocal_bind = 1
@@ -49,7 +49,7 @@ and run:
 
 [source,bash]
 ----
-sysctl -p
+sysctl -p /etc/sysctl.d/99-packetfence-cluster.conf
 reboot
 ----
 
@@ -78,12 +78,6 @@ an odd number of servers).
 
 First, you will need to install, *on each servers*, Mariabackup for the
 synchronization to work correctly.
-
-.On RHEL-based systems
-[source,bash]
-----
-yum install MariaDB-backup socat --enablerepo=packetfence
-----
 
 .On Debian-based systems (for PacketFence versions 11.0 and later)
 [source,bash]
@@ -177,14 +171,14 @@ interfaces of the servers must be configured, and must be able to see,
 for each server:
 
 |===
-|In `/etc/sysconfig/network-scripts/`|
-|One Management Interface|ifcfg-*YourFirstInterfaceName*
+|In `/etc/network/interfaces`|
+|One Management Interface|*YourFirstInterfaceName*
 
-|One Secondary Interface|ifcfg-*YourSecondInterfaceName*
+|One Secondary Interface|*YourSecondInterfaceName*
 
-|One Registration Interface|ifcfg-*YourSecondInterfaceName*.*YourRegistrationVLANID*
+|One Registration Interface|*YourSecondInterfaceName*.*YourRegistrationVLANID*
 
-|One Isolation Interface|ifcfg-*YourSecondInterfaceName*.*YourIsolationVLANID*
+|One Isolation Interface|*YourSecondInterfaceName*.*YourIsolationVLANID*
 |===
 
 

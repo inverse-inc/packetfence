@@ -42,7 +42,6 @@ use Time::HiRes qw(stat time);
 use File::Find;
 use pfconfig::util qw(normalize_namespace_query is_valid_namespace);
 use POSIX;
-use POSIX::2008;
 use List::MoreUtils qw(first_index);
 use Tie::IxHash;
 use pfconfig::config;

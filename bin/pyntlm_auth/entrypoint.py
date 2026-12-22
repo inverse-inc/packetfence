@@ -4,7 +4,6 @@ from threading import Thread
 
 import pymysql
 from flask import Flask, g
-from flaskext.mysql import MySQL
 
 import config_loader
 import global_vars
@@ -52,22 +51,24 @@ for i in range(1):
         global_vars.c_nt_key_cache_enabled = False
         break
 
-    app.config['MYSQL_DATABASE_HOST'] = global_vars.c_db_host
-    app.config['MYSQL_DATABASE_PORT'] = int(global_vars.c_db_port)
-    app.config['MYSQL_DATABASE_USER'] = global_vars.c_db_user
-    app.config['MYSQL_DATABASE_PASSWORD'] = global_vars.c_db_pass
-    app.config['MYSQL_DATABASE_DB'] = global_vars.c_db
-    app.config['MYSQL_DATABASE_CHARSET'] = 'utf8mb4'
-    app.config['MYSQL_DATABASE_SOCKET'] = global_vars.c_db_unix_socket
-
-    mysql = MySQL(autocommit=True, cursorclass=pymysql.cursors.DictCursor)
-    mysql.init_app(app)
+    # pymysql directly: flask-mysql is unmaintained and needs Flask < 3
+    db_connect_args = {k: v for k, v in {
+        'host': global_vars.c_db_host,
+        'port': int(global_vars.c_db_port),
+        'user': global_vars.c_db_user,
+        'password': global_vars.c_db_pass,
+        'db': global_vars.c_db,
+        'charset': 'utf8mb4',
+        'unix_socket': global_vars.c_db_unix_socket,
+    }.items() if v}
+    db_connect_args.update(use_unicode=True, autocommit=True, cursorclass=pymysql.cursors.DictCursor)
 
 
     @app.before_request
     def before_request():
         try:
-            g.db = mysql.get_db().cursor()
+            g.db_conn = pymysql.connect(**db_connect_args)
+            g.db = g.db_conn.cursor()
         except Exception as e:
             e_code = e.args[0]
             e_msg = str(e)
@@ -78,6 +79,8 @@ for i in range(1):
     def teardown_request(exception=None):
         if hasattr(g, 'db'):
             g.db.close()
+        if hasattr(g, 'db_conn') and g.db_conn.open:
+            g.db_conn.close()
 
 app.route('/ntlm/auth', methods=['POST'])(handlers.ntlm_auth_handler)
 app.route('/ntlm/expire', methods=['POST'])(handlers.ntlm_expire_handler)

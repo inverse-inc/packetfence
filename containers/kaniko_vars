@@ -4,7 +4,7 @@
 export PF_VERSION=$(egrep -o '[0-9]+\.[0-9]+' $CI_PROJECT_DIR/conf/pf-release)
 
 # only used for pfdebian build
-export PKGS_TO_EXCLUDE="packetfence|freeradius|container.io|docker-ce|docker-ce-cli|docker-ce-rootless-extras|gcc"
+export PKGS_TO_EXCLUDE="packetfence|freeradius.*|containerd[.]io|docker-ce.*|gcc.*"
 
 # alias used by pfbuild-* Dockerfiles (matches name used in config.mk/Packer)
 export PF_MINOR_RELEASE="${PF_MINOR_RELEASE:-$PF_VERSION}"

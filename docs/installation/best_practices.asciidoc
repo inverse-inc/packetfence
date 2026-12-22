@@ -39,8 +39,8 @@ when many devices are on the same layer 2 segment. Symptoms include DHCP not
 assigning IPs properly or failed pings in registration/quarantine VLANs. Check
 `dmesg` log for `Neighbour table overflow` messages.
 
-Mitigate by tweaking kernel settings. Enlarge ARP cache table by changing these
-sysctl.conf values:
+Enlarge the kernel ARP cache by adding these settings to
+`/etc/sysctl.d/99-packetfence-arp.conf`:
 
 ----
 net.ipv4.neigh.default.gc_thresh1 = 2048
@@ -52,7 +52,7 @@ Enable changes as root:
 
 [source,bash]
 ----
-# sysctl -p
+sysctl -p /etc/sysctl.d/99-packetfence-arp.conf
 ----
 
 Layer 2 garbage collection starts at 2048 MAC addresses, with aggressive collection at 8192. This should suffice for most deployments - increase if needed (uses more kernel memory). Alternative solution: increase layer 2 network segmentation.

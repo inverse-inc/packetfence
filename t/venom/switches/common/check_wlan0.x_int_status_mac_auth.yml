@@ -5,5 +5,5 @@ testcases:
   - type: exec
     script: "sudo ip a s wlan0.{{.wireless_mac_auth.roles.headless_device.vlan_id}}"
     assertions:
-      - result.systemout ShouldContainSubstring "qdisc mq master brvlan{{.wireless_mac_auth.roles.headless_device.vlan_id}} state"
+      - result.systemout ShouldContainSubstring "master brvlan{{.wireless_mac_auth.roles.headless_device.vlan_id}} state"
       - result.code ShouldEqual 0

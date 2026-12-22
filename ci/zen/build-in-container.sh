@@ -3,7 +3,7 @@
 # packer qemu build, then qcow2 -> VMware OVA via build-and-upload.sh.
 set -o errexit -o nounset -o pipefail
 
-BUILD_NAME="${1:?usage: build-in-container.sh <build-name> (e.g. debian-12)}"
+BUILD_NAME="${1:?usage: build-in-container.sh <build-name> (e.g. debian-13)}"
 
 ZEN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -23,7 +23,7 @@ echo "===> packer init"
 packer init .
 
 echo "===> packer build qemu.${BUILD_NAME}"
-bash "${ZEN_DIR}/ansible-galaxy-cache.sh" provisioners/requirements.yml ansible.cfg \
+bash "${ZEN_DIR}/../lib/ansible-galaxy-cache.sh" provisioners/requirements.yml ansible.cfg \
   packer build -only="qemu.${BUILD_NAME}" -on-error="${PKR_ON_ERROR:-cleanup}" .
 
 cd "${ZEN_DIR}"

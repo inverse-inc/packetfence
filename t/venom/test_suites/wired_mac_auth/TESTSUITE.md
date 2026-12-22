@@ -25,6 +25,9 @@ Register a node with RADIUS in order to test MAC Authentication on Wired
 1. Check Internet access *on* node01
 
 ## Teardown steps
+1. Disable scheduled `node_cleanup` and restart `pfcron` before unregistering
+   node01. Leave its delete window configured for the manual run so the
+   scheduler cannot delete the node while the switch is still authenticating it.
 1. Unregister node01:
    1. Generate a disconnect message
    1. Generate a RADIUS Accounting stop message (sent by switch01) which update
@@ -40,6 +43,5 @@ Register a node with RADIUS in order to test MAC Authentication on Wired
 1. Wait `delete_windows` + 10 seconds before running `node_cleanup` task
 1. Delete node by running `pfcron's node_cleanup` task
 1. Check node has been deleted
-1. Disable `node_cleanup` task
-1. Restart `pfcron` to take change into account
+1. Reset the disabled `node_cleanup` task's delete window.
 1. Delete connection profile

@@ -22,7 +22,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 35;
+use Test::More tests => 37;
 use Test::NoWarnings;
 
 use pf::constants qw($TRUE $FALSE);
@@ -515,6 +515,12 @@ my $no_ext_info = eval { pf::ssl::x509_info($x509) };
 ok($no_ext_info, "x509_info does not die on a certificate without extensions") or diag($@);
 is($no_ext_info->{common_name}, "v1", "Common name is read from a certificate without extensions");
 is_deeply($no_ext_info->{subject_alt_name}, [], "A certificate without extensions has no subject alternative name");
+
+{
+    no warnings 'once';
+    is($pf::ssl::OS_CA_CERT_FILE, '/etc/ssl/certs/ca-certificates.crt', "The system CA bundle is the Debian one");
+}
+ok(!pf::ssl->can('get_ca_cert_file'), "No per-OS lookup of the system CA bundle");
 
 =head1 AUTHOR
 

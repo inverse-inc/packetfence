@@ -39,8 +39,13 @@ if (!exists $CMDS{$cmd}) {
     die "$cmd is not valid\n";
 }
 
+# RewriteConfig replaces the file with a new one, which keeps the mode but is
+# owned by the caller (root); restore the owner so pf can still read files like
+# fingerbank.conf (0660 fingerbank:fingerbank)
+my ($uid, $gid);
 if (-f $file) {
     copy($file, "${file}.bak") or die "$!";
+    (undef, undef, undef, undef, $uid, $gid) = stat($file);
 }
 
 my $ini = pf::IniFiles->new(
@@ -49,6 +54,10 @@ my $ini = pf::IniFiles->new(
 );
 
 $CMDS{$cmd}->($ini, @args);
+
+if (defined $uid) {
+    chown($uid, $gid, $file) or die "chown $file: $!\n";
+}
 
 sub add {
     my ($ini, @args) = @_;

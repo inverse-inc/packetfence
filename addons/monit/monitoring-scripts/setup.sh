@@ -1,10 +1,6 @@
 #!/bin/bash
 
-if [ -f /etc/redhat-release ] ; then
-  monit_dir="/etc/monit.d"
-else
-  monit_dir="/etc/monit/conf.d"
-fi
+monit_dir="/etc/monit/conf.d"
 
 export packetfence_monit_dir="$monit_dir/packetfence"
 

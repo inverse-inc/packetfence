@@ -7,13 +7,19 @@
    - Failed pings in registration/quarantine VLANs
    - System log message: "Neighbour table overflow"
    
-   **Solution**: Increase kernel ARP cache settings in `/etc/sysctl.conf`:
-[source,bash]
+   **Solution**: Add the following settings to `/etc/sysctl.d/99-packetfence-arp.conf`.
++
 ----
 net.ipv4.neigh.default.gc_thresh1 = 2048
-net.ipv4.neigh.default.gc_thresh2 = 4096  
+net.ipv4.neigh.default.gc_thresh2 = 4096
 net.ipv4.neigh.default.gc_thresh3 = 8192
-sysctl -p
+----
++
+Apply the file as root.
++
+[source,bash]
+----
+sysctl -p /etc/sysctl.d/99-packetfence-arp.conf
 ----
 
 2. **Database Connection Limits**: For wireless environments with heavy RADIUS traffic:

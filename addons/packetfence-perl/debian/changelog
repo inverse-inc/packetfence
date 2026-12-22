@@ -1,3 +1,33 @@
+packetfence-perl (1.2.10) unstable; urgency=medium
+
+  * Remove Test::Simple 1.302188: it shadowed the Test::More of trixie's
+    Perl 5.40 (1.302199), and its "*isn't" alias emits an "Old package
+    separator" deprecation warning under Perl 5.40 each time it is loaded.
+
+ -- Inverse <info@inverse.ca>  Tue, 22 Dec 2026 16:00:00 +0000
+
+packetfence-perl (1.2.9) unstable; urgency=medium
+
+  * Upgrade Lingua::EN::Inflexion 0.002000 -> 0.002009
+    0.002008 removed given/when, deprecated since Perl 5.38: under trixie's
+    Perl 5.40, 0.002000 emits hundreds of "when is deprecated" warnings each
+    time it is loaded.
+  * Add match-simple 0.012 (match::smart) and Sub::Infix 0.004, its new
+    runtime dependencies
+
+ -- Inverse <info@inverse.ca>  Fri, 18 Dec 2026 16:00:00 +0000
+
+packetfence-perl (1.2.8) unstable; urgency=medium
+
+  * Upgrade IO::Socket::SSL 2.071 -> 2.089
+    2.071 refuses to build when Net::SSLeay was compiled against a different
+    OpenSSL 3 minor version than the one linked (trixie: 3.4 vs 3.5).
+  * Upgrade Crypt::OpenSSL::PKCS10 0.16 -> 0.37
+    0.16 does not compile with GCC 14 (incompatible-pointer-types errors).
+  * Add Crypt::OpenSSL::Guess 0.15 (configure dependency of PKCS10 0.37)
+
+ -- Inverse <info@inverse.ca>  Wed, 28 Oct 2026 21:30:00 +0000
+
 packetfence-perl (1.2.7) unstable; urgency=medium
 
   * Upgrade Specio 0.47 -> 0.53

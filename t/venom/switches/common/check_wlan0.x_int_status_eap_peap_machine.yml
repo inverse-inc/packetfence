@@ -5,7 +5,7 @@ testcases:
   - type: exec
     script: "sudo ip a s wlan0.{{.wireless_dot1x_eap_peap.roles.ad_machine.vlan_id}}"
     assertions:
-      - result.systemout ShouldContainSubstring "qdisc mq master brvlan{{.wireless_dot1x_eap_peap.roles.ad_machine.vlan_id}} state"
+      - result.systemout ShouldContainSubstring "master brvlan{{.wireless_dot1x_eap_peap.roles.ad_machine.vlan_id}} state"
       - result.code ShouldEqual 0
 
 

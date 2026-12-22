@@ -3,12 +3,16 @@ samba4ad__mgmt_ip: "{{ hostvars[inventory_hostname]['mgmt_ip'] }}"
 
 samba4ad__base_packages:
   - 'samba'
+  - 'samba-ad-dc'
+  - 'samba-ad-provision'
   - 'winbind'
   - 'libnss-winbind'
   - 'krb5-user'
   - 'smbclient'
   - 'ldb-tools'
+  - 'isc-dhcp-client'
   - 'python3-cryptography'
+  - 'python3-pexpect'
 
 samba4ad__services_to_stop:
   - 'samba-ad-dc.service'

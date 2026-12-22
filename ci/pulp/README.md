@@ -16,7 +16,7 @@ DNS points at it; until then they still serve the older hosts.
 | `publish_ppa` | pipelines that build packages | `gitlab/<pipeline>/`, used by the CI tests (pruned after 3 days) |
 | `deploy_debian_pulp` | `devel`, `maintenance/X.Y`, after the tests | `debian/X.Y/`, `RHEL<N>/X.Y/x86_64/` |
 | `deploy_branches_pulp` | feature branches with `DEPLOY_PKG=yes` (or `true`), after the tests | `debian/branches/X.Y/<pipeline>/`, `RHEL<N>/branches/X.Y/<pipeline>/x86_64/` |
-| `deploy_files_pulp` | `devel`, `maintenance/X.Y` | `packetfence-release/-export/-upgrade/-ci-lib` in `debian/`, `RHEL<N>/` |
+| `deploy_files_pulp` | `devel`, `maintenance/X.Y` | `packetfence-release/-upgrade/-ci-lib` in `debian/`, `RHEL<N>/` |
 
 - The OS comes from what was built: each Debian suite goes to the X.Y repository serving it (a newer
   Debian is a suite in the same repository, same URL), each `centos/<N>` to `packetfence-X-Y-el<N>`;
@@ -24,7 +24,7 @@ DNS points at it; until then they still serve the older hosts.
   yet released) the Debian tree is merged into the published one and re-signed here (`GPG_KEY_FINGERPRINT`).
 - A new OS: add it to `OS_SUPPORTED` (`ci/lib/common/functions.sh`) once the packaging side serves it;
   CI then builds it, and `check_pulp_release` requires its repositories on tags.
-- `packetfence-export/-upgrade/-ci-lib` are `Architecture: all`: one copy serves every Debian release.
+- `packetfence-upgrade/-ci-lib` are `Architecture: all`: one copy serves every Debian release.
 - A `*_DEST_NAME` may contain `{release}` and, for an RPM, `{n}` (the EL version).
 - The `latest-<channel>-<OS>.txt` markers are not published by CI: they follow the release on the
   packaging side.
@@ -84,8 +84,7 @@ since the tests install from it.
 `gitlab/<pipeline>/` is pruned after 3 days. A feature branch that deploys keeps that same tree in
 `debian/branches/X.Y/<pipeline>/` and `RHEL<N>/branches/X.Y/<pipeline>/` (the `x86_64/` repository), with:
 
-- `packetfence-release-branches.el<N>.noarch.rpm`, `packetfence-export-branches.el<N>.noarch.rpm`,
-  `packetfence-upgrade-branches.el<N>.noarch.rpm`, `packetfence-export_branches.deb`,
+- `packetfence-release-branches.el<N>.noarch.rpm`, `packetfence-upgrade-branches.el<N>.noarch.rpm`,
   `packetfence-upgrade_branches.deb` and `packetfence-ci-lib_branches.deb`: this build's files under fixed names;
   nothing of a feature branch goes to the `debian/` and `RHEL<N>/` roots;
 - `pipeline.json`: branch, slug, pipeline, commit, X.Y and date.
@@ -99,7 +98,7 @@ packages and images alike. To install one by hand: `addons/vagrant/extra_vars_br
 
 ## Container images
 
-On every branch, the service images (`pfdebian`, `radiusd` and their
+On every branch, the service images (`pfdebian-trixie`, `radiusd` and their
 `*_related` matrices) are pushed to GHCR only as `<slug>-p<pipeline>`
 (`ci/lib/common/pipeline-image-tag.sh`). The test VMs pull that tag: provisioning writes
 `/etc/packetfence-ci-image-tag` and `manage-images.sh` retags the images locally with the

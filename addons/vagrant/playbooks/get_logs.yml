@@ -9,6 +9,7 @@
   vars:
     # result_dir = full path to 'results' directory at root of PF sources tree
     result_dir: '{{ lookup("env", "RESULT_DIR") }}'
+    venom_archive: '{{ venom_dir }}/results-{{ ansible_fqdn }}.tar.gz'
 
   pre_tasks:
   - name: Gather min and network only
@@ -29,7 +30,7 @@
         name: pf-test-resource-sampler.service
         state: stopped
         enabled: false
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     - name: Remove recovery resource sampler installation
       ansible.builtin.file:
@@ -38,12 +39,12 @@
       loop:
         - /etc/systemd/system/pf-test-resource-sampler.service
         - /usr/local/sbin/pf-test-resource-sampler.py
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     - name: Reload systemd after sampler removal
       ansible.builtin.systemd:
         daemon_reload: true
-      when: resource_sampler_unit.stat.exists
+      when: resource_sampler_unit.stat is defined and resource_sampler_unit.stat.exists
 
     # Written inside the Venom results dir so sanitization and archiving pick
     # them up; also makes that dir exist when the run failed before Venom, so
@@ -53,8 +54,9 @@
         cmd: 'files/collect-diagnostics.sh {{ venom_dir }}/results/diagnostics-{{ inventory_hostname }}'
       failed_when: false
 
-    - name: Sanitize logs
-      shell: '{{ venom_dir }}/utils/sanitize-venom-logs.sh'
+    # The guest may have failed before the PacketFence package installed Venom.
+    - name: Sanitize logs using the script from the checkout
+      ansible.builtin.script: '{{ playbook_dir }}/../../../t/venom/utils/sanitize-venom-logs.sh'
       args:
         executable: '/bin/bash'
       no_log: True
@@ -64,31 +66,53 @@
       # failure is reported after the sanitization log has been fetched
       failed_when: false
 
-    - name: Check if source file exists
-      stat:
-        path: '{{ venom_dir }}/results-{{ ansible_fqdn }}.tar.gz'
-      register: venom_zip_file_stat
-
-    # Store archive into result_dir/results/results-$(hostname).tar.gz
-    - name: Get logs on runner
-      fetch:
-        src: '{{ venom_dir }}/results-{{ ansible_fqdn }}.tar.gz'
-        dest: '{{ result_dir }}/'
-        flat: True
-      failed_when: false
-      # a failed sanitization may leave an older archive (e.g. from the box bake)
-      when: venom_zip_file_stat.stat.exists and sanitize_logs.rc | d(1) == 0
-
-    # sanitize-venom-logs.sh runs under no_log, so its own log is the only way
-    # to see why an archive is missing
+    # Fetch this small diagnostic before any large archive transfer can time out.
     - name: Get sanitization log on runner
-      fetch:
+      ansible.builtin.fetch:
         src: '{{ venom_dir }}/sanitize-venom-logs.log'
         dest: '{{ result_dir }}/sanitize-{{ inventory_hostname }}.log'
-        flat: True
-      failed_when: false
+        flat: true
+      register: sanitize_log_fetch
+      ignore_errors: true
 
-    - name: Fail if logs sanitization failed
-      fail:
-        msg: 'sanitize-venom-logs.sh failed (rc={{ sanitize_logs.rc | d("unknown") }}), see sanitize-{{ inventory_hostname }}.log in job artifacts'
+    - name: Report logs sanitization failure
+      ansible.builtin.fail:
+        msg: >-
+          Log collection failed on {{ inventory_hostname }} (rc={{ sanitize_logs.rc | d('unknown') }}).
+          {{ sanitize_failure_reason.get(sanitize_logs.rc | d(-1), 'The sanitization script did not complete.') }}
+          {% if sanitize_log_fetch is succeeded and sanitize_log_fetch.dest is defined %}
+          See sanitize-{{ inventory_hostname }}.log in the job artifacts.
+          {% else %}
+          The sanitization log could not be collected.
+          {% endif %}
+      vars:
+        sanitize_failure_reason:
+          2: 'Secret retrieval or replacement failed.'
+          3: 'Creation of the sanitized archive failed.'
+          4: 'The sanitization progress log could not be initialized.'
       when: sanitize_logs.rc | d(1) != 0
+
+    - name: Check if source file exists
+      ansible.builtin.stat:
+        path: '{{ venom_archive }}'
+        get_checksum: false
+      register: venom_zip_file_stat
+
+    # A failed sanitization may leave an older archive from the box bake.
+    - name: Transfer the sanitized archive
+      when: venom_zip_file_stat.stat is defined and venom_zip_file_stat.stat.exists and sanitize_logs.rc | d(1) == 0
+      block:
+        - name: Give the SSH user access to the sanitized archive
+          ansible.builtin.file:
+            path: '{{ venom_archive }}'
+            owner: '{{ ansible_user }}'
+            mode: '0600'
+
+        # Fetch with become uses slurp for the checksum and reads the archive into memory.
+        - name: Get logs on runner
+          become: false
+          ansible.builtin.fetch:
+            src: '{{ venom_archive }}'
+            dest: '{{ result_dir }}/'
+            flat: true
+          failed_when: false

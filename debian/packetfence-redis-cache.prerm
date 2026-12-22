@@ -16,25 +16,12 @@ set -e
 # for details, see http://www.debian.org/doc/debian-policy/ or
 # the debian-policy package
 
-DIST=$(lsb_release -c -s)
-
 case "$1" in
     upgrade|deconfigure)
     ;;
 
     remove)
-        if [ ${DIST} = "wheezy" ] || [ ${DIST} = "precise" ]; then
-            if [ -x "/etc/init.d/packetfence-redis-cache" ]; then
-                if [ -x "`which invoke-rc.d 2>/dev/null`" ]; then
-                    invoke-rc.d packetfence-redis-cache stop || exit $?
-                else
-                    /etc/init.d/packetfence-redis-cache stop || exit $?
-                fi
-            fi
-        fi
-        if [ ${DIST} = "jessie" ] || [ ${DIST} = "stretch" ] || [ ${DIST} = "bullseye" ] || [ ${DIST} = "bookworm" ]; then
-            systemctl stop packetfence-redis-cache
-        fi
+        systemctl stop packetfence-redis-cache
     ;;
 
 # End automatically added sectio

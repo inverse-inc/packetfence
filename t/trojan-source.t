@@ -37,8 +37,9 @@ plan tests => 2;
 # Matching raw bytes keeps the test immune to files with invalid UTF-8.
 my $TROJAN_RE = qr/\xE2\x80[\x8B\x8E\x8F\xAA-\xAE]|\xE2\x81[\xA0\xA6-\xA9]|\xD8\x9C/;
 
-# runtime data, vendored CPAN modules and build output are not part of the source
-my $PRUNE_RE = qr{^\Q$install_dir\E/(?:var|logs|lib_perl|\.git)$|/(?:node_modules|dist)$};
+# runtime data, vendored CPAN modules, build output and git repositories (the
+# source checkout and the conf/.git config history) are not part of the source
+my $PRUNE_RE = qr{^\Q$install_dir\E/(?:var|logs|lib_perl)$|/(?:node_modules|dist|\.git)$};
 
 # translation catalogs are maintained by translators and may legitimately carry
 # direction marks

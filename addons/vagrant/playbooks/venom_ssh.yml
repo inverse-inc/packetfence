@@ -1,0 +1,39 @@
+---
+- name: Generate Venom SSH keys on the PacketFence test VMs
+  hosts: pfservers
+  become: true
+  gather_facts: false
+
+  vars:
+    venom_ssh_key: /root/.ssh/packetfence_venom_ed25519
+
+  tasks:
+    - name: Ensure root's SSH directory exists
+      ansible.builtin.file:
+        path: /root/.ssh
+        state: directory
+        mode: '0700'
+
+    - name: Generate an Ed25519 key in the test VM
+      ansible.builtin.command:
+        argv: [ssh-keygen, -q, -t, ed25519, -N, '', -f, '{{ venom_ssh_key }}']
+        creates: '{{ venom_ssh_key }}'
+
+    - name: Read the Venom public key
+      ansible.builtin.command:
+        argv: [ssh-keygen, -y, -f, '{{ venom_ssh_key }}']
+      changed_when: false
+      register: venom_ssh_public_key
+
+- name: Authorize PacketFence Venom runners on the client VMs
+  hosts: nodes:wireless
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install the Venom public keys
+      ansible.posix.authorized_key:
+        user: vagrant
+        key: '{{ hostvars[item].venom_ssh_public_key.stdout }}'
+      loop: '{{ groups["pfservers"] }}'
+      when: hostvars[item].venom_ssh_public_key is defined

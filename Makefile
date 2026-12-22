@@ -125,7 +125,7 @@ conf/unified_api_system_pass:
 	head -c 512 /dev/urandom | sha256sum | base64 | head -c 32 > $@
 
 conf/system_init_key:
-	hexdump -e '/1 "%x"' < /dev/urandom | head -c 32 > conf/system_init_key
+	(umask 0077; od -An -tx1 -N16 /dev/urandom | tr -d ' \n' > conf/system_init_key)
 
 bin/pfcmd: src/pfcmd.c
 	$(CC) -O2 -g -std=c99  -Wall $< -o $@
@@ -247,31 +247,9 @@ conf/git_commit_id:
 conf/build_id:
 	$(SRC_CIDIR)/lib/build/generate-build-id.sh
 
-.PHONY: rpm/.rpmmacros
-rpm/.rpmmacros:
-	echo "%systemddir /usr/lib/systemd" > $(SRC_RPMDIR)/.rpmmacros
-	echo "%pf_minor_release $(PF_MINOR_RELEASE)" >> $(SRC_RPMDIR)/.rpmmacros
-	$(if $(PF_BRANCHES_PIPELINE),echo "%pf_branches_pipeline $(PF_BRANCHES_PIPELINE)" >> $(SRC_RPMDIR)/.rpmmacros)
-	$(if $(PF_PACKAGE_ORIGIN),echo "%pf_package_origin $(PF_PACKAGE_ORIGIN)" >> $(SRC_RPMDIR)/.rpmmacros)
-
-.PHONY: build_rpm
-build_rpm: conf/git_commit_id conf/build_id rpm/.rpmmacros dist-packetfence-test dist-packetfence-export dist-packetfence-upgrade dist
-	cp $(SRC_RPMDIR)/.rpmmacros $(HOME)
-	mkdir -p $(PKG_RELEASE_DIR)
-	for spec in packetfence.spec packetfence-release.spec packetfence-test.spec packetfence-export.spec packetfence-upgrade.spec; do \
-		sed -i -e "s/^Release:.*/Release:\t$(RPM_PKG_SUFFIX)%{?dist}/" $(SRC_RPMDIR)/$$spec ; \
-		rpmbuild -ba --clean --rmsource \
-			--define "_topdir $(HOME)/rpmbuild/$(OS_RELEASE_ID)-$(OS_RELEASE_NAME)" \
-			--define "_sourcedir $(SRC_ROOT_DIR)" \
-			$(SRC_RPMDIR)/$$spec || exit 1 ; \
-	done
-	find $(HOME)/rpmbuild/$(OS_RELEASE_ID)-$(OS_RELEASE_NAME) -type f -name '*.rpm' \
-		-exec cp -fv {} $(PKG_RELEASE_DIR)/ \;
-
 .PHONY: build_deb
 build_deb: conf/git_commit_id conf/build_id
 	cp $(SRC_CIDIR)/debian/.devscripts $(HOME)
-	QUILT_PATCHES=$(SRC_DEBDIR)/patches quilt push
 	mkdir -p $(PKG_RELEASE_DIR)
 	sed -i -e "s/(\(.[^+]*\)+.*)/(\1)/" $(SRC_DEBDIR)/changelog
 	cd $(SRC_ROOT_DIR) && DEBEMAIL="" dch \
@@ -409,20 +387,6 @@ ci_lib_install:
 	for file in $(shell find $(SRC_RELATIVE_CILIBDIR) -type f); do \
             install -v -m 0644 $$file -D $(DESTDIR)$(PF_PREFIX)/$$file ; \
 	done
-
-# packetfence-export package
-.PHONY: distclean-packetfence-export
-distclean-packetfence-export:
-	rm -rf packetfence-export-$(PF_PATCH_RELEASE).tar
-
-.PHONY: dist-packetfence-export
-dist-packetfence-export: distclean-packetfence-export
-	mkdir -p packetfence-export-$(PF_PATCH_RELEASE)
-	# preserve, recursive and symlinks
-	cp -pRH $(pf_export_files_to_include) packetfence-export-$(PF_PATCH_RELEASE)
-	tar c --exclude-from=$(SRC_ROOT_DIR)/dist_ignore \
-	-f packetfence-export-$(PF_PATCH_RELEASE).tar packetfence-export-$(PF_PATCH_RELEASE)
-	rm -rf packetfence-export-$(PF_PATCH_RELEASE)
 
 # packetfence-upgrade package
 .PHONY: distclean-packetfence-upgrade

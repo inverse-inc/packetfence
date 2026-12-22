@@ -89,15 +89,18 @@ remove_secrets() {
         log "Found $(echo ${secret_ids} | wc -w) secret_id(s) to fetch"
     fi
 
-    local sanitization_failed=0
+    local sanitization_failed=0 secret_rc
     local sed_args=()
+    local redact_status
 
     # Fetch all secrets up front, then sanitize each log dir in ONE pass.
     # Per-secret fs walks over /var/log + PF logs blew the 10m cleanup timeout.
     for secret_id in ${secret_ids}; do
         log "Fetching secret ${secret_id} from Psono"
-        if ! secret=$(psonoci secret get ${secret_id} password 2>/dev/null); then
-            log_err "Failed to get secret ${secret_id}"
+        secret=$(psonoci secret get "${secret_id}" password 2>/dev/null)
+        secret_rc=$?
+        if [[ $secret_rc -ne 0 ]]; then
+            log_err "Psono secret retrieval failed (rc=${secret_rc})"
             sanitization_failed=1
             continue
         fi
@@ -117,12 +120,13 @@ remove_secrets() {
         for log_dir in "${venom_result_dir}" "${pf_logs_root}" "${var_logs_root}"; do
             if [[ -d "${log_dir}" ]]; then
                 log "Sanitizing ${log_dir} (single pass over all secrets)"
-                if ! find "${log_dir}" -type f -print0 2>/dev/null \
+                if find "${log_dir}" -type f -print0 2>/dev/null \
                     | xargs -0 -r sed -i "${sed_args[@]}" 2>/dev/null; then
-                    log_err "Failed to sanitize secrets in ${log_dir}"
-                    sanitization_failed=1
-                else
                     log "Sanitized ${log_dir}"
+                else
+                    redact_status=("${PIPESTATUS[@]}")
+                    log_err "Failed to sanitize ${log_dir} (find rc=${redact_status[0]}, replacement rc=${redact_status[1]})"
+                    sanitization_failed=1
                 fi
             else
                 log "Skipping ${log_dir} (does not exist)"
@@ -140,6 +144,7 @@ remove_secrets() {
     return 0
 }
 
+: > "${log_file}" || exit 4
 log "=== sanitize-venom-logs start (host=$(hostname)) ==="
 
 # If Psono variables are defined in environment, we can get secrets and we will need to remove it
@@ -148,7 +153,7 @@ if check_psono_vars; then
     sanitization_required=1
     if ! remove_secrets; then
         log_err "FATAL: Sanitization failed - aborting to prevent secret leakage"
-        exit 1
+        exit 2
     fi
 else
     log "No secrets to remove"
@@ -162,7 +167,7 @@ fi
 
 if ! create_archive ${venom_result_dir}; then
     log_err "Failed to create archive"
-    exit 1
+    exit 3
 fi
 
 if [[ $sanitization_required -eq 1 ]]; then

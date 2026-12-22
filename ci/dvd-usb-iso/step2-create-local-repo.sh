@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stage 2 (container): build the offline APT repository inside debian:bookworm.
+# Stage 2 (container): build the offline APT repository inside debian:13.
 # This avoids the need for sudo or debootstrap/dpkg-dev on the host.
 set -o nounset -o pipefail -o errexit
 
@@ -8,8 +8,9 @@ PF_ROOT=$(cd "${SCRIPT_DIR}/../.." && pwd)
 WORK_DIR="${WORK_DIR:-${SCRIPT_DIR}/work}"
 REPO_DIR="${REPO_DIR:-${WORK_DIR}/repo}"
 
-export PF_RELEASE_VERSION="${PF_RELEASE_VERSION:-15.1}"
-BUILDER_IMAGE="${BUILDER_IMAGE:-debian:bookworm}"
+PF_RELEASE="${PF_RELEASE:-$(< "${PF_ROOT}/conf/pf-release")}"
+export PF_RELEASE_VERSION="${PF_RELEASE_VERSION:-$(sed -E 's/.*\b([0-9]+\.[0-9]+)\.[0-9]+/\1/' <<< "${PF_RELEASE}")}"
+BUILDER_IMAGE="${BUILDER_IMAGE:-debian:13}"
 
 mkdir -p "${REPO_DIR}"
 
@@ -44,7 +45,7 @@ docker run --rm \
         apt-get update -qq
         apt-get install -y -qq --no-install-recommends \
             debootstrap gnupg curl ca-certificates dpkg-dev
-        /pf-root/ci/dvd-usb-iso/create-local-repo.sh /repo "'"${PF_RELEASE_VERSION}"'"
+        /pf-root/ci/dvd-usb-iso/create-local-repo.sh /repo "$PF_RELEASE_VERSION"
     '
 
 # Files were written by root inside the container — fix ownership on host.

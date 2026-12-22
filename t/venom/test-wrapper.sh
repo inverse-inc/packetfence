@@ -87,7 +87,7 @@ configure_and_check() {
     PF_MINOR_RELEASE=${PF_MINOR_RELEASE:-}
 
     # Baked vagrant box (set by bake_img_vagrant_* CI jobs). When
-    # USE_VAGRANT_BOX=yes, PF VMs (pfel8dev/pfdeb12dev) boot from the
+    # USE_VAGRANT_BOX=yes, PF VMs (pfdeb13dev) boot from the
     # per-pipeline pre-baked box inverse-inc/<vm> registered by
     # ci/lib/vagrant/setup-vagrant-box.sh, skipping site.yml and the
     # configurator wizard. Defaults preserve the original behavior.
@@ -117,9 +117,8 @@ configure_and_check() {
 # LOCAL_BAKED_BOX=yes maps localdev VMs to a `bake-vagrant-img.sh local` box.
 baked_box_for_pf_vm() {
     case "$1" in
-        pfel8dev|pf[123]el8dev) echo pfel8dev ;;
-        pfdeb12dev|pf[123]deb12dev) echo pfdeb12dev ;;
-        pfel8localdev|pf[123]el8localdev|pfdeb12localdev|pf[123]deb12localdev)
+        pfdeb13dev|pf[123]deb13dev) echo pfdeb13dev ;;
+        pfdeb13localdev|pf[123]deb13localdev)
             if [ "${LOCAL_BAKED_BOX:-no}" = yes ]; then
                 echo "${1/#pf[123]/pf}"
             else
@@ -176,16 +175,6 @@ refresh_network_post_import() {
     log_subsection "Refresh network on ${vm} (post-import boot)"
     ( cd ${VAGRANT_DIR} ; \
       ansible-playbook playbooks/refresh_network_post_import.yml -l "${vm}" )
-}
-
-# The bake unregisters RHEL before packaging, so a baked el8 clone boots
-# without yum repos; re-register so scenarios can install packages.
-# No-op on Debian (playbook guards on os_family); teardown unregisters.
-reregister_rhel_post_import() {
-    local vm=$1
-    log_subsection "Re-register RHEL subscription on ${vm} (post-import)"
-    ( cd ${VAGRANT_DIR} ; \
-      ansible-playbook playbooks/register_rhel_subscription.yml -l "${vm}" )
 }
 
 check_free_space() {
@@ -285,8 +274,14 @@ prefetch_private_box() {
     local prefetch_script="${VENOM_ROOT_DIR}/../../ci/lib/vagrant/prefetch-base-box.sh"
     [ -x "${prefetch_script}" ] || return 0
 
+    local inventory_vm=$vm box_series=""
+    if [[ $vm == pfdeb13dev && -n ${VAGRANT_PF_BASE_SERIES:-} ]]; then
+        inventory_vm=pfdeb13stable
+        box_series=$VAGRANT_PF_BASE_SERIES
+    fi
+
     local box_info
-    box_info=$(python3 - "${ANSIBLE_INVENTORY}/hosts" "${vm}" <<'PY' 2>/dev/null || true
+    box_info=$(python3 - "${ANSIBLE_INVENTORY}/hosts" "${inventory_vm}" <<'PY' 2>/dev/null || true
 import sys, yaml
 inv = yaml.safe_load(open(sys.argv[1]))
 target, hit = sys.argv[2], {}
@@ -322,8 +317,26 @@ PY
     local box_name
     box_name=$(basename "$(dirname "${box_url}")")
     log_subsection "Pre-fetching private box '${box_name}'${box_version:+ v${box_version}} for VM '${vm}'"
-    BOX_NAME="${box_name}" BOX_VERSION="${box_version}" "${prefetch_script}" \
+    BOX_NAME="${box_name}" BOX_VERSION="${box_version}" BOX_VERSION_SERIES="${box_series}" "${prefetch_script}" \
         || die "failed to fetch box ${box_name} for ${vm}"
+}
+
+prefetch_support_box() {
+    [ "${USE_PREBUILT_TEST_BOXES:-no}" = yes ] || return 0
+    local vm=$1 box_name
+    case "${vm}" in
+        node01|node02|node03|wireless01) box_name=pfnode13dev ;;
+        ad) box_name=pfad13dev ;;
+        *) return 0 ;;
+    esac
+
+    local prefetch_script="${VENOM_ROOT_DIR}/../../ci/lib/vagrant/prefetch-base-box.sh"
+    if BOX_NAME="${box_name}" BOX_VERSION="" BOX_VERSION_SERIES="" \
+        "${prefetch_script}" >&2; then
+        printf 'inverse-inc/%s\n' "${box_name}"
+    else
+        echo "Could not prefetch ${box_name} for ${vm}; using debian/trixie64" >&2
+    fi
 }
 
 # start via libvirt without waiting; callers poll readiness with wait_for_ssh
@@ -353,7 +366,7 @@ wait_for_ssh() {
 # Prep/readdress playbooks for baked cluster clones (no-op for standalone VMs).
 baked_cluster_playbook() {
     local playbook=$1 vm=$2
-    [[ "${vm}" =~ ^pf[123](deb12|el8)(local)?dev$ ]] || return 0
+    [[ "${vm}" =~ ^pf[123]deb13(local)?dev$ ]] || return 0
     ( cd "${VAGRANT_DIR}"; ansible-playbook "playbooks/${playbook}" -l "${vm}" )
 }
 
@@ -390,7 +403,6 @@ start_vm() {
             baked_cluster_playbook cluster_prep_baked.yml "${vm}"
             refresh_network_post_import "${vm}"
             baked_cluster_playbook cluster_readdress_baked.yml "${vm}"
-            reregister_rhel_post_import "${vm}"
         else
             ( cd ${VAGRANT_DIR}; \
               ansible-playbook site.yml -l $vm )
@@ -418,9 +430,11 @@ start_vm() {
             baked_cluster_playbook cluster_prep_baked.yml "${vm}"
             refresh_network_post_import "${vm}"
             baked_cluster_playbook cluster_readdress_baked.yml "${vm}"
-            reregister_rhel_post_import "${vm}"
         else
+            local support_box
+            support_box=$(prefetch_support_box "${vm}")
             ( cd ${VAGRANT_DIR} ; \
+              VAGRANT_SUPPORT_BOX_VM="${vm}" VAGRANT_SUPPORT_BOX="${support_box}" \
               VAGRANT_DOTFILE_PATH=${dotfile_path} \
                       vagrant up \
                       ${vm} \
@@ -435,7 +449,7 @@ start_baked_pf_vms() {
     local vm_names=$* vm cluster_vms=""
     local vm_list=${vm_names// /,}
     for vm in ${vm_names}; do
-        [[ "${vm}" =~ ^pf[123](deb12|el8)(local)?dev$ ]] && cluster_vms="${cluster_vms},${vm}"
+        [[ "${vm}" =~ ^pf[123]deb13(local)?dev$ ]] && cluster_vms="${cluster_vms},${vm}"
     done
     cluster_vms=${cluster_vms#,}
     ( cd "${VAGRANT_DIR}"
@@ -449,8 +463,6 @@ start_baked_pf_vms() {
     if [ -n "${cluster_vms}" ]; then
         ( cd "${VAGRANT_DIR}"; ansible-playbook playbooks/cluster_readdress_baked.yml -l "${cluster_vms}" )
     fi
-    log_subsection "Re-register RHEL subscription on ${vm_list} (post-import)"
-    ( cd "${VAGRANT_DIR}"; ansible-playbook playbooks/register_rhel_subscription.yml -l "${vm_list}" )
 }
 
 start_and_provision_pf_vm() {
@@ -522,6 +534,11 @@ start_and_provision_other_vm() {
 
 run_tests() {
     log_subsection "Configure VM for tests and run tests"
+    if [ -n "${INT_TEST_VM_NAMES}" ]; then
+        ( cd "${VAGRANT_DIR}"
+          run_ansible_galaxy_once "${VAGRANT_DIR}/requirements.yml"
+          ansible-playbook playbooks/venom_ssh.yml -l "${ANSIBLE_VM_LIST}" )
+    fi
     # Select the scenario dependencies; provisioning uses a separate cache.
     run_ansible_galaxy_once ${VENOM_ROOT_DIR}/requirements.yml
 
@@ -576,7 +593,7 @@ teardown() {
 }
 
 ansible_teardown() {
-    log_subsection "Ansible teardown (RHEL8 Unregister and Get Logs on all VM)"
+    log_subsection "Ansible teardown (Get Logs on all VM)"
     if [ -n "${ANSIBLE_VM_LIST}" ]; then
         run_ansible_galaxy_once "${VAGRANT_DIR}/requirements.yml"
         ( cd $VAGRANT_DIR ; \

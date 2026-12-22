@@ -1,17 +1,25 @@
 ---
 # Clean shutdown that lets galera close properly (writes grastate.dat with a
 # valid seqno; the LAST node to leave the primary component gets
-# safe_to_bootstrap: 1). `pfcmd service pf stop` closes galera cleanly; then a
-# forced poweroff avoids the deb12 graceful-shutdown/systemd deadlock, but only
-# once mariadb is confirmed down, otherwise the power cut dirties grastate.
+# safe_to_bootstrap: 1). `pfcmd service pf stop` isolates packetfence-base.target,
+# which keeps Galera autofix, MariaDB, pfconfig and Redis cache running.
+# Stop the remaining services before forcing the VM to power off.
 - import_tasks: read_uuid.yml
 
-- name: "Graceful PacketFence stop (clean galera close) on {{ inventory_hostname }}"
+- name: "Stop PacketFence application services on {{ inventory_hostname }}"
   ansible.builtin.command: "timeout -k 30 600 /usr/local/pf/bin/pfcmd service pf stop"
   changed_when: true
 
-# pfcmd can return success even when a manager failed. Require a loaded unit
-# that stopped successfully, then verify Galera finalized its on-disk state.
+- name: "Stop Galera autofix and MariaDB on {{ inventory_hostname }}"
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+  loop:
+    - packetfence-galera-autofix.service
+    - packetfence-mariadb.service
+
+# Require a loaded MariaDB unit that stopped successfully, then verify the
+# on-disk state before powering off.
 - name: "Wait for packetfence-mariadb to stop on {{ inventory_hostname }}"
   ansible.builtin.command: "systemctl show --property=LoadState,ActiveState,Result packetfence-mariadb"
   register: _mariadb_state
@@ -31,6 +39,15 @@
       - '$1 == "seqno:" { count++; valid = (NF == 2 && $2 ~ /^[0-9]+$/) } END { exit !(count == 1 && valid) }'
       - /var/lib/mysql/grastate.dat
   changed_when: false
+
+# pfconfig uses the Redis cache, so shut down the consumer first.
+- name: "Stop pfconfig and Redis cache on {{ inventory_hostname }}"
+  ansible.builtin.systemd_service:
+    name: "{{ item }}"
+    state: stopped
+  loop:
+    - packetfence-config.service
+    - packetfence-redis-cache.service
 
 - name: "Power off {{ inventory_hostname }}"
   ansible.builtin.shell: "systemctl poweroff --force"

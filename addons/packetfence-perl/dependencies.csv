@@ -1,6 +1,5 @@
 Module::Metadata,1.000037,ETHER/Module-Metadata-1.000037.tar.gz,True,E/ET/ETHER/Module-Metadata-1.000037.tar.gz,24
 Test,1.26,JESSE/Test-1.26.tar.gz,True,/J/JE/JESSE/Test-1.26.tar.gz,?
-Test::Simple,1.302188,EXODIST/Test-Simple-1.302188.tar.gz,True,/E/EX/EXODIST/Test-Simple-1.302188.tar.gz,?
 Text::Balanced,2.04,SHAY/Text-Balanced-2.04.tar.gz,True,/S/SH/SHAY/Text-Balanced-2.04.tar.gz,?
 Role::Tiny,2.002004,HAARG/Role-Tiny-2.002004.tar.gz,True,/H/HA/HAARG/Role-Tiny-2.002004.tar.gz,?
 Type::Tiny,1.012003,TOBYINK/Type-Tiny-1.012003.tar.gz,True,/T/TO/TOBYINK/Type-Tiny-1.012003.tar.gz,?
@@ -73,7 +72,7 @@ HTTP::Message,6.36,OALDERS/HTTP-Message-6.36.tar.gz,True,O/OA/OALDERS/HTTP-Messa
 Test::Pod::Coverage,1.10,NEILB/Test-Pod-Coverage-1.10.tar.gz,True,N/NE/NEILB/Test-Pod-Coverage-1.10.tar.gz,6
 Hash::MoreUtils,0.06,REHSACK/Hash-MoreUtils-0.06.tar.gz,True,R/RE/REHSACK/Hash-MoreUtils-0.06.tar.gz,6
 Cache::Cache,1.08,RJBS/Cache-Cache-1.08.tar.gz,True,R/RJ/RJBS/Cache-Cache-1.08.tar.gz,6
-IO::Socket::SSL,2.071,SULLR/IO-Socket-SSL-2.071.tar.gz,True,S/SU/SULLR/IO-Socket-SSL-2.071.tar.gz,6
+IO::Socket::SSL,2.089,SULLR/IO-Socket-SSL-2.089.tar.gz,True,S/SU/SULLR/IO-Socket-SSL-2.089.tar.gz,6
 Readonly,2.05,SANKO/Readonly-2.05.tar.gz,True,S/SA/SANKO/Readonly-2.05.tar.gz,6
 Regexp::Common,2017060201,ABIGAIL/Regexp-Common-2017060201.tar.gz,True,A/AB/ABIGAIL/Regexp-Common-2017060201.tar.gz,6
 Catalyst::Plugin::Session::State::Cookie,0.18,HAARG/Catalyst-Plugin-Session-State-Cookie-0.18.tar.gz,True,H/HA/HAARG/Catalyst-Plugin-Session-State-Cookie-0.18.tar.gz,6
@@ -142,7 +141,8 @@ Net::Appliance::Session,4.300005,OLIVER/Net-Appliance-Session-4.300005.tar.gz,Tr
 Perl::Version,1.013,BDFOY/Perl-Version-1.013.tar.gz,True,B/BD/BDFOY/Perl-Version-1.013.tar.gz,2
 Crypt::Rijndael,1.16,LEONT/Crypt-Rijndael-1.16.tar.gz,True,L/LE/LEONT/Crypt-Rijndael-1.16.tar.gz,2
 IO::Interface,1.09,LDS/IO-Interface-1.09.tar.gz,True,L/LD/LDS/IO-Interface-1.09.tar.gz,2
-Crypt::OpenSSL::PKCS10,0.16,JONOZZZ/Crypt-OpenSSL-PKCS10-0.16.tar.gz,True,J/JO/JONOZZZ/Crypt-OpenSSL-PKCS10-0.16.tar.gz,2
+Crypt::OpenSSL::Guess,0.15,AKIYM/Crypt-OpenSSL-Guess-0.15.tar.gz,True,A/AK/AKIYM/Crypt-OpenSSL-Guess-0.15.tar.gz,2
+Crypt::OpenSSL::PKCS10,0.37,TIMLEGGE/Crypt-OpenSSL-PKCS10-0.37.tar.gz,True,T/TI/TIMLEGGE/Crypt-OpenSSL-PKCS10-0.37.tar.gz,2
 Crypt::OpenSSL::PKCS12,1.9,JONASBN/Crypt-OpenSSL-PKCS12-1.9.tar.gz,True,J/JO/JONASBN/Crypt-OpenSSL-PKCS12-1.9.tar.gz,2
 Catalyst::Authentication::Credential::HTTP,1.018,ETHER/Catalyst-Authentication-Credential-HTTP-1.018.tar.gz,True,E/ET/ETHER/Catalyst-Authentication-Credential-HTTP-1.018.tar.gz,2
 Data::Serializer::Sereal,1.05,ROUZIER/Data-Serializer-Sereal-1.05.tar.gz,True,R/RO/ROUZIER/Data-Serializer-Sereal-1.05.tar.gz,2
@@ -179,7 +179,9 @@ CGI::Session,4.48,MARKSTOS/CGI-Session-4.48.tar.gz,True,M/MA/MARKSTOS/CGI-Sessio
 Sort::Naturally,1.03,BINGOS/Sort-Naturally-1.03.tar.gz,True,B/BI/BINGOS/Sort-Naturally-1.03.tar.gz,2
 IPTables::ChainMgr,1.6,MRASH/IPTables-ChainMgr-1.6.tar.gz,True,M/MR/MRASH/IPTables-ChainMgr-1.6.tar.gz,2
 Number::Range,0.12,LARRYSH/Number-Range-0.12.tar.gz,True,L/LA/LARRYSH/Number-Range-0.12.tar.gz,2
-Lingua::EN::Inflexion,0.002000,DCONWAY/Lingua-EN-Inflexion-0.002000.tar.gz,True,D/DC/DCONWAY/Lingua-EN-Inflexion-0.002000.tar.gz,2
+Sub::Infix,0.004,TOBYINK/Sub-Infix-0.004.tar.gz,True,T/TO/TOBYINK/Sub-Infix-0.004.tar.gz,3
+match::simple,0.012,TOBYINK/match-simple-0.012.tar.gz,True,T/TO/TOBYINK/match-simple-0.012.tar.gz,3
+Lingua::EN::Inflexion,0.002009,DCONWAY/Lingua-EN-Inflexion-0.002009.tar.gz,True,D/DC/DCONWAY/Lingua-EN-Inflexion-0.002009.tar.gz,2
 Algorithm::Combinatorics,0.27,FXN/Algorithm-Combinatorics-0.27.tar.gz,True,F/FX/FXN/Algorithm-Combinatorics-0.27.tar.gz,2
 Net::SSH2,0.72,SALVA/Net-SSH2-0.72.tar.gz,True,S/SA/SALVA/Net-SSH2-0.72.tar.gz,2
 Net::SNMP,v6.0.1,DTOWN/Net-SNMP-v6.0.1.tar.gz,True,D/DT/DTOWN/Net-SNMP-v6.0.1.tar.gz,2

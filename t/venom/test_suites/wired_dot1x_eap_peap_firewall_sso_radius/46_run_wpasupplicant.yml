@@ -3,6 +3,7 @@ testcases:
   - name: run_wpasupplicant
     steps:
       - type: ssh
+        privatekey: '{{.ssh_private_key}}'
         host: '{{.node03_mgmt_ip}}'
         user: '{{.ssh_user}}'
         command:  |

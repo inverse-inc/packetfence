@@ -112,8 +112,6 @@ BEGIN {
         mac2dec
         expand_ordered_array
         make_node_id split_node_id
-        os_detection
-        host_os_detection
         random_from_range
         extract
         ends_with
@@ -1966,32 +1964,6 @@ sub split_node_id {
     my ($node_id) = @_;
     my $mac = clean_mac(sprintf("%012x",$node_id & 0x0000FFFFFFFFFFFF));
     return (0, $mac);
-}
-
-=item os_detection -  check the os system inside container
-
-=cut
-
-sub os_detection {
-    my $logger = get_logger();
-    if (-e '/etc/debian_version') {
-        return "debian";
-    }elsif (-e '/etc/redhat-release') {
-        return "rhel";
-    }
-}
-
-=item host_os_detection -  check the os system of the host
-
-=cut
-
-sub host_os_detection {
-    my $logger = get_logger();
-    if (defined($ENV{HOST_OS})) {
-        return $ENV{HOST_OS};
-    } else {
-        return os_detection;
-    }
 }
 
 =head2 random_from_range

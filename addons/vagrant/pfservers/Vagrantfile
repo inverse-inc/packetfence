@@ -25,10 +25,9 @@ Vagrant.configure("2") do |config|
   # Sync with baked_box_for_pf_vm in test-wrapper.sh.
   baked_base_box = lambda do |server|
     case server
-    when /\Apf[123]?el8dev\z/   then 'pfel8dev'
-    when /\Apf[123]?deb12dev\z/ then 'pfdeb12dev'
-    when /\Apf[123]?(el8|deb12)localdev\z/
-      "pf#{$1}localdev" if ENV['LOCAL_BAKED_BOX'] == 'yes'
+    when /\Apf[123]?deb13dev\z/ then 'pfdeb13dev'
+    when /\Apf[123]?deb13localdev\z/
+      'pfdeb13localdev' if ENV['LOCAL_BAKED_BOX'] == 'yes'
     end
   end
 
@@ -53,6 +52,12 @@ Vagrant.configure("2") do |config|
           srv.vm.box_version = ENV['VAGRANT_BOX_VERSION']
           # No metadata.json in the private prebaked/ prefix, and the one
           # setup-vagrant-box.sh synthesizes is gone with its temp dir.
+          srv.vm.box_check_update = false
+        elsif server == 'pfdeb13dev' && !ENV.fetch('VAGRANT_PF_BASE_SERIES', '').empty?
+          stable_box = hosts['hosts'].fetch('pfdeb13stable')
+          srv.vm.box = stable_box.fetch('box')
+          srv.vm.box_version = "~> #{ENV['VAGRANT_PF_BASE_SERIES']}.0"
+          # The wrapper registers the private box before Vagrant starts the VM.
           srv.vm.box_check_update = false
         else
           srv.vm.box = details['box']

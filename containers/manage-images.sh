@@ -100,7 +100,6 @@ configure_and_check() {
     # find all directories with Dockerfile
     # excluding non necessary images
     DOCKERFILE_DIRS=$(find ${SCRIPT_DIR} -type f -name "Dockerfile" \
-                           -not -path "*/pfdebian/*" \
                            -not -path "*/radiusd/*" \
                            -not -path "*/kaniko-build/*" \
                            -not -path "*/packetfence-perl/*" \
@@ -110,8 +109,8 @@ configure_and_check() {
                            -not -path "*/ntlm-join-remote/*" \
                            -not -path "*/signing-packages/*" \
                            -not -path "*/publish-ppa/*" \
-                           -not -path "*/pfbuild-bookworm/*" \
-                           -not -path "*/pfbuild-centos-8/*" \
+                           -not -path "*/pfbuild-trixie/*" \
+                           -not -path "*/pfdebian-trixie/*" \
                            -not -path "*/vagrant-build/*" \
                            -not -path "*/pfconfig-material-builder/*" \
                            -not -path "*/zen-builder/*" \
