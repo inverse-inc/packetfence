@@ -1,3 +1,13 @@
+fingerbank (4.3.7) unstable; urgency=medium
+
+  * Set up the fingerbank::Util exports before loading fingerbank::Config:
+    the circular load called an undefined import method, which warns
+    under Perl 5.40.
+  * write_config gives fingerbank.conf back to its owner when it runs as
+    root, so the services running as pf can still read it.
+
+ -- Inverse inc. <info@inverse.ca>  Tue, 22 Dec 2026 16:00:00 -0500
+
 fingerbank (4.3.6) unstable; urgency=medium
 
   * Remove the local database (fingerbank_Local.db): the Fingerbank data is

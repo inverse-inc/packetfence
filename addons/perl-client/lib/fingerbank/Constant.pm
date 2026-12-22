@@ -47,7 +47,7 @@ BEGIN {
 
 =cut
 
-Readonly::Scalar our $VERSION     => "4.3.6";
+Readonly::Scalar our $VERSION     => "4.3.7";
 Readonly::Scalar our $FALSE       => 0;
 Readonly::Scalar our $TRUE        => 1;
 Readonly::Scalar our $YES         => 'yes';

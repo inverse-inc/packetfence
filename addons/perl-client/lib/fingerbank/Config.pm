@@ -233,7 +233,14 @@ sub write_config {
 
     # Writing the config hash to flat file
     $logger->debug("Writing current config hash to file '$CONF_FILE'");
+    # WriteConfig replaces the file with a new one owned by the writer: when
+    # that is root, give it back to its owner (fingerbank), or the services
+    # running as pf can no longer read it (fingerbank.conf is 0660)
+    my ( $uid, $gid ) = ( stat($CONF_FILE) )[4, 5];
     if(tied(%Config)->WriteConfig($CONF_FILE)) {
+        if ( $> == 0 && defined($uid) && !chown($uid, $gid, $CONF_FILE) ) {
+            $logger->warn("Cannot restore the owner of '$CONF_FILE': $!");
+        }
         $status_msg = "Successfully written Fingerbank configuration file";
         $logger->info($status_msg);
         return ( $fingerbank::Status::OK, $status_msg );

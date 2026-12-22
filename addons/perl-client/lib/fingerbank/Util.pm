@@ -13,6 +13,22 @@ Methods that helps simplify code reading
 use strict;
 use warnings;
 
+# Set up the exports before loading fingerbank::Config: it loads
+# fingerbank::Util back and imports from it while this file is still being
+# compiled, which would otherwise call an undefined import method (a warning
+# since Perl 5.40).
+BEGIN {
+    use Exporter ();
+    our ( @ISA, @EXPORT_OK );
+    @ISA = qw(Exporter);
+    @EXPORT_OK = qw(
+        is_enabled 
+        is_disabled
+        is_success
+        is_error
+    );
+}
+
 use File::Copy qw(copy move);
 use File::Find;
 use File::Touch;
@@ -28,17 +44,6 @@ use fingerbank::FilePath qw($INSTALL_PATH);
 
 use Digest::MD5 qw(md5_hex);
 
-BEGIN {
-    use Exporter ();
-    our ( @ISA, @EXPORT_OK );
-    @ISA = qw(Exporter);
-    @EXPORT_OK = qw(
-        is_enabled 
-        is_disabled
-        is_success
-        is_error
-    );
-}
 
 =head1 METHODS
 
