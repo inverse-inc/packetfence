@@ -177,6 +177,30 @@ require pf::constants::syslog;
     $source .= "\n// syslogLogNames are the logs of the syslog forwarders (\@pf::constants::syslog::SyslogInfo)\nvar syslogLogNames = []string{\n$entries}\n";
 }
 
+require pf::constants::admin_roles;
+require pf::Authentication::constants;
+{
+    no warnings qw(once);
+    my @actions = @pf::constants::admin_roles::ADMIN_ACTIONS;
+    $source .= "\n// adminActions are the admin actions (\@pf::constants::admin_roles::ADMIN_ACTIONS)\nvar adminActions = []string{\n" . join('', map { "\t" . go_string($_) . ",\n" } @actions) . "}\n";
+
+    # the options of the actions of pfappserver::Form::Config::AdminRoles
+    # (options_actions): the actions grouped by their prefix, localized
+    my $class = "GenGoFieldOptions" . ++$n;
+    eval "package $class; use HTML::FormHandler::Moose; extends 'pfappserver::Base::Form'; 1" or die $@;
+    require pfappserver::Form::Config::AdminRoles;
+    $class->meta->add_to_field_list({ name => 'f', type => 'Select', options_method => \&pfappserver::Form::Config::AdminRoles::options_actions });
+    my $meta = $controller->field_meta($class->new->field('f'), {});
+    my $entries = '';
+    for my $group (@{ $meta->{allowed} || die "adminActionOptions: no allowed" }) {
+        $entries .= "\t{Label: " . go_string($group->{group}) . ", Group: []Option{\n" . join('', map { my $o = option($_); $o =~ s/^\t/\t\t/; $o } @{ $group->{options} }) . "\t}},\n";
+    }
+    $source .= "\n// adminActionOptions are the options of the actions of\n// pfappserver::Form::Config::AdminRoles (options_actions): the actions\n// grouped by their prefix\nvar adminActionOptions = []Option{\n$entries}\n";
+
+    my @rule_actions = map { @{ $Actions::ACTIONS{$_} } } sort keys %Actions::ACTIONS;
+    $source .= "\n// adminRuleActions are the actions of the authentication rules\n// (%Actions::ACTIONS of pf::Authentication::constants), by rule class\nvar adminRuleActions = []string{\n" . join('', map { "\t" . go_string($_) . ",\n" } @rule_actions) . "}\n";
+}
+
 if (@ARGV && $ARGV[0] eq '--stdout') {
     print $source;
     exit 0;

@@ -387,18 +387,24 @@ func (res *Resource) handleSearch(ctx context.Context, w http.ResponseWriter, ss
 
 	hooks := res.hooks()
 	items := make([]map[string]any, 0, len(result.Items))
-	for _, i := range result.Items {
-		var item map[string]any
-		if raw {
-			item = i
-		} else {
-			// nil when the item has no schema, as in Perl
-			item = res.cleanupItem(ctx, ss, i)
-			if !hooks.ItemShown(item) {
-				continue
-			}
+	var formatted []map[string]any
+	if raw {
+		formatted = result.Items
+	} else {
+		for _, item := range hooks.ExtraItems() {
+			formatted = append(formatted, item)
 		}
 
+		for _, i := range result.Items {
+			// nil when the item has no schema, as in Perl
+			item := res.cleanupItem(ctx, ss, i)
+			if hooks.ItemShown(item) {
+				formatted = append(formatted, item)
+			}
+		}
+	}
+
+	for _, item := range formatted {
 		if len(fields) > 0 {
 			projected := make(map[string]any, len(fields))
 			for _, f := range fields {

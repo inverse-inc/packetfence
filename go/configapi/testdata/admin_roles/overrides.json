@@ -1,0 +1,182 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "actions": [
+         "ADMIN_ROLES_READ",
+         "NODES_READ"
+        ],
+        "allowed_access_durations": "1h,2D",
+        "allowed_access_levels": [
+         "NONE",
+         "ALL_PF_ONLY"
+        ],
+        "allowed_actions": [
+         "set_role",
+         "mark_as_sponsor"
+        ],
+        "allowed_node_bypass_roles": [
+         "default",
+         "guest"
+        ],
+        "allowed_node_bypass_vlans": [
+         "10",
+         "20"
+        ],
+        "allowed_node_roles": [
+         "default",
+         "guest"
+        ],
+        "allowed_roles": [
+         "default",
+         "guest"
+        ],
+        "allowed_unreg_date": "2030-01-01",
+        "description": "value",
+        "disable_bypass_vlan": "Y",
+        "disallowed_node_bypass_roles": [
+         "default",
+         "guest"
+        ],
+        "disallowed_node_roles": [
+         "default",
+         "guest"
+        ],
+        "disallowed_roles": [
+         "default",
+         "guest"
+        ],
+        "id": "configapi_test_import"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "description",
+         "message": "Please specify the description of the admin role."
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "actions": [
+         "USERS_READ",
+         "PLUGIN_KIT_READ"
+        ],
+        "allowed_access_durations": "5m",
+        "allowed_access_levels": [
+         "ALL"
+        ],
+        "allowed_actions": [
+         "set_access_level"
+        ],
+        "allowed_node_bypass_roles": [
+         "r1",
+         "voice"
+        ],
+        "allowed_node_bypass_vlans": [
+         "30"
+        ],
+        "allowed_node_roles": [
+         "r1",
+         "voice"
+        ],
+        "allowed_roles": [
+         "r1",
+         "voice"
+        ],
+        "allowed_unreg_date": "2031-06-15",
+        "description": "value1",
+        "disable_bypass_vlan": "N",
+        "disallowed_node_bypass_roles": [
+         "r1",
+         "voice"
+        ],
+        "disallowed_node_roles": [
+         "r1",
+         "voice"
+        ],
+        "disallowed_roles": [
+         "r1",
+         "voice"
+        ],
+        "id": "configapi_test"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "actions": [
+       "ADMIN_ROLES_READ",
+       "NODES_READ"
+      ],
+      "allowed_access_durations": "1h,2D",
+      "allowed_access_levels": [
+       "NONE",
+       "ALL_PF_ONLY"
+      ],
+      "allowed_actions": [
+       "set_role",
+       "mark_as_sponsor"
+      ],
+      "allowed_node_bypass_roles": [
+       "default",
+       "guest"
+      ],
+      "allowed_node_bypass_vlans": [
+       "10",
+       "20"
+      ],
+      "allowed_node_roles": [
+       "default",
+       "guest"
+      ],
+      "allowed_roles": [
+       "default",
+       "guest"
+      ],
+      "allowed_unreg_date": "2030-01-01",
+      "description": "value",
+      "disable_bypass_vlan": "Y",
+      "disallowed_node_bypass_roles": [
+       "default",
+       "guest"
+      ],
+      "disallowed_node_roles": [
+       "default",
+       "guest"
+      ],
+      "disallowed_roles": [
+       "default",
+       "guest"
+      ],
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\nactions=USERS_READ,PLUGIN_KIT_READ\nallowed_roles=r1,voice\ndisallowed_roles=r1,voice\nallowed_node_roles=r1,voice\ndisallowed_node_roles=r1,voice\nallowed_node_bypass_roles=r1,voice\ndisallowed_node_bypass_roles=r1,voice\nallowed_node_bypass_vlans=30\nallowed_access_levels=ALL\nallowed_actions=set_access_level\nallowed_unreg_date=2031-06-15\ndisable_bypass_vlan=N\nallowed_access_durations=5m\n\n[configapi_test_import]\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_access_durations=1h,2D\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_node_roles=default,guest\nallowed_roles=default,guest\nallowed_unreg_date=2030-01-01\ndescription=value\ndisable_bypass_vlan=Y\ndisallowed_node_bypass_roles=default,guest\ndisallowed_node_roles=default,guest\ndisallowed_roles=default,guest\n"
+ }
+}

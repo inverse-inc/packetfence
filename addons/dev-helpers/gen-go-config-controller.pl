@@ -582,6 +582,7 @@ sub analyze_field {
         my @options = eval { $f->_load_options; @{ $f->options || [] } };
         $gf{multiple} = 1 if $f->multiple;
         $gf{suggested} = 1 if $fclass eq 'pfappserver::Form::Field::SelectSuggested';
+        $gf{no_option_validation} = 1 if !$gf{suggested} && $f->no_option_validation;
         if (grep { exists $_->{group} || exists $_->{options} } @options) {
             $gf{unsupported} = 1;
             $issue->(cat => 'field', what => "$at: a Select with option groups is not supported by the Go Schema; generated as a plain $gf{type} field");
@@ -1137,6 +1138,7 @@ sub go_field_expr {
     }
     push @parts, "Multiple: true" if $gf->{multiple};
     push @parts, "Suggested: true" if $gf->{suggested};
+    push @parts, "NoOptionValidation: true" if $gf->{no_option_validation};
     push @parts, "RangeStart: intPtr($gf->{range_start})" if defined $gf->{range_start};
     push @parts, "RangeEnd: intPtr($gf->{range_end})" if defined $gf->{range_end};
     push @parts, "Fields: []Field{" . join(', ', map { go_field_expr($_) } @{ $gf->{fields} }) . "}" if $gf->{fields};

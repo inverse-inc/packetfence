@@ -25,6 +25,10 @@ type Hooks interface {
 	// ItemShown is item_shown: false hides a formatted item from list and
 	// search (not the raw ones). The total_count is unchanged, as in Perl.
 	ItemShown(item configstore.Item) bool
+	// ExtraItems are the items cleanup_items adds before the formatted items
+	// of list and search (not the raw ones), as they are. The total_count is
+	// unchanged, as in Perl.
+	ExtraItems() []configstore.Item
 	// FieldsToMask is fields_to_mask: the fields masked in the audit log
 	// request, in the body and in its items
 	FieldsToMask() []string
@@ -77,6 +81,8 @@ func (BaseHooks) CanDelete(ctx context.Context, ss *configstore.Session, id stri
 }
 
 func (BaseHooks) ItemShown(item configstore.Item) bool { return true }
+
+func (BaseHooks) ExtraItems() []configstore.Item { return nil }
 
 func (BaseHooks) FieldsToMask() []string { return []string{"password"} }
 

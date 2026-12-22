@@ -22,6 +22,6 @@ var realmsDivergences = map[string]string{
 }
 
 func TestRealmsScenarios(t *testing.T) {
-	hashOrderFixtures[realmsFixtures] = true
+	hashOrderFixtures[realmsFixtures] = sortAllowed
 	replayScenarios(t, realmsFixtures, realmsDivergences, newRealmsEnv)
 }

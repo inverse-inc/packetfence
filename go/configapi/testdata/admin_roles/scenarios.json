@@ -1,0 +1,1451 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles/bulk_import",
+            {
+               "items" : [
+                  {
+                     "actions" : [
+                        "ADMIN_ROLES_READ",
+                        "NODES_READ"
+                     ],
+                     "allowed_access_durations" : "1h,2D",
+                     "allowed_access_levels" : [
+                        "NONE",
+                        "ALL_PF_ONLY"
+                     ],
+                     "allowed_actions" : [
+                        "set_role",
+                        "mark_as_sponsor"
+                     ],
+                     "allowed_node_bypass_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "allowed_node_bypass_vlans" : [
+                        "10",
+                        "20"
+                     ],
+                     "allowed_node_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "allowed_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "allowed_unreg_date" : "2030-01-01",
+                     "description" : "value",
+                     "disable_bypass_vlan" : "Y",
+                     "disallowed_node_bypass_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "disallowed_node_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "disallowed_roles" : [
+                        "default",
+                        "guest"
+                     ],
+                     "id" : "configapi_test_import"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "actions" : [
+                        "USERS_READ",
+                        "PLUGIN_KIT_READ"
+                     ],
+                     "allowed_access_durations" : "5m",
+                     "allowed_access_levels" : [
+                        "ALL"
+                     ],
+                     "allowed_actions" : [
+                        "set_access_level"
+                     ],
+                     "allowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_node_bypass_vlans" : [
+                        "30"
+                     ],
+                     "allowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_unreg_date" : "2031-06-15",
+                     "description" : "value1",
+                     "disable_bypass_vlan" : "N",
+                     "disallowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "id" : "configapi_test"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_roles/bulk_update",
+            {
+               "items" : [
+                  {
+                     "actions" : [
+                        "USERS_READ",
+                        "PLUGIN_KIT_READ"
+                     ],
+                     "allowed_access_durations" : "5m",
+                     "allowed_access_levels" : [
+                        "ALL"
+                     ],
+                     "allowed_actions" : [
+                        "set_access_level"
+                     ],
+                     "allowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_node_bypass_vlans" : [
+                        "30"
+                     ],
+                     "allowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_unreg_date" : "2031-06-15",
+                     "description" : "value1",
+                     "disable_bypass_vlan" : "N",
+                     "disallowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "id" : "configapi_test"
+                  },
+                  {
+                     "actions" : [
+                        "USERS_READ",
+                        "PLUGIN_KIT_READ"
+                     ],
+                     "allowed_access_durations" : "5m",
+                     "allowed_access_levels" : [
+                        "ALL"
+                     ],
+                     "allowed_actions" : [
+                        "set_access_level"
+                     ],
+                     "allowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_node_bypass_vlans" : [
+                        "30"
+                     ],
+                     "allowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "allowed_unreg_date" : "2031-06-15",
+                     "description" : "value1",
+                     "disable_bypass_vlan" : "N",
+                     "disallowed_node_bypass_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_node_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "disallowed_roles" : [
+                        "r1",
+                        "voice"
+                     ],
+                     "id" : "configapi_test"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "actions" : [
+                  "ADMIN_ROLES_READ",
+                  "NODES_READ"
+               ],
+               "allowed_access_durations" : "1h,2D",
+               "allowed_access_levels" : [
+                  "NONE",
+                  "ALL_PF_ONLY"
+               ],
+               "allowed_actions" : [
+                  "set_role",
+                  "mark_as_sponsor"
+               ],
+               "allowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_node_bypass_vlans" : [
+                  "10",
+                  "20"
+               ],
+               "allowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_unreg_date" : "2030-01-01",
+               "description" : "value",
+               "disable_bypass_vlan" : "Y",
+               "disallowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "id" : "configapi_test"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_values" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "actions" : [
+                  "NOPE",
+                  "PLUGIN_lower_READ",
+                  "SYSTEM_READ"
+               ],
+               "allowed_access_durations" : "1h,abc",
+               "allowed_access_levels" : [
+                  "nope"
+               ],
+               "allowed_actions" : [
+                  "nope"
+               ],
+               "allowed_roles" : [
+                  "nope"
+               ],
+               "allowed_unreg_date" : "2030-13-45",
+               "description" : "d",
+               "disable_bypass_vlan" : "maybe",
+               "id" : "bad"
+            }
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "actions" : [
+                  "ADMIN_ROLES_READ",
+                  "NODES_READ"
+               ],
+               "allowed_access_durations" : "1h,2D",
+               "allowed_access_levels" : [
+                  "NONE",
+                  "ALL_PF_ONLY"
+               ],
+               "allowed_actions" : [
+                  "set_role",
+                  "mark_as_sponsor"
+               ],
+               "allowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_node_bypass_vlans" : [
+                  "10",
+                  "20"
+               ],
+               "allowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_unreg_date" : "2030-01-01",
+               "description" : "value",
+               "disable_bypass_vlan" : "Y",
+               "disallowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "id" : "configapi_test"
+            }
+         ]
+      ]
+   },
+   "create_minimal" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "description" : "d",
+               "id" : "min"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/min",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles",
+            null
+         ]
+      ]
+   },
+   "create_missing_description" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "actions" : [
+                  "ADMIN_ROLES_READ",
+                  "NODES_READ"
+               ],
+               "allowed_access_durations" : "1h,2D",
+               "allowed_access_levels" : [
+                  "NONE",
+                  "ALL_PF_ONLY"
+               ],
+               "allowed_actions" : [
+                  "set_role",
+                  "mark_as_sponsor"
+               ],
+               "allowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_node_bypass_vlans" : [
+                  "10",
+                  "20"
+               ],
+               "allowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_unreg_date" : "2030-01-01",
+               "disable_bypass_vlan" : "Y",
+               "disallowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "id" : "configapi_test"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/admin_roles",
+            {
+               "actions" : [
+                  "ADMIN_ROLES_READ",
+                  "NODES_READ"
+               ],
+               "allowed_access_durations" : "1h,2D",
+               "allowed_access_levels" : [
+                  "NONE",
+                  "ALL_PF_ONLY"
+               ],
+               "allowed_actions" : [
+                  "set_role",
+                  "mark_as_sponsor"
+               ],
+               "allowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_node_bypass_vlans" : [
+                  "10",
+                  "20"
+               ],
+               "allowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "allowed_unreg_date" : "2030-01-01",
+               "description" : "value",
+               "disable_bypass_vlan" : "Y",
+               "disallowed_node_bypass_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_node_roles" : [
+                  "default",
+                  "guest"
+               ],
+               "disallowed_roles" : [
+                  "default",
+                  "guest"
+               ]
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/admin_roles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "list_fields" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/admin_roles?fields=id,description",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles?limit=1",
+            null
+         ]
+      ]
+   },
+   "patch_actions_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "actions" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_actions_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "actions" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_actions_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "actions" : [
+                  "USERS_READ",
+                  "PLUGIN_KIT_READ"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_durations_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_durations" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_durations_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_durations" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_durations_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_durations" : "5m"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_levels_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_levels" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_levels_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_levels" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_access_levels_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_access_levels" : [
+                  "ALL"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_actions_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_actions" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_actions_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_actions" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_actions_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_actions" : [
+                  "set_access_level"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_vlans_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_vlans" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_vlans_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_vlans" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_bypass_vlans_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_bypass_vlans" : [
+                  "30"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_node_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_node_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_unreg_date_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_unreg_date" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_unreg_date_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_unreg_date" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_allowed_unreg_date_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "allowed_unreg_date" : "2031-06-15"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "description" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "description" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "description" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disable_bypass_vlan_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disable_bypass_vlan" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disable_bypass_vlan_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disable_bypass_vlan" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disable_bypass_vlan_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disable_bypass_vlan" : "N"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_bypass_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_bypass_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_bypass_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_bypass_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_bypass_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_bypass_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_node_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_node_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_roles_empty" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_roles" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_roles_null" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_roles" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_disallowed_roles_value" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "disallowed_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "actions" : [
+                  "USERS_READ",
+                  "PLUGIN_KIT_READ"
+               ],
+               "allowed_access_durations" : "5m",
+               "allowed_access_levels" : [
+                  "ALL"
+               ],
+               "allowed_actions" : [
+                  "set_access_level"
+               ],
+               "allowed_node_bypass_roles" : [
+                  "r1",
+                  "voice"
+               ],
+               "allowed_node_bypass_vlans" : [
+                  "30"
+               ],
+               "allowed_node_roles" : [
+                  "r1",
+                  "voice"
+               ],
+               "allowed_roles" : [
+                  "r1",
+                  "voice"
+               ],
+               "allowed_unreg_date" : "2031-06-15",
+               "description" : "value1",
+               "disable_bypass_vlan" : "N",
+               "disallowed_node_bypass_roles" : [
+                  "r1",
+                  "voice"
+               ],
+               "disallowed_node_roles" : [
+                  "r1",
+                  "voice"
+               ],
+               "disallowed_roles" : [
+                  "r1",
+                  "voice"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/admin_role/configapi_test",
+            {
+               "description" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/configapi_test",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/admin_roles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/admin_roles",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_role/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/admin_role/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/admin_roles/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n\n[configapi_test2]\ndescription=value\nactions=ADMIN_ROLES_READ,NODES_READ\nallowed_roles=default,guest\ndisallowed_roles=default,guest\nallowed_node_roles=default,guest\ndisallowed_node_roles=default,guest\nallowed_node_bypass_roles=default,guest\ndisallowed_node_bypass_roles=default,guest\nallowed_node_bypass_vlans=10,20\nallowed_access_levels=NONE,ALL_PF_ONLY\nallowed_actions=set_role,mark_as_sponsor\nallowed_unreg_date=2030-01-01\ndisable_bypass_vlan=Y\nallowed_access_durations=1h,2D\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/admin_roles/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/admin_roles?fields=id",
+            null
+         ]
+      ]
+   }
+}

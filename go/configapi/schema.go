@@ -63,6 +63,9 @@ type Field struct {
 	// Suggested makes the Select a pfappserver SelectSuggested: any value is
 	// accepted, the options are suggestions
 	Suggested bool
+	// NoOptionValidation is no_option_validation: any value is accepted, its
+	// Actions check it
+	NoOptionValidation bool
 	// NumericOptions gives the values of the options as numbers in the
 	// OPTIONS (the options of an IntRange)
 	NumericOptions bool
@@ -125,6 +128,8 @@ type Option struct {
 	// Extra are more keys of the option in the OPTIONS allowed (sibling,
 	// siblings)
 	Extra map[string]any
+	// Group makes the option a group of these options, Label is its name
+	Group []Option
 }
 
 // StaticOptions are the Options of a Select field with a fixed list
@@ -142,13 +147,54 @@ func (f *Field) validOption(value string) string {
 		return f.Lookup(value)
 	}
 
-	for _, o := range f.Options() {
-		if o.Value == value {
-			return ""
-		}
+	if hasOption(f.Options(), value) {
+		return ""
 	}
 
 	return "'" + selectEntities.Replace(value) + "' is not a valid value"
+}
+
+// hasOption is an option of the options or of their groups
+func hasOption(options []Option, value string) bool {
+	for _, o := range options {
+		if o.Group != nil && hasOption(o.Group, value) || o.Group == nil && o.Value == value {
+			return true
+		}
+	}
+
+	return false
+}
+
+// allowedMeta is map_options: the label is the text, the empty option of
+// a required field is dropped, a group is its name and its options
+func (f *Field) allowedMeta(options []Option) []map[string]any {
+	allowed := []map[string]any{}
+	for _, o := range options {
+		if o.Group != nil {
+			allowed = append(allowed, map[string]any{"group": o.Label, "options": f.allowedMeta(o.Group)})
+			continue
+		}
+
+		if o.Value == "" && f.Required {
+			continue
+		}
+
+		var value any = o.Value
+		if f.NumericOptions {
+			if n, err := strconv.ParseFloat(o.Value, 64); err == nil {
+				value = n
+			}
+		}
+
+		entry := map[string]any{"text": o.Label, "value": value}
+		for k, v := range o.Extra {
+			entry[k] = v
+		}
+
+		allowed = append(allowed, entry)
+	}
+
+	return allowed
 }
 
 // isSelect is a Select field: with Options or a Lookup
@@ -446,7 +492,7 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 	failed, invalidOption := false, false
 	// the options are checked before the actions (_inner_validate_field),
 	// their errors add up
-	if f.isSelect() && !f.Suggested {
+	if f.isSelect() && !f.Suggested && !f.NoOptionValidation {
 		if msg := f.validOption(v); msg != "" {
 			errs.add(path, msg)
 			invalidOption = true
@@ -633,26 +679,7 @@ func (f *Field) scalarMeta(m map[string]any) {
 	if f.Options != nil {
 		// map_options: the label is the text, the empty option of a
 		// required field is dropped
-		allowed := []map[string]any{}
-		for _, o := range f.Options() {
-			if o.Value == "" && f.Required {
-				continue
-			}
-
-			var value any = o.Value
-			if f.NumericOptions {
-				if n, err := strconv.ParseFloat(o.Value, 64); err == nil {
-					value = n
-				}
-			}
-
-			entry := map[string]any{"text": o.Label, "value": value}
-			for k, v := range o.Extra {
-				entry[k] = v
-			}
-
-			allowed = append(allowed, entry)
-		}
+		allowed := f.allowedMeta(f.Options())
 
 		if f.Multiple {
 			// field_meta_array_items: the default list is the one of the
