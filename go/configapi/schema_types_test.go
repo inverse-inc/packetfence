@@ -136,7 +136,7 @@ const (
 	switchIDError    = `{"errors":[{"field":"f","message":"Value must be an IPv4 address or a mac address"}]}`
 	storedRadius     = "the field gives the stored value of its store: \"\" without an attribute, the line of one, the lines of more"
 	storedElement    = "a string element is read as a stored value (the merged item of a PATCH), Perl writes it as an empty one"
-	rateLimitDefault = "the default_method of rate_limit is a hash, Perl gives it as is (a missing rate_limit is that hash, written as HASH(0x...)): Go has the stored default 0s"
+	rateLimitDefault = "the default_method of rate_limit is a hash: a missing rate_limit is that hash, Perl writes it as HASH(0x...); Go leaves it unset, read as its default"
 	fingerbankArray  = "a multiple FingerbankSelect with no_options reads the list as an id: Perl dies on valid ids (a 500) and its error shows ARRAY(0x...); Go reads each id"
 	storedDuration   = "a stored \"<interval><unit>\" is accepted (the merged item of a PATCH), Perl dies on a string"
 )
@@ -151,12 +151,7 @@ type metaDivergence struct {
 // hashOrderOptions are the cases with options in hash order in Perl
 var hashOrderOptions = map[string]bool{"trigger": true, "sourcerule": true, "sourcerule_admin": true}
 
-var metaDivergences = map[string]metaDivergence{
-	"pfdetectregexrule": {rateLimitDefault, map[string]string{
-		"item.properties.rate_limit.default":                     `{"interval":"0","operator":"add","unit":"s"}`,
-		"item.properties.rate_limit.properties.interval.default": `"0"`,
-	}},
-}
+var metaDivergences = map[string]metaDivergence{}
 
 // uploadedFiles are the files written under dir, by path: their bytes as
 // the characters Perl reads
@@ -261,8 +256,6 @@ var fieldDivergences = map[string]fieldDivergence{
 	"profilefilter/validate/10": {"the time filters are checked by Time::Period: the validator of the type is given by the resource",
 		`{"exists":true,"value":["time:junk"]}`},
 	"pfdetectregexrule/validate/7": {rateLimitDefault, `{"exists":true,"value":[{"actions":[],"ip_mac_translation":null,"last_if_match":null,"name":"r1","regex":"x"}]}`},
-	"pfdetectregexrule/format/1": {rateLimitDefault,
-		`{"value":[{"actions":null,"ip_mac_translation":"enabled","last_if_match":null,"name":"r1","rate_limit":{"interval":"0","unit":"s"},"regex":"x"}]}`},
 	"fingerbank_device/validate/0": {fingerbankArray, `{"exists":true,"value":["1","2"]}`},
 	"fingerbank_device/validate/1": {fingerbankArray, `{"exists":true,"value":["2","1"]}`},
 	"fingerbank_device/validate/2": {fingerbankArray, `{"errors":[{"field":"f","message":"'999999999' is not a valid value '999999999' is not found"}]}`},

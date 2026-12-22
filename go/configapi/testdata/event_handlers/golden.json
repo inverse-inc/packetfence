@@ -1,0 +1,3117 @@
+{
+   "bulk_delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "index" : 0,
+                     "status" : 200
+                  },
+                  {
+                     "id" : "nope",
+                     "index" : 1,
+                     "message" : "'nope' is not found",
+                     "status" : 422
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=disabled\npath=value1\nrate_limit=HASH(0x55de194fea58)\n\n[configapi_test_import]\nstatus=enabled\npath=value\ntype=dhcp\nrate_limit=HASH(0x55de19052428)\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "isNew" : true,
+                     "item" : {
+                        "id" : "configapi_test_import",
+                        "path" : "value",
+                        "rate_limit" : {
+                           "interval" : 1,
+                           "unit" : "s"
+                        },
+                        "status" : "enabled",
+                        "type" : "dhcp"
+                     },
+                     "status" : 200
+                  },
+                  {
+                     "item" : {
+                        "id" : "configapi_test_partial"
+                     },
+                     "message" : "Unable to validate: 'type field is required'",
+                     "status" : 422
+                  },
+                  {
+                     "isNew" : false,
+                     "item" : {
+                        "id" : "configapi_test",
+                        "path" : "value1",
+                        "rate_limit" : {
+                           "interval" : 2,
+                           "unit" : "s"
+                        },
+                        "status" : "disabled",
+                        "type" : "dhcp"
+                     },
+                     "status" : 200
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test_import",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unable to create form",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is invalid 'nope''",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_dhcp" : {
+      "file" : "[configapi_test]\nstatus=enabled\npath=value\nrate_limit=1s\ntype=dhcp\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "An attempt to add a duplicate entry was stopped. Entry already exists and should be modified instead of created",
+               "status" : 409
+            },
+            "code" : 409
+         }
+      ]
+   },
+   "create_fortianalyser" : {
+      "file" : "[configapi_test]\npath=value\nstatus=enabled\nrate_limit=1s\ntype=fortianalyser\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "fortianalyser"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "fortianalyser"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_fortigate_dhcp" : {
+      "file" : "[configapi_test]\nrate_limit=1s\ntype=fortigate_dhcp\nstatus=enabled\npath=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "fortigate_dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "fortigate_dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_missing_path" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "path",
+                     "message" : "Please specify an alert pipe"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Unable to validate: 'type field is required'",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_nexpose" : {
+      "file" : "[configapi_test]\ntype=nexpose\nrate_limit=1s\npath=value\nstatus=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "nexpose"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "nexpose"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "id",
+                     "message" : "id field is required"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_regex" : {
+      "file" : "[configapi_test]\nrate_limit=1s\ntype=regex\nstatus=enabled\npath=value\n\n[configapi_test rule r1]\naction1=reevaluate_access: mac, $mac\naction0=modify_node: mac, $mac, ip, $ip\nip_mac_translation=enabled\nlast_if_match=enabled\nregex=(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)\nrate_limit=5s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "rules" : [
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, ip, $ip"
+                           },
+                           {
+                              "api_method" : "reevaluate_access",
+                              "api_parameters" : "mac, $mac"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : "enabled",
+                        "name" : "r1",
+                        "rate_limit" : {
+                           "interval" : "5",
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                     }
+                  ],
+                  "status" : "enabled",
+                  "type" : "regex"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "rules" : [
+                        {
+                           "actions" : [
+                              "modify_node: mac, $mac, ip, $ip",
+                              "reevaluate_access: mac, $mac"
+                           ],
+                           "ip_mac_translation" : "enabled",
+                           "last_if_match" : "enabled",
+                           "name" : "r1",
+                           "rate_limit" : "5s",
+                           "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                        }
+                     ],
+                     "status" : "enabled",
+                     "type" : "regex"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_regex_bad_rules" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "rules.0.regex",
+                     "message" : "It must be a valid RE2 regex Invalid RE2 regex : invalid perl operator: (?<\n"
+                  },
+                  {
+                     "field" : "rules.1.actions.0.api_parameters",
+                     "message" : "mac is not a named capture"
+                  },
+                  {
+                     "field" : "rules.2.name",
+                     "message" : "Please specify the name of the rule"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         }
+      ]
+   },
+   "create_regex_rules" : {
+      "file" : "[h1]\npath=/var/log/x.log\nrate_limit=HASH(0x55de1af942a8)\ntype=regex\n\n[h1 rule r1]\naction0=modify_node: mac, $mac, ip, $ip\naction1=reevaluate_access: mac, $mac\nrate_limit=5s\nlast_if_match=enabled\nip_mac_translation=enabled\nregex=(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)\n\n[h1 rule r2]\nip_mac_translation=enabled\nregex=(?P<ip>\\S+) user (?P<user>\\w+)\nrate_limit=HASH(0x55de1b0f97d0)\naction0=modify_node: mac, $mac, pid, $user\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "h1",
+               "message" : "'h1' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "h1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "/var/log/x.log",
+                  "rate_limit" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "rules" : [
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, ip, $ip"
+                           },
+                           {
+                              "api_method" : "reevaluate_access",
+                              "api_parameters" : "mac, $mac"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : "enabled",
+                        "name" : "r1",
+                        "rate_limit" : {
+                           "interval" : "5",
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                     },
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, pid, $user"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : null,
+                        "name" : "r2",
+                        "rate_limit" : {
+                           "interval" : null,
+                           "unit" : null
+                        },
+                        "regex" : "(?P<ip>\\S+) user (?P<user>\\w+)"
+                     }
+                  ],
+                  "status" : "enabled",
+                  "type" : "regex"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "h1",
+                     "path" : "/var/log/x.log",
+                     "rate_limit" : "HASH(0x55de1af942a8)",
+                     "rules" : [
+                        {
+                           "actions" : [
+                              "modify_node: mac, $mac, ip, $ip",
+                              "reevaluate_access: mac, $mac"
+                           ],
+                           "ip_mac_translation" : "enabled",
+                           "last_if_match" : "enabled",
+                           "name" : "r1",
+                           "rate_limit" : "5s",
+                           "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                        },
+                        {
+                           "actions" : [
+                              "modify_node: mac, $mac, pid, $user"
+                           ],
+                           "ip_mac_translation" : "enabled",
+                           "name" : "r2",
+                           "rate_limit" : "HASH(0x55de1b0f97d0)",
+                           "regex" : "(?P<ip>\\S+) user (?P<user>\\w+)"
+                        }
+                     ],
+                     "type" : "regex"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_security_onion" : {
+      "file" : "[configapi_test]\nstatus=enabled\npath=value\nrate_limit=1s\ntype=security_onion\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "security_onion"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "security_onion"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_snort" : {
+      "file" : "[configapi_test]\nstatus=enabled\npath=value\nrate_limit=1s\ntype=snort\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "snort"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "snort"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_suricata" : {
+      "file" : "[configapi_test]\nrate_limit=1s\ntype=suricata\nstatus=enabled\npath=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "suricata"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "suricata"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "create_suricata_md5" : {
+      "file" : "[configapi_test]\nrate_limit=1s\ntype=suricata_md5\npath=value\nstatus=enabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "'configapi_test' created",
+               "status" : 201
+            },
+            "code" : 201
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "suricata_md5"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "suricata_md5"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "path" : "value",
+                     "rate_limit" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value",
+                     "rate_limit" : "1s",
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "dhcp",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "delete" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted configapi_test successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (configapi_test) not found",
+               "status" : 404
+            },
+            "code" : 404
+         }
+      ]
+   },
+   "delete_regex" : {
+      "file" : "[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Deleted h1 successfully",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "d1",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "path" : "/var/log/d.log",
+                     "rate_limit" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 1
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_path_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "path",
+                     "message" : "Please specify an alert pipe"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_path_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "errors" : [
+                  {
+                     "field" : "path",
+                     "message" : "Please specify an alert pipe"
+                  }
+               ],
+               "message" : "Unable to validate",
+               "status" : 422
+            },
+            "code" : 422
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_path_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value1\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value1",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_rate_limit_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_rate_limit_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_rate_limit_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_regex_other" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=disabled\nrate_limit=0s\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n\n[h1 rule r1]\naction1=modify_node: mac, $mac, notes, two\naction0=modify_node: mac, $mac\nip_mac_translation=enabled\nlast_if_match=enabled\nregex=(?P<mac>[0-9a-f:]+)\naction2=reevaluate_access: mac, $mac\nrate_limit=0s\n\n[h1 rule r2]\nrate_limit=0s\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "h1",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "h1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "/var/log/x.log",
+                  "rate_limit" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "rules" : [
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac"
+                           },
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, notes, two"
+                           },
+                           {
+                              "api_method" : "reevaluate_access",
+                              "api_parameters" : "mac, $mac"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : "enabled",
+                        "name" : "r1",
+                        "rate_limit" : {
+                           "interval" : "0",
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<mac>[0-9a-f:]+)"
+                     },
+                     {
+                        "actions" : [],
+                        "ip_mac_translation" : "disabled",
+                        "last_if_match" : null,
+                        "name" : "r2",
+                        "rate_limit" : {
+                           "interval" : "0",
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<ip>\\S+)"
+                     }
+                  ],
+                  "status" : "disabled",
+                  "type" : "regex"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_regex_rules" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n\n[h1 rule r2]\naction0=modify_node: mac, $mac, pid, $user\nrate_limit=HASH(0x55de1b12d8d0)\nip_mac_translation=enabled\nregex=(?P<ip>\\S+) user (?P<user>\\w+)\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "h1",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "h1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "/var/log/x.log",
+                  "rate_limit" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "rules" : [
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, pid, $user"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : null,
+                        "name" : "r2",
+                        "rate_limit" : {
+                           "interval" : null,
+                           "unit" : null
+                        },
+                        "regex" : "(?P<ip>\\S+) user (?P<user>\\w+)"
+                     }
+                  ],
+                  "status" : "enabled",
+                  "type" : "regex"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_status_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_status_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "patch_status_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=disabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "id" : "configapi_test",
+               "message" : "Settings updated",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value",
+                  "rate_limit" : {
+                     "interval" : 1,
+                     "unit" : "s"
+                  },
+                  "status" : "disabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=disabled\npath=value1\nrate_limit=2s\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value1",
+                  "rate_limit" : {
+                     "interval" : 2,
+                     "unit" : "s"
+                  },
+                  "status" : "disabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=dhcp\npath=value1\nrate_limit=HASH(0x55de1ae06480)\n",
+      "results" : [
+         {
+            "body" : {
+               "message" : "Settings replaced",
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "item" : {
+                  "id" : "configapi_test",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "value1",
+                  "rate_limit" : {
+                     "interval" : null,
+                     "unit" : null
+                  },
+                  "status" : "enabled",
+                  "type" : "dhcp"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "read_regex_rules" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "results" : [
+         {
+            "body" : {
+               "item" : {
+                  "id" : "h1",
+                  "not_deletable" : false,
+                  "not_sortable" : false,
+                  "path" : "/var/log/x.log",
+                  "rate_limit" : {
+                     "interval" : 0,
+                     "unit" : "s"
+                  },
+                  "rules" : [
+                     {
+                        "actions" : [
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac"
+                           },
+                           {
+                              "api_method" : "modify_node",
+                              "api_parameters" : "mac, $mac, notes, two"
+                           },
+                           {
+                              "api_method" : "reevaluate_access",
+                              "api_parameters" : "mac, $mac"
+                           }
+                        ],
+                        "ip_mac_translation" : "enabled",
+                        "last_if_match" : "enabled",
+                        "name" : "r1",
+                        "rate_limit" : {
+                           "interval" : 0,
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<mac>[0-9a-f:]+)"
+                     },
+                     {
+                        "actions" : [],
+                        "ip_mac_translation" : "disabled",
+                        "last_if_match" : null,
+                        "name" : "r2",
+                        "rate_limit" : {
+                           "interval" : 0,
+                           "unit" : "s"
+                        },
+                        "regex" : "(?P<ip>\\S+)"
+                     }
+                  ],
+                  "status" : "enabled",
+                  "type" : "regex"
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "h1",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "path" : "/var/log/x.log",
+                     "rate_limit" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "rules" : [
+                        {
+                           "actions" : [
+                              {
+                                 "api_method" : "modify_node",
+                                 "api_parameters" : "mac, $mac"
+                              },
+                              {
+                                 "api_method" : "modify_node",
+                                 "api_parameters" : "mac, $mac, notes, two"
+                              },
+                              {
+                                 "api_method" : "reevaluate_access",
+                                 "api_parameters" : "mac, $mac"
+                              }
+                           ],
+                           "ip_mac_translation" : "enabled",
+                           "last_if_match" : "enabled",
+                           "name" : "r1",
+                           "rate_limit" : {
+                              "interval" : 0,
+                              "unit" : "s"
+                           },
+                           "regex" : "(?P<mac>[0-9a-f:]+)"
+                        },
+                        {
+                           "actions" : [],
+                           "ip_mac_translation" : "disabled",
+                           "last_if_match" : null,
+                           "name" : "r2",
+                           "rate_limit" : {
+                              "interval" : 0,
+                              "unit" : "s"
+                           },
+                           "regex" : "(?P<ip>\\S+)"
+                        }
+                     ],
+                     "status" : "enabled",
+                     "type" : "regex"
+                  },
+                  {
+                     "id" : "d1",
+                     "not_deletable" : false,
+                     "not_sortable" : false,
+                     "path" : "/var/log/d.log",
+                     "rate_limit" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Unknown error getting item",
+               "status" : 500
+            },
+            "code" : 500
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "dhcp",
+                           "value" : "dhcp"
+                        },
+                        {
+                           "text" : "fortianalyser",
+                           "value" : "fortianalyser"
+                        },
+                        {
+                           "text" : "fortigate_dhcp",
+                           "value" : "fortigate_dhcp"
+                        },
+                        {
+                           "text" : "nexpose",
+                           "value" : "nexpose"
+                        },
+                        {
+                           "text" : "regex",
+                           "value" : "regex"
+                        },
+                        {
+                           "text" : "security_onion",
+                           "value" : "security_onion"
+                        },
+                        {
+                           "text" : "snort",
+                           "value" : "snort"
+                        },
+                        {
+                           "text" : "suricata",
+                           "value" : "suricata"
+                        },
+                        {
+                           "text" : "suricata_md5",
+                           "value" : "suricata_md5"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "dhcp",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "fortianalyser",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "fortigate_dhcp",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "nexpose",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "rules" : {
+                     "default" : [],
+                     "implied" : null,
+                     "item" : {
+                        "default" : null,
+                        "implied" : null,
+                        "placeholder" : null,
+                        "properties" : {
+                           "actions" : {
+                              "default" : [],
+                              "implied" : null,
+                              "item" : {
+                                 "default" : null,
+                                 "implied" : null,
+                                 "placeholder" : null,
+                                 "properties" : {
+                                    "api_method" : {
+                                       "allow_custom" : false,
+                                       "allowed" : [
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "pid, $pid"
+                                                }
+                                             },
+                                             "text" : "Create new user account",
+                                             "value" : "add_person"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, security_event_id , SECURITY_EVENT_ID"
+                                                }
+                                             },
+                                             "text" : "Close security event",
+                                             "value" : "close_security_event"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "ip, $ip"
+                                                }
+                                             },
+                                             "text" : "Deregister node by IP",
+                                             "value" : "deregister_node_ip"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, username, $username"
+                                                }
+                                             },
+                                             "text" : "Register node by MAC",
+                                             "value" : "dynamic_register_node"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac"
+                                                }
+                                             },
+                                             "text" : "fingerbank_lookup",
+                                             "value" : "fingerbank_lookup"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, ip, $ip, timeout, $timeout"
+                                                }
+                                             },
+                                             "text" : "firewall_sso_call",
+                                             "value" : "firewall_sso_call"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac"
+                                                }
+                                             },
+                                             "text" : "Modify node by MAC",
+                                             "value" : "modify_node"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "pid, $pid"
+                                                }
+                                             },
+                                             "text" : "Modify existing user",
+                                             "value" : "modify_person"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, reason, $reason"
+                                                }
+                                             },
+                                             "text" : "Reevaluate access by MAC",
+                                             "value" : "reevaluate_access"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, pid, $pid"
+                                                }
+                                             },
+                                             "text" : "Register a new node by PID",
+                                             "value" : "register_node"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "ip, $ip, pid, $pid"
+                                                }
+                                             },
+                                             "text" : "Register node by IP",
+                                             "value" : "register_node_ip"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "$mac"
+                                                }
+                                             },
+                                             "text" : "Release all security events for node by MAC",
+                                             "value" : "release_all_security_events"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "role, $role"
+                                                }
+                                             },
+                                             "text" : "role_detail",
+                                             "value" : "role_detail"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "$ip, mac, $mac, net_type, TYPE"
+                                                }
+                                             },
+                                             "text" : "Launch a scan for the device",
+                                             "value" : "trigger_scan"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, tid, TYPEID, type, TYPE"
+                                                }
+                                             },
+                                             "text" : "Trigger a security event",
+                                             "value" : "trigger_security_event"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "pid, $pid"
+                                                }
+                                             },
+                                             "text" : "Deregister node by PID",
+                                             "value" : "unreg_node_for_pid"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, ip, $ip"
+                                                }
+                                             },
+                                             "text" : "Update ip4log by IP and MAC",
+                                             "value" : "update_ip4log"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, ip, $ip"
+                                                }
+                                             },
+                                             "text" : "Update ip6log by IP and MAC",
+                                             "value" : "update_ip6log"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "role, $role"
+                                                }
+                                             },
+                                             "text" : "Update role configuration",
+                                             "value" : "update_role_configuration"
+                                          },
+                                          {
+                                             "sibling" : {
+                                                "api_parameters" : {
+                                                   "default" : "mac, $mac, ip, $ip"
+                                                }
+                                             },
+                                             "text" : "update_switch_role_network",
+                                             "value" : "update_switch_role_network"
+                                          }
+                                       ],
+                                       "default" : null,
+                                       "implied" : null,
+                                       "placeholder" : null,
+                                       "required" : true,
+                                       "type" : "string"
+                                    },
+                                    "api_parameters" : {
+                                       "default" : null,
+                                       "implied" : null,
+                                       "placeholder" : null,
+                                       "required" : true,
+                                       "type" : "string"
+                                    }
+                                 },
+                                 "required" : false,
+                                 "type" : "object"
+                              },
+                              "placeholder" : null,
+                              "required" : false,
+                              "type" : "array"
+                           },
+                           "ip_mac_translation" : {
+                              "allow_custom" : false,
+                              "allowed" : [
+                                 {
+                                    "text" : "enabled",
+                                    "value" : "enabled"
+                                 },
+                                 {
+                                    "text" : "disabled",
+                                    "value" : "disabled"
+                                 }
+                              ],
+                              "default" : "enabled",
+                              "implied" : null,
+                              "placeholder" : null,
+                              "required" : false,
+                              "type" : "string"
+                           },
+                           "last_if_match" : {
+                              "allow_custom" : false,
+                              "allowed" : [
+                                 {
+                                    "text" : "enabled",
+                                    "value" : "enabled"
+                                 },
+                                 {
+                                    "text" : "disabled",
+                                    "value" : "disabled"
+                                 }
+                              ],
+                              "default" : null,
+                              "implied" : null,
+                              "placeholder" : null,
+                              "required" : false,
+                              "type" : "string"
+                           },
+                           "name" : {
+                              "default" : null,
+                              "implied" : null,
+                              "placeholder" : null,
+                              "required" : true,
+                              "type" : "string"
+                           },
+                           "rate_limit" : {
+                              "default" : {
+                                 "interval" : 0,
+                                 "unit" : "s"
+                              },
+                              "implied" : null,
+                              "placeholder" : null,
+                              "properties" : {
+                                 "interval" : {
+                                    "default" : 0,
+                                    "implied" : null,
+                                    "min_value" : 0,
+                                    "placeholder" : null,
+                                    "required" : false,
+                                    "type" : "integer"
+                                 },
+                                 "unit" : {
+                                    "allow_custom" : false,
+                                    "allowed" : [
+                                       {
+                                          "text" : "seconds",
+                                          "value" : "s"
+                                       },
+                                       {
+                                          "text" : "minutes",
+                                          "value" : "m"
+                                       },
+                                       {
+                                          "text" : "hours",
+                                          "value" : "h"
+                                       },
+                                       {
+                                          "text" : "days",
+                                          "value" : "D"
+                                       },
+                                       {
+                                          "text" : "weeks",
+                                          "value" : "W"
+                                       },
+                                       {
+                                          "text" : "months",
+                                          "value" : "M"
+                                       },
+                                       {
+                                          "text" : "years",
+                                          "value" : "Y"
+                                       }
+                                    ],
+                                    "default" : "s",
+                                    "implied" : null,
+                                    "placeholder" : null,
+                                    "required" : false,
+                                    "type" : "string"
+                                 }
+                              },
+                              "required" : false,
+                              "type" : "object"
+                           },
+                           "regex" : {
+                              "default" : null,
+                              "implied" : null,
+                              "placeholder" : null,
+                              "required" : true,
+                              "type" : "string"
+                           }
+                        },
+                        "required" : false,
+                        "type" : "object"
+                     },
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "array"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "regex",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "security_onion",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "snort",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "suricata",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "id" : {
+                     "default" : null,
+                     "implied" : null,
+                     "pattern" : {
+                        "message" : "The id is invalid. The id can only contain alphanumeric characters, dashes, period and underscores.",
+                        "regex" : "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"
+                     },
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "path" : {
+                     "default" : null,
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  },
+                  "rate_limit" : {
+                     "default" : {
+                        "interval" : 0,
+                        "unit" : "s"
+                     },
+                     "implied" : null,
+                     "placeholder" : null,
+                     "properties" : {
+                        "interval" : {
+                           "default" : 0,
+                           "implied" : null,
+                           "min_value" : 0,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "integer"
+                        },
+                        "unit" : {
+                           "allow_custom" : false,
+                           "allowed" : [
+                              {
+                                 "text" : "seconds",
+                                 "value" : "s"
+                              },
+                              {
+                                 "text" : "minutes",
+                                 "value" : "m"
+                              },
+                              {
+                                 "text" : "hours",
+                                 "value" : "h"
+                              },
+                              {
+                                 "text" : "days",
+                                 "value" : "D"
+                              },
+                              {
+                                 "text" : "weeks",
+                                 "value" : "W"
+                              },
+                              {
+                                 "text" : "months",
+                                 "value" : "M"
+                              },
+                              {
+                                 "text" : "years",
+                                 "value" : "Y"
+                              }
+                           ],
+                           "default" : "s",
+                           "implied" : null,
+                           "placeholder" : null,
+                           "required" : false,
+                           "type" : "string"
+                        }
+                     },
+                     "required" : false,
+                     "type" : "object"
+                  },
+                  "status" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "enabled",
+                           "value" : "enabled"
+                        },
+                        {
+                           "text" : "disabled",
+                           "value" : "disabled"
+                        }
+                     ],
+                     "default" : "enabled",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : false,
+                     "type" : "string"
+                  },
+                  "type" : {
+                     "default" : "suricata_md5",
+                     "implied" : null,
+                     "placeholder" : null,
+                     "required" : true,
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "meta" : {
+                  "type" : {
+                     "allow_custom" : false,
+                     "allowed" : [
+                        {
+                           "text" : "dhcp",
+                           "value" : "dhcp"
+                        },
+                        {
+                           "text" : "fortianalyser",
+                           "value" : "fortianalyser"
+                        },
+                        {
+                           "text" : "fortigate_dhcp",
+                           "value" : "fortigate_dhcp"
+                        },
+                        {
+                           "text" : "nexpose",
+                           "value" : "nexpose"
+                        },
+                        {
+                           "text" : "regex",
+                           "value" : "regex"
+                        },
+                        {
+                           "text" : "security_onion",
+                           "value" : "security_onion"
+                        },
+                        {
+                           "text" : "snort",
+                           "value" : "snort"
+                        },
+                        {
+                           "text" : "suricata",
+                           "value" : "suricata"
+                        },
+                        {
+                           "text" : "suricata_md5",
+                           "value" : "suricata_md5"
+                        }
+                     ],
+                     "type" : "string"
+                  }
+               },
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "errors" : [],
+               "message" : "Item (nope) not found",
+               "status" : 404
+            },
+            "code" : 404
+         },
+         {
+            "body" : {
+               "items" : [],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 0
+            },
+            "code" : 200
+         }
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test2]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n\n[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "results" : [
+         {
+            "body" : {
+               "status" : 200
+            },
+            "code" : 200
+         },
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "id" : "configapi_test2"
+                  },
+                  {
+                     "id" : "configapi_test"
+                  }
+               ],
+               "prevCursor" : 0,
+               "status" : 200,
+               "total_count" : 2
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

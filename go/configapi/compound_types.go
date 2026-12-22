@@ -434,6 +434,7 @@ func PfdetectRegexRuleField(name string) Field {
 	rateLimit.Label = "Rate Limit"
 	// default_method { unit => 's', interval => 0 }
 	rateLimit.Defaulted, rateLimit.Default = true, strPtr("0s")
+	rateLimit.StaticDefault = map[string]any{"interval": 0, "unit": "s"}
 	return Field{
 		Name: name,
 		Type: "object",

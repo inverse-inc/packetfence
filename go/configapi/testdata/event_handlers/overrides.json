@@ -1,0 +1,293 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "id": "configapi_test_import",
+        "path": "value",
+        "rate_limit": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "status": "enabled",
+        "type": "dhcp"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "id": "configapi_test",
+        "path": "value1",
+        "rate_limit": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "status": "disabled",
+        "type": "dhcp"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "path": "value",
+      "rate_limit": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "status": "enabled",
+      "type": "dhcp"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=dhcp\nstatus=disabled\npath=value1\nrate_limit=2s\n\n[configapi_test_import]\npath=value\nrate_limit=1s\nstatus=enabled\ntype=dhcp\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "path": "value1",
+      "rate_limit": {
+       "interval": 2,
+       "unit": "s"
+      },
+      "status": "disabled",
+      "type": "dhcp"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=dhcp\nstatus=disabled\npath=value1\nrate_limit=2s\n"
+ },
+ "create_regex_rules": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "h1",
+     "message": "'h1' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "id": "h1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "path": "/var/log/x.log",
+      "rate_limit": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "rules": [
+       {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, ip, $ip"
+         },
+         {
+          "api_method": "reevaluate_access",
+          "api_parameters": "mac, $mac"
+         }
+        ],
+        "ip_mac_translation": "enabled",
+        "last_if_match": "enabled",
+        "name": "r1",
+        "rate_limit": {
+         "interval": "5",
+         "unit": "s"
+        },
+        "regex": "(?P\u003cmac\u003e[0-9a-f:]+) (?P\u003cip\u003e\\S+)"
+       },
+       {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, pid, $user"
+         }
+        ],
+        "ip_mac_translation": "enabled",
+        "last_if_match": null,
+        "name": "r2",
+        "rate_limit": {
+         "interval": 0,
+         "unit": "s"
+        },
+        "regex": "(?P\u003cip\u003e\\S+) user (?P\u003cuser\u003e\\w+)"
+       }
+      ],
+      "status": "enabled",
+      "type": "regex"
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "h1",
+       "path": "/var/log/x.log",
+       "rules": [
+        {
+         "actions": [
+          "modify_node: mac, $mac, ip, $ip",
+          "reevaluate_access: mac, $mac"
+         ],
+         "ip_mac_translation": "enabled",
+         "last_if_match": "enabled",
+         "name": "r1",
+         "rate_limit": "5s",
+         "regex": "(?P\u003cmac\u003e[0-9a-f:]+) (?P\u003cip\u003e\\S+)"
+        },
+        {
+         "actions": [
+          "modify_node: mac, $mac, pid, $user"
+         ],
+         "ip_mac_translation": "enabled",
+         "name": "r2",
+         "regex": "(?P\u003cip\u003e\\S+) user (?P\u003cuser\u003e\\w+)"
+        }
+       ],
+       "type": "regex"
+      }
+     ],
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 1
+    }
+   }
+  ],
+  "file": "[h1]\npath=/var/log/x.log\ntype=regex\n\n[h1 rule r1]\naction0=modify_node: mac, $mac, ip, $ip\naction1=reevaluate_access: mac, $mac\nip_mac_translation=enabled\nlast_if_match=enabled\nrate_limit=5s\nregex=(?P\u003cmac\u003e[0-9a-f:]+) (?P\u003cip\u003e\\S+)\n\n[h1 rule r2]\naction0=modify_node: mac, $mac, pid, $user\nip_mac_translation=enabled\nregex=(?P\u003cip\u003e\\S+) user (?P\u003cuser\u003e\\w+)\n"
+ },
+ "patch_regex_rules": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "h1",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "id": "h1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "path": "/var/log/x.log",
+      "rate_limit": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "rules": [
+       {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, pid, $user"
+         }
+        ],
+        "ip_mac_translation": "enabled",
+        "last_if_match": null,
+        "name": "r2",
+        "rate_limit": {
+         "interval": 0,
+         "unit": "s"
+        },
+        "regex": "(?P\u003cip\u003e\\S+) user (?P\u003cuser\u003e\\w+)"
+       }
+      ],
+      "status": "enabled",
+      "type": "regex"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n\n[h1 rule r2]\naction0=modify_node: mac, $mac, pid, $user\nip_mac_translation=enabled\nregex=(?P\u003cip\u003e\\S+) user (?P\u003cuser\u003e\\w+)\n"
+ },
+ "put_required_only": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "path": "value1",
+      "rate_limit": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "status": "enabled",
+      "type": "dhcp"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=dhcp\npath=value1\nrate_limit=1s\n"
+ }
+}

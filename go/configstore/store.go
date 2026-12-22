@@ -70,6 +70,16 @@ type Store struct {
 	// ClearSection clears the section before an update (the ClearSection of
 	// a cleanupBeforeCommit): the parameters not in the values are removed
 	ClearSection bool
+	// SectionFilter is an override of _Sections: the sections that are
+	// items (ex: not the sub-sections of an item), all when nil
+	SectionFilter func(section string) bool
+	// AfterRead completes an item read with the session, after
+	// CleanupAfterRead (ex: the sub-sections of an item)
+	AfterRead func(ss *Session, id string, item Item)
+	// UpdateSection is an override of _update_section, called by Create and
+	// Update after CleanupBeforeCommit: it writes the values with
+	// Session.WriteSection
+	UpdateSection func(ss *Session, section string, values Item) error
 }
 
 func (s *Store) lockDir() string {
@@ -181,7 +191,49 @@ func (ss *Session) Close() {
 
 // IDs are the sections, in the file order (readAllIds)
 func (ss *Session) IDs() []string {
+	if ss.store.SectionFilter == nil {
+		return ss.cfg.Sections()
+	}
+
+	var ids []string
+	for _, section := range ss.cfg.Sections() {
+		if ss.store.SectionFilter(section) {
+			ids = append(ids, section)
+		}
+	}
+
+	return ids
+}
+
+// Sections are all the sections of the file, the sub-sections included
+func (ss *Session) Sections() []string {
 	return ss.cfg.Sections()
+}
+
+// DeleteSection deletes a section of the file (a sub-section)
+func (ss *Session) DeleteSection(section string) error {
+	return ss.cfg.DeleteSection(section)
+}
+
+// WriteSection is pf::ConfigStore::_update_section: it writes the values in
+// a section, added when it does not exist
+func (ss *Session) WriteSection(section string, values Item) error {
+	if !ss.cfg.SectionExists(section) {
+		if err := ss.cfg.AddSection(section); err != nil {
+			return err
+		}
+	}
+
+	return ss.updateSection(section, values)
+}
+
+// writeItem writes the values of an item: UpdateSection or WriteSection
+func (ss *Session) writeItem(section string, values Item) error {
+	if ss.store.UpdateSection != nil {
+		return ss.store.UpdateSection(ss, section, values)
+	}
+
+	return ss.updateSection(section, values)
 }
 
 // Exists tells if a section exists (hasId)
@@ -258,6 +310,10 @@ func (ss *Session) Read(id, idKey string) Item {
 	item := ss.ReadRaw(id, idKey)
 	if item != nil && ss.store.CleanupAfterRead != nil {
 		ss.store.CleanupAfterRead(id, item)
+	}
+
+	if item != nil && ss.store.AfterRead != nil {
+		ss.store.AfterRead(ss, id, item)
 	}
 
 	return item
@@ -349,7 +405,7 @@ func (ss *Session) Create(id string, values Item) error {
 		return err
 	}
 
-	return ss.updateSection(id, values)
+	return ss.writeItem(id, values)
 }
 
 // Update changes the values of an existing section, ErrNotFound when it does
@@ -373,7 +429,7 @@ func (ss *Session) Update(id string, values Item) error {
 		}
 	}
 
-	return ss.updateSection(id, values)
+	return ss.writeItem(id, values)
 }
 
 // toVals is the value of a parameter as INI values, ok is false for nil

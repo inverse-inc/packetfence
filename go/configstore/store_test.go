@@ -462,3 +462,76 @@ func TestCanDeleteHook(t *testing.T) {
 		t.Errorf("Remove free: %s", err)
 	}
 }
+
+func TestClearSection(t *testing.T) {
+	s, _ := newTestStore(t, "[a]\nkept=1\nextra=2\n")
+	s.ClearSection = true
+	ss := openWrite(t, s)
+	if err := ss.Update("a", Item{"kept": "3"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := ss.Read("a", ""); !reflect.DeepEqual(got, Item{"kept": "3"}) {
+		t.Errorf("got %v, want only kept", got)
+	}
+}
+
+func TestSubSectionHooks(t *testing.T) {
+	s, _ := newTestStore(t, "[a]\nk=1\n\n[a sub x]\nv=1\n\n[b]\nk=2\n")
+	s.SectionFilter = func(section string) bool { return !strings.Contains(section, " ") }
+	s.AfterRead = func(ss *Session, id string, item Item) {
+		var subs []string
+		for _, section := range ss.Sections() {
+			if name, ok := strings.CutPrefix(section, id+" sub "); ok {
+				subs = append(subs, name)
+			}
+		}
+
+		item["subs"] = subs
+	}
+	s.UpdateSection = func(ss *Session, section string, values Item) error {
+		subs, _ := values["subs"].([]string)
+		delete(values, "subs")
+		if err := ss.WriteSection(section, values); err != nil {
+			return err
+		}
+
+		for _, sub := range ss.Sections() {
+			if strings.HasPrefix(sub, section+" sub ") {
+				if err := ss.DeleteSection(sub); err != nil {
+					return err
+				}
+			}
+		}
+
+		for _, name := range subs {
+			if err := ss.WriteSection(section+" sub "+name, Item{"v": name}); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	}
+
+	ss := openWrite(t, s)
+	if got := ss.IDs(); !reflect.DeepEqual(got, []string{"a", "b"}) {
+		t.Errorf("IDs: got %v", got)
+	}
+
+	if got := ss.Read("a", "")["subs"]; !reflect.DeepEqual(got, []string{"x"}) {
+		t.Errorf("subs of a: got %v", got)
+	}
+
+	if err := ss.Update("a", Item{"k": "3", "subs": []string{"y", "z"}}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := ss.Create("c", Item{"k": "4", "subs": []string{"w"}}); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{"a", "b", "a sub y", "a sub z", "c", "c sub w"}
+	if got := ss.Sections(); !reflect.DeepEqual(got, want) {
+		t.Errorf("Sections: got %v, want %v", got, want)
+	}
+}

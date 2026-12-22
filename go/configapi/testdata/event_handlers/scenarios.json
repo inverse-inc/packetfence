@@ -1,0 +1,1003 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers/bulk_import",
+            {
+               "items" : [
+                  {
+                     "id" : "configapi_test_import",
+                     "path" : "value",
+                     "rate_limit" : {
+                        "interval" : 1,
+                        "unit" : "s"
+                     },
+                     "status" : "enabled",
+                     "type" : "dhcp"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value1",
+                     "rate_limit" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "status" : "disabled",
+                     "type" : "dhcp"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handlers/bulk_update",
+            {
+               "items" : [
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value1",
+                     "rate_limit" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "status" : "disabled",
+                     "type" : "dhcp"
+                  },
+                  {
+                     "id" : "configapi_test",
+                     "path" : "value1",
+                     "rate_limit" : {
+                        "interval" : 2,
+                        "unit" : "s"
+                     },
+                     "status" : "disabled",
+                     "type" : "dhcp"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create_bad_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "nope"
+            }
+         ]
+      ]
+   },
+   "create_dhcp" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "dhcp"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "dhcp"
+            }
+         ]
+      ]
+   },
+   "create_fortianalyser" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "fortianalyser"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_fortigate_dhcp" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "fortigate_dhcp"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_missing_path" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "dhcp"
+            }
+         ]
+      ]
+   },
+   "create_missing_type" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_nexpose" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "nexpose"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "dhcp"
+            }
+         ]
+      ]
+   },
+   "create_regex" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "rules" : [
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, ip, $ip"
+                        },
+                        {
+                           "api_method" : "reevaluate_access",
+                           "api_parameters" : "mac, $mac"
+                        }
+                     ],
+                     "ip_mac_translation" : "enabled",
+                     "last_if_match" : "enabled",
+                     "name" : "r1",
+                     "rate_limit" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                  }
+               ],
+               "status" : "enabled",
+               "type" : "regex"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_regex_bad_rules" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "h2",
+               "path" : "/var/log/x.log",
+               "rules" : [
+                  {
+                     "actions" : [],
+                     "name" : "r1",
+                     "regex" : "(?<bad"
+                  },
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac"
+                        }
+                     ],
+                     "ip_mac_translation" : "disabled",
+                     "name" : "r2",
+                     "regex" : "(?P<ip>\\S+)"
+                  },
+                  {
+                     "regex" : "x"
+                  }
+               ],
+               "type" : "regex"
+            }
+         ]
+      ]
+   },
+   "create_regex_rules" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "h1",
+               "path" : "/var/log/x.log",
+               "rules" : [
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, ip, $ip"
+                        },
+                        {
+                           "api_method" : "reevaluate_access",
+                           "api_parameters" : "mac, $mac"
+                        }
+                     ],
+                     "ip_mac_translation" : "enabled",
+                     "last_if_match" : "enabled",
+                     "name" : "r1",
+                     "rate_limit" : {
+                        "interval" : 5,
+                        "unit" : "s"
+                     },
+                     "regex" : "(?P<mac>[0-9a-f:]+) (?P<ip>\\S+)"
+                  },
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, pid, $user"
+                        }
+                     ],
+                     "ip_mac_translation" : "enabled",
+                     "name" : "r2",
+                     "regex" : "(?P<ip>\\S+) user (?P<user>\\w+)"
+                  }
+               ],
+               "type" : "regex"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/h1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_security_onion" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "security_onion"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_snort" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "snort"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_suricata" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "suricata"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_suricata_md5" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/event_handlers",
+            {
+               "id" : "configapi_test",
+               "path" : "value",
+               "rate_limit" : {
+                  "interval" : 1,
+                  "unit" : "s"
+               },
+               "status" : "enabled",
+               "type" : "suricata_md5"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/event_handlers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete_regex" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/event_handler/h1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers",
+            null
+         ]
+      ]
+   },
+   "patch_path_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "path" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_path_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "path" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_path_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "path" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_rate_limit_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "rate_limit" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_rate_limit_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "rate_limit" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_rate_limit_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "rate_limit" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_regex_other" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/h1",
+            {
+               "status" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/h1",
+            null
+         ]
+      ]
+   },
+   "patch_regex_rules" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/h1",
+            {
+               "rules" : [
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, pid, $user"
+                        }
+                     ],
+                     "ip_mac_translation" : "enabled",
+                     "name" : "r2",
+                     "regex" : "(?P<ip>\\S+) user (?P<user>\\w+)"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/h1",
+            null
+         ]
+      ]
+   },
+   "patch_status_empty" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "status" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_status_null" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "status" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_status_value" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "status" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "path" : "value1",
+               "rate_limit" : {
+                  "interval" : 2,
+                  "unit" : "s"
+               },
+               "status" : "disabled",
+               "type" : "dhcp"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/event_handler/configapi_test",
+            {
+               "path" : "value1",
+               "type" : "dhcp"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/configapi_test",
+            null
+         ]
+      ]
+   },
+   "read_regex_rules" : {
+      "file" : "[h1]\ntype=regex\npath=/var/log/x.log\nstatus=enabled\nrate_limit=0s\n\n[h1 rule r1]\nregex=(?P<mac>[0-9a-f:]+)\naction0=modify_node: mac, $mac\naction10=reevaluate_access: mac, $mac\naction2=modify_node: mac, $mac, notes, two\nlast_if_match=enabled\n\n[h1 rule r2]\nregex=(?P<ip>\\S+)\nip_mac_translation=disabled\n\n[orphan rule x]\nregex=.*\n\n[d1]\ntype=dhcp\npath=/var/log/d.log\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/event_handler/h1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/orphan%20rule%20x",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/event_handlers/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "contains",
+                  "value" : "rule"
+               }
+            }
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/event_handlers",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=dhcp",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=fortianalyser",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=fortigate_dhcp",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=nexpose",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=regex",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=security_onion",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=snort",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=suricata",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=suricata_md5",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handlers?type=nope",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handler/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/event_handler/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/event_handlers/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n\n[configapi_test2]\ntype=dhcp\nstatus=enabled\npath=value\nrate_limit=1s\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/event_handlers/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/event_handlers?fields=id",
+            null
+         ]
+      ]
+   }
+}

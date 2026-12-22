@@ -265,6 +265,15 @@ func (f *Field) format(v any, ints bool) any {
 			sv, set := stored[sub.Name]
 			switch {
 			case set:
+			case sub.Defaulted && sub.StaticDefault != nil:
+				// a hash default: as is, its numbers are numbers
+				d := make(map[string]any, len(sub.StaticDefault))
+				for k, v := range sub.StaticDefault {
+					d[k] = v
+				}
+
+				out[sub.Name] = d
+				continue
 			case sub.Defaulted && sub.Default != nil:
 				sv = *sub.Default
 			case sub.Fields == nil && sub.Contains == nil:
