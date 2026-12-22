@@ -28,18 +28,27 @@ func TestJobStatusHandleStatus(t *testing.T) {
 
 	ctx := context.Background()
 
-	_, err := jobStatus.redis.FlushAll(ctx).Result()
-	sharedutils.CheckError(err)
+	// Unique job IDs and targeted deletes instead of FLUSHALL: FLUSHALL also
+	// triggers a synchronous RDB save on redis-queue, which can outlast the
+	// client read timeout on a busy host.
+	id, _ := uuid.NewV7()
+	jobId := "job-status-test-" + id.String()
+	missingJobId := jobId + "-missing"
+	cleanup := func() {
+		_, err := jobStatus.redis.Del(ctx, jobId, jobStatus.jobStatusKey(jobId), missingJobId, jobStatus.jobStatusKey(missingJobId)).Result()
+		sharedutils.CheckError(err)
+	}
+	cleanup()
+	defer cleanup()
 
 	recorder := httptest.NewRecorder()
-	jobStatus.handleStatus(recorder, req, httprouter.Params{httprouter.Param{Key: "job_id", Value: "non-existant"}})
+	jobStatus.handleStatus(recorder, req, httprouter.Params{httprouter.Param{Key: "job_id", Value: missingJobId}})
 
 	if recorder.Code != http.StatusNotFound {
 		t.Error("Wrong status code from handleStatus")
 	}
 
-	jobId := "test"
-	_, err = jobStatus.redis.HSet(ctx, jobId, "something", "todo").Result()
+	_, err := jobStatus.redis.HSet(ctx, jobId, "something", "todo").Result()
 	sharedutils.CheckError(err)
 
 	recorder = httptest.NewRecorder()
@@ -80,8 +89,7 @@ func TestJobStatusHandleStatus(t *testing.T) {
 		t.Error("Wrong data for job status")
 	}
 
-	_, err = jobStatus.redis.FlushAll(ctx).Result()
-	sharedutils.CheckError(err)
+	cleanup()
 
 	recorder = httptest.NewRecorder()
 	jobStatus.handleStatus(recorder, req, httprouter.Params{httprouter.Param{Key: "job_id", Value: jobId}})
@@ -109,18 +117,16 @@ func TestStatusUpdater(t *testing.T) {
 
 	ctx := context.Background()
 
-	_, err := jobStatus.redis.FlushAll(ctx).Result()
-	sharedutils.CheckError(err)
-
 	uuid, _ := uuid.NewV7()
 	taskId := uuid.String()
+	defer jobStatus.redis.Del(ctx, taskId, jobStatus.jobStatusKey(taskId), jobStatus.jobStatusUpdatesKey(taskId))
 	recorder := httptest.NewRecorder()
 	jobStatus.handleStatus(recorder, req, httprouter.Params{httprouter.Param{Key: "job_id", Value: taskId}})
 	if recorder.Code != http.StatusNotFound {
 		t.Error("Wrong status code from handleStatus")
 	}
 	sq := pfqueueclient.NewStatusUpdater(taskId, time.Hour, jobStatus.redis)
-	err = sq.Start(ctx)
+	err := sq.Start(ctx)
 	if err != nil {
 		t.Fatalf("Cannot start: %v", err)
 	}
