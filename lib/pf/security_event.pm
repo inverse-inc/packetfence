@@ -19,6 +19,50 @@ Read the F<pf.conf> configuration file.
 
 use strict;
 use warnings;
+
+# Set up the exports before loading any module: some of them (pf::action,
+# pf::iptables, ...) load pf::security_event back and import from it while
+# this file is still being compiled, which would otherwise call an undefined
+# import method (a warning since Perl 5.40).
+BEGIN {
+    use Exporter ();
+    our ( @ISA, @EXPORT );
+    @ISA = qw(Exporter);
+    @EXPORT = qw(
+        security_event_db_prepare
+        $security_event_db_prepared
+
+        security_event_force_close
+        security_event_close
+        security_event_view
+        security_event_view_all
+        security_event_add
+        security_event_view_open
+        security_event_view_open_desc
+        security_event_view_open_uniq
+        security_event_view_desc
+        security_event_modify
+        security_event_trigger
+        security_event_count
+        security_event_count_reevaluate_access
+        security_event_view_top
+        security_event_delete
+        security_event_exist_open
+        security_event_exist_acct
+        security_event_exist_id
+        security_event_view_last_closed
+        security_event_maintenance
+        security_event_add_warnings
+        security_event_clear_warnings
+        security_event_last_warnings
+        security_event_add_errors
+        security_event_clear_errors
+        security_event_last_errors
+        security_event_run_delayed
+        security_event_count_security_event_id
+        security_event_count_open_security_event_id
+    );
+}
 use pf::log;
 use Readonly;
 use POSIX;
@@ -65,45 +109,6 @@ our %POST_CLOSE_ACTIONS = (
     },
 );
 
-BEGIN {
-    use Exporter ();
-    our ( @ISA, @EXPORT );
-    @ISA = qw(Exporter);
-    @EXPORT = qw(
-        security_event_db_prepare
-        $security_event_db_prepared
-
-        security_event_force_close
-        security_event_close
-        security_event_view
-        security_event_view_all
-        security_event_add
-        security_event_view_open
-        security_event_view_open_desc
-        security_event_view_open_uniq
-        security_event_view_desc
-        security_event_modify
-        security_event_trigger
-        security_event_count
-        security_event_count_reevaluate_access
-        security_event_view_top
-        security_event_delete
-        security_event_exist_open
-        security_event_exist_acct
-        security_event_exist_id
-        security_event_view_last_closed
-        security_event_maintenance
-        security_event_add_warnings
-        security_event_clear_warnings
-        security_event_last_warnings
-        security_event_add_errors
-        security_event_clear_errors
-        security_event_last_errors
-        security_event_run_delayed
-        security_event_count_security_event_id
-        security_event_count_open_security_event_id
-    );
-}
 use pf::action;
 use pf::accounting qw($ACCOUNTING_TRIGGER_RE);
 use pf::class qw(class_view);

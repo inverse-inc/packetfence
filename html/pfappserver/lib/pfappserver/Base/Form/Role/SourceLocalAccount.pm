@@ -17,7 +17,7 @@ use warnings;
 use pf::config qw(%Config);
 use namespace::autoclean;
 use HTML::FormHandler::Moose::Role;
-use pfappserver::Form::Field::Duration
+use pfappserver::Form::Field::Duration;
 with 'pfappserver::Base::Form::Role::Help';
 
 has_field 'create_local_account' => (

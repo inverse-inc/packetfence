@@ -34,7 +34,7 @@ use pf::constants;
 use pf::accounting qw(node_accounting_dynauth_attr);
 use pf::config qw ($WEBAUTH_WIRELESS $WEBAUTH_WIRED $WIRED_802_1X $WIRED_MAC_AUTH);
 use pf::constants::role qw($REJECT_ROLE);
-use pf::ip4log qw(mac2ip);
+use pf::ip4log;
 
 use base ('pf::Switch::Fortinet');
 

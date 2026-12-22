@@ -21,10 +21,10 @@ use pf::constants;
 use fingerbank::Constant;
 
 use pf::util;
-use pf::ssl qw(cn_from_dn);
+use pf::ssl;
 use pf::person;
 use pf::password;
-use pf::services::manager::radiusd_child qw(get_cn_and_cert_radiusd_certificates);
+use pf::services::manager::radiusd_child;
 
 use Crypt::GeneratePassword qw(word);
 

@@ -30,7 +30,7 @@ use pf::config qw(
     $WIRED_MAC_AUTH
     $WIRED_802_1X
 );
-use pf::radius::constants qw(%NAS_port_type);
+use pf::radius::constants;
 use pf::SwitchSupports qw(
     RoleBasedEnforcement
     ExternalPortal

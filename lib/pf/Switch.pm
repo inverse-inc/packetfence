@@ -53,7 +53,7 @@ use pf::node;
 use pf::cluster;
 # RADIUS constants (RADIUS:: namespace)
 use pf::radius::constants;
-use pf::roles::custom $ROLES_API_LEVEL;
+use pf::roles::custom;
 # SNMP constants (several standard-based and vendor-based namespaces)
 use pf::error::switch;
 use pf::util;

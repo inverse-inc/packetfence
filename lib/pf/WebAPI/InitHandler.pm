@@ -15,7 +15,7 @@ use strict;
 use warnings;
 
 use Apache2::RequestRec ();
-use pf::StatsD qw($statsd);
+use pf::StatsD;
 use pf::db;
 use pf::CHI;
 use pf::CHI::Request;

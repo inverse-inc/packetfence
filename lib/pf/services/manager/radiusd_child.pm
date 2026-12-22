@@ -37,7 +37,7 @@ use Socket;
 
 use pf::constants qw($TRUE $FALSE);
 use pf::error qw(is_error);
-use pf::ssl qw(x509_from_string cn_from_dn);
+use pf::ssl;
 
 use pf::file_paths qw(
     $conf_dir

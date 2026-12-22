@@ -110,7 +110,7 @@ sub description { 'Cisco IOS v12.2' }
 use pf::Switch::constants;
 use pf::util;
 use pf::config::util;
-use pf::role::custom $ROLE_API_LEVEL;
+use pf::role::custom;
 use pf::Connection::ProfileFactory;
 
 Readonly::Scalar our $Virtual => '5';

@@ -50,14 +50,14 @@ use pf::config qw(
     %ConfigFirewallSSO
 );
 use pf::api::jsonrpcclient;
-use pf::inline::custom $INLINE_API_LEVEL;
+use pf::inline::custom;
 use pf::iptables;
 use pf::locationlog;
 use pf::node;
 use pf::SwitchFactory;
 use pf::util;
 use pf::config::util;
-use pf::role::custom $ROLE_API_LEVEL;
+use pf::role::custom;
 use pf::client;
 use pf::cluster;
 use pf::constants::dhcp qw($DEFAULT_LEASE_LENGTH);

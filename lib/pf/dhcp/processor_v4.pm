@@ -34,7 +34,7 @@ use pf::config qw(
     $INLINE
 );
 use pf::db;
-use pf::inline::custom $INLINE_API_LEVEL;
+use pf::inline::custom;
 use pf::ip4log;
 use pf::lookup::node;
 use pf::node;

@@ -72,7 +72,7 @@ sub switchDriverId { 'arista_eos' }
 use pf::Switch::constants;
 use pf::util;
 use pf::config::util;
-use pf::role::custom $ROLE_API_LEVEL;
+use pf::role::custom;
 use pf::radius::constants;
 
 =head1 SUBROUTINES
