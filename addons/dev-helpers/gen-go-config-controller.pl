@@ -568,9 +568,8 @@ sub analyze_field {
     }
     elsif ($kind eq 'duration') {
         @gf{qw(duration constructor)} = (1, 'DurationField(' . go_str($name) . ')');
-        for my $a (qw(with_operator with_time_only)) {
-            $issue->(cat => 'field', what => "$at: Duration $a is not supported in Go") if $f->$a;
-        }
+        $gf{constructor} .= '.With(DurationTimeOnly)' if $f->with_time_only;
+        $issue->(cat => 'field', what => "$at: Duration with_operator is not supported in Go") if $f->with_operator;
     }
     elsif ($kind eq 'obfuscated') {
         $gf{obfuscated} = 1;

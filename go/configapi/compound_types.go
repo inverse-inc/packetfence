@@ -172,6 +172,55 @@ func PersonMappingField(name string) Field {
 	})
 }
 
+// networkBehaviorAttributes are the device attributes of the network
+// behavior policies (options_device_attributes)
+var networkBehaviorAttributes = []Option{
+	{Value: "dhcp_fingerprint", Label: "DHCP Fingerprint"},
+	{Value: "dhcp_vendor", Label: "DHCP vendor"},
+	{Value: "hostname", Label: "Hostname"},
+	{Value: "oui", Label: "OUI (Mac Vendor)"},
+	{Value: "destination_hosts", Label: "Destination Hosts"},
+	{Value: "mdns_services", Label: "mDNS services"},
+	{Value: "tcp_syn_signatures", Label: "TCP SYN signatures"},
+	{Value: "tcp_syn_ack_signatures", Label: "TCP SYN ACK signatures"},
+	{Value: "upnp_server_strings", Label: "UPnP Server Strings"},
+	{Value: "upnp_user_agents", Label: "UPnP User-Agents"},
+	{Value: "user_agents", Label: "HTTP User-Agents"},
+}
+
+// NetworkBehaviorPolicyAttributeWeightField is
+// pfappserver::Form::Field::NetworkBehaviorPolicyAttributeWeight: a device
+// attribute and its weight, "<type>:<value>" in the file
+func NetworkBehaviorPolicyAttributeWeightField(name string) Field {
+	return storedCompound(Field{
+		Name: name,
+		Type: "object",
+		Fields: []Field{
+			{Name: "type", Type: "string", Required: true, Options: func() []Option {
+				// options_type: the attributes as their own label
+				options := make([]Option, len(networkBehaviorAttributes))
+				for i, o := range networkBehaviorAttributes {
+					options[i] = Option{Value: o.Value, Label: o.Value}
+				}
+
+				return options
+			}},
+			{Name: "value", Type: "string"},
+		},
+	}, func(s string) map[string]any {
+		// split(":", $value): the first two parts
+		parts := strings.Split(s, ":")
+		v := map[string]any{"type": parts[0], "value": nil}
+		if len(parts) > 1 {
+			v["value"] = parts[1]
+		}
+
+		return v
+	}, func(v map[string]any) string {
+		return str(v["type"]) + ":" + str(v["value"])
+	})
+}
+
 var (
 	profileFilterStoredRe = regexp.MustCompile(`^([^:]+):(.+)$`)
 	// $PROFILE_FILTER_REGEX of pf::validation::profile_filters

@@ -745,7 +745,20 @@ var (
 		Option{Value: "D", Label: "days"}, Option{Value: "W", Label: "weeks"}, Option{Value: "M", Label: "months"},
 		Option{Value: "Y", Label: "years"},
 	)
+	durationTimeUnitOptions = StaticOptions(
+		Option{Value: "s", Label: "seconds"}, Option{Value: "m", Label: "minutes"}, Option{Value: "h", Label: "hours"},
+	)
 )
+
+// DurationTimeOnly is the with_time_only attribute of a Duration: its unit
+// is one of seconds, minutes and hours
+func DurationTimeOnly(f *Field) {
+	for i := range f.Fields {
+		if f.Fields[i].Name == "unit" {
+			f.Fields[i].Options = durationTimeUnitOptions
+		}
+	}
+}
 
 // inflateDuration is duration_inflate: {} when the value is not a duration
 func inflateDuration(v *string) map[string]any {

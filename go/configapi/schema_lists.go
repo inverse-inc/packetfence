@@ -143,8 +143,15 @@ func expandLists(names ...string) func(id string, item map[string]any) {
 func flattenLists(names ...string) func(id string, item map[string]any) {
 	return func(id string, item map[string]any) {
 		for _, name := range names {
-			if v, ok := item[name].([]string); ok {
+			switch v := item[name].(type) {
+			case []string:
 				item[name] = strings.Join(v, ",")
+			case []any:
+				parts := make([]string, 0, len(v))
+				for _, e := range v {
+					parts = append(parts, fmt.Sprint(e))
+				}
+				item[name] = strings.Join(parts, ",")
 			}
 		}
 	}

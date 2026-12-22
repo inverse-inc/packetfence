@@ -1,0 +1,714 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "blacklisted_ip_hosts_threshold": 1,
+        "blacklisted_ip_hosts_window": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "blacklisted_ports": "value",
+        "blacklisted_ports_window": {
+         "interval": 1,
+         "unit": "s"
+        },
+        "description": "value",
+        "device_attributes_diff_score": 1,
+        "device_attributes_diff_threshold_overrides": [
+         {
+          "type": "dhcp_fingerprint",
+          "value": "5"
+         }
+        ],
+        "id": "configapi_test_import",
+        "status": "enabled",
+        "watch_blacklisted_ips": "enabled",
+        "watched_device_attributes": [
+         "dhcp_fingerprint",
+         "oui"
+        ],
+        "whitelisted_ips": "value"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "blacklisted_ip_hosts_threshold",
+         "message": "Blacklisted ip hosts threshold field is required"
+        },
+        {
+         "field": "device_attributes_diff_score",
+         "message": "Device attributes diff score field is required"
+        },
+        {
+         "field": "status",
+         "message": "Status field is required"
+        },
+        {
+         "field": "watch_blacklisted_ips",
+         "message": "Watch blacklisted ips field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "blacklisted_ip_hosts_threshold": 2,
+        "blacklisted_ip_hosts_window": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "blacklisted_ports": "value1",
+        "blacklisted_ports_window": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "description": "value1",
+        "device_attributes_diff_score": 2,
+        "device_attributes_diff_threshold_overrides": [
+         {
+          "type": "oui",
+          "value": "3"
+         },
+         {
+          "type": "hostname",
+          "value": "1"
+         }
+        ],
+        "id": "configapi_test",
+        "status": "disabled",
+        "watch_blacklisted_ips": "disabled",
+        "watched_device_attributes": [
+         "dhcp_fingerprint",
+         "oui"
+        ],
+        "whitelisted_ips": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [],
+      "devices_included": [],
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\nstatus=disabled\nwatch_blacklisted_ips=disabled\nwhitelisted_ips=value1\nblacklisted_ip_hosts_window=2s\nblacklisted_ports=value1\nblacklisted_ports_window=2s\nblacklisted_ip_hosts_threshold=2\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=2\ndevice_attributes_diff_threshold_overrides=oui:3,hostname:1\n\n[configapi_test_import]\nblacklisted_ip_hosts_threshold=1\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\ndescription=value\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\nstatus=enabled\nwatch_blacklisted_ips=enabled\nwatched_device_attributes=dhcp_fingerprint,oui\nwhitelisted_ips=value\n"
+ },
+ "create_bad_values": {
+  "results": [
+   {
+    "code": 422,
+    "body": {
+     "errors": [
+      {
+       "field": "device_attributes_diff_threshold_overrides.0.type",
+       "message": "'nope' is not a valid value"
+      },
+      {
+       "field": "device_attributes_diff_threshold_overrides.1.type",
+       "message": "Type field is required"
+      },
+      {
+       "field": "devices_included",
+       "message": "'999999' is not a valid value '999999' is not found"
+      },
+      {
+       "field": "watched_device_attributes",
+       "message": "'nope' is not a valid value"
+      }
+     ],
+     "message": "Unable to validate",
+     "status": 422
+    }
+   }
+  ],
+  "file": ""
+ },
+ "create_devices": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "configapi_test",
+     "message": "'configapi_test' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [
+       "2",
+       "33450"
+      ],
+      "devices_included": [
+       "1",
+       "5"
+      ],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\nblacklisted_ip_hosts_threshold=1\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\ndescription=value\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\ndevices_excluded=2,33450\ndevices_included=1,5\nstatus=enabled\nwatch_blacklisted_ips=enabled\nwatched_device_attributes=dhcp_fingerprint,oui\nwhitelisted_ips=value\n"
+ },
+ "create_minimal": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "p1",
+     "message": "'p1' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 2,
+      "blacklisted_ip_hosts_window": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "blacklisted_ports": null,
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "m"
+      },
+      "description": null,
+      "device_attributes_diff_score": 3,
+      "device_attributes_diff_threshold_overrides": [],
+      "devices_excluded": [],
+      "devices_included": [],
+      "id": "p1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "disabled",
+      "watched_device_attributes": [],
+      "whitelisted_ips": null
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "blacklisted_ip_hosts_threshold": "2",
+       "device_attributes_diff_score": "3",
+       "device_attributes_diff_threshold_overrides": [],
+       "devices_excluded": [],
+       "devices_included": [],
+       "id": "p1",
+       "status": "enabled",
+       "watch_blacklisted_ips": "disabled",
+       "watched_device_attributes": []
+      }
+     ],
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 1
+    }
+   }
+  ],
+  "file": "[p1]\nblacklisted_ip_hosts_threshold=2\ndevice_attributes_diff_score=3\ndevice_attributes_diff_threshold_overrides=\ndevices_excluded=\ndevices_included=\nstatus=enabled\nwatch_blacklisted_ips=disabled\nwatched_device_attributes=\n"
+ },
+ "create_single_device": {
+  "results": [
+   {
+    "code": 201,
+    "body": {
+     "id": "p1",
+     "message": "'p1' created",
+     "status": 201
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 2,
+      "blacklisted_ip_hosts_window": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "blacklisted_ports": null,
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "m"
+      },
+      "description": null,
+      "device_attributes_diff_score": 3,
+      "device_attributes_diff_threshold_overrides": [],
+      "devices_excluded": [],
+      "devices_included": [
+       "5"
+      ],
+      "id": "p1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "disabled",
+      "watched_device_attributes": [],
+      "whitelisted_ips": null
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[p1]\nblacklisted_ip_hosts_threshold=2\ndevice_attributes_diff_score=3\ndevice_attributes_diff_threshold_overrides=\ndevices_excluded=\ndevices_included=5\nstatus=enabled\nwatch_blacklisted_ips=disabled\nwatched_device_attributes=\n"
+ },
+ "patch_devices_excluded_empty": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [],
+      "devices_included": [
+       "1",
+       "5"
+      ],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=1,5\ndevices_excluded=\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "patch_devices_excluded_null": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [],
+      "devices_included": [
+       "1",
+       "5"
+      ],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=1,5\ndevices_excluded=\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "patch_devices_excluded_value": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [
+       "2",
+       "33450"
+      ],
+      "devices_included": [
+       "1",
+       "5"
+      ],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=1,5\ndevices_excluded=2,33450\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "patch_devices_included_empty": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [
+       "2",
+       "33450"
+      ],
+      "devices_included": [],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=\ndevices_excluded=2,33450\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "patch_devices_included_null": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [
+       "2",
+       "33450"
+      ],
+      "devices_included": [],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=\ndevices_excluded=2,33450\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "patch_devices_included_value": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "configapi_test",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 1,
+      "blacklisted_ip_hosts_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "blacklisted_ports": "value",
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "s"
+      },
+      "description": "value",
+      "device_attributes_diff_score": 1,
+      "device_attributes_diff_threshold_overrides": [
+       {
+        "type": "dhcp_fingerprint",
+        "value": "5"
+       }
+      ],
+      "devices_excluded": [
+       "2",
+       "33450"
+      ],
+      "devices_included": [
+       "1",
+       "5"
+      ],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "enabled",
+      "watch_blacklisted_ips": "enabled",
+      "watched_device_attributes": [
+       "dhcp_fingerprint",
+       "oui"
+      ],
+      "whitelisted_ips": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value\nstatus=enabled\ndevices_included=1,5\ndevices_excluded=2,33450\nwatch_blacklisted_ips=enabled\nwhitelisted_ips=value\nblacklisted_ip_hosts_window=1s\nblacklisted_ports=value\nblacklisted_ports_window=1s\nblacklisted_ip_hosts_threshold=1\nwatched_device_attributes=dhcp_fingerprint,oui\ndevice_attributes_diff_score=1\ndevice_attributes_diff_threshold_overrides=dhcp_fingerprint:5\n"
+ },
+ "put_required_only": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "message": "Settings replaced",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "blacklisted_ip_hosts_threshold": 2,
+      "blacklisted_ip_hosts_window": {
+       "interval": 10,
+       "unit": "s"
+      },
+      "blacklisted_ports": null,
+      "blacklisted_ports_window": {
+       "interval": 1,
+       "unit": "m"
+      },
+      "description": null,
+      "device_attributes_diff_score": 2,
+      "device_attributes_diff_threshold_overrides": [],
+      "devices_excluded": [],
+      "devices_included": [],
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "status": "disabled",
+      "watch_blacklisted_ips": "disabled",
+      "watched_device_attributes": [],
+      "whitelisted_ips": null
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\nstatus=disabled\nwatch_blacklisted_ips=disabled\nblacklisted_ip_hosts_threshold=2\nwatched_device_attributes=\ndevice_attributes_diff_score=2\ndevice_attributes_diff_threshold_overrides=\ndevices_excluded=\ndevices_included=\n"
+ }
+}

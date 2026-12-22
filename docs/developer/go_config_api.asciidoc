@@ -348,7 +348,7 @@ The other pfappserver and HTML::FormHandler field types are in `field_types.go`:
 | `Country` | `Options: CountryOptions` (the countries of `Locale::Country`, see <<Generated options>>)
 | `SelectSuggested` | `Options` with `Suggested`
 | pf `Text`, `Password`, `TimePicker`, `Uneditable` | a plain string field
-| `Duration` | `DurationField(name)`
+| `Duration` | `DurationField(name)`, `.With(DurationTimeOnly)` for `with_time_only` (the units are seconds, minutes and hours)
 | `Repeatable` of `RadiusAttribute` | `RadiusAttributesField(name)`
 | `DynamicList`, `DynamicTable` | a `Repeatable` (`Contains`): they only change the rendering
 |===
@@ -371,6 +371,7 @@ The compound types of pfappserver are in `compound_types.go`. They are mostly th
 | `DateTimePicker` | `DateTimePickerField(name)` | `<date> <time>`
 | `FilterCondition` | `FilterConditionField(name, fieldOptions)`: a condition of the filter engines, its `values` are the nested conditions | an object
 | `PfdetectRegexRule` | `PfdetectRegexRuleField(name)`: the `regex` is an RE2 regex (the errors are the texts of the re2 library); the `api_parameters` of the actions may only use the named captures of the regex, and `$mac`/`$ip` when `ip_mac_translation` is enabled | an object
+| `NetworkBehaviorPolicyAttributeWeight` | `NetworkBehaviorPolicyAttributeWeightField(name)`: the types are the device attributes of the network behavior analysis | `<type>:<weight>`
 | `Trigger` | `TriggerField(name, roles, switches, switchGroups)`: the sub-fields are the trigger types of `pf::factory::condition::security_event` (generated, `triggerSubFields`); the options of the roles, switches and switch groups come from the config | `(<type>::<value>&...)`, one item without the parentheses
 |===
 
@@ -511,7 +512,7 @@ Reads do not lock.
 . Writes the file atomically (a temporary file renamed). On error, it returns `Unable to commit changes to file please run '/usr/local/pf/bin/pfcmd fixpermissions' and try again` and drops the changes.
 . Gives the file to `PF_UID`:`PF_GID` when these are set.
 . Writes the time to `var/conf/config_version`.
-. Calls the `Syncer`. `DefaultSyncer` expires the namespace on the local pfconfig (`pfconfigdriver.ExpireNamespace`). In a cluster, it instead calls the `expire_cluster` JSON-RPC, which expires the namespace on every member and pushes the file to them.
+. Calls the `Syncer`. `DefaultSyncer` expires the namespace on the local pfconfig (`pfconfigdriver.ExpireNamespace`). In a cluster, it instead calls the `expire_cluster` JSON-RPC, which expires the namespace on every member and pushes the file to them. A resource whose Perl store has no pfconfig namespace sets its own `Syncer`: the network behavior policies only push their file to the cluster (`sync_nba_conf`).
 
 The git storage commit of the Perl store is not ported yet.
 
