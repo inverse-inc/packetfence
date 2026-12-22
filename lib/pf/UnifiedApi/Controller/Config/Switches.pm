@@ -73,6 +73,11 @@ sub precreate_acls {
 sub id {
     my ($self) = @_;
     my $id = $self->SUPER::id();
+    # The routes of the collection have no id
+    if (!defined $id) {
+        return undef;
+    }
+
     $id =~ s/%2[fF]|~/\//g;
     return $id;
 }
