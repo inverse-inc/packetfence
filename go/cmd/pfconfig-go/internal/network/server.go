@@ -19,10 +19,11 @@ import (
 )
 
 const (
-	retryOnAcceptFailure = 6
-	waitOnAcceptFailure  = time.Millisecond * 500
-	socketTimeout        = time.Second * 5
-	perlSocketTimeout    = time.Second * 60
+	retryOnAcceptFailure     = 6
+	waitOnAcceptFailure      = time.Millisecond * 500
+	socketTimeout            = time.Second * 5
+	perlSocketTimeout        = time.Second * 2
+	perlStartupSocketTimeout = time.Second * 60
 )
 
 type (
@@ -71,15 +72,22 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 		if err != nil {
 			return err
 		}
-		if err := os.Chmod(s.NetConf.Socket, 0o660); err != nil {
+		if err := os.Chmod(s.NetConf.Socket, 0o600); err != nil {
 			s.Listener.Close() //nolint:errcheck
 			return err
 		}
 	}
 	go func() { <-ctx.Done(); s.Listener.Close() }() //nolint:errcheck
-	if _, err := s.connectToPfconfigPerl(); err != nil {
-		s.logger.ErrorContext(ctx, err.Error())
-		return err
+	// DO NOT START if pfconfig Perl is not up and running
+	if c, err := s.connectToPfconfigPerl(ctx, perlStartupSocketTimeout); err != nil {
+		if ctx.Err() != nil {
+			return nil
+		} else {
+			s.logger.ErrorContext(ctx, err.Error())
+			return err
+		}
+	} else {
+		_ = c.Close()
 	}
 	s.logger.InfoContext(ctx, "... now listening on "+s.Listener.Addr().Network()+" socket "+s.Listener.Addr().String())
 	_, _ = daemon.SdNotify(false, "READY=1")
@@ -159,7 +167,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 	if err != nil {
 		if errors.Is(err, errors.ErrUnsupported) {
 			// Proxy the request to pfconfig Perl
-			perlC, err2 := s.connectToPfconfigPerl()
+			perlC, err2 := s.connectToPfconfigPerl(ctx, perlSocketTimeout)
 			if err2 != nil {
 				s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
 				s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err2.Error())
@@ -192,7 +200,7 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 }
 
 func (s *Server) processExpire(ctx context.Context, data []byte) error {
-	perlC, err := s.connectToPfconfigPerl()
+	perlC, err := s.connectToPfconfigPerl(ctx, perlSocketTimeout)
 	if err != nil {
 		s.logger.ErrorContext(ctx, "cannot connect to Perl pfconfig", "err", err.Error())
 		return err
@@ -242,17 +250,21 @@ func sendResponse(m *manager.Manager, client *Client, request manager.Request, r
 	return nil
 }
 
-func (s *Server) connectToPfconfigPerl() (net.Conn, error) {
-	err := errors.New("pfconfig perl is unreachable")
-	timeoutChan := time.After(perlSocketTimeout)
+// connectToPfconfigPerl try to connect to pfconfig Perl service
+func (s *Server) connectToPfconfigPerl(ctx context.Context, timeout time.Duration) (net.Conn, error) {
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	var err error
+	var d net.Dialer
+	var c net.Conn
 	for {
+		if c, err = d.DialContext(ctx, "unix", s.NetConf.PerlSocket); err == nil {
+			return c, nil
+		}
 		select {
-		case <-timeoutChan:
-			return nil, err
-		default:
-			if c, err := net.Dial("unix", s.NetConf.PerlSocket); err == nil {
-				return c, nil
-			}
+		case <-ctx.Done():
+			return nil, errors.Join(errors.New("connection to pfconfig perl timeout"), err)
+		case <-time.After(time.Second * 1):
 		}
 	}
 }

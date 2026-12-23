@@ -66,7 +66,7 @@ func hashData() *ns.HashData {
 
 func TestMethodHashElement(t *testing.T) {
 	h := hashData()
-	out, err := hashElement(Request{Key: "config::X"}, h)
+	out, err := hashElement(Request{Key: "config::X", Encoding: "json"}, h)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,16 +74,16 @@ func TestMethodHashElement(t *testing.T) {
 	if len(all) != 3 || all["s1"]["a"] != "1" {
 		t.Errorf("whole conf: %v", all)
 	}
-	out, _ = hashElement(Request{Key: "config::X;s2"}, h)
+	out, _ = hashElement(Request{Key: "config::X;s2", Encoding: "json"}, h)
 	if sec := out["element"].(map[string]string); sec["b"] != "2" {
 		t.Errorf("section: %v", sec)
 	}
-	out, _ = hashElement(Request{Key: "config::X;missing"}, h)
+	out, _ = hashElement(Request{Key: "config::X;missing", Encoding: "json"}, h)
 	if out != nil {
 		t.Errorf("missing section must be nil: %v", out)
 	}
 	// empty data
-	out, err = hashElement(Request{Key: "config::X"}, ns.NewEmptyHashData())
+	out, err = hashElement(Request{Key: "config::X", Encoding: "json"}, ns.NewEmptyHashData())
 	if err != nil || out == nil || out["element"] == nil {
 		t.Errorf("empty: %v %v", out, err)
 	}

@@ -219,15 +219,17 @@ func (m *Manager) Process(ctx context.Context, request Request) (map[string]any,
 	// special treatment for expire and pull_expire
 	switch request.Method {
 	case "expire":
+		if request.Namespace == "__all__" {
+			return m.expire("__all__")
+		}
 		query, err := ExtractQuery(request.Namespace)
 		if err != nil {
 			return nil, ErrInvalidQuery
 		}
-		_, supported := m.namespaces[query.Namespace]
-		if !supported && query.Namespace != "__all__" {
+		if _, supported := m.namespaces[query.Namespace]; !supported {
 			return nil, errors.ErrUnsupported
 		}
-		return m.expire(query.CacheKey)
+		return m.expire(query.Namespace)
 	case "pull_expire":
 		return nil, errors.ErrUnsupported
 	}

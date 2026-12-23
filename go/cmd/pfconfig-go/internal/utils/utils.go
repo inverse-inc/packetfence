@@ -64,7 +64,7 @@ func LastFileUpdate(path string) time.Time {
 }
 
 func TouchFile(path string) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o660)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o600)
 	if err != nil {
 		return err
 	}

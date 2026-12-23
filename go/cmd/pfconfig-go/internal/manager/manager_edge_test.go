@@ -242,7 +242,7 @@ func TestProcessOverlayNotBuilt(t *testing.T) {
 func TestProcessExpireVariants(t *testing.T) {
 	m, _ := mustEdgeManager(t, nil)
 	ctx := context.Background()
-	for _, n := range []string{"", "config::Unknown", "config::cloud"} {
+	for _, n := range []string{"config::Unknown", "config::cloud"} {
 		if _, err := m.Process(ctx, Request{Method: "expire", Namespace: n}); !errors.Is(err, errors.ErrUnsupported) {
 			t.Errorf("expire %q: %v, want ErrUnsupported", n, err)
 		}

@@ -3,11 +3,14 @@ package loader
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
+	"github.com/Sereal/Sereal/Go/sereal"
 	inifiles "github.com/inverse-inc/go-config-inifiles"
 )
 
@@ -132,4 +135,22 @@ func (c *Conf) GetSections() []map[string]string {
 // GetSectionsKeys returns the list of section names in file order
 func (c *Conf) GetSectionsKeys() []string {
 	return c.SectionsOrdered
+}
+
+// IxHash builds the Sereal form of Perl's Tie::IxHash with sorted keys,
+// like pfconfig::manager::tie_ixhash_copied.
+func IxHash(sections map[string]map[string]string) *sereal.PerlObject {
+	keys := slices.Sorted(maps.Keys(sections))
+	index := make(map[string]any, len(keys))
+	ks := make([]any, len(keys))
+	vals := make([]any, len(keys))
+	for i, k := range keys {
+		index[k] = i
+		ks[i] = k
+		vals[i] = sections[k]
+	}
+	obj := []any{index, ks, vals, 0}
+	// Reference must be a pointer: a bare slice is sent as a non-ref and
+	// Perl fails with "Can't bless non-reference value".
+	return &sereal.PerlObject{Class: "Tie::IxHash", Reference: &obj}
 }

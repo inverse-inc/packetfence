@@ -1,0 +1,211 @@
+pfconfig-go review vs Perl pfconfig (sbin/pfconfig, lib/pfconfig/*)
+=====================================================================
+Scope: go/cmd/pfconfig-go (main, network, manager, namespace, loader, cache, utils).
+`go vet` is clean and `go test -race ./cmd/pfconfig-go/...` passes.
+Overlays are left out on purpose.
+
+Severity: [HIGH] = wrong data or broken behaviour, [MED] = differs from Perl or is fragile, [LOW] = minor/cosmetic.
+
+
+1. PROTOCOL / NETWORK (internal/network)
+----------------------------------------
+[HIGH] A request with a non-integer numeric field is rejected and never reaches Perl.
+  manager.Request declares Light, Index and NoLastTouchCache as int. Perl JSON encoders
+  often send numbers as strings ("1") or booleans. For example, pf::api::expire passes
+  $postdata{light} straight through from an HTTP POST. When that happens, json.Unmarshal
+  fails, processRequest sends back an empty response, and nothing is proxied. So an
+  "expire" sent with light:"1" or light:true is silently dropped by BOTH servers.
+  Fix: decode these fields tolerantly (a custom int type that accepts number, string or
+  bool). Or, on an unmarshal error, proxy the raw line to Perl instead of answering.
+
+[HIGH] No read/write deadlines on client connections (Perl has a 5s alarm per request).
+  readJSON blocks until the client sends a complete JSON value. proxyRequest's io.Copy
+  has no timeout either. Each slow or idle client therefore holds a goroutine and an fd
+  indefinitely. Shutdown is affected too: listenAndServe runs wg.Wait() on every
+  connection goroutine, so a single idle client can block a graceful stop forever.
+  Fix: call c.SetDeadline(time.Now()+N) on accept, and on perlC as well.
+
+[HIGH] The connection to Perl is always over a unix socket.
+  getPerlPfConfigConn() always does net.Dial("unix", PerlSocket). It ignores
+  Proto/Host/PerlPort, which are parsed but never used. conf/pfconfig.conf defaults to
+  proto=tcp (PFCONFIG_PROTO default "tcp"). In that mode Perl listens on tcp_port_perl
+  (44441), so in the default/container setup every proxied request and every expire
+  forwarding fails.
+
+[MED] Expire is forwarded to Perl asynchronously, after "OK." has already been sent.
+  Perl is the only side that touches the var/control/*-control files, and clients'
+  in-process caches (pfconfig::cached) depend on those files. A caller that runs expire
+  and then reads right away can still see stale data on the Perl side or in client
+  memory caches. If Perl is down, the control files for the Go-managed namespaces are
+  never touched at all. Consider forwarding synchronously, or having Go touch the
+  control files itself (normalize(ns)+"-control", same as pfconfig::manager::touch_cache).
+
+[MED] Request-key regex vs Perl is_valid_namespace.
+  When ExtractQuery fails, Go returns ErrInvalidQuery and answers itself. Any key that
+  Perl would accept but the Go regex rejects is therefore never proxied. Safer: if the
+  regex fails, fall back to proxying (errors.ErrUnsupported). Then only namespaces Go
+  actually manages get the strict treatment.
+
+[MED] last_touch_cache precision and source.
+  Go returns int seconds (time.Now().Unix()). Perl returns Time::HiRes time (float), and
+  clients compare it with their float memorized_at (cached.pm: memorized_at >=
+  LAST_TOUCH_CACHE means valid). Truncation can make a reload that happened at
+  100.7 look older than a client cache memorized at 100.2. The client then keeps stale
+  data until its 5s phone-in. Use float seconds (float64(UnixMicro())/1e6).
+  Also, Go-answered and Perl-proxied responses carry two independent clocks (Go's
+  last reload vs Perl's last touch_cache). A client's global LAST_TOUCH_CACHE can
+  therefore jump backwards between requests. The 5s staleness bounds this, but it is
+  worth knowing.
+
+[LOW] Unknown "encoding" values: Perl returns the string "Unknown encoding '...'", Go
+  silently uses sereal. Probably fine (more lenient).
+[LOW] Unknown method: Perl answers nothing (it prints "undef" to its own STDOUT), Go
+  answers an empty map. Go's behaviour is better, but it differs.
+[LOW] 5 consecutive Accept() errors (e.g. EMFILE under load) stop the whole server.
+  Use a backoff and keep going instead.
+[LOW] Watchdog goroutine: select{default: Sleep} means it only notices ctx.Done after up
+  to interval/2. Use select with time.After / a ticker.
+[LOW] readJSON's LimitReader caps at 1 MiB. Over that, the error is not EOF, so the client
+  gets no reply. Fine, just undocumented.
+
+
+2. MANAGER / METHODS (internal/manager)
+---------------------------------------
+[HIGH] Key ordering differs from Perl for keys / next_key / key_exists / hash_element.
+  Perl serves these through get_cache_ordered -> tie_ixhash_copied, which SORTS keys
+  alphabetically (manager.pm: @keys = sort(@keys)). Go returns SectionsOrdered, i.e.
+  file order with .defaults sections first. "keys" and "next_key" iteration therefore
+  come back in a different order than Perl. Sort SectionsOrdered once at build time
+  (or in keys/nextKey) to match.
+
+[HIGH] array_element reads the wrong field.
+  The Perl client (cached_array.pm FETCH) sends the index inside the key,
+  "namespace;INDEX", and no "index" field. Perl's get_array_element does split ';'.
+  Go uses request.Index, which is always 0 here, so element 0 always comes back. With no
+  key suffix, Perl returns the whole array and Go returns element 0. This is latent:
+  no array namespace is defined yet. (array_index_exists correctly uses "index".)
+
+[MED] next_key when last_key is not found: Perl's first_index returns -1, so it returns
+  keys[0] (iteration restarts). Go returns nil. Perl also treats last_key "0" as empty
+  (`unless($last_key)`).
+
+[MED] hash_element sub-key parsing: Perl does split ';' and uses $keys[1] only, so
+  "ns;a;b" looks up "a". Go's regex captures "a;b". Perl also treats key "0" as no key
+  and returns the whole hash. Both are edge cases.
+
+[MED] Fixed fallback time for a missing control file (utils.LastFileUpdate).
+  A missing control file is reported as mtime = now-24h. Once a namespace's InsertedAt
+  is more than 24h old, every request for it compares as "updated". It then takes the
+  global write lock and reloads, on every request, until something recreates the file.
+  This happens when Perl pfconfig restarts: it runs `unlink glob CONTROL_FILE_DIR/*`
+  before preload_all recreates the files. Return the zero time for a missing file
+  ("never updated").
+
+[MED] A reload error is never cleared and costs a full reload per request.
+  getCache: if reloadConfs fails (e.g. someone saved a broken .conf), the error goes back
+  to the client and the namespace keeps its old InsertedAt. So EVERY following request
+  takes lockReload.Lock() (blocking all namespaces) and re-parses the files. Consider
+  keeping the last good value and bumping InsertedAt (log the error), or rate-limiting.
+  Related: a stat error makes lastConfigUpdate = now, with the same effect.
+  reloadConfs also stops at the first failure, leaving dependents half-reloaded
+  (some new, some old).
+
+[MED] Startup is all-or-nothing.
+  LoadConfigs fails the whole process if any one conf file is missing or unparsable.
+  Perl (namespaces/config.pm build) logs _parse_error and serves an empty hash. In the
+  repo, cloud.conf, mfa.conf, pki_provider.conf and floating_network_device.conf exist
+  only as *.example. On a fresh install or container without those files, pfconfig-go
+  will not start. Use ini.IgnoreMissingFiles(true) or equivalent and fall back to an
+  empty HashData.
+
+[LOW] getCache: on the stat-error path lastConfigUpdate is "now", so the double-check
+  always reloads. Fine, but this is the same retry storm as above.
+[LOW] Global lockReload means a reload of one namespace blocks reads of every other
+  namespace (already noted as a TODO).
+[LOW] The expire of an unknown namespace still runs reloadConfs(nil) under the write
+  lock and bumps lastTouchCache. Harmless, but it invalidates client caches for nothing.
+[LOW] The Light flag is ignored (Go always reloads from disk). That works, since Perl's
+  light only means "drop memory and touch the control file". Just noting the difference.
+
+
+3. LOADER / INI PARSING (internal/loader)
+-----------------------------------------
+[HIGH] .defaults is always imported, but Perl does not do it for these namespaces.
+  loader.LoadConf merges <file>.defaults if it exists. The Perl config namespaces here
+  (FloatingDevices, Cloud, Mfa, Syslog, PKI_Provider) only pass -file, -allowempty and
+  -envsubst. They have no -import, so Perl does not read .defaults for them.
+  conf/syslog.conf.defaults exists (section [local]), so Go serves an extra "local"
+  syslog section that Perl does not. Make the import a per-namespace option.
+
+[MED] go-ini parsing defaults differ from Config::IniFiles (pf::IniFiles):
+  - Inline comments: IgnoreInlineComment is false, so "key=value # x" / "; x" gets
+    truncated. Config::IniFiles keeps the full value (no -handle_trailing_comment). This
+    is risky for passwords, URLs and secrets containing '#' or ';'.
+  - Quotes: go-ini strips surrounding "..." / `...` / """...""". Perl keeps them
+    literally.
+  - Repeated keys: with AllowShadows=false the last value wins. Perl yields an array,
+    and unarray_parameters joins it with "\n".
+  - Perl heredoc is "key=<<EOT"; check that the fork's AllowHeredocMultilineValues
+    matches exactly, including trailing-newline handling.
+  Suggest ini.IgnoreInlineComment(true), AllowShadows(true) + join("\n"), and no
+  unquoting, plus golden tests against Perl output for each conf.
+
+[MED] envsubst is partial. Perl runs the WHOLE file through Template Toolkit
+  (pf::IniFiles::new with -envsubst), so any TT directive anywhere works (keys,
+  [% BRL %]/[% BRR %], other ENV.* calls). Go only regex-expands
+  ENV.env_or_default("x","y") in values and section names. Escaped quotes inside the
+  arguments (\" / \') are matched but not unescaped.
+
+[LOW] Whitespace: Go trims both sides of every value. Perl only strips trailing
+  whitespace (cleanup_whitespaces), and only for FloatingDevices/Syslog/PKI_Provider.
+  Leading spaces are usually stripped by the INI parser anyway, so this is probably
+  harmless.
+[LOW] Keys outside any section: Go returns an error and fails the load. Config::IniFiles
+  (with -allowempty) ignores or warns. Stricter than Perl.
+
+
+4. NAMESPACES (internal/namespace)
+----------------------------------
+[MED] BuildFloatingDevices: Perl only matches /^\s*(y|yes|true|enabled|1)\s*$/i.
+  utils.IsEnabled also accepts "enable", the same as far as the true set goes, so
+  "enable" -> "1" in Go and "0" in Perl. Minor divergence.
+[LOW] ErrWrongType has a copy-pasted message ("expected non-nil data").
+[LOW] element on a config namespace ignores ";KEY". Perl calls get_cache with the full
+  "ns;KEY", which fails validation and returns undef/error, while Go returns the whole
+  hash. Edge case.
+[LOW] Crypt values: Perl filter_data wraps values with the pf::config::crypt PREFIX into
+  crypt objects (sereal-frozen). Go sends the raw string. Clients decrypt via
+  process_results only when they get the object, so encrypted fields in these confs
+  (e.g. mfa/cloud secrets) reach Perl clients still encrypted. Check whether any of the
+  5 managed files can contain crypt-prefixed values.
+
+
+5. MAIN / CONFIG (main.go)
+--------------------------
+[MED] Default proto. Perl get_proto falls back to "unix" when proto is unset. Go's CLI
+  default is "tcp". With proto missing from pfconfig.conf, the two servers pick
+  different transports.
+[LOW] tcp_host is parsed but never used: the listener binds 0.0.0.0, the same as Perl.
+  Fine, but dead config.
+[LOW] slog level is hard-coded to Debug.
+[LOW] No pid-file lock: Perl refuses to start a second instance. Go just removes and
+  re-binds the unix socket, which can steal the socket from a running instance.
+
+
+6. CACHE (internal/cache)
+-------------------------
+No correctness issues. Reset() relies on Go 1.22+ per-iteration loop variables and
+sync.WaitGroup.Go (Go 1.25+); go.mod is 1.26, so OK.
+
+
+Top items to fix first
+----------------------
+1. Tolerant decoding of light/index/no_last_touch_cache (expires are being dropped).
+2. Connection deadlines.
+3. Perl dial must follow proto (tcp vs unix).
+4. Sorted key order for keys/next_key/hash_element.
+5. Do not import .defaults where Perl does not (syslog); INI inline comments, quotes and
+   repeated keys.
+6. Missing conf file and parse-error handling (startup and the reload storm), and the
+   missing-control-file mtime.
+7. array_element index taken from the key.

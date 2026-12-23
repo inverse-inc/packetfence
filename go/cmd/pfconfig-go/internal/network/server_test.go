@@ -84,6 +84,12 @@ func startServer(t *testing.T, m *manager.Manager, conf NetConfig) *testServer {
 	if conf.Proto == "unix" && conf.Socket == "" {
 		conf.Socket = filepath.Join(shortTempDir(t), "go.sock")
 	}
+	// Server.Run does not start until pfconfig Perl answers: provide a fake one by default.
+	// Registered before the server cleanup, so it is closed after the server stops.
+	if conf.PerlSocket == "" {
+		conf.PerlSocket = filepath.Join(shortTempDir(t), "perl.sock")
+		startFakePerl(t, "unix", conf.PerlSocket, []byte(`{"from":"perl"}`))
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	ts := &testServer{conf: conf, cancel: cancel, done: make(chan error, 1)}
 	srv := NewServer(discardLogger(), conf)
@@ -120,8 +126,10 @@ func (ts *testServer) dial() (net.Conn, error) {
 }
 
 // readFrame reads one length-prefixed (uint32 little endian) reply.
-func readFrame(c net.Conn) ([]byte, error) {
-	_ = c.SetReadDeadline(time.Now().Add(5 * time.Second))
+func readFrame(c net.Conn) ([]byte, error) { return readFrameTimeout(c, 5*time.Second) }
+
+func readFrameTimeout(c net.Conn, timeout time.Duration) ([]byte, error) {
+	_ = c.SetReadDeadline(time.Now().Add(timeout))
 	var hdr [4]byte
 	if _, err := io.ReadFull(c, hdr[:]); err != nil {
 		return nil, err
@@ -136,6 +144,11 @@ func readFrame(c net.Conn) ([]byte, error) {
 // request sends a raw request line (as the Perl client does) and returns the raw reply frame.
 func (ts *testServer) request(t *testing.T, line string) []byte {
 	t.Helper()
+	return ts.requestTimeout(t, line, 5*time.Second)
+}
+
+func (ts *testServer) requestTimeout(t *testing.T, line string, timeout time.Duration) []byte {
+	t.Helper()
 	c, err := ts.dial()
 	if err != nil {
 		t.Fatal(err)
@@ -144,7 +157,7 @@ func (ts *testServer) request(t *testing.T, line string) []byte {
 	if _, err = c.Write([]byte(line + "\n")); err != nil {
 		t.Fatal(err)
 	}
-	body, err := readFrame(c)
+	body, err := readFrameTimeout(c, timeout)
 	if err != nil {
 		t.Fatalf("no reply for %s: %v", line, err)
 	}
@@ -153,7 +166,12 @@ func (ts *testServer) request(t *testing.T, line string) []byte {
 
 func (ts *testServer) requestJSON(t *testing.T, line string) map[string]any {
 	t.Helper()
-	body := ts.request(t, line)
+	return ts.requestJSONTimeout(t, line, 5*time.Second)
+}
+
+func (ts *testServer) requestJSONTimeout(t *testing.T, line string, timeout time.Duration) map[string]any {
+	t.Helper()
+	body := ts.requestTimeout(t, line, timeout)
 	var out map[string]any
 	if err := json.Unmarshal(body, &out); err != nil {
 		t.Fatalf("reply is not json (%q): %v", body, err)
@@ -204,7 +222,10 @@ func startFakePerl(t *testing.T, network, addr string, reply []byte) *fakePerl {
 				fp.mu.Lock()
 				fp.lines = append(fp.lines, line)
 				fp.mu.Unlock()
-				fp.received <- line
+				select { // never block the fake server if no test reads it
+				case fp.received <- line:
+				default:
+				}
 				time.Sleep(fp.delay)
 				_, _ = c.Write(frame(fp.reply))
 				fp.handled.Add(1)
@@ -212,17 +233,6 @@ func startFakePerl(t *testing.T, network, addr string, reply []byte) *fakePerl {
 		}
 	}()
 	return fp
-}
-
-func freeTCPPort(t *testing.T) string {
-	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer ln.Close() //nolint:errcheck
-	_, port, _ := net.SplitHostPort(ln.Addr().String())
-	return port
 }
 
 // ---------------------------------------------------------------------------
@@ -551,8 +561,8 @@ func TestServerUnixSocketPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fi.Mode().Perm() != 0o660 {
-		t.Errorf("socket mode %o, want 660", fi.Mode().Perm())
+	if fi.Mode().Perm() != 0o600 {
+		t.Errorf("socket mode %o, want 600", fi.Mode().Perm())
 	}
 }
 
@@ -661,14 +671,19 @@ func TestServerProxyExpireUnknownNamespace(t *testing.T) {
 }
 
 func TestServerPerlDownStillReplies(t *testing.T) {
-	perlSock := filepath.Join(shortTempDir(t), "nobody.sock")
+	// Perl must be up for the server to start, then it goes down.
+	perlSock := filepath.Join(shortTempDir(t), "perl.sock")
+	fp := startFakePerl(t, "unix", perlSock, []byte(`{"from":"perl"}`))
 	ts := startServer(t, newTestManager(t, ""), NetConfig{PerlSocket: perlSock})
-	out := ts.requestJSON(t, `{"method":"keys","key":"config::Pf","encoding":"json"}`)
+	_ = fp.ln.Close()
+	// The server retries Perl for socketTimeout (5s) before giving up: wait longer than that.
+	const wait = socketTimeout + 2*time.Second
+	out := ts.requestJSONTimeout(t, `{"method":"keys","key":"config::Pf","encoding":"json"}`, wait)
 	if out["error"] == nil {
 		t.Errorf("Perl down: client must get an error reply: %v", out)
 	}
 	// expire of a Go namespace must still succeed when Perl is down
-	out = ts.requestJSON(t, `{"method":"expire","namespace":"config::FloatingDevices","encoding":"json"}`)
+	out = ts.requestJSONTimeout(t, `{"method":"expire","namespace":"config::FloatingDevices","encoding":"json"}`, wait)
 	if out["status"] != "OK." {
 		t.Errorf("expire with Perl down: %v", out)
 	}

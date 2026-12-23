@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strconv"
 
+	"github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/loader"
 	ns "github.com/inverse-inc/packetfence/go/cmd/pfconfig-go/internal/namespace"
 )
 
@@ -165,7 +166,11 @@ func hashElement(request Request, data any) (map[string]any, error) {
 		"element": nil,
 	}
 	if len(query.Key) == 0 { // whole conf
-		tmp["element"] = conf.Sections
+		if request.Encoding == "json" {
+			tmp["element"] = conf.Sections
+		} else {
+			tmp["element"] = loader.IxHash(conf.Sections)
+		}
 	} else { // section
 		section, ok := conf.Sections[query.Key]
 		if !ok {
