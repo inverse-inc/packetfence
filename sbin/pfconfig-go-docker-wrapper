@@ -1,0 +1,12 @@
+#!/bin/bash
+
+source /usr/local/pf/containers/systemd-service
+
+name=pfconfig-go
+
+args=$(base_args $name)
+args="$args -v /usr/local/pf/conf:/usr/local/pf/conf -v/usr/local/pf/var/control:/usr/local/pf/var/control"
+args="$args -p 127.0.0.1:44444:44444 -p 100.64.0.1:44444:44444"
+args="$args --privileged -v /run/systemd/system:/run/systemd/system"
+
+run $name "$args"
