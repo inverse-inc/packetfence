@@ -140,13 +140,13 @@ func (m *Manager) loadNamespace(namespace string) (any, time.Time, error) {
 		if err != nil {
 			return nil, time.Time{}, err
 		}
+		_ = utils.TouchFile(*nsInfos.ConfFile)
 		conf = ns.NewHashData(confFile.Sections, confFile.SectionsOrdered)
 		readAt = confFile.ReadAt
 	} else {
 		conf = nil
 		readAt = time.Now()
 	}
-	_ = utils.TouchFile(*nsInfos.ConfFile)
 	var data any
 	var err error
 	if nsInfos.Build != nil {
@@ -208,6 +208,7 @@ func (m *Manager) expire(namespace string) (map[string]any, error) {
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
+	m.UpdateLastTouchCache()
 	return map[string]any{"status": "OK."}, nil
 }
 
