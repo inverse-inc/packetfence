@@ -58,7 +58,7 @@ func newTestManager(t *testing.T, floating string) *manager.Manager {
 		if *d.ConfFile == "floating_network_device.conf" {
 			content = floating
 		}
-		if err := os.WriteFile(filepath.Join(dir, "conf", *d.ConfFile), []byte(content), 0o600); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, "conf", *d.ConfFile), []byte(content), 0o660); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -561,14 +561,14 @@ func TestServerUnixSocketPermissions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if fi.Mode().Perm() != 0o600 {
-		t.Errorf("socket mode %o, want 600", fi.Mode().Perm())
+	if fi.Mode().Perm() != 0o660 {
+		t.Errorf("socket mode %o, want 660", fi.Mode().Perm())
 	}
 }
 
 func TestServerStaleSocketFileIsReplaced(t *testing.T) {
 	sock := filepath.Join(shortTempDir(t), "go.sock")
-	if err := os.WriteFile(sock, []byte("stale"), 0o600); err != nil {
+	if err := os.WriteFile(sock, []byte("stale"), 0o660); err != nil {
 		t.Fatal(err)
 	}
 	ts := startServer(t, newTestManager(t, "[a]\n"), NetConfig{Socket: sock})

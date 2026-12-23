@@ -21,7 +21,7 @@ func TestLoadConfBasic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := []string{"zeta", "alpha", "mid"}; !slices.Equal(c.SectionsOrdered, want) {
+	if want := []string{"alpha", "mid", "zeta"}; !slices.Equal(c.SectionsOrdered, want) {
 		t.Errorf("order %v want %v", c.SectionsOrdered, want)
 	}
 	if c.Sections["alpha"]["k"] != "two" {
@@ -43,7 +43,7 @@ func TestLoadConfBasic(t *testing.T) {
 		t.Error("GetSectionsKeys")
 	}
 	secs := c.GetSections()
-	if len(secs) < 3 || secs[len(secs)-3]["k"] != "1" {
+	if len(secs) < 3 || secs[len(secs)-3]["k"] != "two" {
 		t.Errorf("GetSections %v", secs)
 	}
 }

@@ -64,7 +64,7 @@ func LastFileUpdate(path string) time.Time {
 }
 
 func TouchFile(path string) error {
-	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o600)
+	f, err := os.OpenFile(path, os.O_CREATE|os.O_RDONLY, 0o660)
 	if err != nil {
 		return err
 	}
@@ -91,6 +91,7 @@ type (
 )
 
 func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
+	// perl compat
 	asString := strings.ReplaceAll(string(data), "\"", "")
 	switch asString {
 	case "0", "false", "null", "", "0.0":
@@ -99,13 +100,15 @@ func (j *JSONAnyBool) UnmarshalJSON(data []byte) error {
 		*j = true
 	default:
 		i, err := strconv.ParseInt(asString, 10, 64)
-		if err != nil {
-			*j = false
-		} else {
+		if err == nil {
 			if i != 0 {
 				*j = true
 			} else {
 				*j = false
+			}
+		} else {
+			if len(asString) > 0 {
+				*j = true
 			}
 		}
 	}

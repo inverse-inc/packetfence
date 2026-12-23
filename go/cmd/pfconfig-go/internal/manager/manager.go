@@ -83,7 +83,7 @@ func NewManager(logger *slog.Logger, pfFolder string, cache *cache.ShardedCache[
 		}
 		tmpNs.ControlFile = filepath.Clean(filepath.Join(pfFolder, loader.ControlFilesDir, tmpNs.Name+"()-control"))
 		m.namespaces[tmpNs.Name] = &tmpNs
-		m.lastTouchCache.Store(time.Now().Unix())
+		m.UpdateLastTouchCache()
 	}
 	return &m
 }
@@ -110,7 +110,7 @@ func (m *Manager) getCache(query Query) (any, error) {
 				// return last known value
 				return doubleCheckCache.Value, nil
 			}
-			m.lastTouchCache.Store(time.Now().Unix())
+			m.UpdateLastTouchCache()
 		}
 		nsCache, _ = m.cache.Get(query.CacheKey)
 	}
@@ -146,6 +146,7 @@ func (m *Manager) loadNamespace(namespace string) (any, time.Time, error) {
 		conf = nil
 		readAt = time.Now()
 	}
+	_ = utils.TouchFile(*nsInfos.ConfFile)
 	var data any
 	var err error
 	if nsInfos.Build != nil {
@@ -207,12 +208,15 @@ func (m *Manager) expire(namespace string) (map[string]any, error) {
 	if err := m.reloadConfs(nodes); err != nil {
 		return nil, err
 	}
-	m.lastTouchCache.Store(time.Now().Unix())
 	return map[string]any{"status": "OK."}, nil
 }
 
 func (m *Manager) LastTouchCache() int64 {
 	return m.lastTouchCache.Load()
+}
+
+func (m *Manager) UpdateLastTouchCache() {
+	m.lastTouchCache.Store(time.Now().Unix())
 }
 
 func (m *Manager) Process(ctx context.Context, request Request) (map[string]any, error) {

@@ -106,6 +106,7 @@ func LoadConf(path string) (*Conf, error) {
 		sectionsOrdered = append(sectionsOrdered, sectionName)
 		sections[sectionName] = tmp
 	}
+	slices.Sort(sectionsOrdered)
 	return &Conf{ReadAt: timeRead, Sections: sections, SectionsOrdered: sectionsOrdered}, nil
 }
 

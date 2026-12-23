@@ -19,11 +19,10 @@ import (
 )
 
 const (
-	retryOnAcceptFailure     = 6
-	waitOnAcceptFailure      = time.Millisecond * 500
-	socketTimeout            = time.Second * 5
-	perlSocketTimeout        = time.Second * 2
-	perlStartupSocketTimeout = time.Second * 60
+	retryOnAcceptFailure = 6
+	waitOnAcceptFailure  = time.Millisecond * 500
+	socketTimeout        = time.Second * 5
+	perlSocketTimeout    = time.Second * 2
 )
 
 type (
@@ -72,30 +71,29 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 		if err != nil {
 			return err
 		}
-		if err := os.Chmod(s.NetConf.Socket, 0o600); err != nil {
+		if err = os.Chmod(s.NetConf.Socket, 0o660); err != nil {
 			s.Listener.Close() //nolint:errcheck
 			return err
 		}
 	}
 	go func() { <-ctx.Done(); s.Listener.Close() }() //nolint:errcheck
 	// DO NOT START if pfconfig Perl is not up and running
-	if c, err := s.connectToPfconfigPerl(ctx, perlStartupSocketTimeout); err != nil {
-		if ctx.Err() != nil {
-			return nil
-		} else {
-			s.logger.ErrorContext(ctx, err.Error())
-			return err
-		}
-	} else {
-		_ = c.Close()
-	}
+	//if c, err := s.connectToPfconfigPerl(ctx, perlStartupSocketTimeout); err != nil {
+	//	if ctx.Err() != nil {
+	//		return nil
+	//	} else {
+	//		s.logger.ErrorContext(ctx, err.Error())
+	//		return err
+	//	}
+	//} else {
+	//	_ = c.Close()
+	//}
 	s.logger.InfoContext(ctx, "... now listening on "+s.Listener.Addr().Network()+" socket "+s.Listener.Addr().String())
 	_, _ = daemon.SdNotify(false, "READY=1")
 	defer daemon.SdNotify(false, "STOPPING=1") //nolint:errcheck
 	go func() {
-		ticker := time.NewTicker(2000 * time.Millisecond)
-		defer ticker.Stop()
-		if interval, err := daemon.SdWatchdogEnabled(false); err != nil || interval == 0 {
+		var inter time.Duration
+		if inter, err = daemon.SdWatchdogEnabled(false); err != nil || inter == 0 {
 			return
 		}
 		for {
@@ -103,8 +101,7 @@ func (s *Server) Run(ctx context.Context, manager *manager.Manager) error {
 			select {
 			case <-ctx.Done():
 				return
-			case <-ticker.C:
-				continue
+			case <-time.After(inter / 2):
 			}
 		}
 	}()
@@ -192,9 +189,8 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 		s.logger.InfoContext(ctx, "proxy 'expire' after pfconfig-go has treated it")
 		// log but ignore errors here, we still need to send the response to client
 		data = append(data, '\n') // put the NL back for Perl compat
-		var wg sync.WaitGroup
-		wg.Go(func() { _ = s.processExpire(ctx, data) })
-		wg.Wait()
+		_ = s.processExpire(ctx, data)
+		m.UpdateLastTouchCache()
 	}
 	return sendResponse(m, client, request, response)
 }

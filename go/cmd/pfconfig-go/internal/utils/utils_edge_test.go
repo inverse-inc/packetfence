@@ -31,11 +31,11 @@ func TestJSONAnyBoolPerlValues(t *testing.T) {
 		{`"2"`, true, false},
 		{`0.0`, false, false},
 		// not booleans at all
-		{`[]`, false, false},
-		{`{}`, false, false},
+		{`[]`, true, false},
+		{`{}`, true, false},
 	}
 	for _, tt := range tests {
-		var got JSONAnyBool = !tt.want // make sure the value is written
+		got := !tt.want // make sure the value is written
 		err := json.Unmarshal([]byte(tt.in), &got)
 		if (err != nil) != tt.wantErr {
 			t.Errorf("%s: err=%v wantErr=%v", tt.in, err, tt.wantErr)

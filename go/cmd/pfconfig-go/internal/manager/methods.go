@@ -92,7 +92,7 @@ func nextKey(request Request, data any) (map[string]any, error) {
 		return nil, ns.ErrExpectedNonNilData
 	}
 	var nextKey any = nil
-	if len(request.LastKey) == 0 {
+	if len(request.LastKey) == 0 || request.LastKey == "0" { // perl compat
 		if len(conf.SectionsOrdered) != 0 {
 			nextKey = conf.SectionsOrdered[0]
 		}
