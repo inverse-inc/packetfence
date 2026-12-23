@@ -140,7 +140,6 @@ func (m *Manager) loadNamespace(namespace string) (any, time.Time, error) {
 		if err != nil {
 			return nil, time.Time{}, err
 		}
-		_ = utils.TouchFile(*nsInfos.ConfFile)
 		conf = ns.NewHashData(confFile.Sections, confFile.SectionsOrdered)
 		readAt = confFile.ReadAt
 	} else {

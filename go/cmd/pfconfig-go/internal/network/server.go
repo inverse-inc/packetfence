@@ -172,7 +172,12 @@ func (s *Server) processRequest(ctx context.Context, m *manager.Manager, client 
 			}
 			defer perlC.Close()       //nolint:errcheck
 			data = append(data, '\n') // put the NL back for Perl compat
-			return proxyRequest(client.c, perlC, data)
+			if err = proxyRequest(client.c, perlC, data); err == nil {
+				if request.Method == "expire" || request.Method == "pull_expire" {
+					m.UpdateLastTouchCache()
+				}
+			}
+			return err
 		}
 		if namespace.IsErrorFromNamespace(err) || errors.Is(err, manager.ErrInvalidQuery) || errors.Is(err, manager.ErrNotInCache) { // perl compat
 			s.logger.ErrorContext(ctx, "processRequests", "err", err.Error())
