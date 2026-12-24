@@ -215,6 +215,16 @@ func (ss *Session) DeleteSection(section string) error {
 	return ss.cfg.DeleteSection(section)
 }
 
+// Params are the params of a section of the file
+func (ss *Session) Params(section string) []string {
+	return ss.cfg.Parameters(section)
+}
+
+// DeleteParam deletes a param of a section of the file (delval)
+func (ss *Session) DeleteParam(section, param string) error {
+	return ss.cfg.DelVal(section, param)
+}
+
 // WriteSection is pf::ConfigStore::_update_section: it writes the values in
 // a section, added when it does not exist
 func (ss *Session) WriteSection(section string, values Item) error {

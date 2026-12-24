@@ -201,6 +201,42 @@ require pf::Authentication::constants;
     $source .= "\n// adminRuleActions are the actions of the authentication rules\n// (%Actions::ACTIONS of pf::Authentication::constants), by rule class\nvar adminRuleActions = []string{\n" . join('', map { "\t" . go_string($_) . ",\n" } @rule_actions) . "}\n";
 }
 
+{
+    # the options of the field of the conditions of the filter engines
+    # (options_field of the forms): the field names with their extra keys,
+    # the lists in hash order sorted. The node roles of node_info.category
+    # come from the database: Go adds them (filterEngineFieldOptions).
+    my $sort_lists;
+    $sort_lists = sub {
+        my ($v) = @_;
+        if (ref $v eq 'HASH') {
+            for my $k (keys %$v) {
+                if ($k eq 'allowed_values' && ref $v->{$k} eq 'ARRAY') {
+                    $v->{$k} = [ sort { "$a->{value}" cmp "$b->{value}" } @{ $v->{$k} } ];
+                }
+                $sort_lists->($v->{$k});
+            }
+        }
+        elsif (ref $v eq 'ARRAY') {
+            $sort_lists->($_) for @$v;
+        }
+    };
+    my $entries = '';
+    for my $type (qw(DHCPFilter DNSFilter RADIUSFilter SwitchFilter VlanFilter ProvisioningFilter)) {
+        my $class = "pfappserver::Form::Config::FilterEngines::$type";
+        eval "require $class; 1" or die $@;
+        my @options = map {
+            my %o = %$_;
+            $o{text} = delete $o{label};
+            %o = (text => $o{text}, value => $o{value}) if $o{value} eq 'node_info.category';
+            $sort_lists->(\%o);
+            \%o
+        } $class->new->options_field;
+        $entries .= "\t" . go_string($type) . ": " . "{\n" . join('', map { my $o = option($_); $o =~ s/^\t/\t\t/; $o } @options) . "\t},\n";
+    }
+    $source .= "\n// filterEngineFieldNames are the options of the field of the conditions of\n// the filter engines by form (options_field), the node roles of\n// node_info.category left out\nvar filterEngineFieldNames = map[string][]Option{\n$entries}\n";
+}
+
 if (@ARGV && $ARGV[0] eq '--stdout') {
     print $source;
     exit 0;

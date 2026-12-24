@@ -696,7 +696,7 @@ func (f *Field) scalarMeta(m map[string]any) {
 			m["type"] = "array"
 			m["default"] = []any{}
 			m["item"] = map[string]any{
-				"type": "string", "required": false, "default": def, "implied": nil, "placeholder": nil,
+				"type": "string", "required": f.Required, "default": def, "implied": nil, "placeholder": nil,
 				"allowed": allowed, "allow_custom": false,
 			}
 		} else {
@@ -707,7 +707,7 @@ func (f *Field) scalarMeta(m map[string]any) {
 		m["type"] = "array"
 		m["default"] = []any{}
 		m["item"] = map[string]any{
-			"type": "string", "required": false, "default": nil, "implied": nil, "placeholder": nil,
+			"type": "string", "required": f.Required, "default": nil, "implied": nil, "placeholder": nil,
 			"allowed_lookup": f.AllowedLookup, "allow_custom": f.AllowCustom,
 		}
 	} else if f.AllowedLookup != nil {

@@ -445,7 +445,7 @@ The constructors:
 | `DefaultSection` | The section the others inherit from (`default_section`), optional.
 | `PfconfigNamespace` | Expired after a commit (`pfconfigNamespace`).
 | `CleanupAfterRead`, `CleanupBeforeCommit` | The hooks of the Perl store, optional.
-| `SectionFilter`, `AfterRead`, `UpdateSection` | The overrides of `_Sections`, of a `cleanupAfterRead` reading other sections and of `_update_section`, for the items with sub-sections: the rules of the regex event handlers are their `<id> rule <name>` sections (`event_handlers.go`). `Session.Sections`, `WriteSection` and `DeleteSection` work on all the sections.
+| `SectionFilter`, `AfterRead`, `UpdateSection` | The overrides of `_Sections`, of a `cleanupAfterRead` reading other sections and of `_update_section`, for the items with sub-sections: the rules of the regex event handlers are their `<id> rule <name>` sections (`event_handlers.go`). `Session.Sections`, `WriteSection` and `DeleteSection` work on all the sections; `Params` and `DeleteParam` on the params of a section (the filter engines replace the params of their ordered arrays).
 | `ClearSection` | `Update` removes the parameters of the section not in the values first: the `ClearSection` of a `cleanupBeforeCommit` (`pf::ConfigStore::SelfService`).
 | `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`; `isInProvisioning` is `provisionersUsing(field, id)`.
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
@@ -518,6 +518,26 @@ Reads do not lock.
 . Calls the `Syncer`. `DefaultSyncer` expires the namespace on the local pfconfig (`pfconfigdriver.ExpireNamespace`). In a cluster, it instead calls the `expire_cluster` JSON-RPC, which expires the namespace on every member and pushes the file to them. A resource whose Perl store has no pfconfig namespace sets its own `Syncer`: the network behavior policies only push their file to the cluster (`sync_nba_conf`).
 
 The git storage commit of the Perl store is not ported yet.
+
+=== Filter engines
+
+`filter_engines.go` is `pf::ConfigStore::FilterEngine` and the base form of the filter engines. `filterEngineStore(store, arrays)` sets the hooks of the store:
+
+* The condition is an object in the API and a string in the file. `expandCondition` and `flattenCondition` convert it with the condition parser, and keep the `and` or `or` of a single condition in `top_op`.
+* The `ordered_arrays` are lists in the API and `<item>.<index>` params in the file. They are read in the natural order of the index, and an update replaces all the params of the list.
+* `scopes` is a list.
+
+The options of the `field` of a condition are `filterEngineFieldOptions(form, db)`. Their names and extra keys are generated from the forms (`filterEngineFieldNames`). The values of `node_info.category` are the node roles of the database (`nodecategory_view_all`); in tests, `fakeNodeCategories` reads them from `node_categories.json` in the fixtures.
+
+=== Condition parser
+
+`condition_parser.go` is `pf::condition_parser`:
+* `ParseConditionString` gives the AST, or the error with the offset and highlighted message of Perl.
+* `ASTToObject`, `TopLevelCondition` and `ObjectToStr` convert between the AST, the object of the API and the string.
+
+Perl dies on `!` followed by a plain id; `ASTToObject` returns an error instead. Where Perl writes `ARRAY(0x...)` (a `${var}` or a function as a parameter), Go writes the parameter back as a condition.
+
+`TestConditionParserGolden` compares the parser with Perl. On a development server, `perl capture.pl` in `go/configapi/testdata/condition_parser` writes `golden.json` from the strings and objects of `cases.json`, plus every condition of the filter engines `.defaults` files.
 
 == Testing
 

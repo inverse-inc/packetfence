@@ -75,6 +75,9 @@ use Getopt::Long;
 use JSON::PP ();
 use Scalar::Util qw(blessed reftype);
 use mro;
+# the API loads pf::api before the forms: some field types (DHCPAnswer)
+# call pf::api::attributes::updateAllowedAsActions when they load
+use pf::api ();
 
 my %opt = (out => "$ROOT/go/configapi");
 GetOptions(\%opt, 'out=s', 'force', 'dry-run', 'summary', 'help')

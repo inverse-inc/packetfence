@@ -244,6 +244,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewNetworkBehaviorPolicies(DBP).AddToRouter(router)
 	configapi.NewAdminRoles(DBP).AddToRouter(router)
 	configapi.NewScans(DBP).AddToRouter(router)
+	configapi.NewFilterEnginesDHCPFilters(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

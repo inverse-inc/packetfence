@@ -1,0 +1,167 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, notes, dhcp"
+         }
+        ],
+        "answers": [
+         {
+          "type": "35",
+          "value": "300"
+         },
+         {
+          "type": "5",
+          "value": "172.20.135.4"
+         }
+        ],
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "node_info.status",
+           "op": "equals",
+           "value": "reg"
+          },
+          {
+           "field": "options.optionDHCPMessageType",
+           "op": "equals",
+           "value": "1"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "run_actions": "enabled",
+        "scopes": [
+         "Discover",
+         "Request"
+        ],
+        "status": "enabled"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "condition",
+         "message": "Condition field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "scopes",
+         "message": "Scopes field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, voip, yes"
+         }
+        ],
+        "answers": [
+         {
+          "type": "51",
+          "value": "600"
+         }
+        ],
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "node_info.computername",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "run_actions": "disabled",
+        "scopes": [
+         "Request"
+        ],
+        "status": "disabled"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, notes, dhcp"
+       }
+      ],
+      "answers": [
+       {
+        "type": "35",
+        "value": "300"
+       },
+       {
+        "type": "5",
+        "value": "172.20.135.4"
+       }
+      ],
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "node_info.status",
+         "op": "equals",
+         "value": "reg"
+        },
+        {
+         "field": "options.optionDHCPMessageType",
+         "op": "equals",
+         "value": "1"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "run_actions": "enabled",
+      "scopes": [
+       "Discover",
+       "Request"
+      ],
+      "status": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=Request\nrun_actions=disabled\naction.0=modify_node: mac, $mac, voip, yes\nanswer.0=51 = 600\ntop_op=or\n\n[configapi_test_import]\naction.0=modify_node: mac, $mac, notes, dhcp\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\ncondition=node_info.status == \"reg\" \u0026\u0026 options.optionDHCPMessageType == \"1\"\ndescription=value\nrun_actions=enabled\nscopes=Discover,Request\nstatus=enabled\n"
+ }
+}

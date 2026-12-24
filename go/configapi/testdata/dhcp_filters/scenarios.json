@@ -1,0 +1,1284 @@
+{
+   "bulk_delete" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters/bulk_delete",
+            {
+               "items" : [
+                  "configapi_test",
+                  "nope"
+               ]
+            }
+         ]
+      ]
+   },
+   "bulk_import" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters/bulk_import",
+            {
+               "items" : [
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, notes, dhcp"
+                        }
+                     ],
+                     "answers" : [
+                        {
+                           "type" : "35",
+                           "value" : "300"
+                        },
+                        {
+                           "type" : "5",
+                           "value" : "172.20.135.4"
+                        }
+                     ],
+                     "condition" : {
+                        "op" : "and",
+                        "values" : [
+                           {
+                              "field" : "node_info.status",
+                              "op" : "equals",
+                              "value" : "reg"
+                           },
+                           {
+                              "field" : "options.optionDHCPMessageType",
+                              "op" : "equals",
+                              "value" : "1"
+                           }
+                        ]
+                     },
+                     "description" : "value",
+                     "id" : "configapi_test_import",
+                     "run_actions" : "enabled",
+                     "scopes" : [
+                        "Discover",
+                        "Request"
+                     ],
+                     "status" : "enabled"
+                  },
+                  {
+                     "id" : "configapi_test_partial"
+                  },
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, voip, yes"
+                        }
+                     ],
+                     "answers" : [
+                        {
+                           "type" : "51",
+                           "value" : "600"
+                        }
+                     ],
+                     "condition" : {
+                        "op" : "or",
+                        "values" : [
+                           {
+                              "field" : "node_info.computername",
+                              "op" : "contains",
+                              "value" : "lab"
+                           }
+                        ]
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "run_actions" : "disabled",
+                     "scopes" : [
+                        "Request"
+                     ],
+                     "status" : "disabled"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test_import",
+            null
+         ]
+      ]
+   },
+   "bulk_update" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filters/bulk_update",
+            {
+               "items" : [
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, voip, yes"
+                        }
+                     ],
+                     "answers" : [
+                        {
+                           "type" : "51",
+                           "value" : "600"
+                        }
+                     ],
+                     "condition" : {
+                        "op" : "or",
+                        "values" : [
+                           {
+                              "field" : "node_info.computername",
+                              "op" : "contains",
+                              "value" : "lab"
+                           }
+                        ]
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "run_actions" : "disabled",
+                     "scopes" : [
+                        "Request"
+                     ],
+                     "status" : "disabled"
+                  },
+                  {
+                     "actions" : [
+                        {
+                           "api_method" : "modify_node",
+                           "api_parameters" : "mac, $mac, voip, yes"
+                        }
+                     ],
+                     "answers" : [
+                        {
+                           "type" : "51",
+                           "value" : "600"
+                        }
+                     ],
+                     "condition" : {
+                        "op" : "or",
+                        "values" : [
+                           {
+                              "field" : "node_info.computername",
+                              "op" : "contains",
+                              "value" : "lab"
+                           }
+                        ]
+                     },
+                     "description" : "value1",
+                     "id" : "configapi_test",
+                     "run_actions" : "disabled",
+                     "scopes" : [
+                        "Request"
+                     ],
+                     "status" : "disabled"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "create" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "node_info.status",
+                        "op" : "equals",
+                        "value" : "reg"
+                     },
+                     {
+                        "field" : "options.optionDHCPMessageType",
+                        "op" : "equals",
+                        "value" : "1"
+                     }
+                  ]
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "run_actions" : "enabled",
+               "scopes" : [
+                  "Discover",
+                  "Request"
+               ],
+               "status" : "enabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?raw=1",
+            null
+         ]
+      ]
+   },
+   "create_bad_values" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "nope",
+                     "api_parameters" : "x"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "999",
+                     "value" : "x"
+                  },
+                  {
+                     "value" : "y"
+                  }
+               ],
+               "condition" : {
+                  "op" : "nope"
+               },
+               "description" : "d",
+               "id" : "bad",
+               "scopes" : [
+                  "Nope"
+               ],
+               "status" : "maybe"
+            }
+         ]
+      ]
+   },
+   "create_conditions" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "condition" : {
+                  "op" : "not_or",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "equals",
+                        "value" : "x\"y"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "regex",
+                        "value" : "^z\\d"
+                     }
+                  ]
+               },
+               "description" : "d",
+               "id" : "c1",
+               "scopes" : [
+                  "Discover"
+               ]
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "op" : "or",
+                        "values" : [
+                           {
+                              "field" : "a",
+                              "op" : "equals",
+                              "value" : "1"
+                           },
+                           {
+                              "field" : "b",
+                              "op" : "equals",
+                              "value" : "2"
+                           }
+                        ]
+                     },
+                     {
+                        "field" : "c",
+                        "op" : "not_defined"
+                     }
+                  ]
+               },
+               "description" : "d",
+               "id" : "c2",
+               "scopes" : [
+                  "Discover"
+               ]
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "condition" : {
+                  "op" : "not_and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "starts_with",
+                        "value" : "x"
+                     }
+                  ]
+               },
+               "description" : "d",
+               "id" : "c3",
+               "scopes" : [
+                  "Discover"
+               ]
+            }
+         ],
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "condition" : {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "x"
+               },
+               "description" : "d",
+               "id" : "c4",
+               "scopes" : [
+                  "Discover"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            null
+         ]
+      ]
+   },
+   "create_duplicate" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "node_info.status",
+                        "op" : "equals",
+                        "value" : "reg"
+                     },
+                     {
+                        "field" : "options.optionDHCPMessageType",
+                        "op" : "equals",
+                        "value" : "1"
+                     }
+                  ]
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "run_actions" : "enabled",
+               "scopes" : [
+                  "Discover",
+                  "Request"
+               ],
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_condition" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "description" : "value",
+               "id" : "configapi_test",
+               "run_actions" : "enabled",
+               "scopes" : [
+                  "Discover",
+                  "Request"
+               ],
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_description" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "node_info.status",
+                        "op" : "equals",
+                        "value" : "reg"
+                     },
+                     {
+                        "field" : "options.optionDHCPMessageType",
+                        "op" : "equals",
+                        "value" : "1"
+                     }
+                  ]
+               },
+               "id" : "configapi_test",
+               "run_actions" : "enabled",
+               "scopes" : [
+                  "Discover",
+                  "Request"
+               ],
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_missing_scopes" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "node_info.status",
+                        "op" : "equals",
+                        "value" : "reg"
+                     },
+                     {
+                        "field" : "options.optionDHCPMessageType",
+                        "op" : "equals",
+                        "value" : "1"
+                     }
+                  ]
+               },
+               "description" : "value",
+               "id" : "configapi_test",
+               "run_actions" : "enabled",
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "create_no_id" : {
+      "file" : "",
+      "steps" : [
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, notes, dhcp"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "35",
+                     "value" : "300"
+                  },
+                  {
+                     "type" : "5",
+                     "value" : "172.20.135.4"
+                  }
+               ],
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "node_info.status",
+                        "op" : "equals",
+                        "value" : "reg"
+                     },
+                     {
+                        "field" : "options.optionDHCPMessageType",
+                        "op" : "equals",
+                        "value" : "1"
+                     }
+                  ]
+               },
+               "description" : "value",
+               "run_actions" : "enabled",
+               "scopes" : [
+                  "Discover",
+                  "Request"
+               ],
+               "status" : "enabled"
+            }
+         ]
+      ]
+   },
+   "custom_reads" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?raw=1",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "delete" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "DELETE",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ],
+         [
+            "DELETE",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_actions_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "actions" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_actions_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "actions" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_actions_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, voip, yes"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_answers_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "answers" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_answers_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "answers" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_answers_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "answers" : [
+                  {
+                     "type" : "51",
+                     "value" : "600"
+                  }
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_condition_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "condition" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_condition_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "condition" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_condition_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "condition" : {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "node_info.computername",
+                        "op" : "contains",
+                        "value" : "lab"
+                     }
+                  ]
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "description" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "description" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_description_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "description" : "value1"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_fewer_actions" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, a\naction.1=modify_node: mac, $mac, notes, b\naction.2=modify_node: mac, $mac, notes, c\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, voip, yes"
+                  }
+               ],
+               "answers" : []
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_run_actions_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "run_actions" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_run_actions_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "run_actions" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_run_actions_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "run_actions" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_scopes_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "scopes" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_scopes_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "scopes" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_scopes_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "scopes" : [
+                  "Request"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_status_empty" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "status" : ""
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_status_null" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "status" : null
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_status_value" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "status" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "patch_top_op_cleared" : {
+      "file" : "[configapi_test]\ndescription=d\nscopes=Discover\ncondition=a == \"1\"\ntop_op=or\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "condition" : {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "equals",
+                        "value" : "1"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "equals",
+                        "value" : "2"
+                     }
+                  ]
+               }
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "actions" : [
+                  {
+                     "api_method" : "modify_node",
+                     "api_parameters" : "mac, $mac, voip, yes"
+                  }
+               ],
+               "answers" : [
+                  {
+                     "type" : "51",
+                     "value" : "600"
+                  }
+               ],
+               "condition" : {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "node_info.computername",
+                        "op" : "contains",
+                        "value" : "lab"
+                     }
+                  ]
+               },
+               "description" : "value1",
+               "run_actions" : "disabled",
+               "scopes" : [
+                  "Request"
+               ],
+               "status" : "disabled"
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "put_required_only" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PUT",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            {
+               "condition" : {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "node_info.computername",
+                        "op" : "contains",
+                        "value" : "lab"
+                     }
+                  ]
+               },
+               "description" : "value1",
+               "scopes" : [
+                  "Request"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/configapi_test",
+            null
+         ]
+      ]
+   },
+   "read_conditions" : {
+      "file" : "[plain]\ndescription=d\nscopes=Discover\ncondition=node_info.status == \"reg\"\n\n[single_top]\ndescription=d\nscopes=Discover\ncondition=node_info.status == \"reg\"\ntop_op=or\n\n[not_or]\ndescription=d\nscopes=Discover\ncondition=!(a == \"1\" || b == \"2\")\n\n[not_top]\ndescription=d\nscopes=Discover\ncondition=!(a == \"1\")\ntop_op=not_and\n\n[func]\ndescription=d\nscopes=Discover\ncondition=contains(node_info.computername, \"lab\") && !defined(node_info.pid, \"\")\n\n[empty]\ndescription=d\nscopes=Discover\ncondition=\n\n[broken]\ndescription=d\nscopes=Discover\ncondition=a == b == c\n\n[many]\ndescription=d\nscopes=Discover\ncondition=true()\nanswer.10=11 = v10\nanswer.2=3 = v2\nanswer.0=1 = v0\nanswer.1=2 = v1\nanswer.11=12 = v11\nanswer.9=10 = v9\naction.1=modify_node: mac, $mac, notes, b\naction.0=modify_node: mac, $mac, notes, a\n",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/plain",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/single_top",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/not_or",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/not_top",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/func",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/empty",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/broken",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/many",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?raw=1",
+            null
+         ]
+      ]
+   },
+   "reads" : {
+      "file" : "",
+      "steps" : [
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?raw=1",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/filter_engines/dhcp_filters",
+            null
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filter/nope",
+            null
+         ],
+         [
+            "OPTIONS",
+            "/api/v1/config/filter_engines/dhcp_filter/nope",
+            null
+         ],
+         [
+            "POST",
+            "/api/v1/config/filter_engines/dhcp_filters/search",
+            {
+               "query" : {
+                  "field" : "id",
+                  "op" : "equals",
+                  "value" : "configapi_test"
+               }
+            }
+         ]
+      ]
+   },
+   "sort" : {
+      "file" : "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n[configapi_test2]\ndescription=value\ncondition=node_info.status == \"reg\" && options.optionDHCPMessageType == \"1\"\nstatus=enabled\nscopes=Discover,Request\nrun_actions=enabled\nanswer.0=35 = 300\nanswer.1=5 = 172.20.135.4\naction.0=modify_node: mac, $mac, notes, dhcp\n",
+      "steps" : [
+         [
+            "PATCH",
+            "/api/v1/config/filter_engines/dhcp_filters/sort_items",
+            {
+               "items" : [
+                  "configapi_test2",
+                  "configapi_test"
+               ]
+            }
+         ],
+         [
+            "GET",
+            "/api/v1/config/filter_engines/dhcp_filters?fields=id",
+            null
+         ]
+      ]
+   }
+}
