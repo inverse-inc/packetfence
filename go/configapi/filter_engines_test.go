@@ -3,10 +3,14 @@ package configapi
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"testing"
 
+	"github.com/julienschmidt/httprouter"
 	"gorm.io/gorm"
 )
 
@@ -86,4 +90,38 @@ func fakeRadiusAttributes(t *testing.T, dir string) {
 	saved := filterEngineRadiusAttributes
 	filterEngineRadiusAttributes = func(context.Context) []string { return names }
 	t.Cleanup(func() { filterEngineRadiusAttributes = saved })
+}
+
+// TestFilterEnginesList compares GET /api/v1/config/filter_engines with the
+// response of the Perl API in testdata/filter_engines/golden.json
+func TestFilterEnginesList(t *testing.T) {
+	b, err := os.ReadFile("testdata/filter_engines/golden.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var golden map[string]struct {
+		Results []struct {
+			Code int
+			Body any
+		}
+	}
+	if err := json.Unmarshal(b, &golden); err != nil {
+		t.Fatal(err)
+	}
+
+	want := golden["engines"].Results[0]
+	router := httprouter.New()
+	AddFilterEnginesToRouter(router)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/config/filter_engines", nil))
+
+	var got any
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+
+	if rec.Code != want.Code || !reflect.DeepEqual(got, want.Body) {
+		t.Errorf("got %d %v\nwant %d %v", rec.Code, got, want.Code, want.Body)
+	}
 }

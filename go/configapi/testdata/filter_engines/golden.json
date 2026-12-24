@@ -1,0 +1,45 @@
+{
+   "engines" : {
+      "file" : "",
+      "results" : [
+         {
+            "body" : {
+               "items" : [
+                  {
+                     "collection" : "vlan_filters",
+                     "name" : "VLAN Filters",
+                     "resource" : "vlan_filter"
+                  },
+                  {
+                     "collection" : "dhcp_filters",
+                     "name" : "DHCP Filters",
+                     "resource" : "dhcp_filter"
+                  },
+                  {
+                     "collection" : "dns_filters",
+                     "name" : "DNS Filters",
+                     "resource" : "dns_filter"
+                  },
+                  {
+                     "collection" : "radius_filters",
+                     "name" : "RADIUS Filters",
+                     "resource" : "radius_filter"
+                  },
+                  {
+                     "collection" : "switch_filters",
+                     "name" : "Switch Filters",
+                     "resource" : "switch_filter"
+                  },
+                  {
+                     "collection" : "provisioning_filters",
+                     "name" : "Provisioning Filters",
+                     "resource" : "provisioning_filter"
+                  }
+               ],
+               "status" : 200
+            },
+            "code" : 200
+         }
+      ]
+   }
+}

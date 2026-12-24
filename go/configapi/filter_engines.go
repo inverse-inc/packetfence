@@ -2,6 +2,7 @@ package configapi
 
 import (
 	"context"
+	"net/http"
 	"regexp"
 	"strconv"
 	"strings"
@@ -9,6 +10,7 @@ import (
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
+	"github.com/julienschmidt/httprouter"
 	"gorm.io/gorm"
 )
 
@@ -270,4 +272,23 @@ func filterEngineScopes(scopes ...string) func() []Option {
 	}
 
 	return StaticOptions(options...)
+}
+
+// filterEngines are the filter engines of
+// pf::UnifiedApi::Controller::Config::FilterEngines::engines
+var filterEngines = []map[string]any{
+	{"collection": "vlan_filters", "resource": "vlan_filter", "name": "VLAN Filters"},
+	{"collection": "dhcp_filters", "resource": "dhcp_filter", "name": "DHCP Filters"},
+	{"collection": "dns_filters", "resource": "dns_filter", "name": "DNS Filters"},
+	{"collection": "radius_filters", "resource": "radius_filter", "name": "RADIUS Filters"},
+	{"collection": "switch_filters", "resource": "switch_filter", "name": "Switch Filters"},
+	{"collection": "provisioning_filters", "resource": "provisioning_filter", "name": "Provisioning Filters"},
+}
+
+// AddFilterEnginesToRouter adds GET /api/v1/config/filter_engines, the list
+// of the filter engines (pf::UnifiedApi::Controller::Config::FilterEngines)
+func AddFilterEnginesToRouter(router *httprouter.Router) {
+	router.GET("/api/v1/config/filter_engines", func(w http.ResponseWriter, r *http.Request, _ httprouter.Params) {
+		render(w, http.StatusOK, map[string]any{"items": filterEngines})
+	})
 }
