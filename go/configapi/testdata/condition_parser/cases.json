@@ -1,0 +1,235 @@
+{
+ "strings": [
+  "",
+  "   ",
+  "a",
+  " a ",
+  "a.b",
+  "a-b.c_d",
+  "a.",
+  "a && b",
+  "a & b",
+  "a || b",
+  "a | b",
+  "a ||| b",
+  "a && b || c",
+  "a || b && c",
+  "(a || b) && c",
+  "((a))",
+  "!a",
+  "!!a",
+  "! (a && b)",
+  "!(a || b)",
+  "!(a == 'x')",
+  "!(a != \"x\")",
+  "!(a =~ 'x')",
+  "!(a !~ 'x')",
+  "!(a > 1)",
+  "!(a >= 1)",
+  "!(a < 1)",
+  "!(a <= 1)",
+  "!f(a, 'b')",
+  "!true()",
+  "a == b",
+  "a == 'b'",
+  "a == \"b\"",
+  "a != 'b'",
+  "a =~ 'b.*'",
+  "a !~ '^b$'",
+  "a > 1",
+  "a >= 1",
+  "a < 1",
+  "a <= 1",
+  "a==b",
+  "a ==   'b c'",
+  "a == 'it\\'s'",
+  "a == \"say \\\"hi\\\"\"",
+  "a == 'back\\\\slash'",
+  "a == \"\"",
+  "a == ''",
+  "a == 'x\"y'",
+  "a == \"x'y\"",
+  "f()",
+  "f(a)",
+  "f(a, 'b')",
+  "f(a, \"b\")",
+  "f(a, g(b), 'c')",
+  "f(${x}, 'b')",
+  "f(${x.y-z})",
+  "f(g(), h(a))",
+  "true()",
+  " true ( ) ",
+  "contains(node_info.category, 'guest')",
+  "starts_with(a, 'x') && !ends_with(b, 'y')",
+  "f(a) == 'b'",
+  "f(a,'b') =~ \"c\"",
+  "fingerbank_device_is_a(node_info.device_type, 'Windows')",
+  "time_period(${now}, 'wd {Mon Tue}')",
+  "a == b == c",
+  "a ==",
+  "a == (b)",
+  "(a",
+  "(a || b",
+  "a)",
+  "a b",
+  "&& a",
+  "a &&",
+  "a || ",
+  "f(a",
+  "f(a,",
+  "f(a, )",
+  "f(,)",
+  "f(a b)",
+  "'a'",
+  "a == 'unterminated",
+  "${x}",
+  "a == ${x}",
+  "!",
+  "()",
+  "a && (b || !c) && d == 'e'",
+  "a && b && c",
+  "a || b || c",
+  "(a && b) || (c && d)",
+  "!(a && b) || !(c || d)",
+  "connection_type == 'Wireless-802.11-EAP' && node_info.status == 'reg'",
+  "a\t==\t'b'",
+  "a\n&& b"
+ ],
+ "objects": [
+  {
+   "op": "and",
+   "values": []
+  },
+  {
+   "op": "and",
+   "values": [
+    {
+     "op": "equals",
+     "field": "a",
+     "value": "b"
+    }
+   ]
+  },
+  {
+   "op": "or",
+   "values": [
+    {
+     "op": "equals",
+     "field": "a",
+     "value": "b"
+    },
+    {
+     "op": "regex",
+     "field": "c",
+     "value": "d\"e\\f"
+    }
+   ]
+  },
+  {
+   "op": "not_and",
+   "values": [
+    {
+     "op": "equals",
+     "field": "a",
+     "value": "b"
+    }
+   ]
+  },
+  {
+   "op": "not_or",
+   "values": [
+    {
+     "op": "equals",
+     "field": "a",
+     "value": "b"
+    },
+    {
+     "op": "lower",
+     "field": "c",
+     "value": "1"
+    }
+   ]
+  },
+  {
+   "op": "true"
+  },
+  {
+   "op": "contains",
+   "field": "a",
+   "value": "b"
+  },
+  {
+   "op": "not_contains",
+   "field": "a",
+   "value": "x\"y"
+  },
+  {
+   "op": "and",
+   "values": [
+    {
+     "op": "or",
+     "values": [
+      {
+       "op": "equals",
+       "field": "a",
+       "value": "b"
+      },
+      {
+       "op": "equals",
+       "field": "c",
+       "value": "d"
+      }
+     ]
+    },
+    {
+     "op": "greater_equals",
+     "field": "e",
+     "value": "5"
+    }
+   ]
+  },
+  {
+   "op": "and",
+   "values": [
+    {
+     "op": "and",
+     "values": [
+      {
+       "op": "equals",
+       "field": "a",
+       "value": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "or",
+   "values": [
+    {
+     "op": "and",
+     "values": [
+      {
+       "op": "equals",
+       "field": "a",
+       "value": "1"
+      },
+      {
+       "op": "equals",
+       "field": "b",
+       "value": "2"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "op": "defined",
+   "field": "a"
+  },
+  {
+   "op": "var",
+   "field": "a"
+  }
+ ]
+}

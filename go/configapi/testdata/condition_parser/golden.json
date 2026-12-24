@@ -1,0 +1,4813 @@
+{
+   "objects" : [
+      {
+         "object" : {
+            "op" : "and",
+            "values" : []
+         },
+         "string" : ""
+      },
+      {
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         },
+         "string" : "a == \"b\""
+      },
+      {
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               },
+               {
+                  "field" : "c",
+                  "op" : "regex",
+                  "value" : "d\"e\\f"
+               }
+            ]
+         },
+         "string" : "a == \"b\" || c =~ \"d\\\"e\\\\f\""
+      },
+      {
+         "object" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         },
+         "string" : "!(a == \"b\")"
+      },
+      {
+         "object" : {
+            "op" : "not_or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               },
+               {
+                  "field" : "c",
+                  "op" : "lower",
+                  "value" : "1"
+               }
+            ]
+         },
+         "string" : "!(a == \"b\" || c < \"1\")"
+      },
+      {
+         "object" : {
+            "op" : "true"
+         },
+         "string" : "true()"
+      },
+      {
+         "object" : {
+            "field" : "a",
+            "op" : "contains",
+            "value" : "b"
+         },
+         "string" : "contains(a, \"b\")"
+      },
+      {
+         "object" : {
+            "field" : "a",
+            "op" : "not_contains",
+            "value" : "x\"y"
+         },
+         "string" : "not_contains(a, \"x\\\"y\")"
+      },
+      {
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "equals",
+                        "value" : "b"
+                     },
+                     {
+                        "field" : "c",
+                        "op" : "equals",
+                        "value" : "d"
+                     }
+                  ]
+               },
+               {
+                  "field" : "e",
+                  "op" : "greater_equals",
+                  "value" : "5"
+               }
+            ]
+         },
+         "string" : "(a == \"b\" || c == \"d\") && e >= \"5\""
+      },
+      {
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "equals",
+                        "value" : "b"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "a == \"b\""
+      },
+      {
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "equals",
+                        "value" : "1"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "equals",
+                        "value" : "2"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "a == \"1\" && b == \"2\""
+      },
+      {
+         "object" : {
+            "field" : "a",
+            "op" : "defined"
+         },
+         "string" : "defined(a, \"\")"
+      },
+      {
+         "object" : {
+            "field" : "a",
+            "op" : "var"
+         },
+         "string" : "var(a, \"\")"
+      }
+   ],
+   "strings" : [
+      {
+         "ast" : [
+            "FUNC",
+            "true",
+            []
+         ],
+         "condition" : "",
+         "error" : "",
+         "object" : {
+            "op" : "true"
+         },
+         "string" : "true()",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "true",
+            []
+         ],
+         "condition" : "   ",
+         "error" : "",
+         "object" : {
+            "op" : "true"
+         },
+         "string" : "true()",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : "a",
+         "condition" : "a",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "var"
+         },
+         "string" : "var(a, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : "a",
+         "condition" : " a ",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "var"
+         },
+         "string" : "var(a, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : "a.b",
+         "condition" : "a.b",
+         "error" : "",
+         "object" : {
+            "field" : "a.b",
+            "op" : "var"
+         },
+         "string" : "var(a.b, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a.b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : "a-b.c_d",
+         "condition" : "a-b.c_d",
+         "error" : "",
+         "object" : {
+            "field" : "a-b.c_d",
+            "op" : "var"
+         },
+         "string" : "var(a-b.c_d, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a-b.c_d",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a.",
+         "error" : {
+            "condition" : "a.",
+            "highlighted_error" : "parse error: Invalid character(s)\na.\n ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 1
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            "a",
+            "b"
+         ],
+         "condition" : "a && b",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") && var(b, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            "a",
+            "b"
+         ],
+         "condition" : "a & b",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") && var(b, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            "a",
+            "b"
+         ],
+         "condition" : "a || b",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") || var(b, \"\")",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            "a",
+            "b"
+         ],
+         "condition" : "a | b",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") || var(b, \"\")",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a ||| b",
+         "error" : {
+            "condition" : "a ||| b",
+            "highlighted_error" : "parse error: Invalid character(s)\na ||| b\n~~~ ^ ~\n",
+            "message" : "Invalid character(s)",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            [
+               "AND",
+               "a",
+               "b"
+            ],
+            "c"
+         ],
+         "condition" : "a && b || c",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "(var(a, \"\") && var(b, \"\")) || var(c, \"\")",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            "a",
+            [
+               "AND",
+               "b",
+               "c"
+            ]
+         ],
+         "condition" : "a || b && c",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "var(a, \"\") || (var(b, \"\") && var(c, \"\"))",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "OR",
+               "a",
+               "b"
+            ],
+            "c"
+         ],
+         "condition" : "(a || b) && c",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "(var(a, \"\") || var(b, \"\")) && var(c, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "or",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : "a",
+         "condition" : "((a))",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "var"
+         },
+         "string" : "var(a, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            "a"
+         ],
+         "condition" : "!a",
+         "died" : "Can't use string (\"a\") as an ARRAY ref while \"strict refs\" in use",
+         "error" : ""
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "NOT",
+               "a"
+            ]
+         ],
+         "condition" : "!!a",
+         "died" : "Can't use string (\"a\") as an ARRAY ref while \"strict refs\" in use",
+         "error" : ""
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "AND",
+               "a",
+               "b"
+            ]
+         ],
+         "condition" : "! (a && b)",
+         "error" : "",
+         "object" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "!(var(a, \"\") && var(b, \"\"))",
+         "top_level" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "OR",
+               "a",
+               "b"
+            ]
+         ],
+         "condition" : "!(a || b)",
+         "error" : "",
+         "object" : {
+            "op" : "not_or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "!(var(a, \"\") || var(b, \"\"))",
+         "top_level" : {
+            "op" : "not_or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "==",
+               "a",
+               "x"
+            ]
+         ],
+         "condition" : "!(a == 'x')",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "not_equals",
+            "value" : "x"
+         },
+         "string" : "a != \"x\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "not_equals",
+                  "value" : "x"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "!=",
+               "a",
+               "x"
+            ]
+         ],
+         "condition" : "!(a != \"x\")",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "x"
+         },
+         "string" : "a == \"x\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "x"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "=~",
+               "a",
+               "x"
+            ]
+         ],
+         "condition" : "!(a =~ 'x')",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "not_regex",
+            "value" : "x"
+         },
+         "string" : "a !~ \"x\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "not_regex",
+                  "value" : "x"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "!~",
+               "a",
+               "x"
+            ]
+         ],
+         "condition" : "!(a !~ 'x')",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "regex",
+            "value" : "x"
+         },
+         "string" : "a =~ \"x\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "regex",
+                  "value" : "x"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               ">",
+               "a",
+               "1"
+            ]
+         ],
+         "condition" : "!(a > 1)",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "lower_equals",
+            "value" : "1"
+         },
+         "string" : "a <= \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "lower_equals",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               ">=",
+               "a",
+               "1"
+            ]
+         ],
+         "condition" : "!(a >= 1)",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "lower",
+            "value" : "1"
+         },
+         "string" : "a < \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "lower",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "<",
+               "a",
+               "1"
+            ]
+         ],
+         "condition" : "!(a < 1)",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "greater_equals",
+            "value" : "1"
+         },
+         "string" : "a >= \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "greater_equals",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "<=",
+               "a",
+               "1"
+            ]
+         ],
+         "condition" : "!(a <= 1)",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "greater",
+            "value" : "1"
+         },
+         "string" : "a > \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "greater",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "FUNC",
+               "f",
+               [
+                  "a",
+                  "b"
+               ]
+            ]
+         ],
+         "condition" : "!f(a, 'b')",
+         "error" : "",
+         "object" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : "b"
+               }
+            ]
+         },
+         "string" : "!(f(a, \"b\"))",
+         "top_level" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "NOT",
+            [
+               "FUNC",
+               "true",
+               []
+            ]
+         ],
+         "condition" : "!true()",
+         "error" : "",
+         "object" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         },
+         "string" : "!(true())",
+         "top_level" : {
+            "op" : "not_and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b"
+         ],
+         "condition" : "a == b",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "a == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b"
+         ],
+         "condition" : "a == 'b'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "a == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b"
+         ],
+         "condition" : "a == \"b\"",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "a == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "!=",
+            "a",
+            "b"
+         ],
+         "condition" : "a != 'b'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "not_equals",
+            "value" : "b"
+         },
+         "string" : "a != \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "not_equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "=~",
+            "a",
+            "b.*"
+         ],
+         "condition" : "a =~ 'b.*'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "regex",
+            "value" : "b.*"
+         },
+         "string" : "a =~ \"b.*\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "regex",
+                  "value" : "b.*"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "!~",
+            "a",
+            "^b$"
+         ],
+         "condition" : "a !~ '^b$'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "not_regex",
+            "value" : "^b$"
+         },
+         "string" : "a !~ \"^b$\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "not_regex",
+                  "value" : "^b$"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            ">",
+            "a",
+            "1"
+         ],
+         "condition" : "a > 1",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "greater",
+            "value" : "1"
+         },
+         "string" : "a > \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "greater",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            ">=",
+            "a",
+            "1"
+         ],
+         "condition" : "a >= 1",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "greater_equals",
+            "value" : "1"
+         },
+         "string" : "a >= \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "greater_equals",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "<",
+            "a",
+            "1"
+         ],
+         "condition" : "a < 1",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "lower",
+            "value" : "1"
+         },
+         "string" : "a < \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "lower",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "<=",
+            "a",
+            "1"
+         ],
+         "condition" : "a <= 1",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "lower_equals",
+            "value" : "1"
+         },
+         "string" : "a <= \"1\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "lower_equals",
+                  "value" : "1"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b"
+         ],
+         "condition" : "a==b",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "a == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b c"
+         ],
+         "condition" : "a ==   'b c'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b c"
+         },
+         "string" : "a == \"b c\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b c"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "it's"
+         ],
+         "condition" : "a == 'it\\'s'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "it's"
+         },
+         "string" : "a == \"it's\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "it's"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "say \"hi\""
+         ],
+         "condition" : "a == \"say \\\"hi\\\"\"",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "say \"hi\""
+         },
+         "string" : "a == \"say \\\"hi\\\"\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "say \"hi\""
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "back\\slash"
+         ],
+         "condition" : "a == 'back\\\\slash'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "back\\slash"
+         },
+         "string" : "a == \"back\\\\slash\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "back\\slash"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            ""
+         ],
+         "condition" : "a == \"\"",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : ""
+         },
+         "string" : "a == \"\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : ""
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            ""
+         ],
+         "condition" : "a == ''",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : ""
+         },
+         "string" : "a == \"\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : ""
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "x\"y"
+         ],
+         "condition" : "a == 'x\"y'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "x\"y"
+         },
+         "string" : "a == \"x\\\"y\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "x\"y"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "x'y"
+         ],
+         "condition" : "a == \"x'y\"",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "x'y"
+         },
+         "string" : "a == \"x'y\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "x'y"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            []
+         ],
+         "condition" : "f()",
+         "error" : "",
+         "object" : {
+            "field" : null,
+            "op" : "f",
+            "value" : null
+         },
+         "string" : "f(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "f",
+                  "value" : null
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               "a"
+            ]
+         ],
+         "condition" : "f(a)",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "f",
+            "value" : null
+         },
+         "string" : "f(a, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : null
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               "a",
+               "b"
+            ]
+         ],
+         "condition" : "f(a, 'b')",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "f",
+            "value" : "b"
+         },
+         "string" : "f(a, \"b\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               "a",
+               "b"
+            ]
+         ],
+         "condition" : "f(a, \"b\")",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "f",
+            "value" : "b"
+         },
+         "string" : "f(a, \"b\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               "a",
+               [
+                  "FUNC",
+                  "g",
+                  [
+                     "b"
+                  ]
+               ],
+               "c"
+            ]
+         ],
+         "condition" : "f(a, g(b), 'c')",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "f",
+            "value" : [
+               "FUNC",
+               "g",
+               [
+                  "b"
+               ]
+            ]
+         },
+         "string" : "f(a, \"ARRAY(0x55d52cf84420)\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : [
+                     "FUNC",
+                     "g",
+                     [
+                        "b"
+                     ]
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               [
+                  "VAR",
+                  "x"
+               ],
+               "b"
+            ]
+         ],
+         "condition" : "f(${x}, 'b')",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "VAR",
+               "x"
+            ],
+            "op" : "f",
+            "value" : "b"
+         },
+         "string" : "f(ARRAY(0x55d52cf84a08), \"b\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "VAR",
+                     "x"
+                  ],
+                  "op" : "f",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               [
+                  "VAR",
+                  "x.y-z"
+               ]
+            ]
+         ],
+         "condition" : "f(${x.y-z})",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "VAR",
+               "x.y-z"
+            ],
+            "op" : "f",
+            "value" : null
+         },
+         "string" : "f(ARRAY(0x55d52cf84c78), \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "VAR",
+                     "x.y-z"
+                  ],
+                  "op" : "f",
+                  "value" : null
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               [
+                  "FUNC",
+                  "g",
+                  []
+               ],
+               [
+                  "FUNC",
+                  "h",
+                  [
+                     "a"
+                  ]
+               ]
+            ]
+         ],
+         "condition" : "f(g(), h(a))",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "FUNC",
+               "g",
+               []
+            ],
+            "op" : "f",
+            "value" : [
+               "FUNC",
+               "h",
+               [
+                  "a"
+               ]
+            ]
+         },
+         "string" : "f(ARRAY(0x55d52cf84fc0), \"ARRAY(0x55d52cf84ed0)\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "FUNC",
+                     "g",
+                     []
+                  ],
+                  "op" : "f",
+                  "value" : [
+                     "FUNC",
+                     "h",
+                     [
+                        "a"
+                     ]
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "true",
+            []
+         ],
+         "condition" : "true()",
+         "error" : "",
+         "object" : {
+            "op" : "true"
+         },
+         "string" : "true()",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "true",
+            []
+         ],
+         "condition" : " true ( ) ",
+         "error" : "",
+         "object" : {
+            "op" : "true"
+         },
+         "string" : "true()",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "op" : "true"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "contains",
+            [
+               "node_info.category",
+               "guest"
+            ]
+         ],
+         "condition" : "contains(node_info.category, 'guest')",
+         "error" : "",
+         "object" : {
+            "field" : "node_info.category",
+            "op" : "contains",
+            "value" : "guest"
+         },
+         "string" : "contains(node_info.category, \"guest\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "node_info.category",
+                  "op" : "contains",
+                  "value" : "guest"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "FUNC",
+               "starts_with",
+               [
+                  "a",
+                  "x"
+               ]
+            ],
+            [
+               "NOT",
+               [
+                  "FUNC",
+                  "ends_with",
+                  [
+                     "b",
+                     "y"
+                  ]
+               ]
+            ]
+         ],
+         "condition" : "starts_with(a, 'x') && !ends_with(b, 'y')",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "starts_with",
+                  "value" : "x"
+               },
+               {
+                  "op" : "not_and",
+                  "values" : [
+                     {
+                        "field" : "b",
+                        "op" : "ends_with",
+                        "value" : "y"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "starts_with(a, \"x\") && !(ends_with(b, \"y\"))",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "starts_with",
+                  "value" : "x"
+               },
+               {
+                  "op" : "not_and",
+                  "values" : [
+                     {
+                        "field" : "b",
+                        "op" : "ends_with",
+                        "value" : "y"
+                     }
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            [
+               "FUNC",
+               "f",
+               [
+                  "a"
+               ]
+            ],
+            "b"
+         ],
+         "condition" : "f(a) == 'b'",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "FUNC",
+               "f",
+               [
+                  "a"
+               ]
+            ],
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "ARRAY(0x55d52cf886c0) == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "FUNC",
+                     "f",
+                     [
+                        "a"
+                     ]
+                  ],
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "=~",
+            [
+               "FUNC",
+               "f",
+               [
+                  "a",
+                  "b"
+               ]
+            ],
+            "c"
+         ],
+         "condition" : "f(a,'b') =~ \"c\"",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "FUNC",
+               "f",
+               [
+                  "a",
+                  "b"
+               ]
+            ],
+            "op" : "regex",
+            "value" : "c"
+         },
+         "string" : "ARRAY(0x55d52cf88960) =~ \"c\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "FUNC",
+                     "f",
+                     [
+                        "a",
+                        "b"
+                     ]
+                  ],
+                  "op" : "regex",
+                  "value" : "c"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "fingerbank_device_is_a",
+            [
+               "node_info.device_type",
+               "Windows"
+            ]
+         ],
+         "condition" : "fingerbank_device_is_a(node_info.device_type, 'Windows')",
+         "error" : "",
+         "object" : {
+            "field" : "node_info.device_type",
+            "op" : "fingerbank_device_is_a",
+            "value" : "Windows"
+         },
+         "string" : "fingerbank_device_is_a(node_info.device_type, \"Windows\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "node_info.device_type",
+                  "op" : "fingerbank_device_is_a",
+                  "value" : "Windows"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "time_period",
+            [
+               [
+                  "VAR",
+                  "now"
+               ],
+               "wd {Mon Tue}"
+            ]
+         ],
+         "condition" : "time_period(${now}, 'wd {Mon Tue}')",
+         "error" : "",
+         "object" : {
+            "field" : [
+               "VAR",
+               "now"
+            ],
+            "op" : "time_period",
+            "value" : "wd {Mon Tue}"
+         },
+         "string" : "time_period(ARRAY(0x55d52cf8aed0), \"wd {Mon Tue}\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : [
+                     "VAR",
+                     "now"
+                  ],
+                  "op" : "time_period",
+                  "value" : "wd {Mon Tue}"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a == b == c",
+         "error" : {
+            "condition" : "a == b == c",
+            "highlighted_error" : "parse error: Invalid character(s)\na == b == c\n~~~~~~ ^ ~~\n",
+            "message" : "Invalid character(s)",
+            "offset" : 7
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a ==",
+         "error" : {
+            "condition" : "a ==",
+            "highlighted_error" : "parse error: Invalid format\na ==\n~~~ ^ \n",
+            "message" : "Invalid format",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a == (b)",
+         "error" : {
+            "condition" : "a == (b)",
+            "highlighted_error" : "parse error: Invalid format\na == (b)\n~~~ ^ ~~\n",
+            "message" : "Invalid format",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "(a",
+         "error" : {
+            "condition" : "(a",
+            "highlighted_error" : "parse error: No closing ')' invalid character or end of line found\n(a\n~ ^ \n",
+            "message" : "No closing ')' invalid character or end of line found",
+            "offset" : 2
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "(a || b",
+         "error" : {
+            "condition" : "(a || b",
+            "highlighted_error" : "parse error: No closing ')' invalid character or end of line found\n(a || b\n~~~~~~ ^ \n",
+            "message" : "No closing ')' invalid character or end of line found",
+            "offset" : 7
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a)",
+         "error" : {
+            "condition" : "a)",
+            "highlighted_error" : "parse error: Invalid character(s)\na)\n ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 1
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a b",
+         "error" : {
+            "condition" : "a b",
+            "highlighted_error" : "parse error: Invalid character(s)\na b\n~ ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 2
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "&& a",
+         "error" : {
+            "condition" : "&& a",
+            "highlighted_error" : "parse error: Invalid character(s)\n&& a\n^ ~~\n",
+            "message" : "Invalid character(s)",
+            "offset" : 0
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a &&",
+         "error" : {
+            "condition" : "a &&",
+            "highlighted_error" : "parse error: Invalid character(s)\na &&\n~~~ ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a || ",
+         "error" : {
+            "condition" : "a || ",
+            "highlighted_error" : "parse error: Invalid character(s)\na || \n~~~~ ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 5
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "f(a",
+         "error" : {
+            "condition" : "f(a",
+            "highlighted_error" : "parse error: Function f is not closed \nf(a\n~~ ^ \n",
+            "message" : "Function f is not closed ",
+            "offset" : 3
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "f(a,",
+         "error" : {
+            "condition" : "f(a,",
+            "highlighted_error" : "parse error: Function f is not closed \nf(a,\n~~~ ^ \n",
+            "message" : "Function f is not closed ",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               "a",
+               null
+            ]
+         ],
+         "condition" : "f(a, )",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "f",
+            "value" : null
+         },
+         "string" : "f(a, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "f",
+                  "value" : null
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "f",
+            [
+               null,
+               null
+            ]
+         ],
+         "condition" : "f(,)",
+         "error" : "",
+         "object" : {
+            "field" : null,
+            "op" : "f",
+            "value" : null
+         },
+         "string" : "f(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "f",
+                  "value" : null
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "f(a b)",
+         "error" : {
+            "condition" : "f(a b)",
+            "highlighted_error" : "parse error: Function f is not closed \nf(a b)\n~~ ^ ~\n",
+            "message" : "Function f is not closed ",
+            "offset" : 3
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "'a'",
+         "error" : {
+            "condition" : "'a'",
+            "highlighted_error" : "parse error: Invalid character(s)\n'a'\n^ ~\n",
+            "message" : "Invalid character(s)",
+            "offset" : 0
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a == 'unterminated",
+         "error" : {
+            "condition" : "a == 'unterminated",
+            "highlighted_error" : "parse error: Invalid format\na == 'unterminated\n~~~ ^ ~~~~~~~~~~~~\n",
+            "message" : "Invalid format",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "${x}",
+         "error" : {
+            "condition" : "${x}",
+            "highlighted_error" : "parse error: Invalid character(s)\n${x}\n^ ~~\n",
+            "message" : "Invalid character(s)",
+            "offset" : 0
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "a == ${x}",
+         "error" : {
+            "condition" : "a == ${x}",
+            "highlighted_error" : "parse error: Invalid format\na == ${x}\n~~~ ^ ~~~\n",
+            "message" : "Invalid format",
+            "offset" : 4
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "!",
+         "error" : {
+            "condition" : "!",
+            "highlighted_error" : "parse error: Invalid character(s)\n!\n ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 1
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : null,
+         "condition" : "()",
+         "error" : {
+            "condition" : "()",
+            "highlighted_error" : "parse error: Invalid character(s)\n()\n ^ \n",
+            "message" : "Invalid character(s)",
+            "offset" : 1
+         },
+         "object" : {
+            "field" : null,
+            "op" : "var"
+         },
+         "string" : "var(, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : null,
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            "a",
+            [
+               "OR",
+               "b",
+               [
+                  "NOT",
+                  "c"
+               ]
+            ],
+            [
+               "==",
+               "d",
+               "e"
+            ]
+         ],
+         "condition" : "a && (b || !c) && d == 'e'",
+         "died" : "Can't use string (\"c\") as an ARRAY ref while \"strict refs\" in use",
+         "error" : ""
+      },
+      {
+         "ast" : [
+            "AND",
+            "a",
+            "b",
+            "c"
+         ],
+         "condition" : "a && b && c",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") && var(b, \"\") && var(c, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            "a",
+            "b",
+            "c"
+         ],
+         "condition" : "a || b || c",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") || var(b, \"\") || var(c, \"\")",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               },
+               {
+                  "field" : "c",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            [
+               "AND",
+               "a",
+               "b"
+            ],
+            [
+               "AND",
+               "c",
+               "d"
+            ]
+         ],
+         "condition" : "(a && b) || (c && d)",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "d",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "(var(a, \"\") && var(b, \"\")) || (var(c, \"\") && var(d, \"\"))",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "op" : "and",
+                  "values" : [
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "d",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            [
+               "NOT",
+               [
+                  "AND",
+                  "a",
+                  "b"
+               ]
+            ],
+            [
+               "NOT",
+               [
+                  "OR",
+                  "c",
+                  "d"
+               ]
+            ]
+         ],
+         "condition" : "!(a && b) || !(c || d)",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "not_and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "op" : "not_or",
+                  "values" : [
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "d",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         },
+         "string" : "!(var(a, \"\") && var(b, \"\")) || !(var(c, \"\") || var(d, \"\"))",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "op" : "not_and",
+                  "values" : [
+                     {
+                        "field" : "a",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "b",
+                        "op" : "var"
+                     }
+                  ]
+               },
+               {
+                  "op" : "not_or",
+                  "values" : [
+                     {
+                        "field" : "c",
+                        "op" : "var"
+                     },
+                     {
+                        "field" : "d",
+                        "op" : "var"
+                     }
+                  ]
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "connection_type",
+               "Wireless-802.11-EAP"
+            ],
+            [
+               "==",
+               "node_info.status",
+               "reg"
+            ]
+         ],
+         "condition" : "connection_type == 'Wireless-802.11-EAP' && node_info.status == 'reg'",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-EAP"
+               },
+               {
+                  "field" : "node_info.status",
+                  "op" : "equals",
+                  "value" : "reg"
+               }
+            ]
+         },
+         "string" : "connection_type == \"Wireless-802.11-EAP\" && node_info.status == \"reg\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-EAP"
+               },
+               {
+                  "field" : "node_info.status",
+                  "op" : "equals",
+                  "value" : "reg"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "a",
+            "b"
+         ],
+         "condition" : "a\t==\t'b'",
+         "error" : "",
+         "object" : {
+            "field" : "a",
+            "op" : "equals",
+            "value" : "b"
+         },
+         "string" : "a == \"b\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "equals",
+                  "value" : "b"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            "a",
+            "b"
+         ],
+         "condition" : "a\n&& b",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         },
+         "string" : "var(a, \"\") && var(b, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "a",
+                  "op" : "var"
+               },
+               {
+                  "field" : "b",
+                  "op" : "var"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "OR",
+            [
+               "==",
+               "qname",
+               "msh.amazon.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).samsungapps.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).c-ij.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).pinsightmedia.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).playstation.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).iheart.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).pandora.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).samsungcloudsolution.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).vtuner.com"
+            ],
+            [
+               "==",
+               "qname",
+               "ssl.google-analytics.com"
+            ],
+            [
+               "==",
+               "qname",
+               "mtalk.google.com"
+            ],
+            [
+               "==",
+               "qname",
+               "mtalk4.google.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).office365.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).crashlytics.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).flurry.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).googleadservices.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).itunes.apple.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).push.apple.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).instagram.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).dropbox.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)ssl.apple.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).steampowered.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)service.gc.apple.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)accu-weather.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)dm.htcsense.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)icloud.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)dm.htcsense.com"
+            ],
+            [
+               "FUNC",
+               "contains",
+               [
+                  "qname",
+                  "configuration.apple.com"
+               ]
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).ls.apple.com"
+            ],
+            [
+               "FUNC",
+               "contains",
+               [
+                  "qname",
+                  "gsa.apple.com"
+               ]
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)fbcdn.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)snapchat.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)doubleclick.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)applovin.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*)akamaihd.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).skyhookwireless.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).kontagent.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).osmino.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).vungle.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).windowsupdate.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).leancloud.cn"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).nmgx.co.uk"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).spotify.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).izatcloud.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).sophosupd.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).sophosupd.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).xiaoying.co"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).deezer.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).duapps.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).isrmobile.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).nexage.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).xiaomi.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).xiaomi.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).360overseas.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).netflix.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).fb.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).gpsonextra.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).magix.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).mopub.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).taobao.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).ksmobile.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).lkqd.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).outlook.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).3g.cn"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).gamesparks.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).accuweather.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).videmob.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).ceipmsn.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "portal.fb.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).cloudcell.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).jodoplay.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).ksmobile.net"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).norton.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).cmcm.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).avast.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).acgvideo.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "officecdn.microsoft.com"
+            ],
+            [
+               "=~",
+               "qname",
+               "(.*).baidu.com"
+            ]
+         ],
+         "condition" : "qname == \"msh.amazon.com\" || qname =~ \"(.*).samsungapps.com\" || qname =~ \"(.*).c-ij.com\" || qname =~ \"(.*).pinsightmedia.com\" || qname =~ \"(.*).playstation.net\" || qname =~ \"(.*).iheart.com\" || qname =~ \"(.*).pandora.com\" || qname =~ \"(.*).samsungcloudsolution.com\" || qname =~ \"(.*).vtuner.com\" || qname == \"ssl.google-analytics.com\" || qname == \"mtalk.google.com\" || qname == \"mtalk4.google.com\" || qname =~ \"(.*).office365.com\" || qname =~ \"(.*).crashlytics.com\" || qname =~ \"(.*).flurry.com\" || qname =~ \"(.*).googleadservices.com\" || qname =~ \"(.*).itunes.apple.com\" || qname =~ \"(.*).push.apple.com\" || qname =~ \"(.*).instagram.com\" || qname =~ \"(.*).dropbox.com\" || qname =~ \"(.*)ssl.apple.com\" || qname =~ \"(.*).steampowered.com\" || qname =~ \"(.*)service.gc.apple.com\" || qname =~ \"(.*)accu-weather.com\" || qname =~ \"(.*)dm.htcsense.com\" || qname =~ \"(.*)icloud.com\" || qname =~ \"(.*)dm.htcsense.com\" || contains(qname, \"configuration.apple.com\") || qname =~ \"(.*).ls.apple.com\" || contains(qname, \"gsa.apple.com\") || qname =~ \"(.*)fbcdn.net\" || qname =~ \"(.*)snapchat.com\" || qname =~ \"(.*)doubleclick.net\" || qname =~ \"(.*)applovin.com\" || qname =~ \"(.*)akamaihd.net\" || qname =~ \"(.*).skyhookwireless.com\" || qname =~ \"(.*).kontagent.net\" || qname =~ \"(.*).osmino.com\" || qname =~ \"(.*).vungle.com\" || qname =~ \"(.*).windowsupdate.com\" || qname =~ \"(.*).leancloud.cn\" || qname =~ \"(.*).nmgx.co.uk\" || qname =~ \"(.*).spotify.com\" || qname =~ \"(.*).izatcloud.net\" || qname =~ \"(.*).sophosupd.com\" || qname =~ \"(.*).sophosupd.net\" || qname =~ \"(.*).xiaoying.co\" || qname =~ \"(.*).deezer.com\" || qname =~ \"(.*).duapps.com\" || qname =~ \"(.*).isrmobile.com\" || qname =~ \"(.*).nexage.com\" || qname =~ \"(.*).xiaomi.com\" || qname =~ \"(.*).xiaomi.net\" || qname =~ \"(.*).360overseas.com\" || qname =~ \"(.*).netflix.com\" || qname =~ \"(.*).fb.com\" || qname =~ \"(.*).gpsonextra.net\" || qname =~ \"(.*).magix.com\" || qname =~ \"(.*).mopub.com\" || qname =~ \"(.*).taobao.com\" || qname =~ \"(.*).ksmobile.com\" || qname =~ \"(.*).lkqd.net\" || qname =~ \"(.*).outlook.com\" || qname =~ \"(.*).3g.cn\" || qname =~ \"(.*).gamesparks.net\" || qname =~ \"(.*).accuweather.com\" || qname =~ \"(.*).videmob.com\" || qname =~ \"(.*).ceipmsn.com\" || qname =~ \"portal.fb.com\" || qname =~ \"(.*).cloudcell.com\" || qname =~ \"(.*).jodoplay.com\" || qname =~ \"(.*).ksmobile.net\" || qname =~ \"(.*).norton.com\" || qname =~ \"(.*).cmcm.com\" || qname =~ \"(.*).avast.com\" || qname =~ \"(.*).acgvideo.com\" || qname =~ \"officecdn.microsoft.com\" || qname =~ \"(.*).baidu.com\"",
+         "error" : "",
+         "object" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "msh.amazon.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).samsungapps.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).c-ij.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).pinsightmedia.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).playstation.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).iheart.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).pandora.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).samsungcloudsolution.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).vtuner.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "ssl.google-analytics.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "mtalk.google.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "mtalk4.google.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).office365.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).crashlytics.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).flurry.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).googleadservices.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).itunes.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).push.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).instagram.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).dropbox.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)ssl.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).steampowered.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)service.gc.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)accu-weather.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)dm.htcsense.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)icloud.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)dm.htcsense.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "contains",
+                  "value" : "configuration.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ls.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "contains",
+                  "value" : "gsa.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)fbcdn.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)snapchat.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)doubleclick.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)applovin.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)akamaihd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).skyhookwireless.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).kontagent.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).osmino.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).vungle.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).windowsupdate.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).leancloud.cn"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).nmgx.co.uk"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).spotify.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).izatcloud.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).sophosupd.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).sophosupd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaoying.co"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).deezer.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).duapps.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).isrmobile.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).nexage.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaomi.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaomi.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).360overseas.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).netflix.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).fb.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).gpsonextra.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).magix.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).mopub.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).taobao.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ksmobile.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).lkqd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).outlook.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).3g.cn"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).gamesparks.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).accuweather.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).videmob.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ceipmsn.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "portal.fb.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).cloudcell.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).jodoplay.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ksmobile.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).norton.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).cmcm.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).avast.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).acgvideo.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "officecdn.microsoft.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).baidu.com"
+               }
+            ]
+         },
+         "string" : "qname == \"msh.amazon.com\" || qname =~ \"(.*).samsungapps.com\" || qname =~ \"(.*).c-ij.com\" || qname =~ \"(.*).pinsightmedia.com\" || qname =~ \"(.*).playstation.net\" || qname =~ \"(.*).iheart.com\" || qname =~ \"(.*).pandora.com\" || qname =~ \"(.*).samsungcloudsolution.com\" || qname =~ \"(.*).vtuner.com\" || qname == \"ssl.google-analytics.com\" || qname == \"mtalk.google.com\" || qname == \"mtalk4.google.com\" || qname =~ \"(.*).office365.com\" || qname =~ \"(.*).crashlytics.com\" || qname =~ \"(.*).flurry.com\" || qname =~ \"(.*).googleadservices.com\" || qname =~ \"(.*).itunes.apple.com\" || qname =~ \"(.*).push.apple.com\" || qname =~ \"(.*).instagram.com\" || qname =~ \"(.*).dropbox.com\" || qname =~ \"(.*)ssl.apple.com\" || qname =~ \"(.*).steampowered.com\" || qname =~ \"(.*)service.gc.apple.com\" || qname =~ \"(.*)accu-weather.com\" || qname =~ \"(.*)dm.htcsense.com\" || qname =~ \"(.*)icloud.com\" || qname =~ \"(.*)dm.htcsense.com\" || contains(qname, \"configuration.apple.com\") || qname =~ \"(.*).ls.apple.com\" || contains(qname, \"gsa.apple.com\") || qname =~ \"(.*)fbcdn.net\" || qname =~ \"(.*)snapchat.com\" || qname =~ \"(.*)doubleclick.net\" || qname =~ \"(.*)applovin.com\" || qname =~ \"(.*)akamaihd.net\" || qname =~ \"(.*).skyhookwireless.com\" || qname =~ \"(.*).kontagent.net\" || qname =~ \"(.*).osmino.com\" || qname =~ \"(.*).vungle.com\" || qname =~ \"(.*).windowsupdate.com\" || qname =~ \"(.*).leancloud.cn\" || qname =~ \"(.*).nmgx.co.uk\" || qname =~ \"(.*).spotify.com\" || qname =~ \"(.*).izatcloud.net\" || qname =~ \"(.*).sophosupd.com\" || qname =~ \"(.*).sophosupd.net\" || qname =~ \"(.*).xiaoying.co\" || qname =~ \"(.*).deezer.com\" || qname =~ \"(.*).duapps.com\" || qname =~ \"(.*).isrmobile.com\" || qname =~ \"(.*).nexage.com\" || qname =~ \"(.*).xiaomi.com\" || qname =~ \"(.*).xiaomi.net\" || qname =~ \"(.*).360overseas.com\" || qname =~ \"(.*).netflix.com\" || qname =~ \"(.*).fb.com\" || qname =~ \"(.*).gpsonextra.net\" || qname =~ \"(.*).magix.com\" || qname =~ \"(.*).mopub.com\" || qname =~ \"(.*).taobao.com\" || qname =~ \"(.*).ksmobile.com\" || qname =~ \"(.*).lkqd.net\" || qname =~ \"(.*).outlook.com\" || qname =~ \"(.*).3g.cn\" || qname =~ \"(.*).gamesparks.net\" || qname =~ \"(.*).accuweather.com\" || qname =~ \"(.*).videmob.com\" || qname =~ \"(.*).ceipmsn.com\" || qname =~ \"portal.fb.com\" || qname =~ \"(.*).cloudcell.com\" || qname =~ \"(.*).jodoplay.com\" || qname =~ \"(.*).ksmobile.net\" || qname =~ \"(.*).norton.com\" || qname =~ \"(.*).cmcm.com\" || qname =~ \"(.*).avast.com\" || qname =~ \"(.*).acgvideo.com\" || qname =~ \"officecdn.microsoft.com\" || qname =~ \"(.*).baidu.com\"",
+         "top_level" : {
+            "op" : "or",
+            "values" : [
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "msh.amazon.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).samsungapps.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).c-ij.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).pinsightmedia.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).playstation.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).iheart.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).pandora.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).samsungcloudsolution.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).vtuner.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "ssl.google-analytics.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "mtalk.google.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "equals",
+                  "value" : "mtalk4.google.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).office365.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).crashlytics.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).flurry.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).googleadservices.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).itunes.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).push.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).instagram.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).dropbox.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)ssl.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).steampowered.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)service.gc.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)accu-weather.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)dm.htcsense.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)icloud.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)dm.htcsense.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "contains",
+                  "value" : "configuration.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ls.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "contains",
+                  "value" : "gsa.apple.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)fbcdn.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)snapchat.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)doubleclick.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)applovin.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*)akamaihd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).skyhookwireless.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).kontagent.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).osmino.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).vungle.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).windowsupdate.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).leancloud.cn"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).nmgx.co.uk"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).spotify.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).izatcloud.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).sophosupd.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).sophosupd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaoying.co"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).deezer.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).duapps.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).isrmobile.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).nexage.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaomi.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).xiaomi.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).360overseas.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).netflix.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).fb.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).gpsonextra.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).magix.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).mopub.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).taobao.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ksmobile.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).lkqd.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).outlook.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).3g.cn"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).gamesparks.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).accuweather.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).videmob.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ceipmsn.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "portal.fb.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).cloudcell.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).jodoplay.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).ksmobile.net"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).norton.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).cmcm.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).avast.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).acgvideo.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "officecdn.microsoft.com"
+               },
+               {
+                  "field" : "qname",
+                  "op" : "regex",
+                  "value" : "(.*).baidu.com"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "FUNC",
+               "not_defined",
+               [
+                  "security.id",
+                  ""
+               ]
+            ],
+            [
+               "FUNC",
+               "contains",
+               [
+                  "connection_type",
+                  "Ethernet-EAP"
+               ]
+            ]
+         ],
+         "condition" : "not_defined(security.id, \"\") && contains(connection_type, \"Ethernet-EAP\")",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "security.id",
+                  "op" : "not_defined",
+                  "value" : ""
+               },
+               {
+                  "field" : "connection_type",
+                  "op" : "contains",
+                  "value" : "Ethernet-EAP"
+               }
+            ]
+         },
+         "string" : "not_defined(security.id, \"\") && contains(connection_type, \"Ethernet-EAP\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "security.id",
+                  "op" : "not_defined",
+                  "value" : ""
+               },
+               {
+                  "field" : "connection_type",
+                  "op" : "contains",
+                  "value" : "Ethernet-EAP"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "=~",
+            "switch._ip",
+            "^(172\\.24\\.237\\.112|172\\.24\\.237\\.114|172\\.24\\.237\\.128)$"
+         ],
+         "condition" : "switch._ip =~ \"^(172\\\\.24\\\\.237\\\\.112|172\\\\.24\\\\.237\\\\.114|172\\\\.24\\\\.237\\\\.128)$\"",
+         "error" : "",
+         "object" : {
+            "field" : "switch._ip",
+            "op" : "regex",
+            "value" : "^(172\\.24\\.237\\.112|172\\.24\\.237\\.114|172\\.24\\.237\\.128)$"
+         },
+         "string" : "switch._ip =~ \"^(172\\\\.24\\\\.237\\\\.112|172\\\\.24\\\\.237\\\\.114|172\\\\.24\\\\.237\\\\.128)$\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "switch._ip",
+                  "op" : "regex",
+                  "value" : "^(172\\.24\\.237\\.112|172\\.24\\.237\\.114|172\\.24\\.237\\.128)$"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "contains",
+            [
+               "fingerbank_info.device_hierarchy_names",
+               "Apple iPad"
+            ]
+         ],
+         "condition" : "contains(fingerbank_info.device_hierarchy_names, \"Apple iPad\")",
+         "error" : "",
+         "object" : {
+            "field" : "fingerbank_info.device_hierarchy_names",
+            "op" : "contains",
+            "value" : "Apple iPad"
+         },
+         "string" : "contains(fingerbank_info.device_hierarchy_names, \"Apple iPad\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "fingerbank_info.device_hierarchy_names",
+                  "op" : "contains",
+                  "value" : "Apple iPad"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "=~",
+            "radius_request.User-Name",
+            "acme.com$"
+         ],
+         "condition" : "radius_request.User-Name =~ \"acme.com$\"",
+         "error" : "",
+         "object" : {
+            "field" : "radius_request.User-Name",
+            "op" : "regex",
+            "value" : "acme.com$"
+         },
+         "string" : "radius_request.User-Name =~ \"acme.com$\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "radius_request.User-Name",
+                  "op" : "regex",
+                  "value" : "acme.com$"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "=~",
+            "user_name",
+            "^#ACSACL#-IP(V6)?-"
+         ],
+         "condition" : "user_name =~ \"^#ACSACL#-IP(V6)?-\"",
+         "error" : "",
+         "object" : {
+            "field" : "user_name",
+            "op" : "regex",
+            "value" : "^#ACSACL#-IP(V6)?-"
+         },
+         "string" : "user_name =~ \"^#ACSACL#-IP(V6)?-\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "user_name",
+                  "op" : "regex",
+                  "value" : "^#ACSACL#-IP(V6)?-"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "connection_type",
+               "Wireless-802.11-NoEAP"
+            ],
+            [
+               "==",
+               "node_info.last_connection_type",
+               "Wireless-802.11-EAP"
+            ],
+            [
+               "==",
+               "node_info.status",
+               "reg"
+            ],
+            [
+               "==",
+               "node_info.autoreg",
+               "yes"
+            ]
+         ],
+         "condition" : "connection_type == \"Wireless-802.11-NoEAP\" && node_info.last_connection_type == \"Wireless-802.11-EAP\" && node_info.status == \"reg\" && node_info.autoreg == \"yes\"",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-NoEAP"
+               },
+               {
+                  "field" : "node_info.last_connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-EAP"
+               },
+               {
+                  "field" : "node_info.status",
+                  "op" : "equals",
+                  "value" : "reg"
+               },
+               {
+                  "field" : "node_info.autoreg",
+                  "op" : "equals",
+                  "value" : "yes"
+               }
+            ]
+         },
+         "string" : "connection_type == \"Wireless-802.11-NoEAP\" && node_info.last_connection_type == \"Wireless-802.11-EAP\" && node_info.status == \"reg\" && node_info.autoreg == \"yes\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-NoEAP"
+               },
+               {
+                  "field" : "node_info.last_connection_type",
+                  "op" : "equals",
+                  "value" : "Wireless-802.11-EAP"
+               },
+               {
+                  "field" : "node_info.status",
+                  "op" : "equals",
+                  "value" : "reg"
+               },
+               {
+                  "field" : "node_info.autoreg",
+                  "op" : "equals",
+                  "value" : "yes"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "node_info.category",
+               "default"
+            ],
+            [
+               "==",
+               "ssid",
+               "SECURE"
+            ],
+            [
+               "FUNC",
+               "time_period",
+               [
+                  "time",
+                  "wd {Mon Tue Wed Thu Fri} hr {11am-2pm}"
+               ]
+            ]
+         ],
+         "condition" : "node_info.category == \"default\" && ssid == \"SECURE\" && time_period(time, \"wd {Mon Tue Wed Thu Fri} hr {11am-2pm}\")",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "node_info.category",
+                  "op" : "equals",
+                  "value" : "default"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "SECURE"
+               },
+               {
+                  "field" : "time",
+                  "op" : "time_period",
+                  "value" : "wd {Mon Tue Wed Thu Fri} hr {11am-2pm}"
+               }
+            ]
+         },
+         "string" : "node_info.category == \"default\" && ssid == \"SECURE\" && time_period(time, \"wd {Mon Tue Wed Thu Fri} hr {11am-2pm}\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "node_info.category",
+                  "op" : "equals",
+                  "value" : "default"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "SECURE"
+               },
+               {
+                  "field" : "time",
+                  "op" : "time_period",
+                  "value" : "wd {Mon Tue Wed Thu Fri} hr {11am-2pm}"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "owner.pid",
+               "igmout"
+            ],
+            [
+               "==",
+               "ssid",
+               "OPEN"
+            ]
+         ],
+         "condition" : "owner.pid == \"igmout\" && ssid == \"OPEN\"",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "owner.pid",
+                  "op" : "equals",
+                  "value" : "igmout"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "OPEN"
+               }
+            ]
+         },
+         "string" : "owner.pid == \"igmout\" && ssid == \"OPEN\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "owner.pid",
+                  "op" : "equals",
+                  "value" : "igmout"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "OPEN"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "username",
+               "igmout"
+            ],
+            [
+               "==",
+               "ssid",
+               "SECURE"
+            ]
+         ],
+         "condition" : "username == \"igmout\" && ssid == \"SECURE\"",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "username",
+                  "op" : "equals",
+                  "value" : "igmout"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "SECURE"
+               }
+            ]
+         },
+         "string" : "username == \"igmout\" && ssid == \"SECURE\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "username",
+                  "op" : "equals",
+                  "value" : "igmout"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "SECURE"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "FUNC",
+            "contains",
+            [
+               "fingerbank_info.device_hierarchy_names",
+               "Windows"
+            ]
+         ],
+         "condition" : "contains(fingerbank_info.device_hierarchy_names, \"Windows\")",
+         "error" : "",
+         "object" : {
+            "field" : "fingerbank_info.device_hierarchy_names",
+            "op" : "contains",
+            "value" : "Windows"
+         },
+         "string" : "contains(fingerbank_info.device_hierarchy_names, \"Windows\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "fingerbank_info.device_hierarchy_names",
+                  "op" : "contains",
+                  "value" : "Windows"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "mac",
+               "aa:bb:cc:dd:ee:ff"
+            ],
+            [
+               "==",
+               "ssid",
+               "OPEN"
+            ]
+         ],
+         "condition" : "mac == \"aa:bb:cc:dd:ee:ff\" && ssid == \"OPEN\"",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "mac",
+                  "op" : "equals",
+                  "value" : "aa:bb:cc:dd:ee:ff"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "OPEN"
+               }
+            ]
+         },
+         "string" : "mac == \"aa:bb:cc:dd:ee:ff\" && ssid == \"OPEN\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "mac",
+                  "op" : "equals",
+                  "value" : "aa:bb:cc:dd:ee:ff"
+               },
+               {
+                  "field" : "ssid",
+                  "op" : "equals",
+                  "value" : "OPEN"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "=~",
+               "mac",
+               "^(00:04.f2).*"
+            ],
+            [
+               "=~",
+               "mac",
+               "^(00:04:0d|00:1b:4f|00:e0:07|04:8a:15|24:d9:21|2c:f4:c5|34:75:c7|3c:3a:73|3c:b1:5b|44:32:2a|58:16:26|6c:fa:58|70:30:18|70:38:ee|70:52:c5|80:1d:aa|84:83:71|90:fb:5b|a0:51:c6|b4:b0:17|c8:f4:06|cc:f9:54|d4:ea:0e|fc:83:99|fc:a8:41|b0:ad:aa|10:cd:ae|50:cd:22|b4:47:5e|d4:78:56|c0:57:bc|38:bb:3c|e4:5d:52|a4:25:1b|6c:a8:49|a0:12:90|f8:15:47|50:61:84|bc:ad:ab|b4:a9:5a|f8:73:a2|64:c3:54|64:a7:dd|64:6a:52|00:09:6e|00:07:3b|00:0d:18|00:0d:28|00:04:2e).*"
+            ]
+         ],
+         "condition" : "mac =~ \"^(00:04.f2).*\" && mac =~ \"^(00:04:0d|00:1b:4f|00:e0:07|04:8a:15|24:d9:21|2c:f4:c5|34:75:c7|3c:3a:73|3c:b1:5b|44:32:2a|58:16:26|6c:fa:58|70:30:18|70:38:ee|70:52:c5|80:1d:aa|84:83:71|90:fb:5b|a0:51:c6|b4:b0:17|c8:f4:06|cc:f9:54|d4:ea:0e|fc:83:99|fc:a8:41|b0:ad:aa|10:cd:ae|50:cd:22|b4:47:5e|d4:78:56|c0:57:bc|38:bb:3c|e4:5d:52|a4:25:1b|6c:a8:49|a0:12:90|f8:15:47|50:61:84|bc:ad:ab|b4:a9:5a|f8:73:a2|64:c3:54|64:a7:dd|64:6a:52|00:09:6e|00:07:3b|00:0d:18|00:0d:28|00:04:2e).*\"",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "mac",
+                  "op" : "regex",
+                  "value" : "^(00:04.f2).*"
+               },
+               {
+                  "field" : "mac",
+                  "op" : "regex",
+                  "value" : "^(00:04:0d|00:1b:4f|00:e0:07|04:8a:15|24:d9:21|2c:f4:c5|34:75:c7|3c:3a:73|3c:b1:5b|44:32:2a|58:16:26|6c:fa:58|70:30:18|70:38:ee|70:52:c5|80:1d:aa|84:83:71|90:fb:5b|a0:51:c6|b4:b0:17|c8:f4:06|cc:f9:54|d4:ea:0e|fc:83:99|fc:a8:41|b0:ad:aa|10:cd:ae|50:cd:22|b4:47:5e|d4:78:56|c0:57:bc|38:bb:3c|e4:5d:52|a4:25:1b|6c:a8:49|a0:12:90|f8:15:47|50:61:84|bc:ad:ab|b4:a9:5a|f8:73:a2|64:c3:54|64:a7:dd|64:6a:52|00:09:6e|00:07:3b|00:0d:18|00:0d:28|00:04:2e).*"
+               }
+            ]
+         },
+         "string" : "mac =~ \"^(00:04.f2).*\" && mac =~ \"^(00:04:0d|00:1b:4f|00:e0:07|04:8a:15|24:d9:21|2c:f4:c5|34:75:c7|3c:3a:73|3c:b1:5b|44:32:2a|58:16:26|6c:fa:58|70:30:18|70:38:ee|70:52:c5|80:1d:aa|84:83:71|90:fb:5b|a0:51:c6|b4:b0:17|c8:f4:06|cc:f9:54|d4:ea:0e|fc:83:99|fc:a8:41|b0:ad:aa|10:cd:ae|50:cd:22|b4:47:5e|d4:78:56|c0:57:bc|38:bb:3c|e4:5d:52|a4:25:1b|6c:a8:49|a0:12:90|f8:15:47|50:61:84|bc:ad:ab|b4:a9:5a|f8:73:a2|64:c3:54|64:a7:dd|64:6a:52|00:09:6e|00:07:3b|00:0d:18|00:0d:28|00:04:2e).*\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "mac",
+                  "op" : "regex",
+                  "value" : "^(00:04.f2).*"
+               },
+               {
+                  "field" : "mac",
+                  "op" : "regex",
+                  "value" : "^(00:04:0d|00:1b:4f|00:e0:07|04:8a:15|24:d9:21|2c:f4:c5|34:75:c7|3c:3a:73|3c:b1:5b|44:32:2a|58:16:26|6c:fa:58|70:30:18|70:38:ee|70:52:c5|80:1d:aa|84:83:71|90:fb:5b|a0:51:c6|b4:b0:17|c8:f4:06|cc:f9:54|d4:ea:0e|fc:83:99|fc:a8:41|b0:ad:aa|10:cd:ae|50:cd:22|b4:47:5e|d4:78:56|c0:57:bc|38:bb:3c|e4:5d:52|a4:25:1b|6c:a8:49|a0:12:90|f8:15:47|50:61:84|bc:ad:ab|b4:a9:5a|f8:73:a2|64:c3:54|64:a7:dd|64:6a:52|00:09:6e|00:07:3b|00:0d:18|00:0d:28|00:04:2e).*"
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "AND",
+            [
+               "==",
+               "connection_type",
+               "Ethernet-EAP"
+            ],
+            [
+               "FUNC",
+               "not_defined",
+               [
+                  "node_info.machine_account",
+                  ""
+               ]
+            ]
+         ],
+         "condition" : "connection_type == \"Ethernet-EAP\" && not_defined(node_info.machine_account, \"\")",
+         "error" : "",
+         "object" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Ethernet-EAP"
+               },
+               {
+                  "field" : "node_info.machine_account",
+                  "op" : "not_defined",
+                  "value" : ""
+               }
+            ]
+         },
+         "string" : "connection_type == \"Ethernet-EAP\" && not_defined(node_info.machine_account, \"\")",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "connection_type",
+                  "op" : "equals",
+                  "value" : "Ethernet-EAP"
+               },
+               {
+                  "field" : "node_info.machine_account",
+                  "op" : "not_defined",
+                  "value" : ""
+               }
+            ]
+         }
+      },
+      {
+         "ast" : [
+            "==",
+            "node_info.device_class",
+            "Printers/Scanners"
+         ],
+         "condition" : "node_info.device_class == \"Printers/Scanners\"",
+         "error" : "",
+         "object" : {
+            "field" : "node_info.device_class",
+            "op" : "equals",
+            "value" : "Printers/Scanners"
+         },
+         "string" : "node_info.device_class == \"Printers/Scanners\"",
+         "top_level" : {
+            "op" : "and",
+            "values" : [
+               {
+                  "field" : "node_info.device_class",
+                  "op" : "equals",
+                  "value" : "Printers/Scanners"
+               }
+            ]
+         }
+      }
+   ]
+}
