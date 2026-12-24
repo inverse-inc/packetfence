@@ -245,6 +245,10 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.NewAdminRoles(DBP).AddToRouter(router)
 	configapi.NewScans(DBP).AddToRouter(router)
 	configapi.NewFilterEnginesDHCPFilters(DBP).AddToRouter(router)
+	configapi.NewFilterEnginesDNSFilters(DBP).AddToRouter(router)
+	configapi.NewFilterEnginesRADIUSFilters(DBP).AddToRouter(router)
+	configapi.NewFilterEnginesVlanFilters(DBP).AddToRouter(router)
+	configapi.NewFilterEnginesSwitchFilters(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

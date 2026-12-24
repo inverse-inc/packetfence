@@ -1,0 +1,157 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "answers": [
+         {
+          "prefix": "reply",
+          "type": "Reply-Message",
+          "value": "hello"
+         },
+         {
+          "prefix": "",
+          "type": "Session-Timeout",
+          "value": "300"
+         }
+        ],
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "node_info.status",
+           "op": "equals",
+           "value": "reg"
+          },
+          {
+           "field": "radius_request.User-Name",
+           "op": "equals",
+           "value": "bob"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "merge_answer": "yes",
+        "radius_status": "RLM_MODULE_OK",
+        "scopes": [
+         "returnRadiusAccessAccept",
+         "packetfence.authorize"
+        ],
+        "status": "enabled"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "condition",
+         "message": "Condition field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "scopes",
+         "message": "Scopes field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "answers": [
+         {
+          "prefix": "control",
+          "type": "Tmp-String-0",
+          "value": "x"
+         }
+        ],
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "node_info.computername",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "merge_answer": "no",
+        "radius_status": "RLM_MODULE_REJECT",
+        "scopes": [
+         "preProcess"
+        ],
+        "status": "disabled"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "answers": [
+       {
+        "prefix": "reply",
+        "type": "Reply-Message",
+        "value": "hello"
+       },
+       {
+        "prefix": "",
+        "type": "Session-Timeout",
+        "value": "300"
+       }
+      ],
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "node_info.status",
+         "op": "equals",
+         "value": "reg"
+        },
+        {
+         "field": "radius_request.User-Name",
+         "op": "equals",
+         "value": "bob"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "merge_answer": "yes",
+      "not_deletable": false,
+      "not_sortable": false,
+      "radius_status": "RLM_MODULE_OK",
+      "scopes": [
+       "returnRadiusAccessAccept",
+       "packetfence.authorize"
+      ],
+      "status": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=preProcess\nradius_status=RLM_MODULE_REJECT\nmerge_answer=no\nanswer.0=control:Tmp-String-0 = x\ntop_op=or\n\n[configapi_test_import]\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\ncondition=node_info.status == \"reg\" \u0026\u0026 radius_request.User-Name == \"bob\"\ndescription=value\nmerge_answer=yes\nradius_status=RLM_MODULE_OK\nscopes=returnRadiusAccessAccept,packetfence.authorize\nstatus=enabled\n"
+ }
+}

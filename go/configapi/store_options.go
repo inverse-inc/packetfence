@@ -9,6 +9,7 @@ import (
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
 	"github.com/inverse-inc/packetfence/go/file_paths"
+	"github.com/inverse-inc/packetfence/go/switchtypes"
 )
 
 // storeIDOptions are the ids of the sections of store, the imported ones
@@ -142,4 +143,84 @@ func sourceOptions(types ...string) []Option {
 
 	sort.Slice(options, func(i, j int) bool { return options[i].Value < options[j].Value })
 	return options
+}
+
+// templateSwitchesStore is pf::ConfigStore::TemplateSwitch, the template
+// switches of the switch types
+var templateSwitchesStore = &configstore.Store{
+	File:       file_paths.TEMPLATE_SWITCHES_CONFIG_FILE,
+	ImportFile: file_paths.TEMPLATE_SWITCHES_DEFAULT_CONFIG_FILE,
+}
+
+// switchTypeOptions is pf::SwitchFactory::form_options: the switch types
+// grouped by vendor, sorted, the switch modules (switchtypes.VendorTypes)
+// and the template switches (the ::VENDORS of config::TemplateSwitches)
+func switchTypeOptions() []Option {
+	vendors := map[string][]Option{}
+	for vendor, types := range switchtypes.VendorTypes {
+		for _, t := range types {
+			vendors[vendor] = append(vendors[vendor], Option{Value: t.Value, Label: t.Label, Extra: map[string]any{
+				"supports": stringsToAny(t.Supports), "driver_id": t.DriverID,
+			}})
+		}
+	}
+
+	ss, err := templateSwitchesStore.Open(context.Background(), false)
+	if err != nil {
+		log.LoggerWContext(context.Background()).Error("Unable to read the template switches: " + err.Error())
+	} else {
+		defer ss.Close()
+		for _, id := range ss.IDs() {
+			item := ss.ReadRaw(id, "id")
+			// buildEntry of pf::config::builder::template_switches
+			supports := append([]string{}, switchtypes.TemplateSupports...)
+			// a heredoc is a list of lines
+			switch voip := item["voip"].(type) {
+			case string:
+				if voip != "" {
+					supports = append(supports, "RadiusVoip")
+				}
+			case []string:
+				if len(voip) > 0 {
+					supports = append(supports, "RadiusVoip")
+				}
+			}
+
+			sort.Strings(supports)
+			driverID, _ := item["driver_id"].(string)
+			if driverID == "" {
+				driverID = "unknown"
+			}
+
+			label, _ := item["description"].(string)
+			vendor, _, _ := strings.Cut(id, "::")
+			vendors[vendor] = append(vendors[vendor], Option{Value: id, Label: label, Extra: map[string]any{
+				"supports": stringsToAny(supports), "is_template": 1, "driver_id": driverID,
+			}})
+		}
+	}
+
+	names := make([]string, 0, len(vendors))
+	for vendor := range vendors {
+		names = append(names, vendor)
+	}
+
+	sort.Strings(names)
+	options := make([]Option, 0, len(names))
+	for _, vendor := range names {
+		types := vendors[vendor]
+		sort.SliceStable(types, func(i, j int) bool { return types[i].Value < types[j].Value })
+		options = append(options, Option{Label: vendor, Group: types})
+	}
+
+	return options
+}
+
+func stringsToAny(l []string) []any {
+	out := make([]any, 0, len(l))
+	for _, s := range l {
+		out = append(out, s)
+	}
+
+	return out
 }

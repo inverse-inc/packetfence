@@ -67,3 +67,23 @@ func sortByValue(l []any) {
 		}
 	}
 }
+
+// fakeRadiusAttributes gives the radius_attributes of radius_attributes.json
+// of the fixtures (the radius_configuration of pf.conf of the server of the
+// capture) as the radius_attributes of pf.conf
+func fakeRadiusAttributes(t *testing.T, dir string) {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(dir, "radius_attributes.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var names []string
+	if err := json.Unmarshal(b, &names); err != nil {
+		t.Fatal(err)
+	}
+
+	saved := filterEngineRadiusAttributes
+	filterEngineRadiusAttributes = func(context.Context) []string { return names }
+	t.Cleanup(func() { filterEngineRadiusAttributes = saved })
+}

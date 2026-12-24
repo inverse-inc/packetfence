@@ -14,8 +14,9 @@ or the config forms use a feature: they tell what the next resources will need.
       FAST, TLS, TEAP and EAP profiles, template switches, DNS connectors,
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
       realms, self services, event handlers, network behavior policies,
-      admin roles, scans and DHCP filters are served in Go (the `dry_run`
-      of the event handlers is left to Perl), the other 15 config
+      admin roles, scans and the DHCP, DNS, RADIUS, VLAN and switch filters
+      are served in Go (the `dry_run` of the event handlers is left to
+      Perl), the other 11 config
       controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
@@ -109,6 +110,10 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       source rules (`source_rules.go`).
 - [ ] The source rules: the LDAP attributes read from the server, the actions
       filtered by the admin roles (`allowed_actions`).
+- [ ] The source rules: `sourceRuleAttributeOptions` holds the
+      `radius_request.<attribute>` attributes of the `radius_attributes` of
+      the `pf.conf` of the server where it was generated; read them from
+      `pf.conf` at runtime, as `filterEngineRadiusAttributes` does.
 
 ## Schema: field behaviour
 

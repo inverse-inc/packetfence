@@ -22,3 +22,11 @@ func contains(list []string, name string) bool {
 	i := sort.SearchStrings(list, name)
 	return i < len(list) && list[i] == name
 }
+
+// TypeOption is a switch type in the options of the switch types
+// (pf::SwitchFactory::form_options)
+type TypeOption struct {
+	Value, Label string
+	Supports     []string
+	DriverID     string
+}

@@ -1,0 +1,147 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, notes, vlan"
+         }
+        ],
+        "actions_synchronous": "enabled",
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "node_info.status",
+           "op": "equals",
+           "value": "reg"
+          },
+          {
+           "field": "node_info.category",
+           "op": "equals",
+           "value": "default"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "role": "registration",
+        "run_actions": "enabled",
+        "scopes": [
+         "RegistrationRole",
+         "RegisteredRole"
+        ],
+        "status": "enabled"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "condition",
+         "message": "Condition field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "scopes",
+         "message": "Scopes field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, voip, yes"
+         }
+        ],
+        "actions_synchronous": "disabled",
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "node_info.computername",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "role": "REJECT",
+        "run_actions": "disabled",
+        "scopes": [
+         "IsPhone"
+        ],
+        "status": "disabled"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, notes, vlan"
+       }
+      ],
+      "actions_synchronous": "enabled",
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "node_info.status",
+         "op": "equals",
+         "value": "reg"
+        },
+        {
+         "field": "node_info.category",
+         "op": "equals",
+         "value": "default"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "role": "registration",
+      "run_actions": "enabled",
+      "scopes": [
+       "RegistrationRole",
+       "RegisteredRole"
+      ],
+      "status": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=IsPhone\nrole=REJECT\nrun_actions=disabled\nactions_synchronous=disabled\naction.0=modify_node: mac, $mac, voip, yes\ntop_op=or\n\n[configapi_test_import]\naction.0=modify_node: mac, $mac, notes, vlan\nactions_synchronous=enabled\ncondition=node_info.status == \"reg\" \u0026\u0026 node_info.category == \"default\"\ndescription=value\nrole=registration\nrun_actions=enabled\nscopes=RegistrationRole,RegisteredRole\nstatus=enabled\n"
+ }
+}

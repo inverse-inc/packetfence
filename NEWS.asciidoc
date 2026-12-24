@@ -85,7 +85,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - The network behavior policies configuration API (`/api/v1/config/network_behavior_policies`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
   - The admin roles configuration API (`/api/v1/config/admin_roles`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
   - The scan engines configuration API (`/api/v1/config/scans`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
-  - The DHCP filters configuration API (`/api/v1/config/filter_engines/dhcp_filters`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
+  - The DHCP, DNS, RADIUS, VLAN and switch filters configuration APIs (`/api/v1/config/filter_engines/{dhcp,dns,radius,vlan,switch}_filters`) are served by the Go API frontend instead of the Perl API, with the same requests and responses
   - Meraki MS switches detect Cisco IP phones through CDP — enable SNMP on the switch or disable "VoIP CDP Detect", see the Upgrade Guide (#9383)
   - pfflow — no consumer throughput ceiling, recovery from a stranded Kafka group offset, and `network_events` carry the switch id (#9272, #9328)
   - LDAP sources run the username lookup once per authentication instead of once per rule (#9351)

@@ -8,6 +8,7 @@ import (
 
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/packetfence/go/configstore"
+	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
 	"gorm.io/gorm"
 )
 
@@ -213,9 +214,26 @@ var filterEngineNodeCategories = func(ctx context.Context, db **gorm.DB) []strin
 	return names
 }
 
+// filterEngineRadiusAttributes are the radius_attributes of the
+// radius_configuration of pf.conf. Tests replace it.
+var filterEngineRadiusAttributes = func(ctx context.Context) []string {
+	var cfg pfconfigdriver.PfConfRadiusConfiguration
+	if err := pfconfigdriver.FetchDecodeSocket(ctx, &cfg); err != nil {
+		log.LoggerWContext(ctx).Error("Unable to read the radius_configuration of pf.conf: " + err.Error())
+		return nil
+	}
+
+	return cfg.RadiusAttributes
+}
+
+// filterEngineRadiusRequestForms are the forms whose conditions have the
+// radius_request.<attribute> fields of the radius_attributes of pf.conf
+var filterEngineRadiusRequestForms = map[string]bool{"RADIUSFilter": true, "SwitchFilter": true, "VlanFilter": true}
+
 // filterEngineFieldOptions is options_field of a filter engine form: the
 // fields of its conditions (filterEngineFieldNames), the node roles of the
-// database the values of node_info.category
+// database the values of node_info.category, then the radius_request fields
+// of pf.conf
 func filterEngineFieldOptions(form string, db **gorm.DB) func() []Option {
 	return func() []Option {
 		names := filterEngineFieldNames[form]
@@ -231,6 +249,12 @@ func filterEngineFieldOptions(form string, db **gorm.DB) func() []Option {
 			}
 
 			options = append(options, o)
+		}
+
+		if filterEngineRadiusRequestForms[form] {
+			for _, a := range filterEngineRadiusAttributes(context.Background()) {
+				options = append(options, Option{Value: "radius_request." + a, Label: "radius_request." + a})
+			}
 		}
 
 		return options

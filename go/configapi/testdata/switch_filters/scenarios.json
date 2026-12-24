@@ -1,0 +1,1151 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters/bulk_import",
+    {
+     "items": [
+      {
+       "condition": {
+        "op": "and",
+        "values": [
+         {
+          "field": "switch._id",
+          "op": "equals",
+          "value": "172.16.0.1"
+         },
+         {
+          "field": "node_info.status",
+          "op": "equals",
+          "value": "reg"
+         }
+        ]
+       },
+       "description": "value",
+       "id": "configapi_test_import",
+       "log": "matched",
+       "params": [
+        {
+         "type": "RoleMap",
+         "value": "Y"
+        },
+        {
+         "type": "VlanMap",
+         "value": "N"
+        }
+       ],
+       "scopes": [
+        "radius_authorize",
+        "reevaluate"
+       ],
+       "status": "enabled",
+       "switch": "Aruba::ArubaOS_CX_10_x"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "log": "other",
+       "params": [
+        {
+         "type": "UrlMap",
+         "value": "Y"
+        }
+       ],
+       "scopes": [
+        "locationlog"
+       ],
+       "status": "disabled",
+       "switch": "Aruba::ArubaOS_CX_10_x"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filters/bulk_update",
+    {
+     "items": [
+      {
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "log": "other",
+       "params": [
+        {
+         "type": "UrlMap",
+         "value": "Y"
+        }
+       ],
+       "scopes": [
+        "locationlog"
+       ],
+       "status": "disabled",
+       "switch": "Aruba::ArubaOS_CX_10_x"
+      },
+      {
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "log": "other",
+       "params": [
+        {
+         "type": "UrlMap",
+         "value": "Y"
+        }
+       ],
+       "scopes": [
+        "locationlog"
+       ],
+       "status": "disabled",
+       "switch": "Aruba::ArubaOS_CX_10_x"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "switch._id",
+        "op": "equals",
+        "value": "172.16.0.1"
+       },
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "scopes": [
+      "radius_authorize",
+      "reevaluate"
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "nope"
+     },
+     "description": "d",
+     "id": "bad",
+     "params": [
+      {
+       "type": "Nope",
+       "value": "x"
+      },
+      {
+       "type": "RoleMap"
+      }
+     ],
+     "scopes": [
+      "Nope"
+     ],
+     "status": "maybe",
+     "switch": "Nope::Nope"
+    }
+   ]
+  ]
+ },
+ "create_conditions": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "not_or",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "x\"y"
+       },
+       {
+        "field": "b",
+        "op": "regex",
+        "value": "^z\\d"
+       }
+      ]
+     },
+     "description": "d",
+     "id": "c1",
+     "scopes": [
+      "locationlog"
+     ]
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "field": "a",
+      "op": "equals",
+      "value": "x"
+     },
+     "description": "d",
+     "id": "c2",
+     "scopes": [
+      "locationlog"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters",
+    null
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "switch._id",
+        "op": "equals",
+        "value": "172.16.0.1"
+       },
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "scopes": [
+      "radius_authorize",
+      "reevaluate"
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ]
+  ]
+ },
+ "create_missing_condition": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "description": "value",
+     "id": "configapi_test",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "scopes": [
+      "radius_authorize",
+      "reevaluate"
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ]
+  ]
+ },
+ "create_missing_description": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "switch._id",
+        "op": "equals",
+        "value": "172.16.0.1"
+       },
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       }
+      ]
+     },
+     "id": "configapi_test",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "scopes": [
+      "radius_authorize",
+      "reevaluate"
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ]
+  ]
+ },
+ "create_missing_scopes": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "switch._id",
+        "op": "equals",
+        "value": "172.16.0.1"
+       },
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "switch._id",
+        "op": "equals",
+        "value": "172.16.0.1"
+       },
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       }
+      ]
+     },
+     "description": "value",
+     "log": "matched",
+     "params": [
+      {
+       "type": "RoleMap",
+       "value": "Y"
+      },
+      {
+       "type": "VlanMap",
+       "value": "N"
+      }
+     ],
+     "scopes": [
+      "radius_authorize",
+      "reevaluate"
+     ],
+     "status": "enabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "description": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "description": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "description": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_fewer_params": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=v0\nparam.1=RoleMap=v1\nparam.2=RoleMap=v2\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "params": [
+      {
+       "type": "VlanMap",
+       "value": "Y"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_log_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "log": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_log_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "log": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_log_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "log": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_params_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "params": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_params_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "params": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_params_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "params": [
+      {
+       "type": "UrlMap",
+       "value": "Y"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "scopes": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "scopes": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "scopes": [
+      "locationlog"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "status": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "status": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_switch_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "switch": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_switch_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "switch": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_switch_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_top_op_cleared": {
+  "file": "[configapi_test]\ndescription=d\nscopes=locationlog\ncondition=a == \"1\"\ntop_op=or\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "b",
+        "op": "equals",
+        "value": "2"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "log": "other",
+     "params": [
+      {
+       "type": "UrlMap",
+       "value": "Y"
+      }
+     ],
+     "scopes": [
+      "locationlog"
+     ],
+     "status": "disabled",
+     "switch": "Aruba::ArubaOS_CX_10_x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "scopes": [
+      "locationlog"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "read_conditions": {
+  "file": "[plain]\ndescription=d\nscopes=locationlog\ncondition=a == \"1\"\ntop_op=or\n\n[func]\ndescription=d\nscopes=locationlog\ncondition=contains(node_info.computername, \"lab\") && !defined(node_info.pid, \"\")\n\n[broken]\ndescription=d\nscopes=locationlog\ncondition=a == b == c\n\n[many]\ndescription=d\nscopes=locationlog\ncondition=true()\nparam.10=RoleMap=v10\nparam.2=RoleMap=v2\nparam.0=RoleMap=v0\nparam.1=RoleMap=v1\nparam.11=RoleMap=v11\nparam.9=RoleMap=v9\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/plain",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/func",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/broken",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/many",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/switch_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filter/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/switch_filter/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/switch_filters/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "configapi_test"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n\n[configapi_test2]\ndescription=value\ncondition=switch._id == \"172.16.0.1\" && node_info.status == \"reg\"\nstatus=enabled\nscopes=radius_authorize,reevaluate\nswitch=Cisco::Cisco_IOS_15_0\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/switch_filters/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/switch_filters?fields=id",
+    null
+   ]
+  ]
+ }
+}

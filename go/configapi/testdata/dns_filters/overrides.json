@@ -1,0 +1,123 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "answer": "A 1.2.3.4",
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "qname",
+           "op": "equals",
+           "value": "example.com"
+          },
+          {
+           "field": "qtype",
+           "op": "equals",
+           "value": "A"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "scopes": [
+         "registration",
+         "isolation"
+        ],
+        "status": "enabled"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "condition",
+         "message": "Condition field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "scopes",
+         "message": "Scopes field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "answer": "A 5.6.7.8",
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "qname",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "scopes": [
+         "inline"
+        ],
+        "status": "disabled"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "answer": "A 1.2.3.4",
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "qname",
+         "op": "equals",
+         "value": "example.com"
+        },
+        {
+         "field": "qtype",
+         "op": "equals",
+         "value": "A"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "scopes": [
+       "registration",
+       "isolation"
+      ],
+      "status": "enabled"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\ncondition=contains(qname, \"lab\")\nstatus=disabled\nscopes=inline\nanswer=A 5.6.7.8\ntop_op=or\n\n[configapi_test_import]\nanswer=A 1.2.3.4\ncondition=qname == \"example.com\" \u0026\u0026 qtype == \"A\"\ndescription=value\nscopes=registration,isolation\nstatus=enabled\n"
+ }
+}

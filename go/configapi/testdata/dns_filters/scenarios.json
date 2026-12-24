@@ -1,0 +1,945 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope",
+      "pfdns"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters/bulk_import",
+    {
+     "items": [
+      {
+       "answer": "A 1.2.3.4",
+       "condition": {
+        "op": "and",
+        "values": [
+         {
+          "field": "qname",
+          "op": "equals",
+          "value": "example.com"
+         },
+         {
+          "field": "qtype",
+          "op": "equals",
+          "value": "A"
+         }
+        ]
+       },
+       "description": "value",
+       "id": "configapi_test_import",
+       "scopes": [
+        "registration",
+        "isolation"
+       ],
+       "status": "enabled"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "answer": "A 5.6.7.8",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "qname",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "scopes": [
+        "inline"
+       ],
+       "status": "disabled"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filters/bulk_update",
+    {
+     "items": [
+      {
+       "answer": "A 5.6.7.8",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "qname",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "scopes": [
+        "inline"
+       ],
+       "status": "disabled"
+      },
+      {
+       "answer": "A 5.6.7.8",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "qname",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "scopes": [
+        "inline"
+       ],
+       "status": "disabled"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "qname",
+        "op": "equals",
+        "value": "example.com"
+       },
+       {
+        "field": "qtype",
+        "op": "equals",
+        "value": "A"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "scopes": [
+      "registration",
+      "isolation"
+     ],
+     "status": "enabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "condition": {
+      "op": "nope"
+     },
+     "description": "d",
+     "id": "bad",
+     "scopes": [
+      "Nope"
+     ],
+     "status": "maybe"
+    }
+   ]
+  ]
+ },
+ "create_conditions": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "condition": {
+      "op": "not_or",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "x\"y"
+       },
+       {
+        "field": "b",
+        "op": "regex",
+        "value": "^z\\d"
+       }
+      ]
+     },
+     "description": "d",
+     "id": "c1",
+     "scopes": [
+      "registration"
+     ]
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "condition": {
+      "field": "a",
+      "op": "equals",
+      "value": "x"
+     },
+     "description": "d",
+     "id": "c2",
+     "scopes": [
+      "registration"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters",
+    null
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "qname",
+        "op": "equals",
+        "value": "example.com"
+       },
+       {
+        "field": "qtype",
+        "op": "equals",
+        "value": "A"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "scopes": [
+      "registration",
+      "isolation"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_condition": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "description": "value",
+     "id": "configapi_test",
+     "scopes": [
+      "registration",
+      "isolation"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_description": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "qname",
+        "op": "equals",
+        "value": "example.com"
+       },
+       {
+        "field": "qtype",
+        "op": "equals",
+        "value": "A"
+       }
+      ]
+     },
+     "id": "configapi_test",
+     "scopes": [
+      "registration",
+      "isolation"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_scopes": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "qname",
+        "op": "equals",
+        "value": "example.com"
+       },
+       {
+        "field": "qtype",
+        "op": "equals",
+        "value": "A"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters",
+    {
+     "answer": "A 1.2.3.4",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "qname",
+        "op": "equals",
+        "value": "example.com"
+       },
+       {
+        "field": "qtype",
+        "op": "equals",
+        "value": "A"
+       }
+      ]
+     },
+     "description": "value",
+     "scopes": [
+      "registration",
+      "isolation"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/dns_filter/pfdns",
+    null
+   ]
+  ]
+ },
+ "patch_answer_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "answer": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_answer_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "answer": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_answer_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "answer": "A 5.6.7.8"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "qname",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "condition": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "qname",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "description": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "description": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "description": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "scopes": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "scopes": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "scopes": [
+      "inline"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "status": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "status": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_top_op_cleared": {
+  "file": "[configapi_test]\ndescription=d\nscopes=registration\ncondition=a == \"1\"\ntop_op=or\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "b",
+        "op": "equals",
+        "value": "2"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_with_actions": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\naction.0=modify_node: mac, $mac, notes, a\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "description": "x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "answer": "A 5.6.7.8",
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "qname",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "scopes": [
+      "inline"
+     ],
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "qname",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "scopes": [
+      "inline"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "read_conditions": {
+  "file": "[plain]\ndescription=d\nscopes=registration\ncondition=a == \"1\"\ntop_op=or\n\n[func]\ndescription=d\nscopes=registration\ncondition=contains(node_info.computername, \"lab\") && !defined(node_info.pid, \"\")\n\n[broken]\ndescription=d\nscopes=registration\ncondition=a == b == c\n\n[actions]\ndescription=d\nscopes=registration\ncondition=true()\naction.1=modify_node: b\naction.0=modify_node: a\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/plain",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/func",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/broken",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/actions",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/dns_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/pfdns",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filter/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/dns_filter/pfdns",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/dns_filter/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/dns_filters/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "pfdns"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n\n[configapi_test2]\ndescription=value\ncondition=qname == \"example.com\" && qtype == \"A\"\nstatus=enabled\nscopes=registration,isolation\nanswer=A 1.2.3.4\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/dns_filters/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/dns_filters?fields=id",
+    null
+   ]
+  ]
+ }
+}

@@ -224,3 +224,280 @@ var Vendors = []string{
 	"Ubiquiti",
 	"Xirrus",
 }
+
+// VendorTypes are the switch types of each vendor (%pf::SwitchFactory::VENDORS),
+// sorted by type, as pf::SwitchFactory::form_options lists them
+var VendorTypes = map[string][]TypeOption{
+	"Accton": {
+		{Value: "Accton::ES3526XA", Label: "Accton ES3526XA", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Accton::ES3528M", Label: "Accton ES3528M", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"AeroHIVE": {
+		{Value: "AeroHIVE::AP", Label: "AeroHIVE AP", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoamingAccounting", "RoleBasedEnforcement", "WebFormRegistration", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "AeroHIVE::BR100", Label: "AeroHive BR100", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RoamingAccounting", "RoleBasedEnforcement", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Alcatel": {
+		{Value: "Alcatel", Label: "Alcatel switch", Supports: []string{"AccessListBasedEnforcement", "Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"AlliedTelesis": {
+		{Value: "AlliedTelesis::AT8000GS", Label: "AlliedTelesis AT8000GS", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "AlliedTelesis::GS950", Label: "Allied Telesis GS950", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Amer": {
+		{Value: "Amer::SS2R24i", Label: "Amer SS2R24i", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Anyfi": {
+		{Value: "Anyfi", Label: "Anyfi Gateway", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Arista": {
+		{Value: "Arista::AristaSwitch", Label: "Arista Switch", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "arista_eos"},
+	},
+	"Aruba": {
+		{Value: "Aruba", Label: "Aruba Networks", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::2930M", Label: "Aruba 2930M Series", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::5400", Label: "Aruba 5400 Switch", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::ArubaOS_CX_10_x", Label: "Aruba CX Switch 10.x", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "aruba_aoscx"},
+		{Value: "Aruba::ArubaOS_Switch_16_x", Label: "ArubaOS-Switch 16.x", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::Controller_200", Label: "Aruba 200 Controller", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::Instant", Label: "Aruba Instant", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::Instant_Access", Label: "Aruba Instant Access", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Aruba::Mobility_Master", Label: "Aruba Mobility Master", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"ArubaSwitch": {
+		{Value: "ArubaSwitch", Label: "Aruba Switches", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Avaya": {
+		{Value: "Avaya", Label: "Avaya Switch Module", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::ERS2500", Label: "Avaya ERS 2500 Series", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::ERS3500", Label: "Avaya ERS 3500 Series", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::ERS4000", Label: "Avaya ERS 4000 Series", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::ERS5000", Label: "Avaya ERS 5000 Series", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::ERS5000_6x", Label: "Avaya ERS 5000 Series w/ firmware 6.x", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Avaya::WC", Label: "Avaya Wireless Controller", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Belair": {
+		{Value: "Belair", Label: "Belair Networks AP", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x"}, DriverID: "none"},
+	},
+	"Bluesocket": {
+		{Value: "Bluesocket", Label: "Bluesocket", Supports: []string{"RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Brocade": {
+		{Value: "Brocade", Label: "Brocade Switches", Supports: []string{"AccessListBasedEnforcement", "FloatingDevice", "Flow", "Lldp", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Brocade::RFS", Label: "Brocade RF Switches", Supports: []string{"RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Cambium": {
+		{Value: "Cambium", Label: "Cambium", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "WebFormRegistration", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Cisco": {
+		{Value: "Cisco::ASA", Label: "Cisco ASA Firewall", Supports: []string{"AccessListBasedEnforcement", "Cdp", "DownloadableListBasedEnforcement", "ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "SaveConfig", "VPN"}, DriverID: "none"},
+		{Value: "Cisco::Aironet_1130", Label: "Cisco Aironet 1130", Supports: []string{"PushACLs", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Aironet_1242", Label: "Cisco Aironet 1242", Supports: []string{"PushACLs", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Aironet_1250", Label: "Cisco Aironet 1250", Supports: []string{"PushACLs", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Aironet_1600", Label: "Cisco Aironet 1600", Supports: []string{"PushACLs", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Aironet_WDS", Label: "Cisco Aironet (WDS)", Supports: []string{"ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_2970", Label: "Cisco Catalyst 2970", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_3500XL", Label: "Cisco Catalyst 3500XL Series", Supports: []string{"Cdp", "PushACLs", "RadiusDynamicVlanAssignment", "SaveConfig"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_3550", Label: "Cisco Catalyst 3550", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_3560", Label: "Cisco Catalyst 3560", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_3750", Label: "Cisco Catalyst 3750", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_4500", Label: "Cisco Catalyst 4500 Series", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Catalyst_6500", Label: "Cisco Catalyst 6500 Series", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Cisco_IOS", Label: "Cisco IOS", Supports: []string{"Cdp", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusVoip", "SaveConfig"}, DriverID: "none"},
+		{Value: "Cisco::Cisco_IOS_12_x", Label: "Cisco IOS v12.2", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Cisco_IOS_15_0", Label: "Cisco IOS v15.0", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Cisco_IOS_15_5", Label: "Cisco IOS v15.5", Supports: []string{"AccessListBasedEnforcement", "Cdp", "DownloadableListBasedEnforcement", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "cisco_iosxe"},
+		{Value: "Cisco::Cisco_WLC_AireOS", Label: "Cisco WLC (AireOS)", Supports: []string{"ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Cisco::Cisco_WLC_IOS_XE", Label: "Cisco WLC (IOS XE)", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "cisco_iosxe"},
+		{Value: "Cisco::ISR_1800", Label: "Cisco ISR 1800 Series", Supports: []string{"Cdp", "PushACLs", "RadiusDynamicVlanAssignment", "SaveConfig"}, DriverID: "none"},
+		{Value: "Cisco::SG300", Label: "Cisco SG300", Supports: []string{"AccessListBasedEnforcement", "Cdp", "ExternalPortal", "FloatingDevice", "Flow", "Lldp", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "SaveConfig", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"CoovaChilli": {
+		{Value: "CoovaChilli", Label: "CoovaChilli", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "WebFormRegistration"}, DriverID: "none"},
+	},
+	"Dell": {
+		{Value: "Dell::Force10", Label: "Dell Force 10", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Dell::N1500", Label: "N1500 Series", Supports: []string{"AccessListBasedEnforcement", "DownloadableListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Dell::PowerConnect3424", Label: "Dell PowerConnect 3424", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Dlink": {
+		{Value: "Dlink::DES_3028", Label: "D-Link DES 3028", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Dlink::DES_3526", Label: "D-Link DES 3526", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Dlink::DES_3550", Label: "D-Link DES 3550", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Dlink::DGS_3100", Label: "D-Link DGS 3100", Supports: []string{"RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Dlink::DGS_3200", Label: "D-Link DGS 3200", Supports: []string{"RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Dlink::DWL", Label: "D-Link DWL Access-Point", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Dlink::DWS_3026", Label: "D-Link DWS 3026", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"EdgeCore": {
+		{Value: "EdgeCore", Label: "EdgeCore", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Enterasys": {
+		{Value: "Enterasys::D2", Label: "Enterasys Standalone D2", Supports: []string{"RadiusDynamicVlanAssignment", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Enterasys::Matrix_N3", Label: "Enterasys Matrix N3", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Enterasys::SecureStack_C2", Label: "Enterasys SecureStack C2", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Enterasys::SecureStack_C3", Label: "Enterasys SecureStack C3", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Enterasys::V2110", Label: "Enterasys V2110", Supports: []string{"RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Extreme": {
+		{Value: "Extreme::AP", Label: "Extreme AP", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Extreme::EXOS", Label: "Extreme EXOS", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Extreme::EXOS_v30_x", Label: "Extreme EXOS v30.x", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Extreme::Summit", Label: "ExtremeNet Summit series", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Extreme::Summit_X250e", Label: "ExtremeNet Summit X250e", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Extricom": {
+		{Value: "Extricom::EXSW", Label: "Extricom EXSW Controllers", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"F5": {
+		{Value: "F5", Label: "F5 VPN", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "VPN", "WebFormRegistration"}, DriverID: "none"},
+	},
+	"Fortinet": {
+		{Value: "Fortinet::FortiGate", Label: "FortiGate Firewall with web auth + 802.1X", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "VPN", "VPNRoleBasedEnforcement", "WebFormRegistration", "WiredMacAuth", "WiredWebAuth", "WirelessDot1x", "WirelessMacAuth", "WirelessWebAuth"}, DriverID: "none"},
+		{Value: "Fortinet::FortiSwitchOS_v7_x", Label: "FortiSwitchOS v7.x", Supports: []string{"AccessListBasedEnforcement", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Foundry": {
+		{Value: "Foundry::FastIron_4802", Label: "Foundry FastIron 4802", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Generic": {
+		{Value: "Generic", Label: "Generic", Supports: []string{"RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"GenericVPN": {
+		{Value: "GenericVPN", Label: "GenericVPN", Supports: []string{"RadiusDynamicVlanAssignment", "VPN"}, DriverID: "none"},
+	},
+	"H3C": {
+		{Value: "H3C::Comware_v5", Label: "Comware v5", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "H3C::Comware_v7", Label: "Comware v7", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"HP": {
+		{Value: "HP::AOS_Switch_v16_X", Label: "AOS Switch v16.x", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::Controller_MSM710", Label: "HP ProCurve MSM710 Mobility Controller", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "HP::E4800G", Label: "HP E4800G (3Com)", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::E5500G", Label: "HP E5500G (3Com)", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::MSM", Label: "HP ProCurve MSM Access Point", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "HP::Old_Procurve", Label: "Old Procurve", Supports: []string{"FloatingDevice", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::Procurve_2600", Label: "HP ProCurve 2600 Series", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::Procurve_3400cl", Label: "HP ProCurve 3400cl Series", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "HP::Procurve_4100", Label: "HP ProCurve 4100 Series", Supports: []string{"FloatingDevice", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::Procurve_5300", Label: "HP ProCurve 5300 Series", Supports: []string{"FloatingDevice", "Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "HP::Procurve_5400", Label: "HP ProCurve 5400 Series", Supports: []string{"FloatingDevice", "Flow", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Hostapd": {
+		{Value: "Hostapd", Label: "Hostapd", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Huawei": {
+		{Value: "Huawei", Label: "Huawei AC6605", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Huawei::S5710", Label: "Huawei S5710", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Huawei::S5735", Label: "Huawei CloudEngine S5735", Supports: []string{"AccessListBasedEnforcement", "Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"IBM": {
+		{Value: "IBM::IBM_RackSwitch_G8052", Label: "IBM RackSwitch G8052", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredDot1x"}, DriverID: "none"},
+	},
+	"Intel": {
+		{Value: "Intel::Express_460", Label: "Intel Express 460", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Intel::Express_530", Label: "Intel Express 530", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Juniper": {
+		{Value: "Juniper::EX", Label: "Juniper EX Series", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Juniper::Junos", Label: "Junos", Supports: []string{"FloatingDevice", "Flow", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "juniper_junos"},
+		{Value: "Juniper::Junos_v12_x", Label: "Junos v12.x", Supports: []string{"FloatingDevice", "Flow", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "juniper_junos"},
+		{Value: "Juniper::Junos_v13_x", Label: "Junos v13.x", Supports: []string{"FloatingDevice", "Flow", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "juniper_junos"},
+		{Value: "Juniper::Junos_v15_x", Label: "Junos v15.x", Supports: []string{"FloatingDevice", "Flow", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "juniper_junos"},
+		{Value: "Juniper::Junos_v18_x", Label: "Junos v18.x", Supports: []string{"AccessListBasedEnforcement", "FloatingDevice", "Flow", "MABFloatingDevices", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "juniper_junos"},
+		{Value: "Juniper::MistAP", Label: "Juniper Mist Access Point", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"LG": {
+		{Value: "LG::ES4500G", Label: "LG-Ericsson iPECS ES-4500G", Supports: []string{"RadiusDynamicVlanAssignment", "SnmpTraps", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Linksys": {
+		{Value: "Linksys::SRW224G4", Label: "Linksys SRW224G4", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Meraki": {
+		{Value: "Meraki::MR", Label: "Meraki cloud controller", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "WebFormRegistration", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Meraki::MR_v2", Label: "Meraki cloud controller V2", Supports: []string{"ExternalPortal", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Meraki::MS", Label: "Meraki switch MS", Supports: []string{"Cdp", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "meraki"},
+		{Value: "Meraki::MS_v15", Label: "Meraki MS v15", Supports: []string{"Cdp", "Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "meraki"},
+	},
+	"Meru": {
+		{Value: "Meru::MC", Label: "Meru MC", Supports: []string{"RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Mikrotik": {
+		{Value: "Mikrotik", Label: "Mikrotik", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "WebFormRegistration", "WiredDot1x", "WiredMacAuth", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Mojo": {
+		{Value: "Mojo", Label: "Mojo Networks AP", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "WebFormRegistration", "WirelessDot1x"}, DriverID: "none"},
+	},
+	"Motorola": {
+		{Value: "Motorola::RFS", Label: "Motorola RF Switches", Supports: []string{"RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"NEC": {
+		{Value: "NEC", Label: "Comware v7", Supports: []string{"Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "NEC::QX_S", Label: "NEC QX-S Series (Comware 7)", Supports: []string{"Flow", "PushACLs", "RadiusDynamicVlanAssignment", "RadiusVoip", "RoleBasedEnforcement", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Netgear": {
+		{Value: "Netgear::FSM726v1", Label: "Netgear FSM726v1", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Netgear::FSM7328S", Label: "Netgear FSM7328S", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Netgear::GS110", Label: "Netgear GS110", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Netgear::MSeries", Label: "Netgear M series", Supports: []string{"Flow", "RadiusDynamicVlanAssignment", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Nortel": {
+		{Value: "Nortel::BPS2000", Label: "Nortel BPS 2000", Supports: []string{"FloatingDevice", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::BayStack4550", Label: "Nortel BayStack 4550", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::BayStack470", Label: "Nortel BayStack 470", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::BayStack5500", Label: "Nortel BayStack 5500 Series", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::BayStack5500_6x", Label: "Nortel BayStack 5500 w/ firmware 6.x", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::ERS2500", Label: "Nortel ERS 2500 Series", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::ERS4000", Label: "Nortel ERS 4000 Series", Supports: []string{"FloatingDevice", "Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Nortel::ERS5000", Label: "Nortel ERS 5000 Series", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::ERS5000_6x", Label: "Nortel ERS 5000 Series w/ firmware 6.x", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "Nortel::ES325", Label: "Nortel ES325", Supports: []string{"FloatingDevice", "Lldp", "RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"OpenVPN": {
+		{Value: "OpenVPN", Label: "OpenVPN", Supports: []string{"RadiusDynamicVlanAssignment", "VPN"}, DriverID: "none"},
+	},
+	"OpenWiFi": {
+		{Value: "OpenWiFi", Label: "OpenWiFi", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"PacketFence": {
+		{Value: "PacketFence", Label: "PacketFence", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Pica8": {
+		{Value: "Pica8", Label: "Pica8", Supports: []string{"AccessListBasedEnforcement", "ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Ruckus": {
+		{Value: "Ruckus", Label: "Ruckus Wireless Controllers", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WebFormRegistration", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Ruckus::Legacy", Label: "Ruckus Wireless Controllers - Legacy", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WebFormRegistration", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Ruckus::SmartZone", Label: "Ruckus SmartZone Wireless Controllers", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Ruckus::Unleashed", Label: "Ruckus Unleashed", Supports: []string{"ExternalPortal", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WiredMacAuth", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"SMC": {
+		{Value: "SMC::TS6128L2", Label: "SMC TigerStack 6128L2", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "SMC::TS6224M", Label: "SMC TigerStack 6224M", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "SMC::TS8800M", Label: "SMC TigerStack 8800 Series", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+	},
+	"Sophos": {
+		{Value: "Sophos", Label: "Sophos VPN", Supports: []string{"RadiusDynamicVlanAssignment", "VPN"}, DriverID: "none"},
+	},
+	"ThreeCom": {
+		{Value: "ThreeCom::E4800G", Label: "3COM E4800G", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "ThreeCom::E5500G", Label: "3COM E5500G", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "ThreeCom::NJ220", Label: "3COM NJ220", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "ThreeCom::SS4200", Label: "3COM SS4200", Supports: []string{"RadiusDynamicVlanAssignment"}, DriverID: "none"},
+		{Value: "ThreeCom::SS4500", Label: "3COM SS4500", Supports: []string{"Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "ThreeCom::Switch_4200G", Label: "3COM 4200G", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+	},
+	"Trapeze": {
+		{Value: "Trapeze", Label: "Trapeze Wireless Controller", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+		{Value: "Trapeze::WLC", Label: "Trapeze Wireless Controller", Supports: []string{"RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Ubiquiti": {
+		{Value: "Ubiquiti::EdgeSwitch", Label: "EdgeSwitch", Supports: []string{"Flow", "Lldp", "RadiusDynamicVlanAssignment", "RadiusVoip", "WiredDot1x", "WiredMacAuth"}, DriverID: "none"},
+		{Value: "Ubiquiti::Unifi", Label: "Unifi Controller", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+	"Xirrus": {
+		{Value: "Xirrus", Label: "Xirrus WiFi Arrays", Supports: []string{"ExternalPortal", "Flow", "RadiusDynamicVlanAssignment", "RoleBasedEnforcement", "WebFormRegistration", "WirelessDot1x", "WirelessMacAuth"}, DriverID: "none"},
+	},
+}
+
+// TemplateSupports are what a template switch supports
+// (@pf::constants::template_switch::SUPPORTS)
+var TemplateSupports = []string{"RadiusDynamicVlanAssignment", "WiredMacAuth", "WiredDot1x", "WirelessMacAuth", "WirelessDot1x", "RoleBasedEnforcement"}

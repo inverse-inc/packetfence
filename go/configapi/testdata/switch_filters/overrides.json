@@ -1,0 +1,152 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "switch._id",
+           "op": "equals",
+           "value": "172.16.0.1"
+          },
+          {
+           "field": "node_info.status",
+           "op": "equals",
+           "value": "reg"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "log": "matched",
+        "params": [
+         {
+          "type": "RoleMap",
+          "value": "Y"
+         },
+         {
+          "type": "VlanMap",
+          "value": "N"
+         }
+        ],
+        "scopes": [
+         "radius_authorize",
+         "reevaluate"
+        ],
+        "status": "enabled",
+        "switch": "Aruba::ArubaOS_CX_10_x"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "condition",
+         "message": "Condition field is required"
+        },
+        {
+         "field": "description",
+         "message": "Description field is required"
+        },
+        {
+         "field": "scopes",
+         "message": "Scopes field is required"
+        }
+       ],
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "node_info.computername",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "log": "other",
+        "params": [
+         {
+          "type": "UrlMap",
+          "value": "Y"
+         }
+        ],
+        "scopes": [
+         "locationlog"
+        ],
+        "status": "disabled",
+        "switch": "Aruba::ArubaOS_CX_10_x"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "switch._id",
+         "op": "equals",
+         "value": "172.16.0.1"
+        },
+        {
+         "field": "node_info.status",
+         "op": "equals",
+         "value": "reg"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "log": "matched",
+      "not_deletable": false,
+      "not_sortable": false,
+      "params": [
+       {
+        "type": "RoleMap",
+        "value": "Y"
+       },
+       {
+        "type": "VlanMap",
+        "value": "N"
+       }
+      ],
+      "scopes": [
+       "radius_authorize",
+       "reevaluate"
+      ],
+      "status": "enabled",
+      "switch": "Aruba::ArubaOS_CX_10_x"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=locationlog\nswitch=Aruba::ArubaOS_CX_10_x\nlog=other\nparam.0=UrlMap=Y\ntop_op=or\n\n[configapi_test_import]\ncondition=switch._id == \"172.16.0.1\" \u0026\u0026 node_info.status == \"reg\"\ndescription=value\nlog=matched\nparam.0=RoleMap=Y\nparam.1=VlanMap=N\nscopes=radius_authorize,reevaluate\nstatus=enabled\nswitch=Aruba::ArubaOS_CX_10_x\n"
+ }
+}

@@ -2145,8 +2145,8 @@ var adminRuleActions = []string{
 }
 
 // filterEngineFieldNames are the options of the field of the conditions of
-// the filter engines by form (options_field), the node roles of
-// node_info.category left out
+// the filter engines by form (options_field), without the node roles of
+// node_info.category and the radius_request fields
 var filterEngineFieldNames = map[string][]Option{
 	"DHCPFilter": {
 		{Value: "options.optionVendorClassIdentifier", Label: "options.optionVendorClassIdentifier"},
@@ -2349,12 +2349,6 @@ var filterEngineFieldNames = map[string][]Option{
 		{Value: "owner.can_sponsor", Label: "owner.can_sponsor"},
 		{Value: "owner.unregdate", Label: "owner.unregdate"},
 		{Value: "owner.category", Label: "owner.category"},
-		{Value: "radius_request.Packetfence-Raw", Label: "radius_request.Packetfence-Raw"},
-		{Value: "radius_request.User-Name", Label: "radius_request.User-Name"},
-		{Value: "radius_request.username", Label: "radius_request.username"},
-		{Value: "radius_request.NAS-Identifier", Label: "radius_request.NAS-Identifier"},
-		{Value: "radius_request.Called-Station-Id", Label: "radius_request.Called-Station-Id"},
-		{Value: "radius_request.Calling-Station-Id", Label: "radius_request.Calling-Station-Id"},
 	},
 	"SwitchFilter": {
 		{Value: "ifIndex", Label: "ifIndex"},
@@ -2503,12 +2497,6 @@ var filterEngineFieldNames = map[string][]Option{
 		{Value: "security_event.status", Label: "security_event.status"},
 		{Value: "security_event.ticket_ref", Label: "security_event.ticket_ref"},
 		{Value: "security_event.notes", Label: "security_event.notes"},
-		{Value: "radius_request.Packetfence-Raw", Label: "radius_request.Packetfence-Raw"},
-		{Value: "radius_request.User-Name", Label: "radius_request.User-Name"},
-		{Value: "radius_request.username", Label: "radius_request.username"},
-		{Value: "radius_request.NAS-Identifier", Label: "radius_request.NAS-Identifier"},
-		{Value: "radius_request.Called-Station-Id", Label: "radius_request.Called-Station-Id"},
-		{Value: "radius_request.Calling-Station-Id", Label: "radius_request.Calling-Station-Id"},
 	},
 	"VlanFilter": {
 		{Value: "ifIndex", Label: "ifIndex"},
@@ -2657,12 +2645,6 @@ var filterEngineFieldNames = map[string][]Option{
 		{Value: "security_event.status", Label: "security_event.status"},
 		{Value: "security_event.ticket_ref", Label: "security_event.ticket_ref"},
 		{Value: "security_event.notes", Label: "security_event.notes"},
-		{Value: "radius_request.Packetfence-Raw", Label: "radius_request.Packetfence-Raw"},
-		{Value: "radius_request.User-Name", Label: "radius_request.User-Name"},
-		{Value: "radius_request.username", Label: "radius_request.username"},
-		{Value: "radius_request.NAS-Identifier", Label: "radius_request.NAS-Identifier"},
-		{Value: "radius_request.Called-Station-Id", Label: "radius_request.Called-Station-Id"},
-		{Value: "radius_request.Calling-Station-Id", Label: "radius_request.Calling-Station-Id"},
 	},
 	"ProvisioningFilter": {
 		{Value: "compliant_check", Label: "compliant_check", Extra: map[string]any{"siblings": map[string]any{"op": map[string]any{"allowed": []any{map[string]any{"requires": []any{"value", "field"}, "text": "equals", "value": "equals"}, map[string]any{"requires": []any{"value", "field"}, "text": "not_equals", "value": "not_equals"}}}, "value": map[string]any{"allowed_values": []any{map[string]any{"text": "noncompliant", "value": "0"}, map[string]any{"text": "compliant", "value": "1"}}}}}},

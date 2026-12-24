@@ -1,0 +1,1209 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope",
+      "EXAMPLE_Ethernet-EAP-Accept"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters/bulk_import",
+    {
+     "items": [
+      {
+       "answers": [
+        {
+         "prefix": "reply",
+         "type": "Reply-Message",
+         "value": "hello"
+        },
+        {
+         "prefix": "",
+         "type": "Session-Timeout",
+         "value": "300"
+        }
+       ],
+       "condition": {
+        "op": "and",
+        "values": [
+         {
+          "field": "node_info.status",
+          "op": "equals",
+          "value": "reg"
+         },
+         {
+          "field": "radius_request.User-Name",
+          "op": "equals",
+          "value": "bob"
+         }
+        ]
+       },
+       "description": "value",
+       "id": "configapi_test_import",
+       "merge_answer": "yes",
+       "radius_status": "RLM_MODULE_OK",
+       "scopes": [
+        "returnRadiusAccessAccept",
+        "packetfence.authorize"
+       ],
+       "status": "enabled"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "answers": [
+        {
+         "prefix": "control",
+         "type": "Tmp-String-0",
+         "value": "x"
+        }
+       ],
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "merge_answer": "no",
+       "radius_status": "RLM_MODULE_REJECT",
+       "scopes": [
+        "preProcess"
+       ],
+       "status": "disabled"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filters/bulk_update",
+    {
+     "items": [
+      {
+       "answers": [
+        {
+         "prefix": "control",
+         "type": "Tmp-String-0",
+         "value": "x"
+        }
+       ],
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "merge_answer": "no",
+       "radius_status": "RLM_MODULE_REJECT",
+       "scopes": [
+        "preProcess"
+       ],
+       "status": "disabled"
+      },
+      {
+       "answers": [
+        {
+         "prefix": "control",
+         "type": "Tmp-String-0",
+         "value": "x"
+        }
+       ],
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "merge_answer": "no",
+       "radius_status": "RLM_MODULE_REJECT",
+       "scopes": [
+        "preProcess"
+       ],
+       "status": "disabled"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       },
+       {
+        "field": "radius_request.User-Name",
+        "op": "equals",
+        "value": "bob"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "scopes": [
+      "returnRadiusAccessAccept",
+      "packetfence.authorize"
+     ],
+     "status": "enabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "nope",
+       "type": "bad name!",
+       "value": "x"
+      },
+      {
+       "type": "Reply-Message"
+      }
+     ],
+     "condition": {
+      "op": "nope"
+     },
+     "description": "d",
+     "id": "bad",
+     "merge_answer": "maybe",
+     "radius_status": "RLM_NOPE",
+     "scopes": [
+      "Nope"
+     ],
+     "status": "maybe"
+    }
+   ]
+  ]
+ },
+ "create_conditions": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "condition": {
+      "op": "not_or",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "x\"y"
+       },
+       {
+        "field": "b",
+        "op": "regex",
+        "value": "^z\\d"
+       }
+      ]
+     },
+     "description": "d",
+     "id": "c1",
+     "scopes": [
+      "preProcess"
+     ]
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "condition": {
+      "field": "a",
+      "op": "equals",
+      "value": "x"
+     },
+     "description": "d",
+     "id": "c2",
+     "scopes": [
+      "preProcess"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters",
+    null
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       },
+       {
+        "field": "radius_request.User-Name",
+        "op": "equals",
+        "value": "bob"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "scopes": [
+      "returnRadiusAccessAccept",
+      "packetfence.authorize"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_condition": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "description": "value",
+     "id": "configapi_test",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "scopes": [
+      "returnRadiusAccessAccept",
+      "packetfence.authorize"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_description": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       },
+       {
+        "field": "radius_request.User-Name",
+        "op": "equals",
+        "value": "bob"
+       }
+      ]
+     },
+     "id": "configapi_test",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "scopes": [
+      "returnRadiusAccessAccept",
+      "packetfence.authorize"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_missing_scopes": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       },
+       {
+        "field": "radius_request.User-Name",
+        "op": "equals",
+        "value": "bob"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters",
+    {
+     "answers": [
+      {
+       "prefix": "reply",
+       "type": "Reply-Message",
+       "value": "hello"
+      },
+      {
+       "prefix": "",
+       "type": "Session-Timeout",
+       "value": "300"
+      }
+     ],
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "node_info.status",
+        "op": "equals",
+        "value": "reg"
+       },
+       {
+        "field": "radius_request.User-Name",
+        "op": "equals",
+        "value": "bob"
+       }
+      ]
+     },
+     "description": "value",
+     "merge_answer": "yes",
+     "radius_status": "RLM_MODULE_OK",
+     "scopes": [
+      "returnRadiusAccessAccept",
+      "packetfence.authorize"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_Ethernet-EAP-Accept",
+    null
+   ]
+  ]
+ },
+ "patch_answers_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "answers": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_answers_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "answers": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_answers_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "answers": [
+      {
+       "prefix": "control",
+       "type": "Tmp-String-0",
+       "value": "x"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "condition": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "description": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "description": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "description": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_fewer_answers": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nmerge_answer=yes\nanswer.0=Reply-Message = v0\nanswer.1=Reply-Message = v1\nanswer.2=Reply-Message = v2\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "answers": [
+      {
+       "prefix": "",
+       "type": "Reply-Message",
+       "value": "z"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_merge_answer_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "merge_answer": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_merge_answer_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "merge_answer": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_merge_answer_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "merge_answer": "no"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_radius_status_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "radius_status": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_radius_status_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "radius_status": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_radius_status_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "radius_status": "RLM_MODULE_REJECT"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "scopes": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "scopes": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "scopes": [
+      "preProcess"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_empty": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "status": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_null": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "status": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_value": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_top_op_cleared": {
+  "file": "[configapi_test]\ndescription=d\nscopes=preProcess\ncondition=a == \"1\"\ntop_op=or\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "b",
+        "op": "equals",
+        "value": "2"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "answers": [
+      {
+       "prefix": "control",
+       "type": "Tmp-String-0",
+       "value": "x"
+      }
+     ],
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "merge_answer": "no",
+     "radius_status": "RLM_MODULE_REJECT",
+     "scopes": [
+      "preProcess"
+     ],
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "scopes": [
+      "preProcess"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "read_conditions": {
+  "file": "[plain]\ndescription=d\nscopes=preProcess\ncondition=a == \"1\"\ntop_op=or\n\n[func]\ndescription=d\nscopes=preProcess\ncondition=contains(node_info.computername, \"lab\") && !defined(node_info.pid, \"\")\n\n[broken]\ndescription=d\nscopes=preProcess\ncondition=a == b == c\n\n[many]\ndescription=d\nscopes=preProcess\ncondition=true()\nanswer.10=Reply-Message = v10\nanswer.2=Reply-Message = v2\nanswer.0=Reply-Message = v0\nanswer.1=Reply-Message = v1\nanswer.11=Reply-Message = v11\nanswer.9=Reply-Message = v9\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/plain",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/func",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/broken",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/many",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/radius_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_Ethernet-EAP-Accept",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_Session-timeout_Idle-Timeout_Terminate_action",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_ipad_by_name",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_eap-tls-preProcess",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/ProxyServerDownloadableACL",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filter/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/radius_filter/EXAMPLE_Ethernet-EAP-Accept",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/radius_filter/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/radius_filters/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "EXAMPLE_Ethernet-EAP-Accept"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n\n[configapi_test2]\ndescription=value\ncondition=node_info.status == \"reg\" && radius_request.User-Name == \"bob\"\nstatus=enabled\nscopes=returnRadiusAccessAccept,packetfence.authorize\nradius_status=RLM_MODULE_OK\nanswer.0=reply:Reply-Message = hello\nanswer.1=Session-Timeout = 300\nmerge_answer=yes\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/radius_filters/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/radius_filters?fields=id",
+    null
+   ]
+  ]
+ }
+}
