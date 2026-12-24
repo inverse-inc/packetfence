@@ -213,7 +213,9 @@ require pf::Authentication::constants;
         if (ref $v eq 'HASH') {
             for my $k (keys %$v) {
                 if ($k eq 'allowed_values' && ref $v->{$k} eq 'ARRAY') {
-                    $v->{$k} = [ sort { "$a->{value}" cmp "$b->{value}" } @{ $v->{$k} } ];
+                    # sort on copies: stringifying a number in place makes
+                    # it a string for go_literal (Perl < 5.36)
+                    $v->{$k} = [ map { $_->[1] } sort { $a->[0] cmp $b->[0] } map { my $c = $_->{value}; ["$c", $_] } @{ $v->{$k} } ];
                 }
                 $sort_lists->($v->{$k});
             }

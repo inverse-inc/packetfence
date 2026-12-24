@@ -14,9 +14,9 @@ or the config forms use a feature: they tell what the next resources will need.
       FAST, TLS, TEAP and EAP profiles, template switches, DNS connectors,
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
       realms, self services, event handlers, network behavior policies,
-      admin roles, scans and the DHCP, DNS, RADIUS, VLAN and switch filters
-      are served in Go (the `dry_run` of the event handlers is left to
-      Perl), the other 11 config
+      admin roles, scans and the DHCP, DNS, RADIUS, VLAN, switch and
+      provisioning filters are served in Go (the `dry_run` of the event
+      handlers is left to Perl), the other 10 config
       controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by

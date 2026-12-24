@@ -1,0 +1,2070 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters/bulk_import",
+    {
+     "items": [
+      {
+       "actions": [
+        {
+         "api_method": "modify_node",
+         "api_parameters": "mac, $mac, notes, prov"
+        }
+       ],
+       "actions_synchronous": "enabled",
+       "condition": {
+        "op": "and",
+        "values": [
+         {
+          "field": "compliant_check",
+          "op": "equals",
+          "value": "1"
+         },
+         {
+          "field": "node_info.category",
+          "op": "equals",
+          "value": "default"
+         }
+        ]
+       },
+       "description": "value",
+       "id": "configapi_test_import",
+       "role": "registration",
+       "run_actions": "enabled",
+       "scopes": [
+        "authorize_enforce"
+       ],
+       "status": "enabled",
+       "type": "accept"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "actions": [
+        {
+         "api_method": "modify_node",
+         "api_parameters": "mac, $mac, voip, yes"
+        }
+       ],
+       "actions_synchronous": "disabled",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "role": "REJECT",
+       "run_actions": "disabled",
+       "scopes": [
+        "authorize_enforce"
+       ],
+       "status": "disabled",
+       "type": "accept"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filters/bulk_update",
+    {
+     "items": [
+      {
+       "actions": [
+        {
+         "api_method": "modify_node",
+         "api_parameters": "mac, $mac, voip, yes"
+        }
+       ],
+       "actions_synchronous": "disabled",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "role": "REJECT",
+       "run_actions": "disabled",
+       "scopes": [
+        "authorize_enforce"
+       ],
+       "status": "disabled",
+       "type": "accept"
+      },
+      {
+       "actions": [
+        {
+         "api_method": "modify_node",
+         "api_parameters": "mac, $mac, voip, yes"
+        }
+       ],
+       "actions_synchronous": "disabled",
+       "condition": {
+        "op": "or",
+        "values": [
+         {
+          "field": "node_info.computername",
+          "op": "contains",
+          "value": "lab"
+         }
+        ]
+       },
+       "description": "value1",
+       "id": "configapi_test",
+       "role": "REJECT",
+       "run_actions": "disabled",
+       "scopes": [
+        "authorize_enforce"
+       ],
+       "status": "disabled",
+       "type": "accept"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create_accept": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "accept"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_airwatch": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "airwatch"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_android": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "android"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_type": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "nope"
+    }
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "nope",
+       "api_parameters": "x"
+      },
+      {
+       "api_method": "modify_node"
+      }
+     ],
+     "condition": {
+      "op": "nope"
+     },
+     "description": "d",
+     "id": "bad",
+     "role": "nope_role",
+     "run_actions": "maybe",
+     "scopes": [
+      "lookup"
+     ],
+     "status": "maybe",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_conditions": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "condition": {
+      "op": "not_or",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "x\"y"
+       },
+       {
+        "field": "b",
+        "op": "regex",
+        "value": "^z\\d"
+       }
+      ]
+     },
+     "description": "d",
+     "id": "c1",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "type": "accept"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "condition": {
+      "field": "a",
+      "op": "equals",
+      "value": "x"
+     },
+     "description": "d",
+     "id": "c2",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "type": "accept"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    null
+   ]
+  ]
+ },
+ "create_deny": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "deny"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_dpsk": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "dpsk"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_google_workspace_chromebook": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "google_workspace_chromebook"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_intune": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "intune"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_jamf": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "jamf"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_kandji": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "kandji.device_name",
+        "op": "equals",
+        "value": "x"
+       },
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "kandji"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_lookup": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "lookup"
+     ],
+     "status": "enabled",
+     "type": "lookup"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_missing_condition": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_missing_description": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_missing_scopes": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "status": "enabled",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_missing_type": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled"
+    }
+   ]
+  ]
+ },
+ "create_mobileconfig": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "mobileconfig"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_mobileiron": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "mobileiron"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "accept"
+    }
+   ]
+  ]
+ },
+ "create_sentinelone": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "sentinelone"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_windows": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, notes, prov"
+      }
+     ],
+     "actions_synchronous": "enabled",
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "compliant_check",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "node_info.category",
+        "op": "equals",
+        "value": "default"
+       }
+      ]
+     },
+     "description": "value",
+     "id": "configapi_test",
+     "role": "registration",
+     "run_actions": "enabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "enabled",
+     "type": "windows"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_synchronous_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions_synchronous": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_synchronous_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions_synchronous": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_synchronous_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions_synchronous": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_actions_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, voip, yes"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "condition": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_condition_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "description": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "description": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_description_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "description": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_fewer_actions": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, n0\naction.1=modify_node: mac, $mac, notes, n1\naction.2=modify_node: mac, $mac, notes, n2\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, voip, yes"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_role_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "role": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_role_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "role": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_role_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "role": "REJECT"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_run_actions_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "run_actions": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_run_actions_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "run_actions": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_run_actions_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "run_actions": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "scopes": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "scopes": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_scopes_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "scopes": [
+      "authorize_enforce"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_empty": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "status": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_null": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "status": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_status_value": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "status": "disabled"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_top_op_cleared": {
+  "file": "[configapi_test]\ntype=accept\ndescription=d\nscopes=authorize_enforce\ncondition=a == \"1\"\ntop_op=or\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "condition": {
+      "op": "and",
+      "values": [
+       {
+        "field": "a",
+        "op": "equals",
+        "value": "1"
+       },
+       {
+        "field": "b",
+        "op": "equals",
+        "value": "2"
+       }
+      ]
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_type": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "type": "kandji"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "type": "lookup"
+    }
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "type": "nope"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "actions": [
+      {
+       "api_method": "modify_node",
+       "api_parameters": "mac, $mac, voip, yes"
+      }
+     ],
+     "actions_synchronous": "disabled",
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "role": "REJECT",
+     "run_actions": "disabled",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "status": "disabled",
+     "type": "accept"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    {
+     "condition": {
+      "op": "or",
+      "values": [
+       {
+        "field": "node_info.computername",
+        "op": "contains",
+        "value": "lab"
+       }
+      ]
+     },
+     "description": "value1",
+     "scopes": [
+      "authorize_enforce"
+     ],
+     "type": "accept"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/configapi_test",
+    null
+   ]
+  ]
+ },
+ "read_conditions": {
+  "file": "[plain]\ntype=accept\ndescription=d\nscopes=authorize_enforce\ncondition=a == \"1\"\ntop_op=or\n\n[func]\ntype=accept\ndescription=d\nscopes=authorize_enforce\ncondition=contains(node_info.computername, \"lab\") && !defined(node_info.pid, \"\")\n\n[broken]\ntype=accept\ndescription=d\nscopes=authorize_enforce\ncondition=a == b == c\n\n[many]\ntype=accept\ndescription=d\nscopes=authorize_enforce\ncondition=true()\naction.10=modify_node: mac, $mac, notes, n10\naction.2=modify_node: mac, $mac, notes, n2\naction.0=modify_node: mac, $mac, notes, n0\naction.1=modify_node: mac, $mac, notes, n1\naction.11=modify_node: mac, $mac, notes, n11\naction.9=modify_node: mac, $mac, notes, n9\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/plain",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/func",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/broken",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/many",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=accept",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=airwatch",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=android",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=deny",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=dpsk",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=google_workspace_chromebook",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=intune",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=jamf",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=kandji",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=lookup",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=mobileconfig",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=mobileiron",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=sentinelone",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=windows",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filters?type=nope",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filter/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/filter_engines/provisioning_filter/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/filter_engines/provisioning_filters/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "configapi_test"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n\n[configapi_test2]\ntype=accept\ndescription=value\ncondition=compliant_check == \"1\" && node_info.category == \"default\"\nstatus=enabled\nscopes=authorize_enforce\nrole=registration\nrun_actions=enabled\nactions_synchronous=enabled\naction.0=modify_node: mac, $mac, notes, prov\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/filter_engines/provisioning_filters/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/filter_engines/provisioning_filters?fields=id",
+    null
+   ]
+  ]
+ }
+}

@@ -1,0 +1,195 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, notes, prov"
+         }
+        ],
+        "actions_synchronous": "enabled",
+        "condition": {
+         "op": "and",
+         "values": [
+          {
+           "field": "compliant_check",
+           "op": "equals",
+           "value": "1"
+          },
+          {
+           "field": "node_info.category",
+           "op": "equals",
+           "value": "default"
+          }
+         ]
+        },
+        "description": "value",
+        "id": "configapi_test_import",
+        "role": "registration",
+        "run_actions": "enabled",
+        "scopes": [
+         "authorize_enforce"
+        ],
+        "status": "enabled",
+        "type": "accept"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "actions": [
+         {
+          "api_method": "modify_node",
+          "api_parameters": "mac, $mac, voip, yes"
+         }
+        ],
+        "actions_synchronous": "disabled",
+        "condition": {
+         "op": "or",
+         "values": [
+          {
+           "field": "node_info.computername",
+           "op": "contains",
+           "value": "lab"
+          }
+         ]
+        },
+        "description": "value1",
+        "id": "configapi_test",
+        "role": "REJECT",
+        "run_actions": "disabled",
+        "scopes": [
+         "authorize_enforce"
+        ],
+        "status": "disabled",
+        "type": "accept"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, notes, prov"
+       }
+      ],
+      "actions_synchronous": "enabled",
+      "condition": {
+       "field": null,
+       "op": "and",
+       "value": null,
+       "values": [
+        {
+         "field": "compliant_check",
+         "op": "equals",
+         "value": "1"
+        },
+        {
+         "field": "node_info.category",
+         "op": "equals",
+         "value": "default"
+        }
+       ]
+      },
+      "description": "value",
+      "id": "configapi_test_import",
+      "not_deletable": false,
+      "not_sortable": false,
+      "role": "registration",
+      "run_actions": "enabled",
+      "scopes": [
+       "authorize_enforce"
+      ],
+      "status": "enabled",
+      "type": "accept"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=accept\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=authorize_enforce\nrole=REJECT\nrun_actions=disabled\nactions_synchronous=disabled\naction.0=modify_node: mac, $mac, voip, yes\ntop_op=or\n\n[configapi_test_import]\naction.0=modify_node: mac, $mac, notes, prov\nactions_synchronous=enabled\ncondition=compliant_check == \"1\" \u0026\u0026 node_info.category == \"default\"\ndescription=value\nrole=registration\nrun_actions=enabled\nscopes=authorize_enforce\nstatus=enabled\ntype=accept\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "actions": [
+       {
+        "api_method": "modify_node",
+        "api_parameters": "mac, $mac, voip, yes"
+       }
+      ],
+      "actions_synchronous": "disabled",
+      "condition": {
+       "field": null,
+       "op": "or",
+       "value": null,
+       "values": [
+        {
+         "field": "node_info.computername",
+         "op": "contains",
+         "value": "lab"
+        }
+       ]
+      },
+      "description": "value1",
+      "id": "configapi_test",
+      "not_deletable": false,
+      "not_sortable": false,
+      "role": "REJECT",
+      "run_actions": "disabled",
+      "scopes": [
+       "authorize_enforce"
+      ],
+      "status": "disabled",
+      "type": "accept"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=accept\ndescription=value1\ncondition=contains(node_info.computername, \"lab\")\nstatus=disabled\nscopes=authorize_enforce\nrole=REJECT\nrun_actions=disabled\nactions_synchronous=disabled\ntop_op=or\naction.0=modify_node: mac, $mac, voip, yes\n"
+ }
+}
