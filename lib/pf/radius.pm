@@ -1006,7 +1006,7 @@ sub switch_access {
     $options->{'last_port'}                = $port if defined $port && length($port);
     $options->{'last_vlan'}                = $args->{'vlan'} if (defined($args->{'vlan'}));
     $options->{'last_ssid'}                = $args->{'ssid'} if (defined($args->{'ssid'}));
-    $options->{'last_dot1x_username'}      = $args->{'user_name'} if (defined($args->{'username'}));
+    $options->{'last_dot1x_username'}      = $args->{'user_name'} if (defined($args->{'user_name'}));
     $options->{'realm'}                    = $args->{'realm'} if (defined($args->{'realm'}));
     $options->{'radius_request'}           = $args->{'radius_request'};
 
@@ -1561,7 +1561,7 @@ sub radius_filter {
     $options->{'last_port'}                = $port if defined $port && length($port);
     $options->{'last_vlan'}                = $args->{'vlan'} if (defined($args->{'vlan'}));
     $options->{'last_ssid'}                = $args->{'ssid'} if (defined($args->{'ssid'}));
-    $options->{'last_dot1x_username'}      = $args->{'user_name'} if (defined($args->{'username'}));
+    $options->{'last_dot1x_username'}      = $args->{'user_name'} if (defined($args->{'user_name'}));
     $options->{'realm'}                    = $args->{'realm'} if (defined($args->{'realm'}));
     $options->{'radius_request'}           = $args->{'radius_request'};
 
