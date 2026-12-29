@@ -698,25 +698,35 @@ sub iptables_snmptrapd_rules {
 
 Iptable rules for httpd aaa service
 
+httpd.aaa is only published on 127.0.0.1 and on the address of the docker
+bridge: FreeRADIUS and the other local services are its only clients, and they
+reach it through lo or docker0, which are always accepted. Its port is not
+opened on the management interface: a host of that network that routes the
+docker range through this server would otherwise reach the unauthenticated API.
+
 =cut
 
 sub iptables_httpd_aaa_rules {
-    my $service_name = "snmptrapd_rules";
-    my $action = shift;
+    # Earlier versions saved an ACCEPT rule for the aaa port under the name of
+    # the snmptrapd rules: drop it if it is still there.
+    util_remove_stale_httpd_aaa_rules();
+    return 1;
+}
 
-    if ( $action eq "REMOVE" ) {
-       return util_remove_service_rules($service_name);
-    }
+=item util_remove_stale_httpd_aaa_rules
 
-    my $logger = get_logger();
-    if ( util_management_network_is_set($service_name) ){
-        my $tint = $management_network->{Tint};
-        my $chains = util_create_chains();
-        $chains->{name} = $service_name;
-        my $aaa_port = $Config{'ports'}{'aaa'};
-        util_safe_push( "-i $tint -p tcp -m tcp --dport $aaa_port -j ACCEPT", $chains->{'filter'}{'INPUT'} );
-        # Convert to JSON and save to file
-        util_create_service_rules($chains);
+Remove the rules file of the snmptrapd service when it holds the rule that
+opened the httpd.aaa port on the management interface
+
+=cut
+
+sub util_remove_stale_httpd_aaa_rules {
+    my $filename = "$generated_iptables_conf_dir/snmptrapd_rules.json";
+    return unless -e $filename;
+    my $content = eval { read_file($filename) } // '';
+    my $aaa_port = $Config{'ports'}{'aaa'};
+    if ( $content =~ /-p tcp -m tcp --dport \Q$aaa_port\E -j ACCEPT/ ) {
+        util_remove_service_rules("snmptrapd_rules");
     }
 }
 
