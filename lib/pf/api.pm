@@ -49,7 +49,7 @@ use pf::cluster;
 use pf::config::cluster;
 use fingerbank::DB;
 use File::Slurp;
-use pf::file_paths qw($captiveportal_profile_templates_path);
+use pf::file_paths qw($captiveportal_profile_templates_path $conf_dir $install_dir);
 use pf::CHI;
 use pf::services();
 use pf::firewallsso();
@@ -62,6 +62,7 @@ use pf::cidr_role();
 use List::MoreUtils qw(uniq);
 use List::Util qw(pairmap any);
 use File::Copy::Recursive qw(dircopy);
+use File::Basename qw(dirname);
 use NetAddr::IP;
 
 use pf::radius::rest();
@@ -736,11 +737,46 @@ sub node_information : Public {
     return $node_info;
 }
 
+=head2 synced_file_directories
+
+The directories that hold the files the members of a cluster exchange
+
+=cut
+
+sub synced_file_directories {
+    require fingerbank::FilePath;
+    return (
+        $conf_dir,
+        "$install_dir/raddb/certs",
+        $captiveportal_profile_templates_path,
+        dirname($fingerbank::FilePath::CONF_FILE),
+        dirname($fingerbank::FilePath::UPSTREAM_DB_FILE),
+    );
+}
+
+=head2 assert_synced_file_path
+
+Die unless the path is inside one of the directories of synced_file_directories
+
+=cut
+
+sub assert_synced_file_path {
+    my ($path) = @_;
+    die "No path given\n" unless defined $path && !ref($path) && length($path);
+    die "$path has invalid characters\n" if $path =~ m{(?:^|/)\.\.(?:/|$)} || $path =~ /\0/;
+    foreach my $dir (synced_file_directories()) {
+        (my $prefix = $dir) =~ s{/+$}{};
+        return 1 if $path =~ m{^\Q$prefix\E/+[^/]};
+    }
+    die "$path is not a file that can be synchronized\n";
+}
+
 sub notify_configfile_changed : Public {
     my ($class, %postdata) = @_;
     my @require = qw(server conf_file);
     my @found = grep {exists $postdata{$_}} @require;
     return unless pf::util::validate_argv(\@require, \@found);
+    assert_synced_file_path($postdata{conf_file});
 
     # we light expire pfconfig cluster configuration on this server so it uses the distributed configuration
     my $payload = {
@@ -775,8 +811,9 @@ sub download_configfile : Public {
     my @require = qw(conf_file);
     my @found = grep {exists $postdata{$_}} @require;
     return unless pf::util::validate_argv(\@require, \@found);
+    assert_synced_file_path($postdata{conf_file});
 
-    die "Config file $postdata{conf_file} doesn't exist" unless(-e $postdata{conf_file});
+    die "Config file $postdata{conf_file} doesn't exist" unless(-f $postdata{conf_file});
     my $config = read_file($postdata{conf_file});
     # Apply the original source file's mode as-is
     my $mode = (stat($postdata{conf_file}))[2];
@@ -791,6 +828,7 @@ sub distant_download_configfile : Public {
     return unless pf::util::validate_argv(\@require, \@found);
 
     my $file = $postdata{conf_file};
+    assert_synced_file_path($file);
     my %data = ( conf_file => $file );
     # The file can be big (e.g. the Fingerbank database) and the link slow: abort only when the transfer stalls
     my $apiclient = pf::cluster::api_client($postdata{from}, timeout_ms => 0, low_speed_limit => 1, low_speed_time => 120);
@@ -1529,6 +1567,11 @@ Copy a directory on this server
 
 sub copy_directory : Public {
     my ($class, $source_dir, $dest_dir) = @_;
+    foreach my $dir ($source_dir, $dest_dir) {
+        die "No directory given\n" unless defined $dir && !ref($dir);
+        die "$dir has invalid characters\n" if $dir =~ /(\.\.)/;
+        die "$dir is not allowed to be copied\n" unless $dir =~ $ALLOWED_PATHS_TO_BE_EMPTIED;
+    }
     return dircopy($source_dir, $dest_dir);
 }
 

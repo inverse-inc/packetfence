@@ -41,6 +41,9 @@
 -A INPUT --in-interface lo --jump ACCEPT
 # accept packets from the docker containers as if they were on lo
 -A INPUT --in-interface docker0 --jump ACCEPT
+# the addresses of the docker range are for the host and its containers: refuse
+# them when they are not an address of the interface the packet came in through
+-A INPUT --destination 100.64.0.0/10 --match addrtype --dst-type UNICAST --limit-iface-in --jump DROP
 # accept anything related
 -A INPUT --match state --state ESTABLISHED,RELATED --jump ACCEPT
 # Accept Ping (easier troubleshooting)
