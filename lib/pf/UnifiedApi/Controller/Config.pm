@@ -1500,7 +1500,14 @@ sub bulk_import {
                 my ($subprocess) = @_;
                 my $updater = pf::pfqueue::status_updater::redis->new( connection => consumer_redis_client(), task_id => $task_id );
                 $updater->start;
-                my $results = $self->do_bulk_import($data);
+                my $results = eval { $self->do_bulk_import($data) };
+                if ($@) {
+                    # Without this the task stays "In Progress" and its caller waits for nothing
+                    $self->log->error("bulk_import failed: $@");
+                    $updater->failed({ message => "Unknown error, check server side logs for details." });
+                    return;
+                }
+
                 $updater->completed({items => $results});
                 return;
             },
@@ -1537,7 +1544,11 @@ sub do_bulk_import {
             last;
         }
 
-        $changed |= 1;
+        # Only an item that was created or updated changes the configuration,
+        # not one that was refused or skipped (a dry run skips them all)
+        if ($status == 200) {
+            $changed |= 1;
+        }
     }
 
     for (;$i<$count;$i++) {
