@@ -26,6 +26,11 @@ type Field struct {
 	Required bool
 	// RequiredMessage replaces "<Label> field is required"
 	RequiredMessage string
+	// RequiredWhen is required_when: the field is required when it returns
+	// true. fif is the input of another field as HTML::FormHandler fif
+	// gives it (match_when): "" when missing or null. The OPTIONS required
+	// is still Required.
+	RequiredWhen func(fif func(name string) string) bool
 	// Integer marks the Integer/PosInteger fields: an int in the output
 	Integer bool
 	// MinValue is the OPTIONS min_value
@@ -112,6 +117,9 @@ type Field struct {
 	// FormatOnly fields are in the items but are not validated nor in the
 	// OPTIONS (inactive fields made active for cleanup_item)
 	FormatOnly bool
+	// ValidateOnly fields are validated and in the OPTIONS but not in the
+	// items (a cleanup_item that deletes them)
+	ValidateOnly bool
 	// Defaulted fields have a default_method: WithDefaults sets their Default
 	Defaulted bool
 	// Default is the stored default value: Format uses it when the item has
@@ -209,6 +217,20 @@ func (f *Field) isSelect() bool {
 // ToggleValues are the values of a Toggle field
 type ToggleValues struct {
 	On, Off string
+	// Numeric values (checkbox_value => 1) are numbers in the items and
+	// the OPTIONS, their text a string
+	Numeric bool
+}
+
+// output is an inflated value in the items and the OPTIONS
+func (t *ToggleValues) output(v string) any {
+	if t.Numeric {
+		if n, err := strconv.ParseFloat(v, 64); err == nil {
+			return n
+		}
+	}
+
+	return v
 }
 
 // EnabledDisabled are the values of the Toggle fields of most forms
@@ -384,6 +406,19 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 			continue
 		}
 
+		if !f.Required && f.RequiredWhen != nil && f.RequiredWhen(func(name string) string {
+			v, kind := toInput(params[name])
+			if kind == inputMultiple {
+				return ""
+			}
+
+			return v
+		}) {
+			required := *f
+			required.Required = true
+			f = &required
+		}
+
 		raw, exists := params[f.Name]
 		if f.Upload != nil {
 			if v, set := f.validateUpload(raw, exists, params["id"], &errs); set {
@@ -554,6 +589,10 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 	out := make(map[string]any, len(s.Fields)+3)
 	for i := range s.Fields {
 		f := &s.Fields[i]
+		if f.ValidateOnly {
+			continue
+		}
+
 		v, ok := item[f.Name]
 		if f.isSelect() && f.Multiple {
 			if v == nil {
@@ -588,6 +627,13 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 				v = nil
 			} else {
 				v = *f.Default
+				// the default of the form, a number as is
+				if f.DefaultNumber && f.Toggle == nil && !f.Integer {
+					if n, err := strconv.ParseFloat(*f.Default, 64); err == nil {
+						out[f.Name] = n
+						continue
+					}
+				}
 			}
 		}
 
@@ -603,7 +649,7 @@ func (f *Field) formatScalar(v any, ints bool) any {
 	if f.Toggle != nil {
 		// a missing value with an undef default is inflated too
 		str, _ := v.(string)
-		return f.Toggle.inflate(str)
+		return f.Toggle.output(f.Toggle.inflate(str))
 	}
 
 	if v == nil {
@@ -716,7 +762,7 @@ func (f *Field) scalarMeta(m map[string]any) {
 	}
 
 	if f.Toggle != nil {
-		m["allowed"] = []map[string]string{{"text": f.Toggle.On, "value": f.Toggle.On}, {"text": f.Toggle.Off, "value": f.Toggle.Off}}
+		m["allowed"] = []map[string]any{{"text": f.Toggle.On, "value": f.Toggle.output(f.Toggle.On)}, {"text": f.Toggle.Off, "value": f.Toggle.output(f.Toggle.Off)}}
 		m["allow_custom"] = false
 	}
 }
@@ -739,10 +785,10 @@ func (f *Field) metaDefault() any {
 		return f.Inflate(stored)
 	case f.Toggle != nil:
 		if f.Default == nil {
-			return f.Toggle.Off
+			return f.Toggle.output(f.Toggle.Off)
 		}
 
-		return f.Toggle.inflate(*f.Default)
+		return f.Toggle.output(f.Toggle.inflate(*f.Default))
 	case f.Default == nil:
 		return nil
 	case f.DefaultNumber:

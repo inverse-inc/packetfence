@@ -87,11 +87,18 @@ func (res *Resource) AddToRouter(router *httprouter.Router) {
 	router.PATCH(c+"/bulk_update", res.bulkUpdate)
 	router.POST(c+"/bulk_delete", res.bulkDelete)
 	router.POST(c+"/bulk_import", res.bulkImport)
-	router.GET(item, res.get)
-	router.PATCH(item, res.update)
-	router.PUT(item, res.replace)
-	router.DELETE(item, res.remove)
-	router.OPTIONS(item, res.resourceOptions)
+	router.GET(item, withItemID(res.get))
+	router.PATCH(item, withItemID(res.update))
+	router.PUT(item, withItemID(res.replace))
+	router.DELETE(item, withItemID(res.remove))
+	router.OPTIONS(item, withItemID(res.resourceOptions))
+}
+
+// withItemID gives the id of the route to the handler context (ItemID)
+func withItemID(h httprouter.Handle) httprouter.Handle {
+	return func(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
+		h(w, r.WithContext(context.WithValue(r.Context(), itemIDKey{}, ps.ByName("id"))), ps)
+	}
 }
 
 // Responses
@@ -510,6 +517,7 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 		return
 	}
 
+	res.hooks().GetJSON(r.Context(), item)
 	if s, kind := toInput(item["id"]); kind == inputMultiple || s == "" {
 		renderValidationErrors(w, []FieldError{{Field: "id", Message: "id field is required"}})
 		return
@@ -533,8 +541,12 @@ func (res *Resource) create(w http.ResponseWriter, r *http.Request, _ httprouter
 	// additional_create_out, before the store cleans the value up
 	response := schema.pathValues(value)
 
-	// the cleaned id, the MAC address format of the schema
-	id, _ := value["id"].(string)
+	// the cleaned id, the MAC address format of the schema, or the id of the
+	// request when the form has no id field
+	id, hasID := value["id"].(string)
+	if !hasID {
+		id = reqID
+	}
 	delete(value, "id")
 	if ss.Exists(id) {
 		renderError(w, http.StatusConflict, errorDuplicate, nil)
@@ -571,6 +583,8 @@ func (res *Resource) update(w http.ResponseWriter, r *http.Request, ps httproute
 	if !ok {
 		return
 	}
+
+	res.hooks().GetJSON(r.Context(), patch)
 
 	// nil when the stored item has no schema (Perl dies)
 	old := res.cleanupItem(r.Context(), ss, ss.Read(id, "id"))
@@ -626,8 +640,9 @@ func (res *Resource) replace(w http.ResponseWriter, r *http.Request, ps httprout
 		return
 	}
 
-	item["id"] = id
 	hooks := res.hooks()
+	hooks.GetJSON(r.Context(), item)
+	item["id"] = id
 	value, errs, msg := res.validate(r.Context(), ss, hooks.CleanupItemForReplace(item))
 	if errs != nil || msg != "" {
 		renderInvalid(w, errs, msg)

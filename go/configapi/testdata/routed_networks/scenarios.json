@@ -1,0 +1,996 @@
+{
+ "bulk_delete": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks/bulk_delete",
+    {
+     "items": [
+      "10.10.0.0",
+      "192.168.0.0",
+      "nope"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?raw=1",
+    null
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks/bulk_import",
+    {
+     "items": [
+      {
+       "algorithm": "1",
+       "dhcp_default_lease_time": 300,
+       "dhcp_end": "10.40.0.200",
+       "dhcp_max_lease_time": 600,
+       "dhcp_reply_ip": "giaddr",
+       "dhcp_start": "10.40.0.10",
+       "dhcpd": "enabled",
+       "dns": "10.40.0.1",
+       "gateway": "10.40.0.1",
+       "id": "10.40.0.0",
+       "netmask": "255.255.255.0",
+       "next_hop": "100.64.0.254",
+       "pool_backend": "memory",
+       "type": "vlan-isolation"
+      },
+      {
+       "id": "10.70.0.0",
+       "netmask": "255.255.0.0",
+       "network": "10.70.0.0",
+       "type": "other"
+      },
+      {
+       "id": "10.80.0.0"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?raw=1",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_networks/bulk_update",
+    {
+     "items": [
+      {
+       "description": "bulk",
+       "id": "10.10.0.0"
+      },
+      {
+       "description": "bulk2",
+       "id": "10.20.0.0"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.20.0.0",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.40.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_id": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "nope",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_bad_ranges": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 900,
+     "dhcp_end": "10.40.0.10",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.200",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "9",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": -1,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "x y",
+     "gateway": "300.1.1.1",
+     "id": "10.40.0.0",
+     "ip_assigned": "nope",
+     "netmask": "nope",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "disk",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_body_network": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "network": "10.99.0.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.40.0.0",
+    null
+   ]
+  ]
+ },
+ "create_bridge_next_hop": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.16.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_dhcp_missing_fields": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "dhcpd": "enabled",
+     "id": "10.60.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "type": "vlan-registration"
+    }
+   ]
+  ]
+ },
+ "create_dhcpd_disabled": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "dhcpd": "disabled",
+     "id": "10.60.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "type": "vlan-registration"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.60.0.0",
+    null
+   ]
+  ]
+ },
+ "create_dhcpd_missing": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "id": "10.60.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "type": "vlan-registration"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.60.0.0",
+    null
+   ]
+  ]
+ },
+ "create_existing_routed": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.10.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_existing_unfiltered": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "192.168.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_inlinel3": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "fake_mac_enabled": "1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "192.168.0.254",
+     "pool_backend": "memory",
+     "type": "inlinel3"
+    }
+   ]
+  ]
+ },
+ "create_inlinel3_bridge": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.16.254",
+     "pool_backend": "memory",
+     "type": "inlinel3"
+    }
+   ]
+  ]
+ },
+ "create_missing_next_hop": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_missing_type": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "pool_backend": "memory"
+    }
+   ]
+  ]
+ },
+ "create_no_gateway_interface": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "10.99.0.1",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ]
+  ]
+ },
+ "create_other": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "dhcpd": "disabled",
+     "id": "10.50.0.0",
+     "netmask": "255.255.0.0",
+     "type": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.50.0.0",
+    null
+   ]
+  ]
+ },
+ "create_other_dhcpd": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "id": "10.50.0.0",
+     "netmask": "255.255.0.0",
+     "type": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.50.0.0",
+    null
+   ]
+  ]
+ },
+ "create_portal_fqdn": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "portal_fqdn": "portal.example.org",
+     "type": "dns-enforcement"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.40.0.0",
+    null
+   ]
+  ]
+ },
+ "create_toggles": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/routed_networks",
+    {
+     "algorithm": "1",
+     "coa": "enabled",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "fake_mac_enabled": "1",
+     "gateway": "10.40.0.1",
+     "id": "10.40.0.0",
+     "nat_dns": false,
+     "nat_enabled": "0",
+     "netflow_accounting_enabled": "enabled",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.40.0.0",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/routed_network/192.168.0.0",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/routed_network/nope",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?raw=1",
+    null
+   ]
+  ]
+ },
+ "patch_body_network": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "description": "x",
+     "network": "10.99.0.0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_description": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "description": "changed"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_dhcpd_disabled": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "dhcpd": "disabled",
+     "gateway": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_gateway_null": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "gateway": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_inlinel3_fake_mac": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.30.0.0",
+    {
+     "fake_mac_enabled": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.30.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_inlinel3_fake_mac_on": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.30.0.0",
+    {
+     "dhcpd": "enabled",
+     "fake_mac_enabled": "1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.30.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_no_gateway_interface": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "next_hop": "10.99.0.1"
+    }
+   ]
+  ]
+ },
+ "patch_nope": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/nope",
+    {
+     "description": "x"
+    }
+   ]
+  ]
+ },
+ "patch_portal_fqdn": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "portal_fqdn": "portal.example.org"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "patch_type_other": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "next_hop": null,
+     "type": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks",
+    null
+   ]
+  ]
+ },
+ "patch_unfiltered": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_network/192.168.0.0",
+    {
+     "description": "x"
+    }
+   ]
+  ]
+ },
+ "put": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "algorithm": "1",
+     "description": "replaced",
+     "dhcp_default_lease_time": 300,
+     "dhcp_end": "10.40.0.200",
+     "dhcp_max_lease_time": 600,
+     "dhcp_reply_ip": "giaddr",
+     "dhcp_start": "10.40.0.10",
+     "dhcpd": "enabled",
+     "dns": "10.40.0.1",
+     "gateway": "10.40.0.1",
+     "netmask": "255.255.255.0",
+     "next_hop": "100.64.0.254",
+     "pool_backend": "memory",
+     "type": "vlan-isolation"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ]
+  ]
+ },
+ "put_minimal": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/routed_network/10.20.0.0",
+    {
+     "netmask": "255.255.255.0",
+     "type": "other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.20.0.0",
+    null
+   ]
+  ]
+ },
+ "put_missing": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/routed_network/10.10.0.0",
+    {
+     "description": "x"
+    }
+   ]
+  ]
+ },
+ "reads": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/routed_networks",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/routed_networks",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.20.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/10.30.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/192.168.0.0",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_network/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/routed_network/10.10.0.0",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/routed_network/192.168.0.0",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/routed_networks/search",
+    {
+     "query": {
+      "field": "type",
+      "op": "equals",
+      "value": "other"
+     }
+    }
+   ]
+  ]
+ },
+ "reads_empty": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/routed_networks",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/routed_networks",
+    null
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[10.10.0.0]\ntype=vlan-registration\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.10.0.1\ndhcp_start=10.10.0.10\ndhcp_end=10.10.0.200\ndhcp_default_lease_time=300\ndhcp_max_lease_time=600\ndns=10.10.0.1\ndhcpd=enabled\nnamed=enabled\nfake_mac_enabled=disabled\ndomain-name=vlan-registration.example.com\n\n[10.20.0.0]\ntype=other\nnetmask=255.255.0.0\ndescription=other network\n\n[192.168.0.0]\ntype=inlinel2\nnetmask=255.255.255.0\ngateway=192.168.0.1\ndhcp_start=192.168.0.10\ndhcp_end=192.168.0.200\ndns=192.168.0.1\ndhcpd=enabled\n\n[10.30.0.0]\ntype=inlinel3\nnetmask=255.255.255.0\nnext_hop=192.168.0.254\ngateway=10.30.0.1\nfake_mac_enabled=1\ndhcpd=disabled\nnat_enabled=0\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/routed_networks/sort_items",
+    {
+     "items": [
+      "10.30.0.0",
+      "10.20.0.0",
+      "10.10.0.0"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/routed_networks?fields=id",
+    null
+   ]
+  ]
+ }
+}

@@ -33,6 +33,11 @@ type Hooks interface {
 	// request, in the body and in its items
 	FieldsToMask() []string
 
+	// GetJSON is an override of get_json: it changes the decoded request of
+	// a create, an update (PATCH) or a replace (PUT), before anything else.
+	// ItemID(ctx) is the id of the item of the route, "" for a create.
+	GetJSON(ctx context.Context, item configstore.Item)
+
 	// CleanupItemForGet is cleanupItemForGet, the formatted item of a GET
 	CleanupItemForGet(item configstore.Item) configstore.Item
 	// CleanupItemForCreate is cleanupItemForCreate, the request of a create
@@ -75,6 +80,8 @@ var _ Hooks = BaseHooks{}
 func (BaseHooks) SchemaFor(ctx context.Context, ss *configstore.Session, item configstore.Item) (*Schema, string) {
 	return nil, ""
 }
+
+func (BaseHooks) GetJSON(ctx context.Context, item configstore.Item) {}
 
 func (BaseHooks) CanDelete(ctx context.Context, ss *configstore.Session, id string) (int, string) {
 	return 200, ""
@@ -143,4 +150,13 @@ func renderInvalid(w http.ResponseWriter, errs []FieldError, message string) {
 	}
 
 	renderValidationErrors(w, errs)
+}
+
+type itemIDKey struct{}
+
+// ItemID is the id of the item of the route (the stash of the primary key
+// of the Perl controller), "" on a collection route
+func ItemID(ctx context.Context) string {
+	id, _ := ctx.Value(itemIDKey{}).(string)
+	return id
 }

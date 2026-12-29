@@ -478,7 +478,7 @@ func TestClearSection(t *testing.T) {
 
 func TestSubSectionHooks(t *testing.T) {
 	s, _ := newTestStore(t, "[a]\nk=1\n\n[a sub x]\nv=1\n\n[b]\nk=2\n")
-	s.SectionFilter = func(section string) bool { return !strings.Contains(section, " ") }
+	s.SectionFilter = func(_ *Session, section string) bool { return !strings.Contains(section, " ") }
 	s.AfterRead = func(ss *Session, id string, item Item) {
 		var subs []string
 		for _, section := range ss.Sections() {
@@ -533,5 +533,61 @@ func TestSubSectionHooks(t *testing.T) {
 	want := []string{"a", "b", "a sub y", "a sub z", "c", "c sub w"}
 	if got := ss.Sections(); !reflect.DeepEqual(got, want) {
 		t.Errorf("Sections: got %v, want %v", got, want)
+	}
+}
+
+func TestFilterIDs(t *testing.T) {
+	s, _ := newTestStore(t, "[a]\nnext_hop=1\n\n[b]\ntype=x\n\n[c]\ntype=other\n")
+	s.SectionFilter = func(ss *Session, section string) bool {
+		item := ss.ReadRaw(section, "")
+		_, hop := item["next_hop"]
+		return hop || item["type"] == "other"
+	}
+
+	ss := openWrite(t, s)
+	if got := ss.IDs(); !reflect.DeepEqual(got, []string{"a", "c"}) {
+		t.Errorf("IDs: got %v", got)
+	}
+
+	if !ss.Exists("b") {
+		t.Error("b is a section, Exists is false without FilterIDs")
+	}
+
+	s.FilterIDs = true
+	for id, want := range map[string]bool{"a": true, "b": false, "c": true, "d": false} {
+		if got := ss.Exists(id); got != want {
+			t.Errorf("Exists(%s) with FilterIDs: got %v, want %v", id, got, want)
+		}
+	}
+
+	if !ss.SectionExists("b") {
+		t.Error("SectionExists(b) is false")
+	}
+}
+
+func TestCleanupBeforeCreate(t *testing.T) {
+	s, _ := newTestStore(t, "[a]\nk=1\n")
+	var calls []string
+	s.CleanupBeforeCommit = func(id string, item Item) { calls = append(calls, "commit "+id) }
+	s.CleanupBeforeCreate = func(id string, item Item) {
+		calls = append(calls, "create "+id)
+		item["new"] = "yes"
+	}
+
+	ss := openWrite(t, s)
+	if err := ss.Create("b", Item{"k": "2"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := ss.Update("a", Item{"k": "3"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if want := []string{"create b", "commit a"}; !reflect.DeepEqual(calls, want) {
+		t.Errorf("got %v, want %v", calls, want)
+	}
+
+	if got := ss.Read("b", "")["new"]; got != "yes" {
+		t.Errorf("new of b: got %v", got)
 	}
 }

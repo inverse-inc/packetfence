@@ -14,9 +14,9 @@ or the config forms use a feature: they tell what the next resources will need.
       FAST, TLS, TEAP and EAP profiles, template switches, DNS connectors,
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
       realms, self services, event handlers, network behavior policies,
-      admin roles, scans and the DHCP, DNS, RADIUS, VLAN, switch and
-      provisioning filters are served in Go (the `dry_run` of the event
-      handlers is left to Perl), the other 10 config
+      admin roles, scans, the DHCP, DNS, RADIUS, VLAN, switch and
+      provisioning filters and the routed networks are served in Go (the
+      `dry_run` of the event handlers is left to Perl), the other 9 config
       controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
@@ -124,7 +124,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
       `[% ENV.env_or_default(...) %]` is rendered (`envOrDefault`).
 - [x] Multi-value fields: a multiple `Select`, a `Repeatable`.
 - [x] `range_start` and `range_end` (8): `Field.RangeStart`, `Field.RangeEnd`.
-- [ ] `required_when` (12), `inactive` (7), `noupdate` (1).
+- [x] `required_when` (12): `Field.RequiredWhen`.
+- [ ] `inactive` (7), `noupdate` (1).
 - [ ] The custom `apply` actions (47) and `validate_method` (8) of the forms:
       each one is ported by hand as an `Action`.
 - [x] Integers inside compound fields, the `interval` of a `Duration`.
@@ -134,7 +135,8 @@ Done: Text, `TextArea` (as Text), `Hidden` (as Text), `MACAddress`,
 
 - [ ] `allow_custom` of the select lists. `allowed`, `allowed_lookup` and the
       `allow_custom` of a lookup are done.
-- [ ] `required_when`.
+- [ ] `required_when` with static values (`field_required_when`); with a
+      code ref, as the routed networks, Perl shows nothing.
 - [ ] `implied` (always `null`).
 - [ ] `max_value`, `min_length`, `max_length`.
 - [x] `accept` of the file fields.

@@ -740,7 +740,7 @@ sub analyze_field {
 
     # an empty upload keeps the stored file: the Go Upload does the same
     $issue->(cat => 'field', what => "$at: noupdate is not supported in Go") if $kind ne 'upload' && eval { $f->noupdate };
-    $issue->(cat => 'field', what => "$at: required_when " . short_dump($f->required_when) . " is not supported in Go")
+    $issue->(cat => 'field', what => "$at: required_when " . short_dump($f->required_when) . ": port it to Field.RequiredWhen (the OPTIONS of static values are not supported in Go)")
       if eval { $f->has_required_when };
     # HTML::FormHandler::Field builds a validate_method calling the
     # validate_<field> method of the form: only a method given to the field is

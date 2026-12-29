@@ -142,7 +142,7 @@ func eventHandlersSchemas() map[string]*Schema {
 
 // pfdetectSectionFilter is _Sections of pf::ConfigStore::Pfdetect: the
 // sections without a space, not the rules of the regex handlers
-func pfdetectSectionFilter(section string) bool {
+func pfdetectSectionFilter(_ *configstore.Session, section string) bool {
 	return !strings.ContainsAny(section, " \t")
 }
 

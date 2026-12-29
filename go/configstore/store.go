@@ -71,8 +71,15 @@ type Store struct {
 	// a cleanupBeforeCommit): the parameters not in the values are removed
 	ClearSection bool
 	// SectionFilter is an override of _Sections: the sections that are
-	// items (ex: not the sub-sections of an item), all when nil
-	SectionFilter func(section string) bool
+	// items (ex: not the sub-sections of an item), all when nil. It can read
+	// the section with the session (ReadRaw).
+	SectionFilter func(ss *Session, section string) bool
+	// FilterIDs makes Exists use SectionFilter too: the items are only the
+	// filtered sections (the hasId of pf::ConfigStore::Filtered)
+	FilterIDs bool
+	// CleanupBeforeCreate replaces CleanupBeforeCommit on a Create: the
+	// branch of a cleanupBeforeCommit for a section that does not exist yet
+	CleanupBeforeCreate func(id string, item Item)
 	// AfterRead completes an item read with the session, after
 	// CleanupAfterRead (ex: the sub-sections of an item)
 	AfterRead func(ss *Session, id string, item Item)
@@ -197,7 +204,7 @@ func (ss *Session) IDs() []string {
 
 	var ids []string
 	for _, section := range ss.cfg.Sections() {
-		if ss.store.SectionFilter(section) {
+		if ss.store.SectionFilter(ss, section) {
 			ids = append(ids, section)
 		}
 	}
@@ -248,7 +255,16 @@ func (ss *Session) writeItem(section string, values Item) error {
 
 // Exists tells if a section exists (hasId)
 func (ss *Session) Exists(id string) bool {
+	if ss.store.FilterIDs && ss.store.SectionFilter != nil && !ss.store.SectionFilter(ss, id) {
+		return false
+	}
+
 	return ss.cfg.SectionExists(id)
+}
+
+// SectionExists tells if the section is in the file, filtered or not
+func (ss *Session) SectionExists(section string) bool {
+	return ss.cfg.SectionExists(section)
 }
 
 // InImport tells if a section is a standard item of the import file
@@ -407,7 +423,9 @@ func (ss *Session) Create(id string, values Item) error {
 		return ErrAlreadyExists
 	}
 
-	if ss.store.CleanupBeforeCommit != nil {
+	if ss.store.CleanupBeforeCreate != nil {
+		ss.store.CleanupBeforeCreate(id, values)
+	} else if ss.store.CleanupBeforeCommit != nil {
 		ss.store.CleanupBeforeCommit(id, values)
 	}
 
