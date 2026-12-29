@@ -561,12 +561,19 @@ func TestPfFlowKafka(t *testing.T) {
 // starts.
 func (k *kafkaContainer) createTopic(t *testing.T, topic string) {
 	t.Helper()
+	k.createTopicWithPartitions(t, topic, 1)
+}
+
+// createTopicWithPartitions creates topic with the given partition count,
+// retrying while the broker starts.
+func (k *kafkaContainer) createTopicWithPartitions(t *testing.T, topic string, partitions int) {
+	t.Helper()
 	client := &kafka.Client{Addr: kafka.TCP(k.broker), Timeout: 10 * time.Second}
 	var err error
 	for attempt := 0; attempt < 60; attempt++ {
 		var resp *kafka.CreateTopicsResponse
 		resp, err = client.CreateTopics(context.Background(), &kafka.CreateTopicsRequest{
-			Topics: []kafka.TopicConfig{{Topic: topic, NumPartitions: 1, ReplicationFactor: 1}},
+			Topics: []kafka.TopicConfig{{Topic: topic, NumPartitions: partitions, ReplicationFactor: 1}},
 		})
 		if err == nil {
 			err = resp.Errors[topic]
@@ -612,4 +619,151 @@ func TestPfFlowKafkaNoAutoCreate(t *testing.T) {
 	k.writeFlows(t, j.ReadTopic, seq, 1)
 	waitForFlow(t, seq, 20*time.Second)
 	t.Logf("flow consumed %v after the topic was created", time.Since(created).Round(100*time.Millisecond))
+}
+
+// partitionOwners returns how many partitions of topic each member of the
+// group owns, members without any included.
+func partitionOwners(g kafka.DescribeGroupsResponseGroup, topic string) []int {
+	owned := make([]int, 0, len(g.Members))
+	for _, m := range g.Members {
+		n := 0
+		for _, mt := range m.MemberAssignments.Topics {
+			if mt.Topic == topic {
+				n += len(mt.Partitions)
+			}
+		}
+
+		owned = append(owned, n)
+	}
+
+	return owned
+}
+
+// waitForSharedPartitions waits until the group is stable with exactly
+// members members which together own partitions partitions of topic, each of
+// them at least one.
+func waitForSharedPartitions(t *testing.T, client *kafka.Client, group, topic string, members, partitions int, timeout time.Duration) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	var last []int
+	for time.Now().Before(deadline) {
+		if g, ok := stableGroup(client, group, 5*time.Second); ok {
+			last = partitionOwners(g, topic)
+			total, idle := 0, 0
+			for _, n := range last {
+				total += n
+				if n == 0 {
+					idle++
+				}
+			}
+
+			if len(last) == members && total == partitions && idle == 0 {
+				t.Logf("group %s: %d members own %v partitions of %s", group, members, last, topic)
+				return
+			}
+		}
+
+		time.Sleep(time.Second)
+	}
+
+	t.Fatalf("group %s did not settle on %d members sharing %d partitions of %s within %v (last partitions per member: %v)", group, members, partitions, topic, timeout, last)
+}
+
+// writeFlowSeqs writes one flow per sequence number in [first, first+count),
+// without a key, so the writer spreads them over the partitions of topic the
+// way the flow collector does.
+func (k *kafkaContainer) writeFlowSeqs(t *testing.T, topic string, first uint32, count int) {
+	t.Helper()
+	w := &kafka.Writer{
+		Addr:         kafka.TCP(k.broker),
+		Topic:        topic,
+		BatchTimeout: 10 * time.Millisecond,
+	}
+	defer w.Close()
+
+	messages := make([]kafka.Message, 0, count)
+	for i := 0; i < count; i++ {
+		value, _ := json.Marshal(&PfFlows{Header: PfFlowHeader{FlowSeq: first + uint32(i)}})
+		messages = append(messages, kafka.Message{Value: value})
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if err := w.WriteMessages(ctx, messages...); err != nil {
+		t.Fatalf("produce to %s: %v", topic, err)
+	}
+}
+
+// waitForFlowSeqs waits until every sequence number in [first, first+count)
+// was consumed from ChanPfFlow. A flow may be delivered more than once (the
+// consumer is at-least-once across a rebalance), which is not an error here.
+func waitForFlowSeqs(t *testing.T, first uint32, count int, timeout time.Duration) {
+	t.Helper()
+	seen := map[uint32]bool{}
+	deadline := time.After(timeout)
+	for len(seen) < count {
+		select {
+		case flows := <-ChanPfFlow:
+			for _, f := range flows {
+				if seq := f.Header.FlowSeq; seq >= first && seq < first+uint32(count) {
+					seen[seq] = true
+				}
+			}
+		case <-deadline:
+			t.Fatalf("%d of the %d flows starting at seq %d consumed within %v", len(seen), count, first, timeout)
+		}
+	}
+}
+
+func TestPfFlowKafkaSharedPartitions(t *testing.T) {
+	// A cluster runs pfflow on every server in one consumer group. With
+	// several partitions each server must get its share, every flow must be
+	// consumed whichever partition it lands on, and the partitions of a
+	// server that stops must move to the ones left.
+	const (
+		partitions = 6
+		flows      = 120
+	)
+
+	k := newKafkaContainer(t)
+	k.start(t)
+
+	topic, group := "pfflows_it_shared", "network_group_it_shared"
+	k.createTopicWithPartitions(t, topic, partitions)
+
+	type server struct {
+		stop func()
+		done chan struct{}
+	}
+
+	servers := make([]server, 3)
+	for i := range servers {
+		j := k.job(topic, group)
+		ctx, cancel := context.WithCancel(context.Background())
+		done := make(chan struct{})
+		go func() {
+			j.run(ctx)
+			close(done)
+		}()
+
+		servers[i] = server{stop: cancel, done: done}
+	}
+
+	t.Cleanup(func() {
+		for _, s := range servers {
+			s.stop()
+			<-s.done
+		}
+	})
+
+	client := k.job(topic, group).kafkaClient()
+	waitForSharedPartitions(t, client, group, topic, 3, partitions, 3*time.Minute)
+	k.writeFlowSeqs(t, topic, 10000, flows)
+	waitForFlowSeqs(t, 10000, flows, time.Minute)
+
+	servers[0].stop()
+	<-servers[0].done
+	waitForSharedPartitions(t, client, group, topic, 2, partitions, 3*time.Minute)
+	k.writeFlowSeqs(t, topic, 20000, flows)
+	waitForFlowSeqs(t, 20000, flows, time.Minute)
 }

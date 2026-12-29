@@ -10,11 +10,18 @@ pfflow must not join its consumer group before its read_topic exists: Kafka
 then gives it no partition and, with no other member in the group, never
 rebalances (INV-948). pfflow waits for the topic itself; creating it here lets
 it start consuming as soon as Kafka is up instead of after the first exported
-flow auto-creates the topic. The topic gets the broker defaults for the
-partition count and replication factor, as auto-creation would. Nothing is
-created while the pfflow task is disabled, or when none of its kafka_brokers is
-this host's Kafka (pfflow then reads from another cluster, where a topic
-created here would not help).
+flow auto-creates the topic. Nothing is created while the pfflow task is
+disabled, or when none of its kafka_brokers is this host's Kafka (pfflow then
+reads from another cluster, where a topic created here would not help).
+
+On a standalone server the topic gets the broker defaults for the partition
+count and replication factor, as auto-creation would. In a cluster it gets
+KAFKA_PFFLOW_TOPIC_PARTITIONS partitions (6 by default), and a topic that
+already exists with fewer is extended to that count: pfflow runs on every
+server of the cluster in one consumer group, and Kafka only shares a topic
+among the members of a group by partition, so with a single partition a single
+pfcron reads every flow. Partitions are never removed (Kafka cannot), and the
+replication factor is left to the broker default.
 
 Run as ExecStartPost of packetfence-kafka.service. The whole run, pfconfig
 lookup included, stays within KAFKA_CREATE_TOPICS_TIMEOUT seconds (plus a few
@@ -38,6 +45,7 @@ my $port            = 9095;
 my $attempt_timeout = $ENV{KAFKA_CREATE_TOPICS_ATTEMPT_TIMEOUT} || 15;
 my $budget          = $ENV{KAFKA_CREATE_TOPICS_TIMEOUT} || 60;
 my $deadline        = time() + $budget;
+my $partitions      = wanted_partitions();
 
 # This host's names and addresses, filled on the first is_local_broker call.
 my (%local_names, %local_addrs);
@@ -69,24 +77,86 @@ while (1) {
     # the JVM running next to a broker that is still starting.
     my ($listening) = run_cmd('timeout', $left, 'docker', 'exec', $container, 'bash', '-c', "exec 3<>/dev/tcp/localhost/$port");
     if ($listening) {
-        $left = $deadline - time();
-        if ($left > 0) {
-            my $limit = $left < $attempt_timeout ? $left : $attempt_timeout;
-            my ($ok, $out) = run_cmd(
-                'timeout', $limit + 5, 'docker', 'exec', $container, 'timeout', $limit,
-                'kafka-topics', '--bootstrap-server', "localhost:$port", '--create', '--if-not-exists', '--topic', $topic,
-            );
-            if ($ok) {
-                print "Kafka topic $topic is present\n";
-                exit 0;
-            }
-
-            my @lines = grep { /\S/ } split /\n/, $out;
-            $last_error = @lines ? $lines[-1] : "kafka-topics exited with status " . ($? >> 8);
+        my @create = ('--create', '--if-not-exists', '--topic', $topic);
+        push @create, '--partitions', $partitions if $partitions > 1;
+        my ($ok, $error) = kafka_topics(@create);
+        ($ok, $error) = extend_topic() if $ok && $partitions > 1;
+        if ($ok) {
+            print "Kafka topic $topic is present\n";
+            exit 0;
         }
+
+        $last_error = $error;
     }
 
     sleep 2;
+}
+
+=head2 wanted_partitions
+
+Returns the partition count the topic must have at least: 1 on a standalone
+server (the broker default is then left alone), KAFKA_PFFLOW_TOPIC_PARTITIONS
+(6 by default) in a cluster.
+
+=cut
+
+sub wanted_partitions {
+    require pf::config::cluster;
+    no warnings 'once';
+    return 1 if !$pf::config::cluster::cluster_enabled;
+    my $wanted = $ENV{KAFKA_PFFLOW_TOPIC_PARTITIONS} // '';
+    return $wanted =~ /^[1-9]\d*$/ ? $wanted : 6;
+}
+
+=head2 kafka_topics
+
+Runs kafka-topics in the Kafka container with the given arguments, within what
+is left of the time budget and at most KAFKA_CREATE_TOPICS_ATTEMPT_TIMEOUT
+seconds. Returns whether it succeeded, then its output on success or the last
+line of its output (the error) on failure.
+
+=cut
+
+sub kafka_topics {
+    my @args = @_;
+    my $left = $deadline - time();
+    return (0, 'no time left') if $left <= 0;
+
+    my $limit = $left < $attempt_timeout ? $left : $attempt_timeout;
+    my ($ok, $out) = run_cmd(
+        'timeout', $limit + 5, 'docker', 'exec', $container, 'timeout', $limit,
+        'kafka-topics', '--bootstrap-server', "localhost:$port", @args,
+    );
+    return (1, $out) if $ok;
+
+    my @lines = grep { /\S/ } split /\n/, $out;
+    return (0, @lines ? $lines[-1] : "kafka-topics exited with status " . ($? >> 8));
+}
+
+=head2 extend_topic
+
+Extends a topic that has fewer partitions than wanted, which is the case of a
+topic created by an earlier version or auto-created by the first exported
+flow. Returns whether the topic has at least the wanted count, and the error
+otherwise. The servers of a cluster may run this at the same time: the one
+that loses the race is told the topic already has that many partitions, fails
+and is run again by the caller, then finds nothing left to do.
+
+=cut
+
+sub extend_topic {
+    my ($ok, $out) = kafka_topics('--describe', '--topic', $topic);
+    return (0, $out) if !$ok;
+
+    my ($count) = $out =~ /PartitionCount:\s*(\d+)/
+      or return (0, "no partition count in the description of $topic");
+    return (1, '') if $count >= $partitions;
+
+    ($ok, $out) = kafka_topics('--alter', '--topic', $topic, '--partitions', $partitions);
+    return (0, $out) if !$ok;
+
+    print "Kafka topic $topic extended from $count to $partitions partitions\n";
+    return (1, '');
 }
 
 =head2 read_pfflow_config
