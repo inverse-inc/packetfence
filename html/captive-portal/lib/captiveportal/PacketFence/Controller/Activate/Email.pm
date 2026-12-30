@@ -222,7 +222,7 @@ sub doSponsorRegistration : Private {
             # Verify if the user has the role mark as sponsor.
             # After a single sign-on the rules were already evaluated with the full source context
             # (SAML/OAuth attributes) by the portal modules, so we use those results.
-            my $sponsor_sso = $c->user_session->{sso_login};
+            my $sponsor_sso = $self->ssoLoginInfo($c);
             my $source_match = $c->user_session->{source_match} || $c->user_session->{source_id};
             my $values;
             if ($sponsor_sso) {
@@ -273,6 +273,7 @@ sub doSponsorRegistration : Private {
         if ( defined( $request->param("action") )
             && $request->param("action") eq "logout" ) {
             $c->user_session->{username} = undef;
+            delete $c->user_session->{sso_login};
             $c->detach('login');
         }
 

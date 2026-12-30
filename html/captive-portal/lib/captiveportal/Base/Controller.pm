@@ -27,6 +27,7 @@ use pf::web::constants;
 use pf::web;
 use pf::CHI;
 use URI::Escape qw(uri_escape);
+use Bytes::Random::Secure;
 BEGIN { extends 'Catalyst::Controller'; }
 
 =head2 ssoLoginEnabled
@@ -59,10 +60,40 @@ The cache where the SelfRegSSO root module stores its tokens
 
 sub ssoCache { return pf::CHI->new(namespace => 'portalselfreg'); }
 
+=head2 ssoState
+
+A random value kept in the user session, given to the SSO and expected back with the token.
+It ties the token to the browser that started the login, so a link with the token of someone
+else is refused.
+
+=cut
+
+sub ssoState {
+    my ($self, $c) = @_;
+    return $c->user_session->{sso_state} //= unpack("H*", Bytes::Random::Secure->new(Bits => 64, NonBlocking => 1)->bytes(16));
+}
+
+=head2 ssoLoginInfo
+
+What the single sign-on returned (mark_as_sponsor, access_durations) for the user who is logged in,
+undef if that user didn't log in through the single sign-on
+
+=cut
+
+sub ssoLoginInfo {
+    my ($self, $c) = @_;
+    my $info = $c->user_session->{sso_login};
+    return undef unless ref($info) eq 'HASH';
+    my $username = $c->user_session->{username};
+    return $info if defined($username) && defined($info->{pid}) && $username eq $info->{pid};
+    delete $c->user_session->{sso_login};
+    return undef;
+}
+
 =head2 stashSsoLogin
 
 Stash what a login template needs to offer the single sign-on: sso_login_url (SelfRegSSO login path with this
-page as callback), sso_login_text and allow_username_password. Also turns the ?error= of a cancelled SSO into
+page as callback and the state of the browser session), sso_login_text and allow_username_password. Also turns the ?error= of a cancelled SSO into
 txt_auth_error.
 
 =cut
@@ -80,7 +111,7 @@ sub stashSsoLogin {
         $callback->query(undef);
         $callback->fragment(undef);
         $c->stash(
-            sso_login_url  => $sso->{sso_base_url} . $sso->{sso_login_path} . "?callback=" . uri_escape($callback->as_string),
+            sso_login_url  => $sso->{sso_base_url} . $sso->{sso_login_path} . "?callback=" . uri_escape($callback->as_string) . "&state=" . $self->ssoState($c),
             sso_login_text => $sso->{sso_login_text} || "Single Sign On",
         );
     }
@@ -91,7 +122,7 @@ sub stashSsoLogin {
 
 Authenticate the user from the single-use token handed back by the SelfRegSSO root module.
 Populates the user session like Authenticate::authenticationLogin and keeps the token info
-under sso_login. Sets a Catalyst error when the token is invalid.
+under sso_login. Sets a Catalyst error when the token is invalid or was requested by another browser.
 
 =cut
 
@@ -105,11 +136,20 @@ sub loginFromSsoToken {
         $c->error("Your single sign-on session is invalid or has expired. Please try again.");
         return 0;
     }
+    my $state = $c->user_session->{sso_state};
+    unless ( defined($state) && defined($info->{sso_state}) && $state eq $info->{sso_state} ) {
+        $c->log->warn("Portal SSO token of $info->{pid} refused: it wasn't requested by this browser session");
+        $c->error("Your single sign-on session is invalid or has expired. Please try again.");
+        return 0;
+    }
     $c->log->info("User $info->{pid} authenticated through single sign-on with source $info->{source_id}");
     $c->user_session->{username}     = $info->{pid};
     $c->user_session->{source_id}    = $info->{source_id};
     $c->user_session->{source_match} = $info->{source_id};
     $c->user_session->{sso_login}    = $info;
+    delete @{$c->user_session}{qw(extra sso_state)};
+    # A new browser session ID for the logged in user session, as after a username/password login
+    $c->renew_browser_session_id;
     return 1;
 }
 

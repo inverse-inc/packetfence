@@ -63,7 +63,12 @@ description=Default admin SSO policy
 type=RootSSO
 modules=default_registration_policy,default_mfa_policy
 
+[default_self_reg_sso_login_policy]
+description=Login of the default sponsor SSO policy
+type=Choice
+modules=default_login_policy,default_oauth_policy,default_saml_policy
+
 [default_self_reg_sso_policy]
 description=Default sponsor SSO policy
 type=SelfRegSSO
-modules=default_registration_policy,default_mfa_policy
+modules=default_self_reg_sso_login_policy,default_mfa_policy

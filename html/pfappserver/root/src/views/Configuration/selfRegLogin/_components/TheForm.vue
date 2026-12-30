@@ -29,7 +29,7 @@
 
     <form-group-sso-allowed-callback-hosts namespace="sso_allowed_callback_hosts"
                                            :column-label="$i18n.t('SSO Allowed Callback Hosts')"
-                                           :text="$i18n.t('Comma-separated hostnames the single sign-on flow may redirect back to with the token. The host of the SSO base URL, this server hostname.domain and the activation domains of the sponsor sources are always allowed.')"
+                                           :text="$i18n.t('Comma-separated host names the single sign-on may send the token back to, for example the DNS alias of the portal. The host name, the management and internal addresses of this server (and of the cluster members), the host of the SSO base URL and the activation domains of the sponsor sources are always allowed.')"
     />
 
     <form-group-allow-username-password namespace="allow_username_password"

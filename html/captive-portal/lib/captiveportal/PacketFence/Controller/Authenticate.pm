@@ -152,6 +152,8 @@ sub authenticationLogin : Private {
         $c->user_session->{source_id} = $source_id;
         $c->user_session->{source_match} = $source_id;
         $c->user_session->{extra} = $extra;
+        # The rights of a previous single sign-on aren't those of this user
+        delete $c->user_session->{sso_login};
         # A new browser session ID for the logged in user session
         $c->renew_browser_session_id;
         if(!person_exist($username)){
