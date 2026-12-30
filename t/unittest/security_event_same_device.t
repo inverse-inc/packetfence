@@ -21,7 +21,7 @@ BEGIN {
     use setup_test_config;
 }
 
-use Test::More tests => 30;
+use Test::More tests => 33;
 use Test::MockModule;
 use pf::node qw(node_add);
 use pf::person qw(person_add);
@@ -30,6 +30,7 @@ use pf::class;
 use pf::dal::node;
 use pf::dal::security_event;
 use pf::security_event;
+use pf::constants::parking qw($PARKING_SECURITY_EVENT_ID);
 
 #This test will running last
 use Test::NoWarnings;
@@ -79,6 +80,18 @@ is_deeply([security_event_siblings($D, $ID)], [], 'a node with an empty field ha
 is_deeply([security_event_siblings($E, $ID)], [], 'a node of the default owner has no sibling');
 is_deeply([security_event_siblings($A, $OTHER_ID)], [], 'a security event without same_device_fields has no sibling');
 is_deeply([security_event_siblings($A, '1234567')], [], 'an unknown security event has no sibling');
+
+# a same_device_fields set without an owner-identifying field (pid, machine_account)
+# must not spread: computername alone would match much of the network
+{
+    my $NO_OWNER_ID = '1100023';
+    is_deeply($pf::security_event_config::SecurityEvent_Config{$NO_OWNER_ID}{same_device_fields}, [qw(computername)], 'the misconfigured event has no owner field');
+    is_deeply([security_event_siblings($A, $NO_OWNER_ID)], [], 'a set without an owner-identifying field has no sibling');
+}
+
+# internal security events never spread, even if same_device_fields is set on
+# them through the defaults section
+is_deeply([security_event_siblings($A, $PARKING_SECURITY_EVENT_ID)], [], 'an internal security event (parking) does not spread');
 
 # open
 ok(security_event_add($A, $ID) > 0, 'the security event is added for the node');

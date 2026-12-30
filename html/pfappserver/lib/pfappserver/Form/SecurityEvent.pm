@@ -232,7 +232,7 @@ has_field 'same_device_fields' =>
    element_class => ['chzn-select', 'input-xxlarge'],
    element_attr => {'data-placeholder' => 'Click to add a field'},
    tags => { after_element => \&help,
-             help => 'The security event is also opened and closed on the other nodes sharing the values of these fields with the node, such as the wired and wireless MAC addresses of a laptop. Nodes with an empty value or the default owner never match.' },
+             help => 'The security event is also opened and closed on the other nodes sharing the values of these fields with the node, such as the wired and wireless MAC addresses of a laptop. The set must include at least one owner-identifying field (Owner or Machine account), otherwise it would match much of the network. Nodes with an empty value or the default owner never match.' },
   );
 has_field 'trigger' =>
   (
@@ -555,6 +555,16 @@ sub validate {
         my @roles = map { $_->{name} } @$roles_ref;
         unless (defined $role && grep {$_ eq $role} @roles) {
             $self->field('target_category')->add_error('Specify a role to use.');
+        }
+    }
+
+    # Same device fields must identify the owner of the device, not only traits
+    # shared by many nodes, otherwise the event would spread network-wide
+    my $same_device_fields = $self->value->{same_device_fields};
+    if (defined $same_device_fields && ref($same_device_fields) eq 'ARRAY' && @$same_device_fields) {
+        unless (grep { my $f = $_; grep { $_ eq $f } @$same_device_fields } @pf::security_event_config::SAME_DEVICE_OWNER_FIELDS) {
+            my @labels = map { $SAME_DEVICE_FIELD_LABELS{$_} // $_ } @pf::security_event_config::SAME_DEVICE_OWNER_FIELDS;
+            $self->field('same_device_fields')->add_error('Select at least one owner-identifying field (' . join(', ', @labels) . ').');
         }
     }
 }

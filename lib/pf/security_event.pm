@@ -119,6 +119,8 @@ use pf::db;
 use pf::dal::security_event;
 use pf::error qw(is_error is_success);
 use pf::constants::scan qw($SCAN_SECURITY_EVENT_ID $POST_SCAN_SECURITY_EVENT_ID $PRE_SCAN_SECURITY_EVENT_ID);
+use pf::constants::parking qw($PARKING_SECURITY_EVENT_ID);
+use pf::constants::security_event qw($LOST_OR_STOLEN);
 use pf::constants::role qw($REGISTRATION_ROLE);
 use pf::util;
 use pf::config::util;
@@ -1051,15 +1053,47 @@ owner, has no sibling.
 
 =cut
 
+my %SAME_DEVICE_INTERNAL_IDS = map { $_ => 1 } (
+    $PARKING_SECURITY_EVENT_ID,
+    $SCAN_SECURITY_EVENT_ID,
+    $PRE_SCAN_SECURITY_EVENT_ID,
+    $POST_SCAN_SECURITY_EVENT_ID,
+    $LOST_OR_STOLEN,
+);
+
 sub security_event_siblings {
     my ($mac, $security_event_id) = @_;
     my $logger = get_logger();
+
+    # Internal security events (parking, scans, lost/stolen) must never spread,
+    # even if same_device_fields is set on them through the defaults section:
+    # that would, for example, scan or park every node of the same device
+    if ($SAME_DEVICE_INTERNAL_IDS{$security_event_id}) {
+        return ();
+    }
+
     my $class = $pf::security_event_config::SecurityEvent_Config{$security_event_id};
     my $fields = $class ? $class->{same_device_fields} : undef;
     return () unless defined $fields && ref($fields) eq 'ARRAY' && @$fields;
 
+    # The set must identify the owner of the device, not only traits shared by
+    # many nodes (a role, a device class, a DHCP fingerprint, ...), otherwise
+    # one event would open on large parts of the network
+    if (!grep { my $f = $_; grep { $_ eq $f } @$fields } @pf::security_event_config::SAME_DEVICE_OWNER_FIELDS) {
+        $logger->warn("security event $security_event_id has no owner-identifying field (" . join(", ", @pf::security_event_config::SAME_DEVICE_OWNER_FIELDS) . ") in same_device_fields, not looking for the nodes of the same device");
+        return ();
+    }
+
     my $node = node_attributes($mac);
     return () unless defined $node;
+
+    # An unregistered node (the default owner) has no identified device, so it
+    # has no sibling, whichever fields are selected
+    if (!defined $node->{pid} || $node->{pid} eq '' || $node->{pid} eq $default_pid) {
+        $logger->debug("$mac has no owner, not looking for the nodes of the same device for security event $security_event_id");
+        return ();
+    }
+
     my %where = (mac => { '!=' => $mac });
     foreach my $field (@$fields) {
         if (!grep { $_ eq $field } @pf::security_event_config::SAME_DEVICE_FIELDS) {
@@ -1067,7 +1101,7 @@ sub security_event_siblings {
             next;
         }
         my $value = $node->{$field};
-        if (!defined $value || $value eq '' || ($field eq 'pid' && $value eq $default_pid)) {
+        if (!defined $value || $value eq '') {
             $logger->debug("$mac has no $field, not looking for the nodes of the same device for security event $security_event_id");
             return ();
         }

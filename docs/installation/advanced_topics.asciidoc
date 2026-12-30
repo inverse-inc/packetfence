@@ -543,6 +543,13 @@ opened on the wired MAC address of a laptop is also opened on its wireless MAC
 address, as long as both endpoints belong to the same user and reported the same
 computer name (through DHCP or the provisioning agents).
 
+The set must include at least one owner-identifying field (the owner or the
+machine account); a set built only from traits shared by many endpoints (a role,
+a device class, a DHCP fingerprint and the like) is rejected, as it would spread
+the security event to much of the network. This setting is also ignored on the
+internal security events (parking, scans, lost or stolen), so setting it in the
+`defaults` section does not spread them.
+
 Endpoints with an empty value in one of the selected fields never match, and
 neither do the endpoints of the `default` owner, so an unregistered endpoint is
 never matched through its owner. Endpoints whose role is in _Ignored Roles_ are
