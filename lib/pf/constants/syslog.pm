@@ -84,6 +84,11 @@ our @SyslogInfo = (
         'conditions' => [ '$programname == "pfconfig-docker-wrapper"' ]
     },
     {
+        'description' => 'pfconfig-go general log',
+        'name'       => 'pfconfig-go.log',
+        'conditions' => [ '$programname == "pfconfig-go-docker-wrapper"' ]
+    },
+    {
         'description' => 'pfdetect general log',
         'name'       => 'pfdetect.log',
         'conditions' => [ '$programname == "pfdetect"' ]

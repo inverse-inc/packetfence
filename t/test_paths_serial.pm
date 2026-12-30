@@ -27,6 +27,7 @@ BEGIN {
     $pfconfig::constants::CONFIG_FILE_PATH = catfile($test_paths::test_dir, 'data/pfconfig-serial.conf');
     $test_paths::PFCONFIG_RUNNER = catfile($test_paths::test_dir, 'pfconfig-test-serial');
     $pfconfig::constants::SOCKET_PATH = catfile($install_dir, "var/run/pfconfig-test-serial.sock");
+    $pfconfig::constants::SOCKET_PATH_PROXY = $pfconfig::constants::SOCKET_PATH;
 
 }
 

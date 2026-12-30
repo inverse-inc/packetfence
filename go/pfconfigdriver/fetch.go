@@ -19,7 +19,7 @@ import (
 	//"github.com/davecgh/go-spew/spew"
 )
 
-const pfconfigSocketPath string = "/usr/local/pf/var/run/pfconfig.sock"
+const pfconfigSocketPath string = "/usr/local/pf/var/run/pfconfig-go.sock"
 
 const pfconfigTestSocketPath string = "/usr/local/pf/var/run/pfconfig-test.sock"
 
@@ -35,8 +35,10 @@ var clusterSummary *ClusterSummary
 
 var nsHasOverlayRe = regexp.MustCompile(`.*\(.*\)$`)
 
-var isNamespaceConfiguration = regexp.MustCompile(`^Pfconfig`)
-var isNotNamespaceConfiguration = regexp.MustCompile(`(^PfconfigKeys$)`)
+var (
+	isNamespaceConfiguration    = regexp.MustCompile(`^Pfconfig`)
+	isNotNamespaceConfiguration = regexp.MustCompile(`(^PfconfigKeys$)`)
+)
 
 func init() {
 	var err error
@@ -92,7 +94,6 @@ func (q *Query) GetIdentifier() string {
 // If it fails to connect, it will try it every second up to the time defined in SocketTimeout
 // After SocketTimeout is reached, this will panic
 func connectSocket(ctx context.Context) net.Conn {
-
 	timeoutChan := time.After(SocketTimeout)
 
 	proto := sharedutils.EnvOrDefault("PFCONFIG_PROTO", "tcp")
@@ -193,7 +194,7 @@ func metadataFromField(ctx context.Context, param interface{}, fieldName string)
 }
 
 func normalizeNamespace(ctx context.Context, ns string) string {
-	//TODO: compile once
+	// TODO: compile once
 	if res, _ := regexp.MatchString(`\)$`, ns); res {
 		return ns
 	} else {
@@ -254,7 +255,7 @@ func listPfconfigFields(ctx context.Context, t reflect.Type, previousFields []st
 	}
 	fields := make([]string, len(fieldsMap), len(fieldsMap))
 	i := 0
-	for v, _ := range fieldsMap {
+	for v := range fieldsMap {
 		fields[i] = v
 		i++
 	}
@@ -284,7 +285,6 @@ func transferMetadata(ctx context.Context, o1 interface{}, o2 interface{}) {
 
 	o1 = ov1.Interface()
 	o2 = ov2.Interface()
-
 }
 
 // Create a pfconfig query given a PfconfigObject

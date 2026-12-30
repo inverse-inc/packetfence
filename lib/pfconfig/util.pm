@@ -63,7 +63,7 @@ sub fetch_decode_socket {
     my $proto = $config->get_proto();
 
     my ($socket, $error);
-    my $socket_path = $pfconfig::constants::SOCKET_PATH;
+    my $socket_path = $pfconfig::constants::SOCKET_PATH_PROXY;
     if(${proto} eq "tcp") {
         ($socket, $error) = connect_tcp(
             host => ($opts{tcp_host} // $config->section('general')->{tcp_host}),

@@ -71,7 +71,7 @@ sub get_socket {
     my ($self) = @_;
 
     my $socket;
-    my $socket_path = $pfconfig::constants::SOCKET_PATH;
+    my $socket_path = $pfconfig::constants::SOCKET_PATH_PROXY;
     if($self->{proto} eq "tcp") {
         my $error;
         ($socket, $error) = pfconfig::util::connect_tcp(host => $self->{tcp_host}, port => $self->{tcp_port});
