@@ -263,7 +263,7 @@ func TestForwardPacket_DropsWhenNoHealthyBackend(t *testing.T) {
 	srcAddr := &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 9999}
 
 	// Should not panic — packet is silently dropped.
-	p.forwardPacket(context.Background(), []byte("test"), srcAddr, 2055)
+	p.forwardPacket(context.Background(), []byte("test"), srcAddr, "127.0.0.1", 2055)
 }
 
 func TestStartStopRestart(t *testing.T) {

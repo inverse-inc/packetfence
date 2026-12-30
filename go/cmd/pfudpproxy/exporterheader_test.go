@@ -87,9 +87,9 @@ func forwardTo(t *testing.T, vip string, exporterHeader bool, payload []byte, sr
 	defer fwd.Close()
 	p.fwdConn = fwd
 
-	p.forwardPacket(context.Background(), payload, src, port)
+	p.forwardPacket(context.Background(), payload, src, vip, port)
 
-	buf := make([]byte, 2048)
+	buf := make([]byte, MaxUDPPacketSize+maxExporterHeaderSize)
 	collector.SetReadDeadline(time.Now().Add(2 * time.Second))
 	n, _, err := collector.ReadFromUDP(buf)
 	if err != nil {
@@ -132,6 +132,18 @@ func TestForwardPacket_ExporterHeader(t *testing.T) {
 	second := []byte{0x00, 0x0a}
 	if got := forwardTo(t, "192.0.2.1", true, second, src); !bytes.Equal(got[28:], second) {
 		t.Errorf("second datagram: %x after the header, want %x", got[28:], second)
+	}
+
+	// A datagram too large to carry the header without exceeding the UDP
+	// payload limit must be forwarded unchanged rather than dropped. At the
+	// maximum send payload the plain datagram still goes through, but framing
+	// it would overflow.
+	oversized := make([]byte, maxUDPSendPayload)
+	for i := range oversized {
+		oversized[i] = byte(i)
+	}
+	if got := forwardTo(t, "192.0.2.1", true, oversized, src); !bytes.Equal(got, oversized) {
+		t.Errorf("oversized datagram: forwarded %d bytes, want the %d byte datagram unchanged", len(got), len(oversized))
 	}
 }
 

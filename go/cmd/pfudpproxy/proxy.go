@@ -14,6 +14,10 @@ import (
 const (
 	// MaxUDPPacketSize is the maximum size of a UDP packet we'll handle
 	MaxUDPPacketSize = 65535
+	// maxUDPSendPayload is the largest UDP payload that fits in an IPv4
+	// datagram (65535 total length - 20 byte IP header - 8 byte UDP header).
+	// A framed datagram larger than this cannot be sent.
+	maxUDPSendPayload = 65535 - 20 - 8
 	// ReadTimeout is the timeout for reading from UDP connections
 	ReadTimeout = 100 * time.Millisecond
 )
@@ -210,7 +214,7 @@ func (p *UDPProxy) listenAndForward(ctx context.Context, vip string, port int) {
 			log.LoggerWContext(ctx).Debug(fmt.Sprintf("Received %d bytes from %s on %s", n, srcAddr.String(), addr))
 
 			// Forward the packet to the primary healthy backend
-			p.forwardPacket(ctx, buf[:n], srcAddr, port)
+			p.forwardPacket(ctx, buf[:n], srcAddr, vip, port)
 		}
 	}
 }
@@ -246,16 +250,18 @@ var exporterFramePool = sync.Pool{
 }
 
 // withExporterHeader returns data preceded by the exporter address header
-// for a datagram received from srcAddr on the virtual IP and port, in a
-// buffer the caller gives back to exporterFramePool. It returns false when
-// the header cannot be built: the virtual IP is not an address, or it is not
-// of the same family as the source.
-func (p *UDPProxy) withExporterHeader(data []byte, srcAddr *net.UDPAddr, port int) (*[]byte, bool) {
+// for a datagram received from srcAddr on the virtual IP vipAddr and port, in
+// a buffer the caller gives back to exporterFramePool. The caller passes the
+// virtual IP of the listener rather than reading the live configuration, which
+// another goroutine may replace. It returns false when the header cannot be
+// built: the virtual IP is not an address, it is not of the same family as the
+// source, or the framed datagram would exceed the maximum UDP payload.
+func (p *UDPProxy) withExporterHeader(data []byte, srcAddr *net.UDPAddr, vipAddr string, port int) (*[]byte, bool) {
 	if srcAddr == nil || port <= 0 || port > 65535 {
 		return nil, false
 	}
 
-	vip, err := netip.ParseAddr(p.config.VIPAddress)
+	vip, err := netip.ParseAddr(vipAddr)
 	if err != nil {
 		return nil, false
 	}
@@ -267,12 +273,21 @@ func (p *UDPProxy) withExporterHeader(data []byte, srcAddr *net.UDPAddr, port in
 		return nil, false
 	}
 
+	// A near-maximum datagram with the header prepended would exceed the UDP
+	// send limit; forward the original unchanged rather than drop it.
+	if len(frame)+len(data) > maxUDPSendPayload {
+		exporterFramePool.Put(framePtr)
+		return nil, false
+	}
+
 	*framePtr = append(frame, data...)
 	return framePtr, true
 }
 
-// forwardPacket forwards a UDP packet to the primary healthy backend.
-func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.UDPAddr, port int) {
+// forwardPacket forwards a UDP packet to the primary healthy backend. vipAddr
+// is the virtual IP the listener is bound to, passed in so the packet path
+// never reads the mutable configuration without the lock.
+func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.UDPAddr, vipAddr string, port int) {
 	backend := p.lb.GetPrimary()
 	if backend == nil {
 		log.LoggerWContext(ctx).Debug("No healthy backend available, dropping packet")
@@ -291,12 +306,12 @@ func (p *UDPProxy) forwardPacket(ctx context.Context, data []byte, srcAddr *net.
 	// Tell the collector which exporter sent the datagram, when it accepts
 	// that and the datagram does not say so itself.
 	if backend.ExporterHeader && !portCarriesExporter(port) {
-		if framePtr, ok := p.withExporterHeader(data, srcAddr, port); ok {
+		if framePtr, ok := p.withExporterHeader(data, srcAddr, vipAddr, port); ok {
 			defer exporterFramePool.Put(framePtr)
 			data = *framePtr
 		} else {
 			log.LoggerWContext(ctx).Debug(fmt.Sprintf("No exporter address header for the datagram from %s received on %s:%d, forwarding it unchanged",
-				srcAddr.String(), p.config.VIPAddress, port))
+				srcAddr.String(), vipAddr, port))
 		}
 	}
 
