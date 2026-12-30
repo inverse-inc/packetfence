@@ -26,15 +26,26 @@ use pf::dal::class;
 
 our (%SecurityEvent_Config);
 
+# The node fields a security event can use to find the other nodes of the same device (same_device_fields)
+our @SAME_DEVICE_FIELDS = qw(pid computername category_id user_agent machine_account device_type device_class dhcp_fingerprint);
+
+# The subset of @SAME_DEVICE_FIELDS that identifies the owner of a device
+# rather than a trait shared by many nodes. A same_device_fields set must hold
+# at least one of these, otherwise it would match large parts of the network.
+our @SAME_DEVICE_OWNER_FIELDS = qw(pid machine_account);
+
 tie %SecurityEvent_Config, 'pfconfig::cached_hash', 'config::SecurityEvents';
 
 
 BEGIN {
     use Exporter ();
-    our ( @ISA, @EXPORT );
+    our ( @ISA, @EXPORT, @EXPORT_OK );
     @ISA = qw(Exporter);
     # Categorized by feature, pay attention when modifying
     @EXPORT = qw(%SecurityEvent_Config);
+    # The callers of these use the fully qualified name, so they are not exported
+    # into every package that uses pf::security_event_config
+    @EXPORT_OK = qw(@SAME_DEVICE_FIELDS @SAME_DEVICE_OWNER_FIELDS);
 }
 
 sub loadSecurityEventsIntoDb {
