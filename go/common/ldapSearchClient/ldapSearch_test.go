@@ -104,6 +104,9 @@ var _ = Describe("LdapSearch", func() {
 				Expect(results).To(BeNil())
 				Expect(err).ToNot(BeNil())
 				Expect(ldapClientSpy.DialTLSCallCount).To(Equal(0))
+				// the error returned to the caller must not reveal the file path
+				// it was given, which would let it probe the container
+				Expect(err.Error()).ToNot(ContainSubstring("/nonexistent/ca.pem"))
 			})
 
 			It("should ignore the CA file when verify is none", func() {

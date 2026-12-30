@@ -112,8 +112,11 @@ func (sc LdapSearchClient) connect() (ldapClient.ILdapConnection, error) {
 		// the files are the same for every server, only the name to verify changes
 		baseTLSConfig, err = ldapClient.TLSConfig(sc.LdapServer.AuthenticationSourceLdap, "")
 		if err != nil {
+			// The detailed error names the configured file paths, which come
+			// from the request; keep it in the log and return a generic message
+			// so the caller cannot probe the container's filesystem.
 			log.LogWarn(ctx, "Invalid TLS settings for the LDAP source: "+err.Error())
-			return nil, err
+			return nil, errors.New("invalid TLS settings for the LDAP source")
 		}
 	}
 
