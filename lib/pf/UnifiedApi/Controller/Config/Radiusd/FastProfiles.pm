@@ -24,6 +24,14 @@ has 'primary_key' => 'fast_profile_id';
 use pf::ConfigStore::Radiusd::FastProfile;
 use pfappserver::Form::Config::Radiusd::FastProfile;
  
+=head2 fields_to_mask
+
+fields_to_mask
+
+=cut
+
+sub fields_to_mask { qw(password pac_opaque_key) }
+
 =head1 AUTHOR
 
 Inverse inc. <info@inverse.ca>
