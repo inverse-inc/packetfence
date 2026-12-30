@@ -253,6 +253,7 @@ func (m *APIHandler) buildHandler(ctx context.Context) error {
 	configapi.AddFilterEnginesToRouter(router)
 	configapi.NewRoutedNetworks(DBP).AddToRouter(router)
 	configapi.NewFirewalls(DBP).AddToRouter(router)
+	configapi.NewSecurityEvents(DBP).AddToRouter(router)
 
 	m.router = router
 	return nil

@@ -91,14 +91,20 @@ type Field struct {
 	// list of this field (its name is the index)
 	Contains *Field
 	// Inflate is the inflate_default_method of a Compound: the object of a
-	// stored value (Format, and the OPTIONS default)
+	// stored value (Format, and the OPTIONS default). On a Repeatable it
+	// gives the list of a stored value, on a Text the form value of a stored
+	// string.
 	Inflate func(stored any) any
 	// FromStored reads a stored value given as the input of a Compound (the
 	// merged item of a PATCH): its object, false when it is not one
 	FromStored func(stored string) (map[string]any, bool)
-	// Deflate is the deflate_value_method of a Compound or a Repeatable: the
-	// stored value of its validated value
+	// Deflate is the deflate_value_method of a Compound, a Repeatable or a
+	// Text: the stored value of its validated value
 	Deflate func(value any) any
+	// Accessor is the accessor of the field: the parameter of its value in
+	// the stored items, Name when empty. Its input and its value in the
+	// formatted items are still Name.
+	Accessor string
 	// Check is the validate method of a Compound or a Repeatable, on its
 	// value before Deflate: addError adds an error to the field (field "")
 	// or to one of its sub-fields ("regex", "actions.0.api_parameters")
@@ -420,6 +426,14 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		raw, exists := params[f.Name]
+		if !exists && f.Accessor != "" {
+			// a stored item (bulk_update merges it with the request): the
+			// value under the accessor, inflated
+			if raw, exists = params[f.Accessor]; exists && f.Inflate != nil {
+				raw = f.Inflate(raw)
+			}
+		}
+
 		if f.Upload != nil {
 			if v, set := f.validateUpload(raw, exists, params["id"], &errs); set {
 				value[f.Name] = v
@@ -429,7 +443,7 @@ func (s *Schema) Validate(params map[string]any) (configstore.Item, []FieldError
 		}
 
 		if v, set := f.validate(raw, exists, f.Name, &errs); set {
-			value[f.Name] = v
+			value[f.key()] = v
 		}
 	}
 
@@ -528,13 +542,12 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 	}
 
 	v := strings.TrimSpace(input)
-	failed, invalidOption := false, false
+	failed := false
 	// the options are checked before the actions (_inner_validate_field),
 	// their errors add up
 	if f.isSelect() && !f.Suggested && !f.NoOptionValidation {
 		if msg := f.validOption(v); msg != "" {
 			errs.add(path, msg)
-			invalidOption = true
 		}
 	}
 
@@ -555,12 +568,9 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 		}
 	}
 
-	// with an error of the actions the value is kept: the validate method
-	// of the form sees it (ex: a port both out of range and taken)
-	if invalidOption {
-		return nil, true
-	}
-
+	// with an error of the actions or of the options the value is kept:
+	// the validate method of the form sees it (ex: a port both out of
+	// range and taken, a security event to close that is not one)
 	if f.Toggle != nil {
 		v = f.Toggle.inflate(v)
 	}
@@ -576,7 +586,22 @@ func (f *Field) validateScalar(raw any, exists bool, path string, errs *errorLis
 		v = enc
 	}
 
+	if f.Deflate != nil {
+		if d, isString := f.Deflate(v).(string); isString {
+			v = d
+		}
+	}
+
 	return v, true
+}
+
+// key is the parameter of the value of the field in the items
+func (f *Field) key() string {
+	if f.Accessor != "" {
+		return f.Accessor
+	}
+
+	return f.Name
 }
 
 var looksLikeNumberRe = regexp.MustCompile(`^\s*[-+]?(\d+\.?\d*([eE][-+]?\d+)?|\.\d+([eE][-+]?\d+)?)\s*$`)
@@ -593,7 +618,14 @@ func (s *Schema) Format(item configstore.Item) map[string]any {
 			continue
 		}
 
-		v, ok := item[f.Name]
+		v, ok := item[f.key()]
+		if f.Accessor != "" {
+			// the form value has the name (cleanup_item), the item the
+			// accessor
+			out[f.Name] = f.format(v, true)
+			continue
+		}
+
 		if f.isSelect() && f.Multiple {
 			if v == nil {
 				if d := f.multipleDefault(); d != nil {
@@ -660,6 +692,10 @@ func (f *Field) formatScalar(v any, ints bool) any {
 		return m
 	}
 
+	if s, isString := v.(string); isString && f.Inflate != nil {
+		return f.Inflate(s)
+	}
+
 	if s, isString := v.(string); isString && f.Obfuscated {
 		// pf_decrypt: a plain value as is, undef when it cannot be decrypted
 		if plain, err := pfcrypt.PfDecrypt(s); err == nil {
@@ -669,7 +705,7 @@ func (f *Field) formatScalar(v any, ints bool) any {
 		return nil
 	}
 
-	if s, isString := v.(string); isString && ints && f.Integer && looksLikeNumberRe.MatchString(s) {
+	if s, isString := v.(string); isString && ints && f.Integer && f.Options == nil && looksLikeNumberRe.MatchString(s) {
 		if n, err := strconv.ParseFloat(strings.TrimSpace(s), 64); err == nil {
 			return int64(n)
 		}

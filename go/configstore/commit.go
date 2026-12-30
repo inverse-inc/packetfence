@@ -35,6 +35,11 @@ func (ss *Session) Commit(ctx context.Context) error {
 		return err
 	}
 
+	if s.AfterCommit != nil {
+		// after the propagation, even when it fails, as Perl does
+		defer s.AfterCommit(ctx, ss)
+	}
+
 	if err := writeConfigVersion(s.configVersionFile(), time.Now().Unix()); err != nil {
 		log.LoggerWContext(ctx).Error("Can't increment configuration version: " + err.Error())
 		return fmt.Errorf("Can't increment configuration version.")

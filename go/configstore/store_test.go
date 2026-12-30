@@ -591,3 +591,52 @@ func TestCleanupBeforeCreate(t *testing.T) {
 		t.Errorf("new of b: got %v", got)
 	}
 }
+
+func TestAfterCommit(t *testing.T) {
+	s, syncer := newTestStore(t, "[a]\nk=1\n")
+	var got []string
+	s.AfterCommit = func(ctx context.Context, ss *Session) {
+		// the file is written and the namespace expired
+		got = append(got, ss.ReadRaw("b", "")["k"].(string), strconv.Itoa(syncer.calls))
+	}
+
+	ss := openWrite(t, s)
+	if err := ss.Create("b", Item{"k": "2"}); err != nil {
+		t.Fatal(err)
+	}
+
+	if len(got) != 0 {
+		t.Fatalf("called before the commit: %v", got)
+	}
+
+	if err := ss.Commit(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+
+	if want := []string{"2", "1"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+
+	// even when the propagation fails
+	syncer.err = errors.New("sync failed")
+	if err := ss.Commit(context.Background()); err == nil {
+		t.Fatal("no error")
+	}
+
+	if len(got) != 4 {
+		t.Errorf("not called on a failed propagation: %v", got)
+	}
+}
+
+func TestRemovable(t *testing.T) {
+	s, _ := newTestStore(t, "[1]\nk=1\n[2]\nk=2\n")
+	s.Removable = func(id string) bool { return id != "1" }
+	ss := openWrite(t, s)
+	if err := ss.Remove("1"); err != ErrNotRemovable {
+		t.Errorf("1: got %v", err)
+	}
+
+	if err := ss.Remove("2"); err != nil {
+		t.Errorf("2: got %v", err)
+	}
+}

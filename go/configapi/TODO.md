@@ -15,11 +15,11 @@ or the config forms use a feature: they tell what the next resources will need.
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
       realms, self services, event handlers, network behavior policies,
       admin roles, scans, the DHCP, DNS, RADIUS, VLAN, switch and
-      provisioning filters, the routed networks and the firewalls are served
-      in Go (the `dry_run` of the event handlers is left to Perl), the
-      other 8 config
-      controllers are
-      still served by Perl.
+      provisioning filters, the routed networks, the firewalls and the
+      security events are served in Go (the `dry_run` of the event handlers
+      is left to Perl), the other 7 config controllers are still served by
+      Perl. Domains is left for later: its controller joins the domains
+      (Active Directory), and reads the connectors and redis.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by
       what is left to port by hand.
 - [ ] The sub-actions, such as `POST maintenance_task/:id/run`: left to Perl.
@@ -50,7 +50,13 @@ or the config forms use a feature: they tell what the next resources will need.
 - [x] `item_shown` (2): items hidden from list and search.
 - [ ] `cleanup_options` (2): changes to the OPTIONS output.
 - [x] `can_delete` (1).
-- [ ] `mergeUpdate`, `id_field_default`, `defaultSearchInfo` (1 each).
+- [ ] `mergeUpdate`, `defaultSearchInfo` (1 each).
+- [x] `id_field_default`: a `SchemaFor` setting the default of the id when it
+      has no item (the OPTIONS of the collection), see `securityEventHooks`.
+- [ ] The options restricted by the admin roles of the user
+      (`pfappserver::Base::Form::Role::AllowedOptions`, the
+      `X-PacketFence-Admin-Roles` header): the access durations of the
+      security events list all the choices of pf.conf.
 - [ ] The form warnings: Perl returns a `warnings` list in the create and update
       responses.
 - [x] `additional_create_out` / `update_response`: Perl returns the values of the

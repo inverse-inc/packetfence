@@ -1,0 +1,3348 @@
+{
+ "bulk_delete": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events/bulk_delete",
+    {
+     "items": [
+      "1500002",
+      "1100001",
+      "defaults",
+      "nope"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1&fields=id",
+    null
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events/bulk_import",
+    {
+     "items": [
+      {
+       "access_duration": "3h",
+       "actions": [
+        "log",
+        "email_admin",
+        "log"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Click",
+       "delay_by": {
+        "interval": 1,
+        "unit": "m"
+       },
+       "desc": "Created",
+       "email_recipient_message": "Hi [% name %]",
+       "enabled": "Y",
+       "external_command": "/bin/true",
+       "grace": {
+        "interval": 5,
+        "unit": "m"
+       },
+       "id": "1500004",
+       "max_enable": 2,
+       "priority": 3,
+       "recipient_email": "admin@example.com",
+       "recipient_template_email": "billing_confirmation",
+       "redirect_url": "http://example.com/",
+       "target_category": "",
+       "template": "bandwidth_expiration",
+       "triggers": [
+        {
+         "mac": "00:11:22:33:44:66"
+        },
+        {
+         "role": "r2",
+         "switch": "192.168.8.1"
+        },
+        {
+         "internal": "node_discovered"
+        }
+       ],
+       "user_mail_message": "Line [% one %]\nline two",
+       "user_template_email": "billing_confirmation",
+       "vclose": "",
+       "vlan": "r3",
+       "whitelisted_roles": [
+        "r1",
+        "default"
+       ],
+       "window": {
+        "interval": 2,
+        "unit": "D"
+       },
+       "window_dynamic": "0"
+      },
+      {
+       "id": "1500005"
+      },
+      {
+       "access_duration": "1D",
+       "actions": [
+        "close",
+        "role"
+       ],
+       "auto_enable": "N",
+       "button_text": "Again",
+       "delay_by": {
+        "interval": 2,
+        "unit": "s"
+       },
+       "desc": "Replaced",
+       "email_recipient_message": "x",
+       "enabled": "N",
+       "external_command": "/bin/false",
+       "grace": {
+        "interval": 2,
+        "unit": "h"
+       },
+       "id": "1500001",
+       "max_enable": 0,
+       "priority": 9,
+       "recipient_email": "b@example.com",
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": "http://example.net/",
+       "target_category": "r2",
+       "template": "banned_os",
+       "triggers": [
+        {
+         "switch_group": "nope"
+        }
+       ],
+       "user_mail_message": "y",
+       "user_template_email": "security_event-triggered",
+       "vclose": "1100001",
+       "vlan": "registration",
+       "whitelisted_roles": [
+        ""
+       ],
+       "window": {
+        "interval": 1,
+        "unit": "W"
+       },
+       "window_dynamic": "dynamic"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500004",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1&fields=id,desc,trigger,actions",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_events/bulk_update",
+    {
+     "items": [
+      {
+       "desc": "bulk",
+       "id": "1500002",
+       "priority": 3
+      },
+      {
+       "id": "1500001",
+       "priority": 99
+      },
+      {
+       "id": "nope"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500002",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001?raw=1",
+    null
+   ]
+  ]
+ },
+ "create": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500003",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_defaults_desc": {
+  "file": "[defaults]\npriority=5\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/defaults",
+    {
+     "desc": null,
+     "priority": 6
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/defaults?raw=1",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "desc": ""
+    }
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500001",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ]
+  ]
+ },
+ "create_invalid": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "abc",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "0",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "a-b",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "2000000001",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1e5",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": null,
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "close"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "close"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "999",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "close"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "defaults",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "role"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "role"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "registration",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "role"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "nope",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "nope"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 11,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "nope",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "7D",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "isolation"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "role": "nope"
+      },
+      {
+       "mac": "x"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": "mac::00:11:22:33:44:55",
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": "x",
+      "unit": "q"
+     },
+     "id": "1500006",
+     "max_enable": -1,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "r3",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "3h",
+     "actions": [
+      "log",
+      "email_admin",
+      "log"
+     ],
+     "auto_enable": "Y",
+     "button_text": "Click",
+     "delay_by": {
+      "interval": 1,
+      "unit": "m"
+     },
+     "desc": "Created",
+     "email_recipient_message": "Hi [% name %]",
+     "enabled": "Y",
+     "external_command": "/bin/true",
+     "grace": {
+      "interval": 5,
+      "unit": "m"
+     },
+     "id": "1500006",
+     "max_enable": 2,
+     "priority": 3,
+     "recipient_email": "admin@example.com",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "http://example.com/",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      {
+       "mac": "00:11:22:33:44:66"
+      },
+      {
+       "role": "r2",
+       "switch": "192.168.8.1"
+      },
+      {
+       "internal": "node_discovered"
+      }
+     ],
+     "user_mail_message": "Line [% one %]\nline two",
+     "user_template_email": "not_a_template",
+     "vclose": "",
+     "vlan": "isolation",
+     "whitelisted_roles": [
+      "r1",
+      "default"
+     ],
+     "window": {
+      "interval": 2,
+      "unit": "D"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1&fields=id",
+    null
+   ]
+  ]
+ },
+ "create_minimal": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "desc": "Minimal",
+     "id": "1500007"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500007",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500007?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/security_events",
+    {
+     "access_duration": "1h",
+     "actions": [
+      "x",
+      "y"
+     ],
+     "auto_enable": "Y",
+     "button_text": "value",
+     "delay_by": {
+      "interval": 1,
+      "unit": "s"
+     },
+     "desc": "value",
+     "email_recipient_message": "value",
+     "enabled": "Y",
+     "external_command": "value",
+     "grace": {
+      "interval": 1,
+      "unit": "s"
+     },
+     "max_enable": 1,
+     "priority": 1,
+     "recipient_email": "value",
+     "recipient_template_email": "billing_confirmation",
+     "redirect_url": "value",
+     "target_category": "",
+     "template": "bandwidth_expiration",
+     "triggers": [
+      "value"
+     ],
+     "user_mail_message": "value",
+     "user_template_email": "billing_confirmation",
+     "vclose": "",
+     "vlan": "",
+     "whitelisted_roles": [
+      "x",
+      "y"
+     ],
+     "window": {
+      "interval": 1,
+      "unit": "s"
+     },
+     "window_dynamic": "yes"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/security_events",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/security_event/1500002",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/security_event/1500002",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/security_event/1300006",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/security_event/1100001",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/security_event/defaults",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1&fields=id",
+    null
+   ]
+  ]
+ },
+ "patch_access_duration_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "access_duration": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_access_duration_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "access_duration": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_access_duration_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "access_duration": "5D"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_actions_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "actions": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_actions_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "actions": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_actions_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "actions": [
+      "autoreg",
+      "unreg"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_auto_enable_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "auto_enable": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_auto_enable_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "auto_enable": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_auto_enable_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "auto_enable": "N"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_button_text_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "button_text": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_button_text_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "button_text": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_button_text_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "button_text": "Other"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_delay_by_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "delay_by": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_delay_by_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "delay_by": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_delay_by_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "delay_by": {
+      "interval": 30,
+      "unit": "s"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_desc_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "desc": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_desc_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "desc": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_desc_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "desc": "Changed"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_email_recipient_message_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "email_recipient_message": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_email_recipient_message_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "email_recipient_message": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_email_recipient_message_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "email_recipient_message": "[% a %] and [%b%]"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_enabled_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "enabled": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_enabled_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "enabled": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_enabled_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "enabled": "N"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_external_command_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "external_command": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_external_command_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "external_command": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_external_command_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "external_command": "/usr/bin/env"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_grace_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "grace": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_grace_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "grace": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_grace_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "grace": {
+      "interval": 1,
+      "unit": "D"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_max_enable_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "max_enable": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_max_enable_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "max_enable": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_max_enable_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "max_enable": 7
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_priority_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "priority": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_priority_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "priority": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_priority_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "priority": 10
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_email_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_email": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_email_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_email": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_email_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_email": "c@example.com"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_template_email_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_template_email": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_template_email_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_template_email": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_recipient_template_email_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "recipient_template_email": "fleetdm-cve"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_redirect_url_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "redirect_url": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_redirect_url_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "redirect_url": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_redirect_url_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "redirect_url": "http://example.org/"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_target_category_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "target_category": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_target_category_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "target_category": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_target_category_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "target_category": "r3"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_template_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "template": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_template_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "template": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_template_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "template": "darknet"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_triggers_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "triggers": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_triggers_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "triggers": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_triggers_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "triggers": [
+      {
+       "detect": "foo"
+      },
+      {
+       "provisioner": "check",
+       "role": "r1"
+      },
+      "mac::00:11:22:33:44:77"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_mail_message_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_mail_message": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_mail_message_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_mail_message": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_mail_message_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_mail_message": "[% ENV.BRL %] stays"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_template_email_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_template_email": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_template_email_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_template_email": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_user_template_email_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "user_template_email": "fleetdm-cve"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vclose_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vclose": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vclose_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vclose": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vclose_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vclose": "1500002"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vlan_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vlan": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vlan_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vlan": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_vlan_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "vlan": "inline"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_whitelisted_roles_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "whitelisted_roles": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_whitelisted_roles_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "whitelisted_roles": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_whitelisted_roles_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "whitelisted_roles": [
+      "r2",
+      "isolation"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_dynamic_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window_dynamic": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_dynamic_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window_dynamic": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_dynamic_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window_dynamic": "dynamic"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_empty": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_null": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "patch_window_value": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window": {
+      "interval": 4,
+      "unit": "h"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/security_event/1500001",
+    {
+     "access_duration": "1D",
+     "actions": [
+      "close",
+      "role"
+     ],
+     "auto_enable": "N",
+     "button_text": "Again",
+     "delay_by": {
+      "interval": 2,
+      "unit": "s"
+     },
+     "desc": "Replaced",
+     "email_recipient_message": "x",
+     "enabled": "N",
+     "external_command": "/bin/false",
+     "grace": {
+      "interval": 2,
+      "unit": "h"
+     },
+     "max_enable": 0,
+     "priority": 9,
+     "recipient_email": "b@example.com",
+     "recipient_template_email": "security_event-triggered",
+     "redirect_url": "http://example.net/",
+     "target_category": "r2",
+     "template": "banned_os",
+     "triggers": [
+      {
+       "switch_group": "nope"
+      }
+     ],
+     "user_mail_message": "y",
+     "user_template_email": "security_event-triggered",
+     "vclose": "1100001",
+     "vlan": "registration",
+     "whitelisted_roles": [
+      ""
+     ],
+     "window": {
+      "interval": 1,
+      "unit": "W"
+     },
+     "window_dynamic": "dynamic"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/security_event/1500001",
+    {}
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/security_events",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/defaults",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1100001",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1100002",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1100003",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1100004",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/security_event/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/security_events/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "defaults"
+     }
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500002",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1300006",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?limit=100&cursor=25",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/security_event/1500001",
+    null
+   ]
+  ]
+ },
+ "reads_empty": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/security_events?fields=id,desc&limit=100",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/security_events",
+    null
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_events/sort_items",
+    {
+     "items": [
+      "1500002",
+      "1500001"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_events?fields=id&limit=100",
+    null
+   ]
+  ]
+ },
+ "window_dynamic": {
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1&switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=<<EOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500001",
+    {
+     "window": {
+      "interval": 3,
+      "unit": "h"
+     },
+     "window_dynamic": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500001?raw=1",
+    null
+   ],
+   [
+    "PATCH",
+    "/api/v1/config/security_event/1500002",
+    {
+     "window_dynamic": "dynamic"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/security_event/1500002",
+    null
+   ]
+  ]
+ }
+}

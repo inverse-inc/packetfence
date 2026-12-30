@@ -40,6 +40,9 @@ type Hooks interface {
 
 	// CleanupItemForGet is cleanupItemForGet, the formatted item of a GET
 	CleanupItemForGet(item configstore.Item) configstore.Item
+	// CleanupItemForList changes a formatted item of a list or a search,
+	// before ItemShown (ex: a field the cached form of Perl leaves out)
+	CleanupItemForList(item map[string]any)
 	// CleanupItemForCreate is cleanupItemForCreate, the request of a create
 	// before its validation
 	CleanupItemForCreate(item configstore.Item) configstore.Item
@@ -94,6 +97,8 @@ func (BaseHooks) ExtraItems() []configstore.Item { return nil }
 func (BaseHooks) FieldsToMask() []string { return []string{"password"} }
 
 func (BaseHooks) CleanupItemForGet(item configstore.Item) configstore.Item { return item }
+
+func (BaseHooks) CleanupItemForList(item map[string]any) {}
 
 func (BaseHooks) CleanupItemForCreate(item configstore.Item) configstore.Item { return item }
 

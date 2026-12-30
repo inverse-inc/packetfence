@@ -1,0 +1,3 @@
+[guests_admin_registration]
+access_duration_choices=1h,3h,12h,1D,2D,3D,5D
+default_access_duration=12h

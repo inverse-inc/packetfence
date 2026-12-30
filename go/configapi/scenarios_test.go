@@ -52,6 +52,21 @@ func pointStore(t *testing.T, store *configstore.Store, dir, file, importFile st
 // of OPTIONS) in the responses of Go and Perl before they are compared
 var hashOrderFixtures = map[string]func(body any){}
 
+// hashOrderFiles are the resources whose files have values written in hash
+// order by Perl: the function normalizes the parsed files of Go and Perl
+// before they are compared
+var hashOrderFiles = map[string]func(ini map[string]map[string]string){}
+
+// parseFile is parseIni with the values of hashOrderFiles normalized
+func parseFile(dir, content string) map[string]map[string]string {
+	ini := parseIni(content)
+	if normalize := hashOrderFiles[dir]; normalize != nil {
+		normalize(ini)
+	}
+
+	return ini
+}
+
 func newFixtureEnv(t *testing.T, res *Resource, dir, importFile, content string) *testEnv {
 	t.Helper()
 	tmp := t.TempDir()
@@ -293,7 +308,7 @@ func replayScenarios(t *testing.T, dir string, divergences map[string]string, ne
 		}
 
 		file := env.file()
-		samePerl = samePerl && reflect.DeepEqual(parseIni(file), parseIni(g.File))
+		samePerl = samePerl && reflect.DeepEqual(parseFile(dir, file), parseFile(dir, g.File))
 		if diverges {
 			written[name] = scenarioGolden{Results: results, File: file}
 			if samePerl {
@@ -305,8 +320,8 @@ func replayScenarios(t *testing.T, dir string, divergences map[string]string, ne
 			}
 		}
 
-		if got := parseIni(file); !reflect.DeepEqual(got, parseIni(want.File)) {
-			t.Errorf("%s: file\ngot  %q\nwant %q", name, got, parseIni(want.File))
+		if got := parseFile(dir, file); !reflect.DeepEqual(got, parseFile(dir, want.File)) {
+			t.Errorf("%s: file\ngot  %q\nwant %q", name, got, parseFile(dir, want.File))
 		}
 	}
 

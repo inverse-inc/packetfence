@@ -22,6 +22,9 @@ var (
 	ErrNotFound      = errors.New("item not found")
 	ErrAlreadyExists = errors.New("item already exists")
 	ErrCannotDelete  = errors.New("Cannot delete a standard item")
+	// ErrNotRemovable is the error of a Removable returning false: the
+	// remove of the Perl store returns undef, without a message
+	ErrNotRemovable = errors.New("")
 )
 
 // DefaultLockTimeout is $pf::ConfigStore::LOCK_TIMEOUT
@@ -67,6 +70,10 @@ type Store struct {
 	// default section and the standard items: the message when id cannot be
 	// removed, "" when it can
 	CanDelete func(ss *Session, id string) string
+	// Removable is an override of remove returning undef without a message
+	// for some ids: Remove fails with ErrNotRemovable when it returns false.
+	// It is checked first.
+	Removable func(id string) bool
 	// ClearSection clears the section before an update (the ClearSection of
 	// a cleanupBeforeCommit): the parameters not in the values are removed
 	ClearSection bool
@@ -87,6 +94,10 @@ type Store struct {
 	// Update after CleanupBeforeCommit: it writes the values with
 	// Session.WriteSection
 	UpdateSection func(ss *Session, section string, values Item) error
+	// AfterCommit is called by Commit once the file is written, with the
+	// session reading it (ex: the copy of the items in the database of
+	// pf::ConfigStore::SecurityEvents::commit)
+	AfterCommit func(ctx context.Context, ss *Session)
 }
 
 func (s *Store) lockDir() string {
@@ -554,6 +565,10 @@ func (ss *Session) CanDelete(id string) bool {
 // ErrNotFound when it does not exist, ErrCannotDelete for the default section
 // and the standard items
 func (ss *Session) Remove(id string) error {
+	if ss.store.Removable != nil && !ss.store.Removable(id) {
+		return ErrNotRemovable
+	}
+
 	if ss.store.CanDelete != nil {
 		if msg := ss.store.CanDelete(ss, id); msg != "" {
 			return errors.New(msg)

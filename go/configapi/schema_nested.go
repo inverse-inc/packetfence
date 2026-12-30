@@ -213,6 +213,10 @@ func (f *Field) finishNested(value any, path string, errs *errorList) any {
 func (f *Field) format(v any, ints bool) any {
 	switch {
 	case f.Contains != nil:
+		if f.Inflate != nil && v != nil {
+			v = f.Inflate(v)
+		}
+
 		var stored []any
 		switch v := v.(type) {
 		case nil:

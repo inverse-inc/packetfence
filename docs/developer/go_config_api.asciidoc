@@ -224,6 +224,7 @@ func (networkHooks) CanDelete(ctx context.Context, ss *configstore.Session, id s
 | `FieldsToMask` | `fields_to_mask` | the audit log request. `password` by default.
 | `GetJSON` | `get_json` | create, PATCH and PUT, on the decoded request before anything else. `ItemID(ctx)` is the id of the item route (the stash of the primary key), `""` for a create: the routed networks set their `network` from it.
 | `CleanupItemForGet` | `cleanupItemForGet` | GET of an item, on the formatted item.
+| `CleanupItemForList` | none | List and search, on each formatted item: what the cached form of Perl (`cached_form`) leaves out, such as the triggers of the security events.
 | `CleanupItemForCreate` | `cleanupItemForCreate` | create, on the request before the validation.
 | `CleanupItemForValidate` | `cleanupItemForValidate` | every validation: create, update, replace, bulk_update, bulk_import.
 | `CleanupItemForReplace` | `cleanupItemForReplace` | PUT, on the request with its id, before the validation.
@@ -287,9 +288,10 @@ A `Schema` does three things:
 | `Upload` | A pfappserver `PathUpload`, see <<Uploaded files>>.
 | `Fields` | A `Compound`: an object of these sub-fields, see <<Compound and Repeatable fields>>.
 | `Contains` | A `Repeatable`: a list of this field.
-| `Inflate` | The `inflate_default_method` of a `Compound`: the object of a stored value, for `Format` and the OPTIONS `default`.
+| `Inflate` | The `inflate_default_method` of a `Compound`: the object of a stored value, for `Format` and the OPTIONS `default`. On a `Repeatable`, the list of a stored value; on a text field, the form value of a stored string.
 | `FromStored` | Reads a stored value given as the input of a `Compound` (the merged item of a `PATCH`).
-| `Deflate` | The `deflate_value_method`: the stored value of the validated object or list.
+| `Deflate` | The `deflate_value_method`: the stored value of the validated object, list or string.
+| `Accessor` | The `accessor` of the field: its stored items have the value under this name, its input and its formatted items under `Name`. A stored item (`bulk_update`) without `Name` gives the value of `Accessor`, inflated.
 | `Check` | The `validate` method of a `Compound` or `Repeatable` field, on its value before `Deflate`: `func(value any, addError func(field, message string))`, the `field` is `""` for the field itself, the dotted path of a sub-field otherwise (`actions.0.api_parameters`).
 | `Placeholder` | The static OPTIONS placeholder (`element_attr` placeholder, `defaults` tag), when no value is inherited.
 | `Obfuscated` | A pfappserver `ObfuscatedText` field: encrypted in the file (`pfcrypt.PfEncrypt`, the `PF_ENC[...]` of `pf_encrypt`, an encrypted value is kept as is), decrypted in the items (a plain value as is, `null` when it cannot be decrypted). OPTIONS gives the `**************` placeholder. The generator masks these fields in the audit log.
@@ -453,6 +455,8 @@ The constructors:
 | `CleanupBeforeCreate` | Replaces `CleanupBeforeCommit` on a create: the branch of a `cleanupBeforeCommit` for a section that does not exist yet (`pf::ConfigStore::Network`).
 | `ClearSection` | `Update` removes the parameters of the section not in the values first: the `ClearSection` of a `cleanupBeforeCommit` (`pf::ConfigStore::SelfService`).
 | `CanDelete` | An override of `canDelete`, optional: the message when an item cannot be removed (`Unable to delete <id> - <message>`), checked by `Remove` before the default section and the standard items (DELETE and `bulk_delete`). The `isInProfile` of `pf::ConfigStore::Role::ReverseLookup` is `profilesUsing(field, id)`: it reads `profiles.conf` instead of `resource::ProfileReverseLookup`; `isInProvisioning` is `provisionersUsing(field, id)`.
+| `Removable` | An override of `remove` returning undef for some ids, checked first: `Remove` fails with `ErrNotRemovable`, an empty message (`Unable to delete <id> - `). The security events under 1500000 cannot be removed.
+| `AfterCommit` | Called by `Commit` once the file is written, with the session reading it, even when the propagation fails: the copy of the security events in the `class` and `action` tables of `pf::ConfigStore::SecurityEvents::commit` (`syncSecurityEvents`).
 | `LockDir`, `LockTimeout`, `ConfigVersionFile`, `Syncer` | Defaults for production: `var/run`, 30 seconds, `var/conf/config_version`, `DefaultSyncer`. Set them in tests.
 |===
 
@@ -620,6 +624,6 @@ Expected differences:
 Check these before moving a resource that uses them:
 
 * The git storage commit (`commitGitStorage`).
-* The controller hooks without a `Hooks` method: `validate_item`, `cleanup_options`, `mergeUpdate`, `id_field_default`, `defaultSearchInfo`, whole actions replaced, and the `warnings` of a form.
+* The controller hooks without a `Hooks` method: `validate_item`, `cleanup_options`, `mergeUpdate`, `defaultSearchInfo`, whole actions replaced, and the `warnings` of a form.
 * The field types other than the ones above, see the list in `go/configapi/TODO.md`: `FingerbankSelect`, `PathUpload`, `Trigger`, the source rules, `ExtendedDuration`, and the list fields (`split_list`/`join_list` in the store hooks).
 * The sub-actions of a resource, such as `POST maintenance_task/:id/run`: they stay in Perl.

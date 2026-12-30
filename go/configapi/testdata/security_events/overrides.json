@@ -1,0 +1,2594 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "access_duration": "3h",
+        "actions": [
+         "log",
+         "email_admin",
+         "log"
+        ],
+        "auto_enable": "Y",
+        "button_text": "Click",
+        "delay_by": {
+         "interval": 1,
+         "unit": "m"
+        },
+        "desc": "Created",
+        "email_recipient_message": "Hi [% name %]",
+        "enabled": "Y",
+        "external_command": "/bin/true",
+        "grace": {
+         "interval": 5,
+         "unit": "m"
+        },
+        "id": "1500004",
+        "max_enable": 2,
+        "priority": 3,
+        "recipient_email": "admin@example.com",
+        "recipient_template_email": "billing_confirmation",
+        "redirect_url": "http://example.com/",
+        "target_category": "",
+        "template": "bandwidth_expiration",
+        "triggers": [
+         {
+          "mac": "00:11:22:33:44:66"
+         },
+         {
+          "role": "r2",
+          "switch": "192.168.8.1"
+         },
+         {
+          "internal": "node_discovered"
+         }
+        ],
+        "user_mail_message": "Line [% one %]\nline two",
+        "user_template_email": "billing_confirmation",
+        "vclose": "",
+        "vlan": "r3",
+        "whitelisted_roles": [
+         "r1",
+         "default"
+        ],
+        "window": {
+         "interval": 2,
+         "unit": "D"
+        },
+        "window_dynamic": "0"
+       },
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "desc",
+         "message": "Please specify a brief description of the security event."
+        }
+       ],
+       "item": {
+        "id": "1500005"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "errors": [
+        {
+         "field": "triggers.0.switch_group",
+         "message": "'nope' is not a valid value"
+        }
+       ],
+       "item": {
+        "access_duration": "1D",
+        "actions": [
+         "close",
+         "role"
+        ],
+        "auto_enable": "N",
+        "button_text": "Again",
+        "delay_by": {
+         "interval": 2,
+         "unit": "s"
+        },
+        "desc": "Replaced",
+        "email_recipient_message": "x",
+        "enabled": "N",
+        "external_command": "/bin/false",
+        "grace": {
+         "interval": 2,
+         "unit": "h"
+        },
+        "id": "1500001",
+        "max_enable": 0,
+        "priority": 9,
+        "recipient_email": "b@example.com",
+        "recipient_template_email": "security_event-triggered",
+        "redirect_url": "http://example.net/",
+        "target_category": "r2",
+        "template": "banned_os",
+        "triggers": [
+         {
+          "switch_group": "nope"
+         }
+        ],
+        "user_mail_message": "y",
+        "user_template_email": "security_event-triggered",
+        "vclose": "1100001",
+        "vlan": "registration",
+        "whitelisted_roles": [
+         ""
+        ],
+        "window": {
+         "interval": 1,
+         "unit": "W"
+        },
+        "window_dynamic": "dynamic"
+       },
+       "message": "Unable to validate",
+       "status": 422
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "3h",
+      "actions": [
+       "log",
+       "email_admin"
+      ],
+      "auto_enable": "Y",
+      "button_text": "Click",
+      "delay_by": {
+       "interval": 1,
+       "unit": "m"
+      },
+      "desc": "Created",
+      "email_recipient_message": "Hi [% name %]",
+      "enabled": "Y",
+      "external_command": "/bin/true",
+      "grace": {
+       "interval": 5,
+       "unit": "m"
+      },
+      "id": "1500004",
+      "max_enable": 2,
+      "not_deletable": false,
+      "not_sortable": false,
+      "priority": "3",
+      "recipient_email": "admin@example.com",
+      "recipient_template_email": "billing_confirmation",
+      "redirect_url": "http://example.com/",
+      "target_category": null,
+      "template": "bandwidth_expiration",
+      "triggers": null,
+      "user_mail_message": "Line [% one %]\nline two",
+      "user_template_email": "billing_confirmation",
+      "vclose": null,
+      "vlan": "r3",
+      "whitelisted_roles": [
+       "r1",
+       "default"
+      ],
+      "window": {
+       "interval": 2,
+       "unit": "D"
+      },
+      "window_dynamic": "2D"
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": null,
+       "id": "defaults",
+       "trigger": null
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "Nessus Scan",
+       "id": "1100001",
+       "trigger": "Nessus::10861,Nessus::10943,Nessus::11177,Nessus::11231,Nessus::11302,Nessus::11304,Nessus::11528,Nessus::11595,Nessus::11664,Nessus::11787,Nessus::11790,Nessus::11803,Nessus::11808,Nessus::11835,Nessus::11878,Nessus::11886,Nessus::11887,Nessus::11921,Nessus::12051,Nessus::12052,Nessus::12054,Nessus::12092,Nessus::12208,Nessus::12209,Nessus::13641,Nessus::13852,Nessus::14724,Nessus::15460,Nessus::15894,Nessus::15970,Nessus::16324,Nessus::16326,Nessus::16327,Nessus::16328,Nessus::16329,Nessus::18020,Nessus::18021,Nessus::18023,Nessus::18025,Nessus::18027,Nessus::18028,Nessus::18215,Nessus::18482,Nessus::18483,Nessus::18490,Nessus::18502,Nessus::18681,Nessus::18682,Nessus::19401,Nessus::19402,Nessus::19406,Nessus::19408,Nessus::20005,Nessus::20172,Nessus::20299,Nessus::20368,Nessus::20382,Nessus::20389,Nessus::20390,Nessus::20904,Nessus::20905,Nessus::21213,Nessus::21332,Nessus::21685,Nessus::21687,Nessus::22030,Nessus::22034,Nessus::22183,Nessus::22184,Nessus::22185,Nessus::22186,Nessus::22187,Nessus::22192,Nessus::22194,Nessus::22332,Nessus::22449,Nessus::22530,Nessus::23644,Nessus::23646,Nessus::23647,Nessus::23833,Nessus::23835,Nessus::23837,Nessus::23838,Nessus::23999,Nessus::24000"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "OpenVAS scan",
+       "id": "1100002",
+       "trigger": "OpenVAS::1.3.6.1.4.1.25623.1.0.90023,OpenVAS::1.3.6.1.4.1.25623.1.0.14259,OpenVAS::1.3.6.1.4.1.25623.1.0.800618,OpenVAS::1.3.6.1.4.1.25623.1.0.90011"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "MAC Vendor isolation example",
+       "id": "1100003",
+       "trigger": "MAC_VENDOR::42"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "Ancient OS isolation example",
+       "id": "1100004",
+       "trigger": "DEVICE::28,DEVICE::29,DEVICE::30"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "P2P Isolation (snort example)",
+       "id": "1100006",
+       "trigger": "suricata_event::ET P2P"
+      },
+      {
+       "actions": [
+        "autoreg"
+       ],
+       "desc": "Auto-register Device example",
+       "id": "1100007",
+       "trigger": "DEVICE::3,DEVICE::6,DEVICE::7,DEVICE::8,DEVICE::10,DEVICE::12,DEVICE::13"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "desc": "Disable NATing Routers and APs",
+       "id": "1100008",
+       "trigger": "Detect::1100005,Detect::1100006,Detect::1100007,DEVICE::4"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "MAC isolation example",
+       "id": "1100009",
+       "trigger": "MAC::^01:23:45"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Rogue DHCP",
+       "id": "1100010",
+       "trigger": "internal::1100010"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Bandwidth Limit example (20GB/month)",
+       "id": "1100011",
+       "trigger": "Accounting::TOT20GBM"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Device based Bandwidth Limit example (Android, 1GB/month)",
+       "id": "1100012",
+       "trigger": "(Device::202\u0026Accounting::TOT1GBM)"
+      },
+      {
+       "actions": [],
+       "desc": "Hostname change",
+       "id": "1100013",
+       "trigger": "internal::hostname_change"
+      },
+      {
+       "actions": [],
+       "desc": "Connection transport change",
+       "id": "1100014",
+       "trigger": "internal::connection_type_change"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Wireless IPS",
+       "id": "1100020",
+       "trigger": "internal::1100020"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Detect devices in VLAN 100 (triggered on DHCP or RADIUS accounting)",
+       "id": "1100021",
+       "trigger": "vlan::100"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Detect devices in 172.30.0.0/24 subnet (triggered on DHCP or RADIUS accounting)",
+       "id": "1100022",
+       "trigger": "network::172.30.0.0/24"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "desc": "Detect non Android devices in 172.31.0.0/24 subnet (needs to see DHCP traffic)",
+       "id": "1100023",
+       "trigger": "(device_is_not::33453\u0026network::172.31.0.0/24)"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "desc": "System Scan",
+       "id": "1200001",
+       "trigger": null
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "desc": "Time Expiration",
+       "id": "1200002",
+       "trigger": "Accounting::TimeExpired"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "desc": "Bandwidth Limit",
+       "id": "1200003",
+       "trigger": "Accounting::BandwidthExpired"
+      },
+      {
+       "actions": [],
+       "desc": "Post Reg System Scan ",
+       "id": "1200004",
+       "trigger": null
+      },
+      {
+       "actions": [],
+       "desc": "Pre Reg System Scan",
+       "id": "1200005",
+       "trigger": null
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "desc": "Generic",
+       "id": "1300000",
+       "trigger": null
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "desc": "Spam",
+       "id": "1300001",
+       "trigger": null
+      }
+     ],
+     "nextCursor": 25,
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 53
+    }
+   }
+  ],
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1\u0026switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message= \u003c\u003cEOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1500004]\naccess_duration=3h\nactions=log,email_admin\nbutton_text=Click\ndelay_by=1m\ndesc=Created\nemail_recipient_message=Hi [% ENV.BRL %] name [% ENV.BRR %]\nenabled=Y\nexternal_command=/bin/true\ngrace=5m\nmax_enable=2\npriority=3\nrecipient_email=admin@example.com\nrecipient_template_email=billing_confirmation\nredirect_url=http://example.com/\ntemplate=bandwidth_expiration\nuser_mail_message= \u003c\u003cEOT\nLine [% ENV.BRL %] one [% ENV.BRR %]\nline two\nEOT\nuser_template_email=billing_confirmation\nvlan=r3\nwhitelisted_roles=r1,default\nwindow=2D\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "1500002",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "errors": [
+        {
+         "field": "priority",
+         "message": "'99' is not a valid value"
+        }
+       ],
+       "id": "1500001",
+       "index": 1,
+       "message": "Unable to validate",
+       "status": 422
+      },
+      {
+       "id": "nope",
+       "index": 2,
+       "message": "'nope' is not found",
+       "status": 422
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "12h",
+      "actions": [
+       "close",
+       "role"
+      ],
+      "auto_enable": "N",
+      "button_text": "Enable Network",
+      "delay_by": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "desc": "bulk",
+      "email_recipient_message": null,
+      "enabled": "N",
+      "external_command": null,
+      "grace": {
+       "interval": 120,
+       "unit": "m"
+      },
+      "id": "1500002",
+      "max_enable": 0,
+      "not_deletable": false,
+      "not_sortable": false,
+      "priority": "3",
+      "recipient_email": null,
+      "recipient_template_email": "security_event-triggered",
+      "redirect_url": null,
+      "target_category": "r1",
+      "template": "generic",
+      "triggers": [],
+      "user_mail_message": null,
+      "user_template_email": "custom_not_listed",
+      "vclose": "1500001",
+      "vlan": "isolation",
+      "whitelisted_roles": [],
+      "window": {
+       "interval": 3,
+       "unit": "D"
+      },
+      "window_dynamic": "3D"
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "1D",
+      "actions": [
+       "log",
+       "email_admin"
+      ],
+      "auto_enable": "Y",
+      "button_text": "Enable Network",
+      "delay_by": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "desc": "Custom event",
+      "email_recipient_message": "See [% x %]",
+      "enabled": "Y",
+      "external_command": "/bin/true",
+      "grace": {
+       "interval": 10,
+       "unit": "m"
+      },
+      "id": "1500001",
+      "max_enable": 3,
+      "not_deletable": false,
+      "not_sortable": false,
+      "priority": "2",
+      "recipient_email": null,
+      "recipient_template_email": "security_event-triggered",
+      "redirect_url": null,
+      "target_category": null,
+      "template": "generic",
+      "triggers": [
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": "00:11:22:33:44:55",
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": "r1",
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": "192.168.0.1",
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": "10861",
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       }
+      ],
+      "user_mail_message": "Hello [%name%]\nsecond line",
+      "user_template_email": "security_event-triggered",
+      "vclose": null,
+      "vlan": "r2",
+      "whitelisted_roles": [
+       "r1",
+       "guest"
+      ],
+      "window": {
+       "interval": null,
+       "unit": null
+      },
+      "window_dynamic": "dynamic"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1\u0026switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message= \u003c\u003cEOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=bulk\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\npriority=3\ntrigger=\n"
+ },
+ "create_defaults_desc": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "defaults",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "12h",
+      "actions": [
+       "email_admin"
+      ],
+      "auto_enable": "Y",
+      "button_text": "Enable Network",
+      "delay_by": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "desc": null,
+      "email_recipient_message": null,
+      "enabled": "N",
+      "external_command": null,
+      "grace": {
+       "interval": 120,
+       "unit": "m"
+      },
+      "id": "defaults",
+      "max_enable": 3,
+      "not_deletable": true,
+      "not_sortable": true,
+      "priority": "6",
+      "recipient_email": null,
+      "recipient_template_email": "security_event-triggered",
+      "redirect_url": null,
+      "target_category": null,
+      "template": "generic",
+      "triggers": [],
+      "user_mail_message": null,
+      "user_template_email": "security_event-triggered",
+      "vclose": null,
+      "vlan": "isolation",
+      "whitelisted_roles": [],
+      "window": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "window_dynamic": "0s"
+     },
+     "status": 200
+    }
+   },
+   {
+    "code": 404,
+    "body": {
+     "errors": [],
+     "message": "Item (1500001) not found",
+     "status": 404
+    }
+   }
+  ],
+  "file": "# Copyright (C) Inverse inc.\n# Most of the snort rules are from Emerging Threats (http://www.emergingthreats.net/)\n#\n# In order to use different rulesets, please point the variable snort_rules,\n# defined below (in [defaults]), to your local file(s).\n#\n[defaults]\npriority=6\naccess_duration=12h\ntrigger=\n"
+ },
+ "custom_reads": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": null,
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "defaults",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan my computer again",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Nessus Scan",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100001",
+       "max_enable": 4,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "failed_scan",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan my computer again",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "OpenVAS scan",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100002",
+       "max_enable": 4,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "failed_scan",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "MAC Vendor isolation example",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100003",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "banned_devices",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Ancient OS isolation example",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100004",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "banned_os",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "P2P Isolation (snort example)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100006",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "p2p",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "autoreg"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Auto-register Device example",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100007",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "1",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Disable NATing Routers and APs",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100008",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "nat",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "MAC isolation example",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100009",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "banned_devices",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Rogue DHCP",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100010",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "roguedhcp",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Bandwidth Limit example (20GB/month)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": null,
+        "unit": null
+       },
+       "id": "1100011",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "bandwidth_limit",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": null,
+        "unit": null
+       },
+       "window_dynamic": "dynamic"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Device based Bandwidth Limit example (Android, 1GB/month)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": null,
+        "unit": null
+       },
+       "id": "1100012",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "bandwidth_limit",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": null,
+        "unit": null
+       },
+       "window_dynamic": "dynamic"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Hostname change",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100013",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Connection transport change",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100014",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Wireless IPS",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100020",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Detect devices in VLAN 100 (triggered on DHCP or RADIUS accounting)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100021",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": null,
+        "unit": null
+       },
+       "window_dynamic": "dynamic"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Detect devices in 172.30.0.0/24 subnet (triggered on DHCP or RADIUS accounting)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100022",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": null,
+        "unit": null
+       },
+       "window_dynamic": "dynamic"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Detect non Android devices in 172.31.0.0/24 subnet (needs to see DHCP traffic)",
+       "email_recipient_message": null,
+       "enabled": "N",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1100023",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "4",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": null,
+        "unit": null
+       },
+       "window_dynamic": "dynamic"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "System Scan",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 1,
+        "unit": "s"
+       },
+       "id": "1200001",
+       "max_enable": 0,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "9",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "system_scan",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "N",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Time Expiration",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": null,
+        "unit": null
+       },
+       "id": "1200002",
+       "max_enable": 1,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "9",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "time_expiration",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "N",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Bandwidth Limit",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": null,
+        "unit": null
+       },
+       "id": "1200003",
+       "max_enable": 1,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "9",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "bandwidth_expiration",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Post Reg System Scan ",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 1,
+        "unit": "h"
+       },
+       "id": "1200004",
+       "max_enable": 0,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "9",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Pre Reg System Scan",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 1,
+        "unit": "h"
+       },
+       "id": "1200005",
+       "max_enable": 0,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "9",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Generic",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1300000",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "8",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "generic",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      },
+      {
+       "access_duration": "12h",
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "desc": "Spam",
+       "email_recipient_message": null,
+       "enabled": "Y",
+       "external_command": null,
+       "grace": {
+        "interval": 120,
+        "unit": "m"
+       },
+       "id": "1300001",
+       "max_enable": 3,
+       "not_deletable": true,
+       "not_sortable": true,
+       "priority": "6",
+       "recipient_email": null,
+       "recipient_template_email": "security_event-triggered",
+       "redirect_url": null,
+       "target_category": null,
+       "template": "spam",
+       "user_mail_message": null,
+       "user_template_email": "security_event-triggered",
+       "vclose": null,
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": {
+        "interval": 0,
+        "unit": "s"
+       },
+       "window_dynamic": "0s"
+      }
+     ],
+     "nextCursor": 25,
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 52
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "defaults",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan my computer again",
+       "delay_by": "0s",
+       "desc": "Nessus Scan",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100001",
+       "max_enable": "4",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "failed_scan",
+       "trigger": "Nessus::10861,Nessus::10943,Nessus::11177,Nessus::11231,Nessus::11302,Nessus::11304,Nessus::11528,Nessus::11595,Nessus::11664,Nessus::11787,Nessus::11790,Nessus::11803,Nessus::11808,Nessus::11835,Nessus::11878,Nessus::11886,Nessus::11887,Nessus::11921,Nessus::12051,Nessus::12052,Nessus::12054,Nessus::12092,Nessus::12208,Nessus::12209,Nessus::13641,Nessus::13852,Nessus::14724,Nessus::15460,Nessus::15894,Nessus::15970,Nessus::16324,Nessus::16326,Nessus::16327,Nessus::16328,Nessus::16329,Nessus::18020,Nessus::18021,Nessus::18023,Nessus::18025,Nessus::18027,Nessus::18028,Nessus::18215,Nessus::18482,Nessus::18483,Nessus::18490,Nessus::18502,Nessus::18681,Nessus::18682,Nessus::19401,Nessus::19402,Nessus::19406,Nessus::19408,Nessus::20005,Nessus::20172,Nessus::20299,Nessus::20368,Nessus::20382,Nessus::20389,Nessus::20390,Nessus::20904,Nessus::20905,Nessus::21213,Nessus::21332,Nessus::21685,Nessus::21687,Nessus::22030,Nessus::22034,Nessus::22183,Nessus::22184,Nessus::22185,Nessus::22186,Nessus::22187,Nessus::22192,Nessus::22194,Nessus::22332,Nessus::22449,Nessus::22530,Nessus::23644,Nessus::23646,Nessus::23647,Nessus::23833,Nessus::23835,Nessus::23837,Nessus::23838,Nessus::23999,Nessus::24000",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan my computer again",
+       "delay_by": "0s",
+       "desc": "OpenVAS scan",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100002",
+       "max_enable": "4",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "failed_scan",
+       "trigger": "OpenVAS::1.3.6.1.4.1.25623.1.0.90023,OpenVAS::1.3.6.1.4.1.25623.1.0.14259,OpenVAS::1.3.6.1.4.1.25623.1.0.800618,OpenVAS::1.3.6.1.4.1.25623.1.0.90011",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "MAC Vendor isolation example",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100003",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "banned_devices",
+       "trigger": "MAC_VENDOR::42",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Ancient OS isolation example",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100004",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "banned_os",
+       "trigger": "DEVICE::28,DEVICE::29,DEVICE::30",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "P2P Isolation (snort example)",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100006",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "p2p",
+       "trigger": "suricata_event::ET P2P",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "autoreg"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Auto-register Device example",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100007",
+       "max_enable": "3",
+       "priority": "1",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "DEVICE::3,DEVICE::6,DEVICE::7,DEVICE::8,DEVICE::10,DEVICE::12,DEVICE::13",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access",
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Disable NATing Routers and APs",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100008",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "nat",
+       "trigger": "Detect::1100005,Detect::1100006,Detect::1100007,DEVICE::4",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "MAC isolation example",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100009",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "banned_devices",
+       "trigger": "MAC::^01:23:45",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Rogue DHCP",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100010",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "roguedhcp",
+       "trigger": "internal::1100010",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Bandwidth Limit example (20GB/month)",
+       "enabled": "N",
+       "grace": "0",
+       "id": "1100011",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "bandwidth_limit",
+       "trigger": "Accounting::TOT20GBM",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "dynamic",
+       "window_dynamic": "dynamic"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Device based Bandwidth Limit example (Android, 1GB/month)",
+       "enabled": "N",
+       "grace": "0",
+       "id": "1100012",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "bandwidth_limit",
+       "trigger": "(Device::202\u0026Accounting::TOT1GBM)",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "dynamic",
+       "window_dynamic": "dynamic"
+      },
+      {
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Hostname change",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100013",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "internal::hostname_change",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Connection transport change",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100014",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "internal::connection_type_change",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Wireless IPS",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1100020",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "internal::1100020",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Detect devices in VLAN 100 (triggered on DHCP or RADIUS accounting)",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100021",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "vlan::100",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "dynamic",
+       "window_dynamic": "dynamic"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Detect devices in 172.30.0.0/24 subnet (triggered on DHCP or RADIUS accounting)",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100022",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "network::172.30.0.0/24",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "dynamic",
+       "window_dynamic": "dynamic"
+      },
+      {
+       "actions": [
+        "email_admin"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Detect non Android devices in 172.31.0.0/24 subnet (needs to see DHCP traffic)",
+       "enabled": "N",
+       "grace": "120m",
+       "id": "1100023",
+       "max_enable": "3",
+       "priority": "4",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "trigger": "(device_is_not::33453\u0026network::172.31.0.0/24)",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "dynamic",
+       "window_dynamic": "dynamic"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Scan",
+       "delay_by": "0s",
+       "desc": "System Scan",
+       "enabled": "Y",
+       "grace": "1s",
+       "id": "1200001",
+       "max_enable": "0",
+       "priority": "9",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "system_scan",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "N",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Time Expiration",
+       "enabled": "Y",
+       "grace": "0",
+       "id": "1200002",
+       "max_enable": "1",
+       "priority": "9",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "time_expiration",
+       "trigger": "Accounting::TimeExpired",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "N",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Bandwidth Limit",
+       "enabled": "Y",
+       "grace": "0",
+       "id": "1200003",
+       "max_enable": "1",
+       "priority": "9",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "bandwidth_expiration",
+       "trigger": "Accounting::BandwidthExpired",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Post Reg System Scan ",
+       "enabled": "Y",
+       "grace": "1h",
+       "id": "1200004",
+       "max_enable": "0",
+       "priority": "9",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Pre Reg System Scan",
+       "enabled": "Y",
+       "grace": "1h",
+       "id": "1200005",
+       "max_enable": "0",
+       "priority": "9",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "user_template_email": "security_event-triggered",
+       "vlan": "registration",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Generic",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1300000",
+       "max_enable": "3",
+       "priority": "8",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "generic",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      },
+      {
+       "actions": [
+        "reevaluate_access"
+       ],
+       "auto_enable": "Y",
+       "button_text": "Enable Network",
+       "delay_by": "0s",
+       "desc": "Spam",
+       "enabled": "Y",
+       "grace": "120m",
+       "id": "1300001",
+       "max_enable": "3",
+       "priority": "6",
+       "recipient_template_email": "security_event-triggered",
+       "snort_rules": "local.rules,emerging-attack_response.rules,emerging-botcc.rules,emerging-exploit.rules,emerging-malware.rules,emerging-p2p.rules,emerging-scan.rules,emerging-shellcode.rules,emerging-trojan.rules,emerging-worm.rules",
+       "template": "spam",
+       "user_template_email": "security_event-triggered",
+       "vlan": "isolation",
+       "whitelisted_roles": [],
+       "window": "0s",
+       "window_dynamic": "0s"
+      }
+     ],
+     "nextCursor": 25,
+     "prevCursor": 0,
+     "status": 200,
+     "total_count": 52
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "1D",
+      "actions": [
+       "log",
+       "email_admin"
+      ],
+      "auto_enable": "Y",
+      "button_text": "Enable Network",
+      "delay_by": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "desc": "Custom event",
+      "email_recipient_message": "See [% x %]",
+      "enabled": "Y",
+      "external_command": "/bin/true",
+      "grace": {
+       "interval": 10,
+       "unit": "m"
+      },
+      "id": "1500001",
+      "max_enable": 3,
+      "not_deletable": false,
+      "not_sortable": false,
+      "priority": "2",
+      "recipient_email": null,
+      "recipient_template_email": "security_event-triggered",
+      "redirect_url": null,
+      "target_category": null,
+      "template": "generic",
+      "triggers": [
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": "00:11:22:33:44:55",
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": "r1",
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": "192.168.0.1",
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": "10861",
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       }
+      ],
+      "user_mail_message": "Hello [%name%]\nsecond line",
+      "user_template_email": "security_event-triggered",
+      "vclose": null,
+      "vlan": "r2",
+      "whitelisted_roles": [
+       "r1",
+       "guest"
+      ],
+      "window": {
+       "interval": null,
+       "unit": null
+      },
+      "window_dynamic": "dynamic"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=mac::00:11:22:33:44:55,(role::r1\u0026switch::192.168.0.1),Nessus::10861\npriority=2\ngrace=10m\nwindow=dynamic\ndelay_by=0s\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message=\u003c\u003cEOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\ntemplate=generic\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n\n[1300006]\nenabled=Y\n"
+ },
+ "patch_triggers_value": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "id": "1500001",
+     "message": "Settings updated",
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "access_duration": "1D",
+      "actions": [
+       "log",
+       "email_admin"
+      ],
+      "auto_enable": "Y",
+      "button_text": "Enable Network",
+      "delay_by": {
+       "interval": 0,
+       "unit": "s"
+      },
+      "desc": "Custom event",
+      "email_recipient_message": "See [% x %]",
+      "enabled": "Y",
+      "external_command": "/bin/true",
+      "grace": {
+       "interval": 10,
+       "unit": "m"
+      },
+      "id": "1500001",
+      "max_enable": 3,
+      "not_deletable": false,
+      "not_sortable": false,
+      "priority": "2",
+      "recipient_email": null,
+      "recipient_template_email": "security_event-triggered",
+      "redirect_url": null,
+      "target_category": null,
+      "template": "generic",
+      "triggers": [
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": "foo",
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": null,
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": "check",
+        "recorded_accounting": null,
+        "role": "r1",
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       },
+       {
+        "accounting": null,
+        "custom": null,
+        "detect": null,
+        "device": null,
+        "device_is_not": null,
+        "dhcp6_enterprise": null,
+        "dhcp6_fingerprint": null,
+        "dhcp_fingerprint": null,
+        "dhcp_vendor": null,
+        "fleetdm_cve": null,
+        "fleetdm_cve_severity_gte": null,
+        "fleetdm_policy": null,
+        "internal": null,
+        "mac": "00:11:22:33:44:77",
+        "mac_vendor": null,
+        "nessus": null,
+        "nessus6": null,
+        "network": null,
+        "nexpose_event_contains": null,
+        "nexpose_event_starts_with": null,
+        "openvas": null,
+        "provisioner": null,
+        "recorded_accounting": null,
+        "role": null,
+        "suricata_event": null,
+        "suricata_md5": null,
+        "switch": null,
+        "switch_group": null,
+        "vlan": null
+       }
+      ],
+      "user_mail_message": "Hello [%name%]\nsecond line",
+      "user_template_email": "security_event-triggered",
+      "vclose": null,
+      "vlan": "r2",
+      "whitelisted_roles": [
+       "r1",
+       "guest"
+      ],
+      "window": {
+       "interval": null,
+       "unit": null
+      },
+      "window_dynamic": "dynamic"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[1500001]\ndesc=Custom event\nenabled=Y\nactions=log,email_admin\ntrigger=detect::foo,(provisioner::check\u0026role::r1),mac::00:11:22:33:44:77\npriority=2\ngrace=10m\nwindow=dynamic\nwhitelisted_roles=r1,guest\nvlan=r2\nuser_mail_message= \u003c\u003cEOT\nHello [% ENV.BRL %]name[% ENV.BRR %]\nsecond line\nEOT\nemail_recipient_message=See [% ENV.BRL %] x [% ENV.BRR %]\naccess_duration=1D\nexternal_command=/bin/true\n\n[1500002]\ndesc=Second\nactions=close,role\nvclose=1500001\ntarget_category=r1\nwindow=3D\nmax_enable=0\nauto_enable=N\nuser_template_email=custom_not_listed\n"
+ }
+}

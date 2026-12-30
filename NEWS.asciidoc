@@ -87,6 +87,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - The scan engines configuration API (`/api/v1/config/scans`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
   - The firewall SSO configuration API (`/api/v1/config/firewalls`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
   - The routed networks configuration API (`/api/v1/config/routed_networks`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
+  - The security events configuration API (`/api/v1/config/security_events`) is served by the Go API frontend instead of the Perl API, with the same requests and responses
   - The filter engines configuration APIs (`/api/v1/config/filter_engines` and the DHCP, DNS, RADIUS, VLAN, switch and provisioning filters under it) are served by the Go API frontend instead of the Perl API, with the same requests and responses
   - Meraki MS switches detect Cisco IP phones through CDP — enable SNMP on the switch or disable "VoIP CDP Detect", see the Upgrade Guide (#9383)
   - pfflow — no consumer throughput ceiling, recovery from a stranded Kafka group offset, and `network_events` carry the switch id (#9272, #9328)

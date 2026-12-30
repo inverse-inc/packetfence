@@ -405,6 +405,10 @@ func (res *Resource) handleSearch(ctx context.Context, w http.ResponseWriter, ss
 		for _, i := range result.Items {
 			// nil when the item has no schema, as in Perl
 			item := res.cleanupItem(ctx, ss, i)
+			if item != nil {
+				hooks.CleanupItemForList(item)
+			}
+
 			if hooks.ItemShown(item) {
 				formatted = append(formatted, item)
 			}
