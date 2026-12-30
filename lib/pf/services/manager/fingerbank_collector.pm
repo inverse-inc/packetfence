@@ -23,6 +23,7 @@ use pf::file_paths qw(
 );
 use pf::constants;
 use pf::util;
+use pf::cluster;
 
 extends 'pf::services::manager';
 
@@ -39,7 +40,47 @@ sub generateConfig {
     safe_pf_run("systemctl", "set-environment", "COLLECTOR_HTTP_CERT=$server_cert");
     safe_pf_run("systemctl", "set-environment", "COLLECTOR_HTTP_KEY=$server_key");
 
+    # In a cluster the flows reach the collector through pfudpproxy on the
+    # servers of the cluster: let the collector accept from them the address of
+    # the exporter (the switch) of the NetFlow and IPFIX datagrams they relay.
+    my $sources = join(',', flow_proxy_sources($pf::cluster::cluster_enabled, \%pf::cluster::all_cluster_sections));
+    if ($sources ne '') {
+        safe_pf_run("systemctl", "set-environment", "COLLECTOR_FLOW_PROXY_SOURCES=$sources");
+    }
+    else {
+        safe_pf_run("systemctl", "unset-environment", "COLLECTOR_FLOW_PROXY_SOURCES");
+    }
+
     return $TRUE;
+}
+
+=head2 flow_proxy_sources
+
+The addresses pfudpproxy can relay flows from: the management IP of every
+server of every zone of the cluster and the management virtual IP of every
+zone, sorted and without duplicates. pfudpproxy runs on the server holding a
+virtual IP and sends from the address the kernel picks toward the collector,
+which is the management IP of that server or the virtual IP itself. Empty
+outside a cluster, where nothing relays the flows.
+
+$sections is %pf::cluster::all_cluster_sections: for each zone, its servers
+then its CLUSTER section, each with a management_ip.
+
+=cut
+
+sub flow_proxy_sources {
+    my ($cluster_enabled, $sections) = @_;
+    return () if !$cluster_enabled;
+
+    my %sources;
+    for my $zone (keys %{$sections // {}}) {
+        for my $section (@{$sections->{$zone} // []}) {
+            my $ip = ref($section) eq 'HASH' ? $section->{management_ip} : undef;
+            $sources{$ip} = 1 if defined $ip && valid_ip($ip);
+        }
+    }
+
+    return sort keys %sources;
 }
 
 =head1 AUTHOR
