@@ -69,13 +69,15 @@ var successDBConnect = false
 // NewProxy creates a new instance of proxy.
 // It sets request logger using rLogPath as output file or os.Stdout by default.
 // If whitePath of blackPath is not empty they are parsed to set endpoint lists.
-func NewProxy(ctx context.Context) *Proxy {
+func NewProxy(ctx context.Context) (*Proxy, error) {
 	p := &Proxy{}
 
 	passThrough = newProxyPassthrough(ctx)
 	passThrough.readConfig(ctx)
-	p.Configure(ctx)
-	return p
+	if err := p.Configure(ctx); err != nil {
+		return nil, err
+	}
+	return p, nil
 }
 
 // Refresh the configuration
@@ -232,16 +234,14 @@ func (p *Proxy) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 // Configure connects the proxy to the database and the API
 // (the passthrough destinations are restricted by proxiedDestinationControl)
-func (p *Proxy) Configure(ctx context.Context) {
+func (p *Proxy) Configure(ctx context.Context) error {
 
+	// DbFromConfig does no I/O, so an error is a hard DSN/driver error that
+	// retrying cannot fix: fail provisioning. Outages surface on Ping below.
 	Database, err := db.DbFromConfig(ctx)
-	for err != nil {
-		if err != nil {
-			log.LoggerWContext(ctx).Error(fmt.Sprintf("Failed to connect to the database: %s", err))
-			time.Sleep(time.Duration(5) * time.Second)
-		}
-
-		Database, err = db.DbFromConfig(ctx)
+	if err != nil {
+		log.LoggerWContext(ctx).Error(fmt.Sprintf("Invalid database configuration: %s", err))
+		return err
 	}
 
 	for !successDBConnect {
@@ -282,16 +282,7 @@ func (p *Proxy) Configure(ctx context.Context) {
 
 	p.ShowParkingPortal = sharedutils.IsEnabled(parking.ShowParkingPortal)
 
-	go func() {
-		for {
-			err = p.Db.Ping()
-			if err != nil {
-				p.Db, err = db.DbFromConfig(ctx)
-			}
-			time.Sleep(time.Duration(5) * time.Second)
-		}
-	}()
-
+	return nil
 }
 
 func (p *passthrough) readConfig(ctx context.Context) {
