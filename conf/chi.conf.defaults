@@ -222,3 +222,27 @@ expires_in=5s
 [namespace fleetdm]
 storage=distributed
 expires_in=10d
+
+[namespace portalsponsor]
+#
+# namespace portalsponsor.storage
+#
+# The storage to use for the namespace
+storage=distributed
+#
+# storage portalsponsor.expires_in
+#
+# Amount of time from the current time to expire an entry
+expires_in=120s
+
+[namespace portalstatus]
+#
+# namespace portalstatus.storage
+#
+# The storage to use for the namespace
+storage=distributed
+#
+# storage portalstatus.expires_in
+#
+# Amount of time from the current time to expire an entry
+expires_in=120s

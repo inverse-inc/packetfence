@@ -40,3 +40,5 @@ include::authentication_mechanisms_google_workspace_ldap.asciidoc[]
 
 include::authentication_mechanisms_advanced_access_control_for_admin_login.asciidoc[]
 
+include::authentication_mechanisms_single_sign_on_for_sponsors_and_self_service.asciidoc[]
+

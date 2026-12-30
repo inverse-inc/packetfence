@@ -35,6 +35,8 @@ use pf::activation;
 use fingerbank::Config;
 use captiveportal::DynamicRouting::Module::Root;
 use captiveportal::DynamicRouting::Module::RootSSO;
+use captiveportal::DynamicRouting::Module::SponsorSSO;
+use captiveportal::DynamicRouting::Module::StatusSSO;
 
 has 'session' => (is => 'rw', required => 1);
 
@@ -667,6 +669,30 @@ sub _resolve_theme_assets {
     $assets{logo}           //= $self->profile->getLogo;  # config value
 
     return \%assets;
+}
+
+=head2 isPortalSSO
+
+return $TRUE if the root module is a SponsorSSO or a StatusSSO (specialisations of RootSSO, so isRootSSO is also true)
+
+=cut
+
+sub isPortalSSO {
+    my ($self) = @_;
+    my $root_module = $self->root_module;
+    return defined $root_module && $root_module->isa("captiveportal::DynamicRouting::Module::PortalSSO")
+}
+
+=head2 isSponsorSSO
+
+return $TRUE if the root module is a SponsorSSO
+
+=cut
+
+sub isSponsorSSO {
+    my ($self) = @_;
+    my $root_module = $self->root_module;
+    return defined $root_module && $root_module->isa("captiveportal::DynamicRouting::Module::SponsorSSO")
 }
 
 =head1 AUTHOR
