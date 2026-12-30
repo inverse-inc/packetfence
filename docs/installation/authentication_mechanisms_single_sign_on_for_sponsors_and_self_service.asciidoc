@@ -1,0 +1,56 @@
+=== Single Sign-On For Sponsors And The Self-Service Portal
+
+By default, a sponsor who validates a guest request from the activation link, and
+a user who logs in to the self-service portal (`/status`), use a username and a
+password. Both pages can also offer a single sign-on (SAML, OAuth2, multi-factor
+authentication, etc) through the captive portal.
+
+==== Basic Configuration
+
+In the admin interface, go to _Configuration -> System Configuration -> Sponsor
+Login_ and enable 'SSO Status'. To only allow the single sign-on, disable 'Allow
+username and password'. These settings apply to both pages.
+
+Configure 'SSO Base URL' if the captive portal uses a different name than the
+'Hostname' and 'Domain' of 'General Configuration'.
+
+In _Configuration -> Policies and Access Control -> Connection Profiles_, create a
+connection profile:
+
+ * Root Portal Module: 'Default sponsor SSO policy'
+ * Filter: URI with value '/sponsor-sso' (the 'SSO Login Path')
+ * Sources: the authentication sources used for the login.
+
+The sources of this connection profile need:
+
+ * an *Authentication rule* that sets a role and an access duration (or an
+   unregistration date). Without it the login is refused with "You do not have
+   permission to register a device with this username". The role isn't assigned to
+   any device,
+ * for the sponsors, an *Administration rule* with the 'Mark as sponsor' action, and
+   optionally 'Set access durations' to let them choose the access duration of the
+   guest.
+
+Only the sources that prove who the user is are accepted: OAuth2, SAML and the
+internal sources with a username and a password. A guest source (Email, SMS, Null,
+etc), Kickbox or the password of the day is refused, even in a custom portal
+module.
+
+Restart `httpd.portal`. The sponsor and self-service login pages show a new 'Single
+Sign On' button (text changeable in 'Sponsor Login').
+
+==== SSO Allowed Callback Hosts
+
+After the login, the portal sends a single-use token back to the page the login
+started from, only over HTTPS and only if its host is:
+
+ * the 'Hostname' and 'Domain' of 'General Configuration', or the system host name,
+ * an IP address of the management interface or of an internal interface, of this
+   server or of a cluster member,
+ * the host of 'SSO Base URL',
+ * the 'Host in activation link' of a sponsor source,
+ * one of the hosts of 'SSO Allowed Callback Hosts' (comma-separated).
+
+If the portal is reached with another name, add it to 'SSO Allowed Callback Hosts'.
+Otherwise the login completes but the user isn't sent back to the page, and
+`packetfence.log` shows `Ignoring portal SSO callback`.
