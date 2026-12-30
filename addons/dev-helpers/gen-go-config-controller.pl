@@ -567,7 +567,11 @@ sub analyze_field {
         }
     }
     elsif ($kind eq 'toggle') {
-        $gf{toggle} = [$f->checkbox_value, $f->unchecked_value];
+        my $on = $f->checkbox_value;
+        # a number (checkbox_value => 1), before anything stringifies it
+        my $flags = B::svref_2object(\$on)->FLAGS;
+        my $numeric = ($flags & (B::SVp_IOK | B::SVp_NOK)) && !($flags & B::SVp_POK) ? 1 : 0;
+        $gf{toggle} = [$on, $f->unchecked_value, $numeric];
     }
     elsif ($kind eq 'duration') {
         @gf{qw(duration constructor)} = (1, 'DurationField(' . go_str($name) . ')');
@@ -1127,7 +1131,7 @@ sub go_field_expr {
     if (my $t = $gf->{toggle}) {
         push @parts, ($t->[0] eq 'enabled' && $t->[1] eq 'disabled')
           ? "Toggle: EnabledDisabled"
-          : "Toggle: &ToggleValues{On: " . go_str($t->[0]) . ", Off: " . go_str($t->[1]) . "}";
+          : "Toggle: &ToggleValues{On: " . go_str($t->[0]) . ", Off: " . go_str($t->[1]) . ($t->[2] ? ", Numeric: true" : "") . "}";
     }
 
     push @parts, "Obfuscated: true" if $gf->{obfuscated};

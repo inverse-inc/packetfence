@@ -15,8 +15,9 @@ or the config forms use a feature: they tell what the next resources will need.
       event loggers, MFAs, syslog forwarders, billing tiers, PKI providers,
       realms, self services, event handlers, network behavior policies,
       admin roles, scans, the DHCP, DNS, RADIUS, VLAN, switch and
-      provisioning filters and the routed networks are served in Go (the
-      `dry_run` of the event handlers is left to Perl), the other 9 config
+      provisioning filters, the routed networks and the firewalls are served
+      in Go (the `dry_run` of the event handlers is left to Perl), the
+      other 8 config
       controllers are
       still served by Perl.
       `addons/dev-helpers/gen-go-config-controller.pl --summary` ranks them by

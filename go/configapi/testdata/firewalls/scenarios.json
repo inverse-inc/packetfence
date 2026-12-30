@@ -1,0 +1,1958 @@
+{
+ "bulk_delete": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls/bulk_delete",
+    {
+     "items": [
+      "configapi_test",
+      "nope"
+     ]
+    }
+   ]
+  ]
+ },
+ "bulk_import": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls/bulk_import",
+    {
+     "items": [
+      {
+       "act_on_accounting_stop": "1",
+       "cache_timeout": 1,
+       "cache_updates": "yes",
+       "categories": [
+        "default",
+        "guest"
+       ],
+       "default_realm": "value",
+       "id": "configapi_test_import",
+       "networks": "value",
+       "password": "value",
+       "port": 1,
+       "sso_on_access_reevaluation": "1",
+       "sso_on_accounting": "1",
+       "sso_on_dhcp": "1",
+       "sso_on_role_change": "1",
+       "type": "BarracudaNG",
+       "uid": "pid",
+       "use_connector": "1",
+       "username": "value",
+       "username_format": "value"
+      },
+      {
+       "id": "configapi_test_partial"
+      },
+      {
+       "act_on_accounting_stop": "0",
+       "cache_timeout": 2,
+       "cache_updates": "yes",
+       "categories": [
+        "default",
+        "guest"
+       ],
+       "default_realm": "value1",
+       "id": "configapi_test",
+       "networks": "value1",
+       "password": "value1",
+       "port": 2,
+       "sso_on_access_reevaluation": "0",
+       "sso_on_accounting": "0",
+       "sso_on_dhcp": "0",
+       "sso_on_role_change": "0",
+       "type": "BarracudaNG",
+       "uid": "802.1x",
+       "use_connector": "0",
+       "username": "value1",
+       "username_format": "value1"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test_import",
+    null
+   ]
+  ]
+ },
+ "bulk_update": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewalls/bulk_update",
+    {
+     "items": [
+      {
+       "act_on_accounting_stop": "0",
+       "cache_timeout": 2,
+       "cache_updates": "yes",
+       "categories": [
+        "default",
+        "guest"
+       ],
+       "default_realm": "value1",
+       "id": "configapi_test",
+       "networks": "value1",
+       "password": "value1",
+       "port": 2,
+       "sso_on_access_reevaluation": "0",
+       "sso_on_accounting": "0",
+       "sso_on_dhcp": "0",
+       "sso_on_role_change": "0",
+       "type": "BarracudaNG",
+       "uid": "802.1x",
+       "use_connector": "0",
+       "username": "value1",
+       "username_format": "value1"
+      },
+      {
+       "act_on_accounting_stop": "0",
+       "cache_timeout": 2,
+       "cache_updates": "yes",
+       "categories": [
+        "default",
+        "guest"
+       ],
+       "default_realm": "value1",
+       "id": "configapi_test",
+       "networks": "value1",
+       "password": "value1",
+       "port": 2,
+       "sso_on_access_reevaluation": "0",
+       "sso_on_accounting": "0",
+       "sso_on_dhcp": "0",
+       "sso_on_role_change": "0",
+       "type": "BarracudaNG",
+       "uid": "802.1x",
+       "use_connector": "0",
+       "username": "value1",
+       "username_format": "value1"
+      }
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "create_BarracudaNG": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_Checkpoint": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "Checkpoint",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_CiscoIsePic": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "CiscoIsePic",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_ContentKeeper": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "ContentKeeper",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_FamilyZone": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "deviceid": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "FamilyZone",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_FortiGate": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "FortiGate",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_Iboss": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "nac_name": "value",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "Iboss",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_JSONRPC": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "JSONRPC",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_JuniperSRX": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "JuniperSRX",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_LightSpeedRocket": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "LightSpeedRocket",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_PaloAlto": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "transport": "syslog",
+     "type": "PaloAlto",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value",
+     "vsys": 1
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_SmoothWall": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "SmoothWall",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_WatchGuard": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "WatchGuard",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ]
+  ]
+ },
+ "create_bad_type": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "nope",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "create_bad_values": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": -1,
+     "cache_updates": "yes",
+     "categories": [
+      "nope",
+      "default"
+     ],
+     "default_realm": "value",
+     "id": "bad",
+     "networks": "value",
+     "password": "value",
+     "port": 70000,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "nope",
+     "use_connector": "maybe",
+     "username": "value",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "create_duplicate": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "create_empty_category": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      ""
+     ],
+     "default_realm": "value",
+     "id": "cat",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/cat",
+    null
+   ]
+  ]
+ },
+ "create_missing_password": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "create_missing_username": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "id": "configapi_test",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "create_no_id": {
+  "file": "",
+  "steps": [
+   [
+    "POST",
+    "/api/v1/config/firewalls",
+    {
+     "act_on_accounting_stop": "1",
+     "cache_timeout": 1,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value",
+     "networks": "value",
+     "password": "value",
+     "port": 1,
+     "sso_on_access_reevaluation": "1",
+     "sso_on_accounting": "1",
+     "sso_on_dhcp": "1",
+     "sso_on_role_change": "1",
+     "type": "BarracudaNG",
+     "uid": "pid",
+     "use_connector": "1",
+     "username": "value",
+     "username_format": "value"
+    }
+   ]
+  ]
+ },
+ "custom_reads": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/firewalls",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "delete": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "DELETE",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ],
+   [
+    "DELETE",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_act_on_accounting_stop_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "act_on_accounting_stop": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_act_on_accounting_stop_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "act_on_accounting_stop": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_act_on_accounting_stop_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "act_on_accounting_stop": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_timeout_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_timeout": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_timeout_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_timeout": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_timeout_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_timeout": 2
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_updates_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_updates": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_updates_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_updates": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_cache_updates_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "cache_updates": "yes"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_categories_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "categories": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_categories_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "categories": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_categories_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "categories": [
+      "default",
+      "guest"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_default_realm_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "default_realm": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_default_realm_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "default_realm": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_default_realm_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "default_realm": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_networks_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "networks": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_networks_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "networks": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_networks_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "networks": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_password_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "password": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_password_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "password": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_password_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "password": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_port_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "port": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_port_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "port": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_port_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "port": 2
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_access_reevaluation_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_access_reevaluation": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_access_reevaluation_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_access_reevaluation": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_access_reevaluation_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_access_reevaluation": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_accounting_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_accounting": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_accounting_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_accounting": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_accounting_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_accounting": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_dhcp_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_dhcp": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_dhcp_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_dhcp": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_dhcp_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_dhcp": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_role_change_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_role_change": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_role_change_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_role_change": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_sso_on_role_change_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "sso_on_role_change": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_uid_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "uid": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_uid_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "uid": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_uid_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "uid": "802.1x"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_use_connector_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "use_connector": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_use_connector_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "use_connector": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_use_connector_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "use_connector": "0"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_format_empty": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username_format": ""
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_format_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username_format": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_format_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username_format": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_null": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username": null
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "patch_username_value": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "username": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "act_on_accounting_stop": "0",
+     "cache_timeout": 2,
+     "cache_updates": "yes",
+     "categories": [
+      "default",
+      "guest"
+     ],
+     "default_realm": "value1",
+     "networks": "value1",
+     "password": "value1",
+     "port": 2,
+     "sso_on_access_reevaluation": "0",
+     "sso_on_accounting": "0",
+     "sso_on_dhcp": "0",
+     "sso_on_role_change": "0",
+     "type": "BarracudaNG",
+     "uid": "802.1x",
+     "use_connector": "0",
+     "username": "value1",
+     "username_format": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "put_required_only": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PUT",
+    "/api/v1/config/firewall/configapi_test",
+    {
+     "password": "value1",
+     "type": "BarracudaNG",
+     "username": "value1"
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/configapi_test",
+    null
+   ]
+  ]
+ },
+ "reads": {
+  "file": "",
+  "steps": [
+   [
+    "GET",
+    "/api/v1/config/firewalls",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?raw=1",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=BarracudaNG",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=Checkpoint",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=CiscoIsePic",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=ContentKeeper",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=FamilyZone",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=FortiGate",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=Iboss",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=JSONRPC",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=JuniperSRX",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=LightSpeedRocket",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=PaloAlto",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=SmoothWall",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=WatchGuard",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewalls?type=nope",
+    null
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewall/nope",
+    null
+   ],
+   [
+    "OPTIONS",
+    "/api/v1/config/firewall/nope",
+    null
+   ],
+   [
+    "POST",
+    "/api/v1/config/firewalls/search",
+    {
+     "query": {
+      "field": "id",
+      "op": "equals",
+      "value": "configapi_test"
+     }
+    }
+   ]
+  ]
+ },
+ "sort": {
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n\n[configapi_test2]\ntype=BarracudaNG\npassword=value\nport=1\ncategories=default,guest\nuid=pid\ncache_updates=yes\ncache_timeout=1\nnetworks=value\nusername_format=value\ndefault_realm=value\nuse_connector=1\nact_on_accounting_stop=1\nsso_on_access_reevaluation=1\nsso_on_role_change=1\nsso_on_accounting=1\nsso_on_dhcp=1\nusername=value\n",
+  "steps": [
+   [
+    "PATCH",
+    "/api/v1/config/firewalls/sort_items",
+    {
+     "items": [
+      "configapi_test2",
+      "configapi_test"
+     ]
+    }
+   ],
+   [
+    "GET",
+    "/api/v1/config/firewalls?fields=id",
+    null
+   ]
+  ]
+ }
+}

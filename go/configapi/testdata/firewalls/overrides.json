@@ -1,0 +1,161 @@
+{
+ "bulk_import": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "isNew": true,
+       "item": {
+        "act_on_accounting_stop": "1",
+        "cache_timeout": 1,
+        "cache_updates": "yes",
+        "categories": [
+         "default",
+         "guest"
+        ],
+        "default_realm": "value",
+        "id": "configapi_test_import",
+        "networks": "value",
+        "password": "value",
+        "port": 1,
+        "sso_on_access_reevaluation": "1",
+        "sso_on_accounting": "1",
+        "sso_on_dhcp": "1",
+        "sso_on_role_change": "1",
+        "type": "BarracudaNG",
+        "uid": "pid",
+        "use_connector": "1",
+        "username": "value",
+        "username_format": "value"
+       },
+       "status": 200
+      },
+      {
+       "item": {
+        "id": "configapi_test_partial"
+       },
+       "message": "Unable to validate: 'type field is required'",
+       "status": 422
+      },
+      {
+       "isNew": false,
+       "item": {
+        "act_on_accounting_stop": "0",
+        "cache_timeout": 2,
+        "cache_updates": "yes",
+        "categories": [
+         "default",
+         "guest"
+        ],
+        "default_realm": "value1",
+        "id": "configapi_test",
+        "networks": "value1",
+        "password": "value1",
+        "port": 2,
+        "sso_on_access_reevaluation": "0",
+        "sso_on_accounting": "0",
+        "sso_on_dhcp": "0",
+        "sso_on_role_change": "0",
+        "type": "BarracudaNG",
+        "uid": "802.1x",
+        "use_connector": "0",
+        "username": "value1",
+        "username_format": "value1"
+       },
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "act_on_accounting_stop": "1",
+      "cache_timeout": 1,
+      "cache_updates": "yes",
+      "categories": [
+       "default",
+       "guest"
+      ],
+      "default_realm": "value",
+      "id": "configapi_test_import",
+      "networks": "value",
+      "not_deletable": false,
+      "not_sortable": false,
+      "password": "value",
+      "port": 1,
+      "sso_on_access_reevaluation": "1",
+      "sso_on_accounting": "1",
+      "sso_on_dhcp": "1",
+      "sso_on_role_change": "1",
+      "type": "BarracudaNG",
+      "uid": "pid",
+      "use_connector": "1",
+      "username": "value",
+      "username_format": "value"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=PF_ENC[data:xgLIUUVb,iv:36JCmTWX2X1PKhP3,tag:gry0ukIiAYod1xOdXlSNPg==,ad:]\nport=2\ncategories=default,guest\nuid=802.1x\ncache_updates=yes\ncache_timeout=2\nnetworks=value1\nusername_format=value1\ndefault_realm=value1\nuse_connector=0\nact_on_accounting_stop=0\nsso_on_access_reevaluation=0\nsso_on_role_change=0\nsso_on_accounting=0\nsso_on_dhcp=0\nusername=value1\n\n[configapi_test_import]\nact_on_accounting_stop=1\ncache_timeout=1\ncache_updates=yes\ncategories=default,guest\ndefault_realm=value\nnetworks=value\npassword=PF_ENC[data:9UEWTWA=,iv:R1BECckm+ALp3fmt,tag:zUW4MDoy9VdkI50Sgvlwng==,ad:]\nport=1\nsso_on_access_reevaluation=1\nsso_on_accounting=1\nsso_on_dhcp=1\nsso_on_role_change=1\ntype=BarracudaNG\nuid=pid\nuse_connector=1\nusername=value\nusername_format=value\n"
+ },
+ "bulk_update": {
+  "results": [
+   {
+    "code": 200,
+    "body": {
+     "items": [
+      {
+       "id": "configapi_test",
+       "index": 0,
+       "status": 200
+      },
+      {
+       "id": "configapi_test",
+       "index": 1,
+       "status": 200
+      }
+     ],
+     "status": 200
+    }
+   },
+   {
+    "code": 200,
+    "body": {
+     "item": {
+      "act_on_accounting_stop": "0",
+      "cache_timeout": 2,
+      "cache_updates": "yes",
+      "categories": [
+       "default",
+       "guest"
+      ],
+      "default_realm": "value1",
+      "id": "configapi_test",
+      "networks": "value1",
+      "not_deletable": false,
+      "not_sortable": false,
+      "password": "value1",
+      "port": 2,
+      "sso_on_access_reevaluation": "0",
+      "sso_on_accounting": "0",
+      "sso_on_dhcp": "0",
+      "sso_on_role_change": "0",
+      "type": "BarracudaNG",
+      "uid": "802.1x",
+      "use_connector": "0",
+      "username": "value1",
+      "username_format": "value1"
+     },
+     "status": 200
+    }
+   }
+  ],
+  "file": "[configapi_test]\ntype=BarracudaNG\npassword=PF_ENC[data:4U+LmXL2,iv:xjy6QjNpqxSikUJi,tag:1q7HhnbOjjIgdxKP+BrkSw==,ad:]\nport=2\ncategories=default,guest\nuid=802.1x\ncache_updates=yes\ncache_timeout=2\nnetworks=value1\nusername_format=value1\ndefault_realm=value1\nuse_connector=0\nact_on_accounting_stop=0\nsso_on_access_reevaluation=0\nsso_on_role_change=0\nsso_on_accounting=0\nsso_on_dhcp=0\nusername=value1\n"
+ }
+}
