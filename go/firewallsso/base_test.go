@@ -305,6 +305,35 @@ func TestFormatUsername(t *testing.T) {
 	}
 }
 
+// A skipped SSO is logged at INFO once per interval for each firewall and
+// reason: the first device refused for a reason is visible in packetfence.log,
+// the following ones within the interval go to the debug log
+func TestSkippedSSOLogLimiter(t *testing.T) {
+	skippedSSOLogs = &warningLimiter{last: map[string]time.Time{}}
+	start := time.Now()
+	if !skippedSSOLogged("fw1", "status", start) {
+		t.Error("the first skip of a firewall for a reason is logged")
+	}
+	if skippedSSOLogged("fw1", "status", start.Add(time.Minute)) {
+		t.Error("the same reason within the interval is not logged again")
+	}
+	if !skippedSSOLogged("fw1", "role", start.Add(time.Minute)) {
+		t.Error("another reason of the same firewall is logged")
+	}
+	if !skippedSSOLogged("fw1", "start-network", start.Add(time.Minute)) {
+		t.Error("a Start skipped for its network is logged")
+	}
+	if !skippedSSOLogged("fw1", "stop-network", start.Add(time.Minute)) {
+		t.Error("a Stop skipped for its network is logged, even right after a Start")
+	}
+	if !skippedSSOLogged("fw2", "status", start.Add(time.Minute)) {
+		t.Error("the same reason of another firewall is logged")
+	}
+	if !skippedSSOLogged("fw1", "status", start.Add(ssoLogInterval)) {
+		t.Error("the reason is logged again once the interval is over")
+	}
+}
+
 // The warning about a firewall without any role is logged once per interval
 // and per firewall, not for every SSO event
 func TestNoRoleWarningLimiter(t *testing.T) {
@@ -319,7 +348,7 @@ func TestNoRoleWarningLimiter(t *testing.T) {
 	if !l.shouldWarn("fw2", start.Add(time.Minute)) {
 		t.Error("another firewall gets its own warning")
 	}
-	if !l.shouldWarn("fw1", start.Add(noRoleWarningInterval)) {
+	if !l.shouldWarn("fw1", start.Add(ssoLogInterval)) {
 		t.Error("the warning is logged again once the interval is over")
 	}
 }
