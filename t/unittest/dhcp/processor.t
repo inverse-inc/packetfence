@@ -46,7 +46,10 @@ use pf::dhcp::processor;
 {
     no warnings qw(redefine once);
     my %nodes;
-    local *pf::dhcp::processor::node_attributes = sub { $nodes{$_[0]} };
+    local *pf::dhcp::processor::_node_detect_date = sub {
+        my $n = $nodes{$_[0]};
+        return (ref($n) eq 'HASH' && defined $n->{detect_date}) ? $n->{detect_date} : '';
+    };
 
     my $client = FakeClient->new;
     my $processor = pf::dhcp::processor->new(apiClient => $client, filterEngine => FakeFilterEngine->new);

@@ -36,6 +36,7 @@ use pf::constants::IP qw($IPV4 $IPV6);
 use pf::constants::firewallsso qw ($DHCP);
 use pf::log;
 use pf::node;
+use pf::dal::node;
 use pf::util;
 use List::Util qw(any);
 
@@ -241,6 +242,27 @@ sub processIPTasks {
 }
 
 
+=head2 _node_detect_date
+
+The detect_date of a node, or '' when there is no node (or no detect_date yet).
+Reads only that column, not the whole node row, so the per-packet signature
+suppression path in processFingerbank stays cheap.
+
+=cut
+
+sub _node_detect_date {
+    my ($mac) = @_;
+    my ($status, $iter) = pf::dal::node->search(
+        -where   => { mac => $mac },
+        -columns => [qw(detect_date)],
+        -limit   => 1,
+    );
+    return '' unless $iter;
+    my $items = $iter->all(undef);
+    return '' unless $items && @$items && defined $items->[0]{detect_date};
+    return $items->[0]{detect_date};
+}
+
 =head2 processFingerbank
 
 Fingerbank processing part of the DHCP flow
@@ -277,8 +299,7 @@ sub processFingerbank {
         # recreated since the last packet (no node, or a node with no
         # detect_date yet, yields an empty prefix) is profiled again.
         my $mac = $fingerbank_args->{mac};
-        my $node = node_attributes($mac);
-        my $detect_date = (ref($node) eq 'HASH' && defined($node->{detect_date})) ? $node->{detect_date} : '';
+        my $detect_date = _node_detect_date($mac);
         my $signature = $detect_date . '|'
                       . ($fingerbank_args->{dhcp_fingerprint} // '') . '|'
                       . ($fingerbank_args->{dhcp_vendor} // '') . '|'
