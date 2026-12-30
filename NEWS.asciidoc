@@ -130,6 +130,7 @@ For a list of compatibility related changes see the <<PacketFence_Upgrade_Guide.
   - packetfence-tracking-config works on installs that initialized conf/.git before the git safe.directory was added (#7600)
   - External portal release forms (AeroHIVE, Cambium, CoovaChilli, F5, FortiGate, Meraki, Mikrotik, Mojo, Ruckus, Xirrus) — the session values are escaped, a form action or redirection must be an http or https URL, and the Xirrus logon URL parameters are URL-encoded (#9801)
   - LDAP sources reached through a connector send the configured server name as SNI and, with "SSL Verify Mode" Optional or Required, verify the certificate against it instead of the connector endpoint (#8084)
+  - The LDAP browser (pfldapexplorer) and the LDAP source checks of pfstats apply the source's SSL verify mode, CA file and client certificate instead of always skipping certificate verification. Their container mounts `/usr/local/pf/conf` and `/usr/local/pf/raddb/certs`, so a CA or client certificate file referenced by a source must sit under one of these (#8754)
   - Inline: pfipset starts again on layer 2 networks with registered or isolated nodes (#9350)
   - iptables — `services.iptables` / `services.ip6tables` disabled is now honoured, and the admin UI shows the right ip6tables status (#9466, #9322)
   - pfconnector — switches defined by subnet reach the remote connectors, LDAP sources with a hostname work through the connector, and in Kubernetes dynreverse dials the right instance and connector env vars reach mod_perl (#9409, #9394, #9301, #9334)

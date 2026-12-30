@@ -24,6 +24,7 @@ import (
 	radius "github.com/inverse-inc/go-radius"
 	"github.com/inverse-inc/go-utils/log"
 	"github.com/inverse-inc/go-utils/sharedutils"
+	"github.com/inverse-inc/packetfence/go/common/ldapClient"
 	"github.com/inverse-inc/packetfence/go/connector"
 	"github.com/inverse-inc/packetfence/go/db"
 	"github.com/inverse-inc/packetfence/go/pfconfigdriver"
@@ -157,28 +158,48 @@ type ldaptype struct{}
 
 func (s ldaptype) Test(source interface{}, ctx context.Context) {
 	t := StatsdClient.NewTiming()
-	sources := source.(pfconfigdriver.AuthenticationSourceLdap).Host
-	for num, src := range sources {
-		dst, err := getDst(ctx, "tcp", src, source.(pfconfigdriver.AuthenticationSourceLdap).Port, bool(source.(pfconfigdriver.AuthenticationSourceLdap).UseConnector))
+	ldapSource := source.(pfconfigdriver.AuthenticationSourceLdap)
+	statPrefix := "source." + ldapSource.Type + "." + ldapSource.PfconfigHashNS
+	sources := ldapSource.Host
+	var baseTLSConfig *tls.Config
+	if ldapSource.Encryption == "ssl" || ldapSource.Encryption == "starttls" {
+		var err error
+		baseTLSConfig, err = ldapClient.TLSConfig(ldapSource, "")
 		if err != nil {
-			log.LoggerWContext(ctx).Error(fmt.Sprintf("Error getting destination for LDAP source %s: %s", source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS, err.Error()))
-			StatsdClient.Gauge("source."+source.(pfconfigdriver.AuthenticationSourceLdap).Type+"."+source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS+strconv.Itoa(num), 0)
+			log.LoggerWContext(ctx).Error("Invalid TLS settings for the LDAP source " + ldapSource.PfconfigHashNS + ": " + err.Error())
+			for num := range sources {
+				StatsdClient.Gauge(statPrefix+strconv.Itoa(num), 0)
+			}
+			return
+		}
+	}
+	for num, src := range sources {
+		dst, err := getDst(ctx, "tcp", src, ldapSource.Port, bool(ldapSource.UseConnector))
+		if err != nil {
+			log.LoggerWContext(ctx).Error(fmt.Sprintf("Error getting destination for LDAP source %s: %s", ldapSource.PfconfigHashNS, err.Error()))
+			StatsdClient.Gauge(statPrefix+strconv.Itoa(num), 0)
 			continue
 		}
 		var l *ldap.Conn
-		if source.(pfconfigdriver.AuthenticationSourceLdap).Encryption != "ssl" {
+		var tlsConfig *tls.Config
+		if baseTLSConfig != nil {
+			// verify against the configured host: dst is the connector's endpoint when one is used
+			tlsConfig = baseTLSConfig.Clone()
+			tlsConfig.ServerName = src
+		}
+		if ldapSource.Encryption != "ssl" {
 			l, err = ldap.Dial("tcp", dst)
 		} else {
-			l, err = ldap.DialTLS("tcp", dst, &tls.Config{InsecureSkipVerify: true})
+			l, err = ldap.DialTLS("tcp", dst, tlsConfig)
 		}
 		if err != nil {
-			StatsdClient.Gauge("source."+source.(pfconfigdriver.AuthenticationSourceLdap).Type+"."+source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS+strconv.Itoa(num), 0)
+			StatsdClient.Gauge(statPrefix+strconv.Itoa(num), 0)
 			log.LoggerWContext(ctx).Error("Error connecting to LDAP source: " + err.Error())
 		} else {
 			defer l.Close()
 			// Reconnect with TLS
-			if source.(pfconfigdriver.AuthenticationSourceLdap).Encryption == "starttls" {
-				err = l.StartTLS(&tls.Config{InsecureSkipVerify: true})
+			if ldapSource.Encryption == "starttls" {
+				err = l.StartTLS(tlsConfig)
 
 				if err != nil {
 					log.LoggerWContext(ctx).Crit("Error connecting to LDAP source using TLS: " + err.Error())
@@ -186,19 +207,19 @@ func (s ldaptype) Test(source interface{}, ctx context.Context) {
 			}
 
 			// First bind with a read only user
-			timeout, err := strconv.Atoi(source.(pfconfigdriver.AuthenticationSourceLdap).ReadTimeout)
+			timeout, err := strconv.Atoi(ldapSource.ReadTimeout)
 			if err != nil {
 				log.LoggerWContext(ctx).Crit("Error parsing read timeout of LDAP source" + err.Error())
 			}
 
 			l.SetTimeout(time.Duration(timeout) * time.Second)
-			err = l.Bind(source.(pfconfigdriver.AuthenticationSourceLdap).BindDN, source.(pfconfigdriver.AuthenticationSourceLdap).Password.String())
+			err = l.Bind(ldapSource.BindDN, ldapSource.Password.String())
 			if err != nil {
-				StatsdClient.Gauge("source."+source.(pfconfigdriver.AuthenticationSourceLdap).Type+"."+source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS+strconv.Itoa(num), 0)
+				StatsdClient.Gauge(statPrefix+strconv.Itoa(num), 0)
 			} else {
-				StatsdClient.Gauge("source."+source.(pfconfigdriver.AuthenticationSourceLdap).Type+"."+source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS+strconv.Itoa(num), 1)
+				StatsdClient.Gauge(statPrefix+strconv.Itoa(num), 1)
 			}
-			t.Send("source." + source.(pfconfigdriver.AuthenticationSourceLdap).Type + "." + source.(pfconfigdriver.AuthenticationSourceLdap).PfconfigHashNS + strconv.Itoa(num))
+			t.Send(statPrefix + strconv.Itoa(num))
 		}
 	}
 }
