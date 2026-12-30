@@ -36,6 +36,7 @@ use pf::constants::IP qw($IPV4 $IPV6);
 use pf::constants::firewallsso qw ($DHCP);
 use pf::log;
 use pf::node;
+use pf::dal::node;
 use pf::util;
 use List::Util qw(any);
 
@@ -106,6 +107,13 @@ my $sso_refresh_cache = CHI->new( driver => 'RawMemory', datastore => $sso_refre
 # the [storage fingerbank]
 # expires_in (24h) — long enough to suppress renewal storms, short enough
 # that updated Fingerbank signatures get re-applied within a day.
+#
+# The signature also carries the node's detect_date. Deleting a node leaves
+# this per-worker cache untouched, so a device deleted then reconnecting with
+# the same fingerprint would otherwise be suppressed for up to a day and the
+# recreated node would never get its device type (nor the security events
+# triggered by it). Every node insert stamps detect_date (pf::dal::node), so a
+# recreated node always carries a new one and misses the cache.
 my $fingerbank_signature_hash = {};
 my $fingerbank_signature_cache = CHI->new( driver => 'RawMemory', datastore => $fingerbank_signature_hash );
 Readonly::Scalar my $FINGERBANK_SIGNATURE_TTL => 86400;
@@ -234,6 +242,27 @@ sub processIPTasks {
 }
 
 
+=head2 _node_detect_date
+
+The detect_date of a node, or '' when there is no node (or no detect_date yet).
+Reads only that column, not the whole node row, so the per-packet signature
+suppression path in processFingerbank stays cheap.
+
+=cut
+
+sub _node_detect_date {
+    my ($mac) = @_;
+    my ($status, $iter) = pf::dal::node->search(
+        -where   => { mac => $mac },
+        -columns => [qw(detect_date)],
+        -limit   => 1,
+    );
+    return '' unless $iter;
+    my $items = $iter->all(undef);
+    return '' unless $items && @$items && defined $items->[0]{detect_date};
+    return $items->[0]{detect_date};
+}
+
 =head2 processFingerbank
 
 Fingerbank processing part of the DHCP flow
@@ -266,8 +295,13 @@ sub processFingerbank {
         # signature must cover every field mapped into fingerbank_args that
         # influences classification, including the DHCPv6-derived ones, or a
         # change in only the DHCPv6 fingerprint/enterprise would be suppressed.
+        # It is prefixed with the node's detect_date so a node deleted and
+        # recreated since the last packet (no node, or a node with no
+        # detect_date yet, yields an empty prefix) is profiled again.
         my $mac = $fingerbank_args->{mac};
-        my $signature = ($fingerbank_args->{dhcp_fingerprint} // '') . '|'
+        my $detect_date = _node_detect_date($mac);
+        my $signature = $detect_date . '|'
+                      . ($fingerbank_args->{dhcp_fingerprint} // '') . '|'
                       . ($fingerbank_args->{dhcp_vendor} // '') . '|'
                       . ($fingerbank_args->{computername} // '') . '|'
                       . ($fingerbank_args->{dhcp6_fingerprint} // '') . '|'
