@@ -65,7 +65,12 @@ ok(!$ROOT->is_valid_callback('https://pf.pfdemo.org/status/login'), 'not a callb
 }
 
 # Sources
-sub source { my ($type) = @_; pf::authentication::newAuthenticationSource($type, "test_$type", {}) }
+# Without the constructor, which needs the settings of each type
+sub source {
+    my ($type) = @_;
+    my $class = "pf::Authentication::Source::${type}Source";
+    return bless { id => "test_$type", map { $_ => $class->meta->find_attribute_by_name($_)->default } qw(type class) }, $class;
+}
 for my $type (qw(LDAP AD SQL SAML Google OpenID)) {
     ok($SELF->is_trusted_source(source($type)), "$type source is trusted");
 }
