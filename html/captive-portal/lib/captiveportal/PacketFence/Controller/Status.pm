@@ -176,12 +176,12 @@ sub login : Local {
         template => 'status/login.html',
         title => "Status - Login",
     );
-    # Single sign-on through the SelfRegSSO root module, back to this page
-    $self->stashSsoLogin($c, '/status/login');
+    # Single sign-on through the StatusSSO root module, back to this page
+    $self->stashSsoLogin($c, 'status', '/status/login');
     if ( my $token = $request->param('token') ) {
-        $self->loginFromSsoToken($c, $token);
+        $self->loginFromSsoToken($c, 'status', $token);
     }
-    elsif ( all_defined( $username, $password ) && $self->ssoPasswordLoginAllowed ) {
+    elsif ( all_defined( $username, $password ) && $self->ssoPasswordLoginAllowed('status') ) {
         $c->forward(Authenticate => 'authenticationLogin');
     }
     else {

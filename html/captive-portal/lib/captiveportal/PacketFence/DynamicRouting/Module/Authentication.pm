@@ -178,11 +178,11 @@ sub execute_actions {
     my ($self) = @_;
 
     $self->SUPER::execute_actions();
-    $self->execute_sponsor_actions() if $self->app->isSelfRegSSO;
+    $self->execute_sponsor_actions() if $self->app->isSponsorSSO;
 
-    # Admin SSO only needs an access level. Self-registration SSO must still match a
+    # Admin SSO only needs an access level. The portal SSO must still match a
     # regular authentication rule (role + access duration); mark_as_sponsor is optional on top of it.
-    if ($self->app->isRootSSO and !$self->app->isSelfRegSSO and defined($self->new_node_info->{access_level})) {
+    if ($self->app->isRootSSO and !$self->app->isPortalSSO and defined($self->new_node_info->{access_level})) {
         get_logger->debug(sub { use Data::Dumper; "new_node_info after auth module actions : ".Dumper($self->new_node_info) });
         return $TRUE;
     }
@@ -218,7 +218,7 @@ sub execute_actions {
 
 =head2 execute_sponsor_actions
 
-Evaluate the sponsor rights of the user, for the page the SelfRegSSO token is for.
+Evaluate the sponsor rights of the user, for the sponsor activation link.
 Only done there, so the other portal logins don't match the administration rules
 for nothing. An action configured on the module was already executed.
 
@@ -235,14 +235,14 @@ sub execute_sponsor_actions {
 =head2 actions_allow_registration
 
 Whether the node info computed by the actions lets the user through: an admin
-access level on the admin SSO portal (not on the SelfRegSSO one), or what
+access level on the admin SSO portal (not on the sponsor and self-service ones), or what
 L</new_node_info_allows_registration> requires. Shared by L</execute_actions> and the checks made before it runs.
 
 =cut
 
 sub actions_allow_registration {
     my ($self) = @_;
-    return (($self->app->isRootSSO && !$self->app->isSelfRegSSO && defined($self->new_node_info->{access_level}))
+    return (($self->app->isRootSSO && !$self->app->isPortalSSO && defined($self->new_node_info->{access_level}))
         || $self->new_node_info_allows_registration()) ? $TRUE : $FALSE;
 }
 

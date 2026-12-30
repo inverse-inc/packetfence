@@ -1,40 +1,30 @@
-package captiveportal::PacketFence::DynamicRouting::Module::SelfRegSSO;
+package captiveportal::PacketFence::DynamicRouting::Module::PortalSSO;
 
 =head1 NAME
 
-DynamicRouting::Module::SelfRegSSO
+DynamicRouting::Module::PortalSSO
 
 =head1 DESCRIPTION
 
-Root module used to authenticate a user through the portal sources (SAML, OAuth,
-MFA, ...) on behalf of another portal page: the sponsor activation link
-(/activate/email/sponsor/<code>) or the self-service login (/status/login).
+Base of the root modules that authenticate a user through the portal sources (SAML,
+OAuth, MFA, ...) on behalf of another portal page: SponsorSSO for the sponsor activation
+link, StatusSSO for the self-service login.
 
 That page sends the browser here with a callback and a state. The chained modules
-authenticate the user, and the result (pid, source, mark_as_sponsor,
-access_durations, state) is stored under a random token in the portalselfreg
-namespace before redirecting back to the callback. The token namespace isn't the
-one of RootSSO, so a token can never be exchanged for an admin session.
+authenticate the user, and the result (pid, source, state, ...) is stored under a random
+token before redirecting back to the callback. Each root module has its own settings and
+its own token namespace, so a token can't be used on the page of another one, nor be
+exchanged for an admin session (RootSSO).
 
-Settings come from the [self_reg_login] section.
+A subclass defines cache, sso_config_section, sso_name, sso_target and callback_path_regex.
 
 =cut
 
 use Moose;
 extends 'captiveportal::DynamicRouting::Module::RootSSO';
 
-use pf::CHI;
 use pf::log;
-use pf::authentication;
 use pf::constants qw($TRUE $FALSE);
-
-sub cache { return pf::CHI->new(namespace => 'portalselfreg'); }
-
-sub sso_config_section { return 'self_reg_login' }
-
-sub sso_name { return 'portal SSO' }
-
-sub sso_target { return 'sponsor activation or self-service login' }
 
 # Sources of the internal class that don't prove who the user is: Kickbox only checks that
 # an e-mail address exists, the password of the day is shared
@@ -42,7 +32,7 @@ our %UNTRUSTED_SOURCE_TYPES = map { $_ => 1 } qw(Kickbox Potd);
 
 =head2 is_valid_callback_path
 
-The token is only sent to the sponsor activation link or to the self-service login page
+The token is only sent to the page this root module is for
 
 =cut
 
@@ -50,25 +40,8 @@ sub is_valid_callback_path {
     my ($self, $uri) = @_;
     # ?token= is appended to the callback
     return $FALSE if defined($uri->query) || defined($uri->fragment);
-    return ($uri->path // '') =~ m{^/(?:activate/email/sponsor/[^/]+|status/login)\z} ? $TRUE : $FALSE;
+    return ($uri->path // '') =~ $self->callback_path_regex ? $TRUE : $FALSE;
 }
-
-=head2 allowed_callback_hosts
-
-Also the activation domains of the sponsor sources, since the sponsor activation link is on them
-
-=cut
-
-around 'allowed_callback_hosts' => sub {
-    my ($orig, $self) = @_;
-    my @hosts = $self->$orig();
-    for my $source (@{ pf::authentication::getAuthenticationSourcesByType('SponsorEmail') // [] }) {
-        my $domain = $source->{activation_domain} // '';
-        $domain =~ s/:\d+$//;
-        push @hosts, lc($domain) if length($domain);
-    }
-    return @hosts;
-};
 
 =head2 execute_child
 
@@ -98,7 +71,7 @@ sub is_trusted_source {
 
 =head2 can_issue_token
 
-Any user authenticated by a trusted source gets a token: the page it is for checks if the user is a sponsor
+Any user authenticated by a trusted source gets a token: the page it is for checks the rights of the user
 
 =cut
 
@@ -106,7 +79,7 @@ sub can_issue_token {
     my ($self) = @_;
     my $source = $self->app->session->{source};
     unless ($self->is_trusted_source($source)) {
-        get_logger->warn("Portal SSO denied for " . ($self->username // 'unknown user') . ": source " . (defined($source) ? $source->id : 'unknown') . " can't be used for a single sign-on");
+        get_logger->warn($self->sso_name . " denied for " . ($self->username // 'unknown user') . ": source " . (defined($source) ? $source->id : 'unknown') . " can't be used for a single sign-on");
         return $FALSE;
     }
     return $TRUE;

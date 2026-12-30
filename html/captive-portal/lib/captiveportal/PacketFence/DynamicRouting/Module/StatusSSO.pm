@@ -1,17 +1,31 @@
-package captiveportal::DynamicRouting::Module::SelfRegSSO;
-use Moose;
-
-BEGIN { extends 'captiveportal::PacketFence::DynamicRouting::Module::SelfRegSSO'; }
+package captiveportal::PacketFence::DynamicRouting::Module::StatusSSO;
 
 =head1 NAME
 
-captiveportal::DynamicRouting::Module::SelfRegSSO - Self-registration SSO root module for captiveportal
+DynamicRouting::Module::StatusSSO
 
 =head1 DESCRIPTION
 
-Overridable wrapper for captiveportal::PacketFence::DynamicRouting::Module::SelfRegSSO
+Root module used to log a user in to the self-service portal (/status/login).
+
+Settings come from the [status_login] section.
 
 =cut
+
+use Moose;
+extends 'captiveportal::DynamicRouting::Module::PortalSSO';
+
+use pf::CHI;
+
+sub cache { return pf::CHI->new(namespace => 'portalstatus'); }
+
+sub sso_config_section { return 'status_login' }
+
+sub sso_name { return 'self-service SSO' }
+
+sub sso_target { return 'self-service login' }
+
+sub callback_path_regex { return qr{^/status/login\z} }
 
 =head1 AUTHOR
 
@@ -19,7 +33,7 @@ Inverse inc. <info@inverse.ca>
 
 =head1 COPYRIGHT
 
-Copyright (C) 2005-2025 Inverse inc.
+Copyright (C) 2005-2026 Inverse inc.
 
 =head1 LICENSE
 

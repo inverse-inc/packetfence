@@ -151,8 +151,8 @@ sub login : Private {
         $c->stash->{txt_auth_error} = join(' ', grep { ref ($_) eq '' } @{$c->error});
         $c->clear_errors;
     }
-    # Single sign-on through the SelfRegSSO root module, back to this activation link
-    $self->stashSsoLogin($c);
+    # Single sign-on through the SponsorSSO root module, back to this activation link
+    $self->stashSsoLogin($c, 'sponsor');
     $c->stash(
         title => "Guest Sponsor Login",
         template => $pf::web::guest::SPONSOR_LOGIN_TEMPLATE,
@@ -197,17 +197,17 @@ sub doSponsorRegistration : Private {
     my $source = getAuthenticationSource($sponsor_source_id);
     if ($source) {
         if (isenabled($source->{validate_sponsor})) {
-            # if we have a username in session it means user has already authenticated
-            # so we go ahead and allow the guest in
-            if ( !defined( $c->user_session->{"username"} ) ) {
+            # if the user has already authenticated, with a login accepted here,
+            # we go ahead and allow the guest in
+            if ( !$self->loggedInFor($c, 'sponsor') ) {
 
                 if ( my $token = $request->param("token") ) {
-                    # Sponsor is coming back from the single sign-on flow (SelfRegSSO root module)
-                    $self->loginFromSsoToken($c, $token);
+                    # Sponsor is coming back from the single sign-on flow (SponsorSSO root module)
+                    $self->loginFromSsoToken($c, 'sponsor', $token);
                     $c->detach('login') if $c->has_errors;
                 }
                 # User is not logged and didn't provide username or password: show login form
-                elsif ( !( $request->param("username") && $request->param("password") ) || !$self->ssoPasswordLoginAllowed ) {
+                elsif ( !( $request->param("username") && $request->param("password") ) || !$self->ssoPasswordLoginAllowed('sponsor') ) {
                     $logger->info(
                         "Sponsor needs to authenticate in order to activate guest. Guest token: $code"
                     );

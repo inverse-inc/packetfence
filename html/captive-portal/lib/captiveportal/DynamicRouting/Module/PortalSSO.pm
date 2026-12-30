@@ -1,29 +1,25 @@
-package pfappserver::Form::Config::PortalModule::SelfRegSSO;
+package captiveportal::DynamicRouting::Module::PortalSSO;
+use Moose;
+
+BEGIN { extends 'captiveportal::PacketFence::DynamicRouting::Module::PortalSSO'; }
 
 =head1 NAME
 
-pfappserver::Form::Config::PortalModule::SelfRegSSO
+captiveportal::DynamicRouting::Module::PortalSSO - Base of the portal SSO root modules for captiveportal
 
 =head1 DESCRIPTION
 
-Form definition to create or update a self-registration SSO root portal module.
-Same fields as RootSSO, only the module class differs.
+Overridable wrapper for captiveportal::PacketFence::DynamicRouting::Module::PortalSSO
 
 =cut
 
-use HTML::FormHandler::Moose;
-extends 'pfappserver::Form::Config::PortalModule::RootSSO';
+=head1 AUTHOR
 
-use captiveportal::DynamicRouting::Module::SelfRegSSO;
-sub for_module {'captiveportal::PacketFence::DynamicRouting::Module::SelfRegSSO'}
-
-=over
-
-=back
+Inverse inc. <info@inverse.ca>
 
 =head1 COPYRIGHT
 
-Copyright (C) 2005-2025 Inverse inc.
+Copyright (C) 2005-2026 Inverse inc.
 
 =head1 LICENSE
 
@@ -45,6 +41,6 @@ USA.
 =cut
 
 __PACKAGE__->meta->make_immutable unless $ENV{"PF_SKIP_MAKE_IMMUTABLE"};
-1;
 
+1;
 

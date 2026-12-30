@@ -7,27 +7,35 @@ authentication, etc) through the captive portal.
 
 ==== Basic Configuration
 
-In the admin interface, go to _Configuration -> System Configuration -> Sponsor
-Login_ and enable 'SSO Status'. To only allow the single sign-on, disable 'Allow
-username and password'. These settings apply to both pages.
+Each page has its own settings and its own connection profile, so they can use different
+sources, and one can be enabled without the other:
 
-Configure 'SSO Base URL' if the captive portal uses a different name than the
-'Hostname' and 'Domain' of 'General Configuration'.
+[options="header"]
+|===
+| | Sponsor activation link | Self-service portal
+| Settings, in _Configuration -> System Configuration_ | _Sponsor Login_ | _Self-Service Login_
+| Default 'SSO Login Path' | `/sponsor-sso` | `/status-sso`
+| Root Portal Module | 'Default sponsor SSO policy' (type `SponsorSSO`) | 'Default self-service SSO policy' (type `StatusSSO`)
+|===
 
-In _Configuration -> Policies and Access Control -> Connection Profiles_, create a
+For each page to configure, enable 'SSO Status' in its settings. To only allow the single
+sign-on, disable 'Allow username and password'. Configure 'SSO Base URL' if the captive
+portal uses a different name than the 'Hostname' and 'Domain' of 'General Configuration'.
+
+Then in _Configuration -> Policies and Access Control -> Connection Profiles_, create a
 connection profile:
 
- * Root Portal Module: 'Default sponsor SSO policy'
- * Filter: URI with value '/sponsor-sso' (the 'SSO Login Path')
+ * Root Portal Module: the one of the page
+ * Filter: URI with the 'SSO Login Path' of the page as value
  * Sources: the authentication sources used for the login.
 
-The sources of this connection profile need:
+The sources of these connection profiles need:
 
  * an *Authentication rule* that sets a role and an access duration (or an
    unregistration date). Without it the login is refused with "You do not have
    permission to register a device with this username". The role isn't assigned to
    any device,
- * for the sponsors, an *Administration rule* with the 'Mark as sponsor' action, and
+ * for the sponsor activation link, an *Administration rule* with the 'Mark as sponsor' action, and
    optionally 'Set access durations' to let them choose the access duration of the
    guest.
 
@@ -36,8 +44,12 @@ internal sources with a username and a password. A guest source (Email, SMS, Nul
 etc), Kickbox or the password of the day is refused, even in a custom portal
 module.
 
-Restart `httpd.portal`. The sponsor and self-service login pages show a new 'Single
-Sign On' button (text changeable in 'Sponsor Login').
+Restart `httpd.portal`. The login page shows a new 'Single Sign On' button (text changeable
+in its settings).
+
+A single sign-on done on the self-service portal can't be used to approve a guest: the
+sponsor has to log in again from the activation link. A username/password login done there
+can, unless 'Allow username and password' is disabled in _Sponsor Login_.
 
 ==== SSO Allowed Callback Hosts
 
@@ -48,9 +60,10 @@ started from, only over HTTPS and only if its host is:
  * an IP address of the management interface or of an internal interface, of this
    server or of a cluster member,
  * the host of 'SSO Base URL',
- * the 'Host in activation link' of a sponsor source,
+ * for the sponsor activation link, the 'Host in activation link' of a sponsor source,
  * one of the hosts of 'SSO Allowed Callback Hosts' (comma-separated).
 
 If the portal is reached with another name, add it to 'SSO Allowed Callback Hosts'.
 Otherwise the login completes but the user isn't sent back to the page, and
-`packetfence.log` shows `Ignoring portal SSO callback`.
+`packetfence.log` shows `Ignoring sponsor SSO callback` or `Ignoring self-service SSO
+callback`.

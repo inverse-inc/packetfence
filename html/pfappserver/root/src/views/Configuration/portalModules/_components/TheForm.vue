@@ -142,7 +142,8 @@ export const setup = (props) => {
       case 'RootSSO':
         return FormTypeRootSSO // break
 
-      case 'SelfRegSSO':
+      case 'SponsorSSO':
+      case 'StatusSSO':
         return FormTypeRootSSO // break
 
       case 'SelectRole':

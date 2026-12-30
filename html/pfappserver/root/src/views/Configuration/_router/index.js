@@ -65,7 +65,8 @@ import ActiveActiveRoutes from '../activeActive/_router'
 import RadiusRoutes from '../radius/_router'
 import DnsRoutes from '../dns/_router'
 import AdminLoginRoutes from '../adminLogin/_router'
-import SelfRegLoginRoutes from '../selfRegLogin/_router'
+import SponsorLoginRoutes from '../sponsorLogin/_router'
+import StatusLoginRoutes from '../statusLogin/_router'
 import AdminRolesRoutes from '../adminRoles/_router'
 import KafkaRoutes from '../kafka/_router'
 
@@ -197,7 +198,8 @@ const route = {
     ...RadiusRoutes,
     ...DnsRoutes,
     ...AdminLoginRoutes,
-    ...SelfRegLoginRoutes,
+    ...SponsorLoginRoutes,
+    ...StatusLoginRoutes,
     ...AdminRolesRoutes,
     ...SslCertificatesRoutes,
     ...KafkaRoutes,

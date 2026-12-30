@@ -12,8 +12,8 @@ export const beforeEnter = (to, from, next = () => {}) => {
 
 export default [
   {
-    path: 'self_reg_login',
-    name: 'self_reg_login',
+    path: 'sponsor_login',
+    name: 'sponsor_login',
     component: TheView,
     beforeEnter
   }

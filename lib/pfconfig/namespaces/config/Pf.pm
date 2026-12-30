@@ -223,7 +223,7 @@ sub build_child {
         $ENV{PF_CAPTIVE_PORTAL_LOADBALANCERS_IP},
     );
 
-    for my $section (qw(admin_login self_reg_login)) {
+    for my $section (qw(admin_login sponsor_login status_login)) {
         next if $Config{$section}{sso_base_url};
         my $scheme = isenabled($Config{'captive_portal'}{'secure_redirect'}) ? "https://" : "http://";
         $Config{$section}{sso_base_url} = $scheme.$Config{general}{hostname}.".".$Config{general}{domain};

@@ -10,7 +10,7 @@ Root module used to authenticate a user for another application (the admin
 interface). Once the chained modules complete, the resulting node info is stored
 under a random token and the browser is redirected to the callback URL with it.
 
-A subclass (see SelfRegSSO) can override where the tokens are stored (cache), the
+A subclass (see PortalSSO) can override where the tokens are stored (cache), the
 configuration section, the callbacks that are accepted and who gets a token.
 
 =cut
